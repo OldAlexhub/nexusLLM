@@ -1,0 +1,47 @@
+{
+  "name": "nexus-llm-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nexus LLM - open-source, self-hosted, trainable and agentic AI platform for Nexus Server.",
+  "license": "Apache-2.0",
+  "author": "Old Alex Hub, LLC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node apps/server/dist/main.js",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "tsx watch apps/server/src/main.ts",
+    "dev:studio": "vite --config apps/studio/vite.config.ts",
+    "test": "vitest run",
+    "test:integration": "vitest run tests/integration",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "nexus:preflight": "node infrastructure/nexus/preflight.mjs",
+    "nexus:simulate": "node infrastructure/nexus/simulate-release.mjs",
+    "bench": "node benchmarks/inference-bench.mjs"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/multipart": "10.1.8",
+    "@fastify/static": "10.1.11",
+    "fastify": "5.12.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "dompurify": "3.4.17",
+    "esbuild": "0.28.2",
+    "marked": "18.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

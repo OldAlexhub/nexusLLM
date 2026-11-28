@@ -1,0 +1,8 @@
+Nexus LLM
+Copyright 2026 Old Alex Hub, LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Nexus LLM downloads and runs third-party components that are not part of this repository, including the
+llama.cpp inference engine (MIT License, https://github.com/ggml-org/llama.cpp) and open-weight models, each
+under its own licence. See docs/LICENSE_REGISTRY.md.

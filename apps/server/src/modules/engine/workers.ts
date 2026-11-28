@@ -1,0 +1,546 @@
+import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { AppError, newId, type Logger } from "../shared";
+import { randomToken } from "../security/crypto";
+import { kvCacheBytes, type ModelFacts } from "./gguf";
+import { recordEngineSystemInfo } from "./hardware";
+
+export type WorkerKind = "chat" | "embedding";
+
+export interface WorkerModel {
+  id: string;
+  name: string;
+  filePath: string;
+  fileSize: number;
+  kind: WorkerKind;
+  facts: ModelFacts | null;
+}
+
+export interface ResourceBudget {
+  /** RAM Nexus LLM may use for all loaded models together. */
+  ramBytes: number;
+  threads: number;
+  idleUnloadMs: number;
+  maxContext: number;
+  chatSlots: number;
+  maxQueue: number;
+  /** Experimental: budget MoE models by active-expert bytes instead of full weights (relies on mmap paging). */
+  allowOversized: boolean;
+}
+
+export interface WorkerPlan {
+  ctxPerSlot: number;
+  slots: number;
+  threads: number;
+  estimateBytes: number;
+  weightBytes: number;
+  kvBytes: number;
+  overheadBytes: number;
+  oversized: boolean;
+}
+
+export interface WorkerStatus {
+  id: string;
+  modelId: string;
+  modelName: string;
+  kind: WorkerKind;
+  state: "starting" | "ready" | "stopping" | "failed";
+  pid: number | null;
+  port: number;
+  ctxPerSlot: number;
+  slots: number;
+  threads: number;
+  estimateBytes: number;
+  inflight: number;
+  queued: number;
+  startedAt: number;
+  lastUsedAt: number;
+  loadMs: number | null;
+  requests: number;
+}
+
+interface Waiter {
+  resolve: () => void;
+  reject: (e: Error) => void;
+  timer: NodeJS.Timeout;
+}
+
+interface Worker {
+  id: string;
+  model: WorkerModel;
+  plan: WorkerPlan;
+  port: number;
+  apiKey: string;
+  proc: ChildProcess | null;
+  state: WorkerStatus["state"];
+  ready: Promise<void>;
+  inflight: number;
+  queue: Waiter[];
+  startedAt: number;
+  lastUsedAt: number;
+  loadMs: number | null;
+  requests: number;
+  tail: string[];
+}
+
+export interface WorkerLease {
+  baseUrl: string;
+  apiKey: string;
+  workerId: string;
+  ctxPerSlot: number;
+  release(): void;
+}
+
+const MB = 1024 * 1024;
+
+/** Conservative RAM estimate for a model at a context size: weights (mmap'd) + KV cache + compute buffers. */
+export function planWorker(model: WorkerModel, budget: ResourceBudget, ctxPerSlot: number, slots: number): WorkerPlan {
+  const f = model.facts;
+  const fullWeights = f?.weightBytes ?? model.fileSize;
+  const moe = !!(f?.expertBytes && f.expertBytes > 0 && f.activeBytesPerToken);
+  // Oversized MoE: count the dense part plus 3x the active-expert share as the resident working set.
+  const weightBytes = budget.allowOversized && moe ? Math.min(fullWeights, Math.round((f!.activeBytesPerToken! - (fullWeights - f!.expertBytes)) * 3 + (fullWeights - f!.expertBytes))) : fullWeights;
+  const kvBytes = f ? kvCacheBytes(f, ctxPerSlot * slots) : Math.round(ctxPerSlot * slots * 0.125 * MB);
+  // Compute/output buffers: grows with vocabulary and batch; measured ≈ 120–400 MB for 0.5B–8B models on CPU.
+  const vocab = f?.vocabSize ?? 64_000;
+  const overheadBytes = Math.round(96 * MB + vocab * 512 * 4 * (model.kind === "embedding" ? 0 : 0.5) + kvBytes * 0.05);
+  return {
+    ctxPerSlot,
+    slots,
+    threads: budget.threads,
+    estimateBytes: weightBytes + kvBytes + overheadBytes,
+    weightBytes,
+    kvBytes,
+    overheadBytes,
+    oversized: weightBytes < fullWeights,
+  };
+}
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.once("error", reject);
+    srv.listen({ port: 0, host: "127.0.0.1", exclusive: true }, () => {
+      const addr = srv.address();
+      srv.close(() => (typeof addr === "object" && addr ? resolve(addr.port) : reject(new Error("no port"))));
+    });
+  });
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/** Image name of a process, used to avoid killing an unrelated process that reused a PID. */
+function imageName(pid: number): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (process.platform === "win32") {
+      execFile("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { windowsHide: true }, (err, out) => {
+        if (err) return resolve(null);
+        const m = out.match(/^"([^"]+)"/m);
+        resolve(m ? m[1]!.toLowerCase() : null);
+      });
+    } else {
+      try {
+        resolve(readFileSync(`/proc/${pid}/comm`, "utf8").trim().toLowerCase());
+      } catch {
+        resolve(null);
+      }
+    }
+  });
+}
+
+/** Working-set memory of a process in bytes (Windows: tasklist "Mem Usage"; Linux: VmRSS). */
+export function processMemoryBytes(pid: number): Promise<number | null> {
+  return new Promise((resolve) => {
+    if (process.platform === "win32") {
+      execFile("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { windowsHide: true }, (err, out) => {
+        if (err) return resolve(null);
+        const cols = out.trim().split(/","/);
+        const mem = cols[4]?.replace(/[^0-9]/g, "");
+        resolve(mem ? Number(mem) * 1024 : null);
+      });
+    } else {
+      try {
+        const m = readFileSync(`/proc/${pid}/status`, "utf8").match(/VmRSS:\s+(\d+)\s+kB/);
+        resolve(m ? Number(m[1]) * 1024 : null);
+      } catch {
+        resolve(null);
+      }
+    }
+  });
+}
+
+/**
+ * Supervises native inference workers (llama-server processes). Loads models lazily within a RAM budget, evicts idle
+ * workers least-recently-used first, queues requests per worker with backpressure, unloads idle workers, and reaps
+ * workers orphaned by a crashed predecessor. Workers bind 127.0.0.1 on OS-assigned ports outside Nexus's 43000–43999
+ * range and require a per-worker API key, so other local applications cannot use them.
+ */
+export class WorkerPool {
+  private readonly workers = new Map<string, Worker>();
+  private timer: NodeJS.Timeout | null = null;
+  private readonly registryDir: string;
+
+  constructor(
+    private readonly opts: {
+      serverPath: () => string | null;
+      runtimeDir: string;
+      log: Logger;
+      budget: () => ResourceBudget;
+      /** Extra args per model (e.g. LoRA adapters), Phase 6. */
+      extraArgs?: (model: WorkerModel) => string[];
+    },
+  ) {
+    this.registryDir = join(opts.runtimeDir, "workers");
+    mkdirSync(this.registryDir, { recursive: true });
+  }
+
+  async start(): Promise<void> {
+    await this.reapOrphans();
+    this.timer = setInterval(() => void this.unloadIdle(), 30_000);
+    this.timer.unref();
+  }
+
+  private key(modelId: string, kind: WorkerKind) {
+    return `${kind}:${modelId}`;
+  }
+
+  usedBytes(exceptKey?: string): number {
+    let total = 0;
+    for (const [k, w] of this.workers) if (k !== exceptKey && w.state !== "failed") total += w.plan.estimateBytes;
+    return total;
+  }
+
+  /** What loading this model would need, without loading it. */
+  preview(model: WorkerModel): { plan: WorkerPlan | null; fits: boolean; reason: string | null } {
+    const budget = this.opts.budget();
+    const plan = this.choosePlan(model, budget, budget.ramBytes);
+    if (!plan) {
+      const min = planWorker(model, budget, 2048, 1);
+      return { plan: min, fits: false, reason: `This model needs about ${(min.estimateBytes / 1024 ** 3).toFixed(1)} GB; the AI memory budget is ${(budget.ramBytes / 1024 ** 3).toFixed(1)} GB.` };
+    }
+    return { plan, fits: true, reason: null };
+  }
+
+  private choosePlan(model: WorkerModel, budget: ResourceBudget, available: number): WorkerPlan | null {
+    const slots = model.kind === "chat" ? Math.max(1, budget.chatSlots) : 2;
+    const native = model.facts?.contextLength ?? 4096;
+    let ctx = Math.min(native, model.kind === "embedding" ? Math.min(native, 8192) : budget.maxContext);
+    for (; ctx >= Math.min(2048, native); ctx = Math.floor(ctx / 2)) {
+      const plan = planWorker(model, budget, ctx, slots);
+      if (plan.estimateBytes <= available) return plan;
+      if (ctx <= 2048) break;
+    }
+    if (slots > 1) {
+      const plan = planWorker(model, budget, Math.min(2048, native), 1);
+      if (plan.estimateBytes <= available) return plan;
+    }
+    return null;
+  }
+
+  async acquire(model: WorkerModel, opts: { signal?: AbortSignal; queueTimeoutMs?: number } = {}): Promise<WorkerLease> {
+    const k = this.key(model.id, model.kind);
+    let w = this.workers.get(k);
+    if (!w || w.state === "failed" || w.state === "stopping") {
+      w = await this.spawnWorker(model);
+    }
+    await w.ready;
+    await this.takeSlot(w, opts.queueTimeoutMs ?? 120_000, opts.signal);
+    w.inflight++;
+    w.requests++;
+    w.lastUsedAt = Date.now();
+    let released = false;
+    const worker = w;
+    return {
+      baseUrl: `http://127.0.0.1:${w.port}`,
+      apiKey: w.apiKey,
+      workerId: w.id,
+      ctxPerSlot: w.plan.ctxPerSlot,
+      release: () => {
+        if (released) return;
+        released = true;
+        worker.inflight--;
+        worker.lastUsedAt = Date.now();
+        const next = worker.queue.shift();
+        if (next) {
+          clearTimeout(next.timer);
+          next.resolve();
+        }
+      },
+    };
+  }
+
+  private takeSlot(w: Worker, timeoutMs: number, signal?: AbortSignal): Promise<void> {
+    if (w.inflight < w.plan.slots && w.queue.length === 0) return Promise.resolve();
+    const budget = this.opts.budget();
+    if (w.queue.length >= budget.maxQueue) {
+      return Promise.reject(new AppError("rate_limited", "The AI engine is busy. Please retry in a moment.", { retryAfterSeconds: 5 }));
+    }
+    return new Promise((resolve, reject) => {
+      const waiter: Waiter = {
+        resolve: () => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        },
+        reject,
+        timer: setTimeout(() => {
+          w.queue = w.queue.filter((q) => q !== waiter);
+          reject(new AppError("rate_limited", "The request waited too long for the AI engine.", { retryAfterSeconds: 10 }));
+        }, timeoutMs),
+      };
+      const onAbort = () => {
+        clearTimeout(waiter.timer);
+        w.queue = w.queue.filter((q) => q !== waiter);
+        reject(new AppError("invalid_request", "Request cancelled."));
+      };
+      signal?.addEventListener("abort", onAbort, { once: true });
+      w.queue.push(waiter);
+    });
+  }
+
+  private async spawnWorker(model: WorkerModel): Promise<Worker> {
+    const exe = this.opts.serverPath();
+    if (!exe) throw AppError.unavailable("The inference engine isn't installed yet.", "Open Model Manager and install the engine.");
+    if (!existsSync(model.filePath)) throw AppError.unavailable(`The model file for ${model.name} is missing.`, "Reinstall the model in Model Manager.");
+    const budget = this.opts.budget();
+    const k = this.key(model.id, model.kind);
+
+    // Make room: evict idle workers (LRU) until the model fits.
+    let plan = this.choosePlan(model, budget, budget.ramBytes - this.usedBytes(k));
+    const idle = [...this.workers.entries()].filter(([key, w]) => key !== k && w.inflight === 0 && w.queue.length === 0 && w.state === "ready").sort((a, b) => a[1].lastUsedAt - b[1].lastUsedAt);
+    while (!plan && idle.length) {
+      const [victimKey] = idle.shift()!;
+      this.opts.log.info("unloading model to make room", { victim: victimKey, for: k });
+      await this.stopWorker(victimKey);
+      plan = this.choosePlan(model, budget, budget.ramBytes - this.usedBytes(k));
+    }
+    if (!plan) {
+      const need = planWorker(model, budget, 2048, 1).estimateBytes;
+      const busy = this.usedBytes(k) > 0;
+      throw new AppError(
+        busy ? "unavailable" : "insufficient_resources",
+        busy
+          ? "Other models are busy and memory is fully used. Please retry shortly."
+          : `${model.name} needs about ${(need / 1024 ** 3).toFixed(1)} GB of memory, more than the ${(budget.ramBytes / 1024 ** 3).toFixed(1)} GB AI budget.`,
+        { nextStep: busy ? "Retry in a minute." : "Choose a smaller model or raise the memory budget in System Settings.", retryAfterSeconds: busy ? 15 : 0 },
+      );
+    }
+
+    const port = await freePort();
+    const apiKey = randomToken(24);
+    const keyFile = join(this.registryDir, `${newId("k")}.key`);
+    writeFileSync(keyFile, `${apiKey}\n`, { mode: 0o600 });
+    const args = [
+      "-m", model.filePath,
+      "--host", "127.0.0.1",
+      "--port", String(port),
+      "--api-key-file", keyFile,
+      "-c", String(plan.ctxPerSlot * plan.slots),
+      "-np", String(plan.slots),
+      "-t", String(plan.threads),
+      "-tb", String(plan.threads),
+      "--no-webui",
+      "--metrics",
+      ...(model.kind === "embedding" ? ["--embeddings", "-b", String(plan.ctxPerSlot), "-ub", String(plan.ctxPerSlot)] : []),
+      ...(this.opts.extraArgs?.(model) ?? []),
+    ];
+
+    const w: Worker = {
+      id: newId("wrk"),
+      model,
+      plan,
+      port,
+      apiKey,
+      proc: null,
+      state: "starting",
+      ready: Promise.resolve(),
+      inflight: 0,
+      queue: [],
+      startedAt: Date.now(),
+      lastUsedAt: Date.now(),
+      loadMs: null,
+      requests: 0,
+      tail: [],
+    };
+    this.workers.set(k, w);
+    this.opts.log.info("loading model", { model: model.name, kind: model.kind, ctx: plan.ctxPerSlot, slots: plan.slots, threads: plan.threads, estimateMb: Math.round(plan.estimateBytes / MB), oversized: plan.oversized });
+
+    w.ready = new Promise<void>((resolve, reject) => {
+      const proc = spawn(exe, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+      w.proc = proc;
+      const onLine = (line: string) => {
+        recordEngineSystemInfo(line);
+        w.tail.push(line);
+        if (w.tail.length > 60) w.tail.shift();
+      };
+      if (proc.stdout) createInterface({ input: proc.stdout }).on("line", onLine);
+      if (proc.stderr) createInterface({ input: proc.stderr }).on("line", onLine);
+      let settled = false;
+      const fail = (msg: string) => {
+        if (settled) return;
+        settled = true;
+        w.state = "failed";
+        rmSync(keyFile, { force: true });
+        this.opts.log.warn("model failed to load", { model: model.name, reason: msg, tail: w.tail.slice(-8).join(" | ").slice(-800) });
+        reject(new AppError("unavailable", `${model.name} could not be loaded: ${msg}`, { nextStep: "Check System Settings › Diagnostics for the engine log." }));
+      };
+      proc.on("error", (e) => fail(e.message));
+      proc.on("exit", (code) => {
+        this.writeRegistry();
+        if (!settled) fail(`the engine exited (code ${code ?? "unknown"})`);
+        else if (w.state !== "stopping") {
+          w.state = "failed";
+          this.opts.log.warn("inference worker stopped unexpectedly", { model: model.name, code });
+          for (const q of w.queue.splice(0)) (clearTimeout(q.timer), q.reject(AppError.unavailable("The AI engine stopped unexpectedly. Please retry.")));
+        }
+      });
+      this.writeRegistry();
+      const deadline = Date.now() + 60_000 + (model.fileSize / (1024 ** 3)) * 15_000;
+      const poll = async () => {
+        if (settled) return;
+        if (Date.now() > deadline) {
+          proc.kill();
+          return fail("loading timed out");
+        }
+        try {
+          const r = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(2000) });
+          if (r.ok) {
+            settled = true;
+            w.state = "ready";
+            w.loadMs = Date.now() - w.startedAt;
+            rmSync(keyFile, { force: true }); // read once at startup; don't leave it on disk
+            this.opts.log.info("model ready", { model: model.name, loadMs: w.loadMs, port });
+            return resolve();
+          }
+        } catch {
+          /* not listening yet */
+        }
+        setTimeout(() => void poll(), 250);
+      };
+      setTimeout(() => void poll(), 200);
+    });
+    w.ready.catch(() => this.workers.get(k) === w && this.workers.delete(k));
+    return w;
+  }
+
+  private async stopWorker(key: string): Promise<void> {
+    const w = this.workers.get(key);
+    if (!w) return;
+    w.state = "stopping";
+    for (const q of w.queue.splice(0)) (clearTimeout(q.timer), q.reject(AppError.unavailable("The model was unloaded. Please retry.")));
+    const proc = w.proc;
+    this.workers.delete(key);
+    if (proc && proc.exitCode === null) {
+      const exited = new Promise<void>((r) => proc.once("exit", () => r()));
+      proc.kill();
+      await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+      if (proc.exitCode === null) proc.kill("SIGKILL");
+    }
+    this.writeRegistry();
+  }
+
+  async unload(modelId: string): Promise<void> {
+    for (const kind of ["chat", "embedding"] as const) await this.stopWorker(this.key(modelId, kind));
+  }
+
+  async unloadIdle(now = Date.now()): Promise<void> {
+    const { idleUnloadMs } = this.opts.budget();
+    for (const [k, w] of [...this.workers]) {
+      if (w.state === "ready" && w.inflight === 0 && w.queue.length === 0 && now - w.lastUsedAt > idleUnloadMs) {
+        this.opts.log.info("unloading idle model", { model: w.model.name, idleMinutes: Math.round((now - w.lastUsedAt) / 60_000) });
+        await this.stopWorker(k);
+      }
+    }
+  }
+
+  async stopAll(): Promise<void> {
+    if (this.timer) clearInterval(this.timer);
+    await Promise.all([...this.workers.keys()].map((k) => this.stopWorker(k)));
+  }
+
+  status(): WorkerStatus[] {
+    return [...this.workers.values()].map((w) => ({
+      id: w.id,
+      modelId: w.model.id,
+      modelName: w.model.name,
+      kind: w.model.kind,
+      state: w.state,
+      pid: w.proc?.pid ?? null,
+      port: w.port,
+      ctxPerSlot: w.plan.ctxPerSlot,
+      slots: w.plan.slots,
+      threads: w.plan.threads,
+      estimateBytes: w.plan.estimateBytes,
+      inflight: w.inflight,
+      queued: w.queue.length,
+      startedAt: w.startedAt,
+      lastUsedAt: w.lastUsedAt,
+      loadMs: w.loadMs,
+      requests: w.requests,
+    }));
+  }
+
+  engineLog(modelId: string): string[] {
+    for (const w of this.workers.values()) if (w.model.id === modelId) return [...w.tail];
+    return [];
+  }
+
+  // ------------------------------------------------------------------ orphan handling
+
+  private writeRegistry(): void {
+    const entries = [...this.workers.values()].filter((w) => w.proc?.pid && w.proc.exitCode === null).map((w) => ({ pid: w.proc!.pid, port: w.port, model: w.model.id }));
+    const file = join(this.registryDir, `${process.pid}.json`);
+    try {
+      if (entries.length) writeFileSync(file, JSON.stringify({ ownerPid: process.pid, workers: entries }));
+      else rmSync(file, { force: true });
+    } catch {
+      /* best effort */
+    }
+  }
+
+  /** Kills workers whose owning Nexus LLM process no longer exists (crash leftovers). Never touches live owners. */
+  async reapOrphans(): Promise<number> {
+    let killed = 0;
+    for (const name of readdirSync(this.registryDir)) {
+      const path = join(this.registryDir, name);
+      if (name.endsWith(".key")) {
+        rmSync(path, { force: true });
+        continue;
+      }
+      if (!name.endsWith(".json")) continue;
+      let reg: { ownerPid: number; workers: { pid: number }[] };
+      try {
+        reg = JSON.parse(readFileSync(path, "utf8"));
+      } catch {
+        rmSync(path, { force: true });
+        continue;
+      }
+      if (reg.ownerPid === process.pid || pidAlive(reg.ownerPid)) continue;
+      for (const { pid } of reg.workers) {
+        if (!pidAlive(pid)) continue;
+        const img = await imageName(pid);
+        if (img && img.startsWith("llama-server")) {
+          try {
+            process.kill(pid);
+            killed++;
+          } catch {
+            /* gone */
+          }
+        }
+      }
+      rmSync(path, { force: true });
+    }
+    if (killed) this.opts.log.warn("stopped inference workers left behind by an earlier crash", { count: killed });
+    return killed;
+  }
+}

@@ -1,0 +1,244 @@
+import { writeFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import type { Db } from "../db";
+import { AppError, newId, nowIso } from "../shared";
+import { DUMMY_PASSWORD_HASH, hashPassword, passwordProblem, randomToken, safeEqual, sha256, verifyPassword, type SecretBox } from "./crypto";
+import type { PlatformRole, TenantRole } from "./rbac";
+import { newTotpSecret, otpauthUri, verifyTotp } from "./totp";
+
+export interface UserRow {
+  id: string;
+  username: string;
+  display_name: string;
+  password_hash: string;
+  platform_role: PlatformRole | null;
+  totp_secret: string | null;
+  totp_enabled: number;
+  status: string;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface UserPrincipal {
+  kind: "user";
+  userId: string;
+  username: string;
+  displayName: string;
+  platformRole: PlatformRole | null;
+  tenantId: string;
+  tenantRole: TenantRole | null;
+  mfa: boolean;
+  totpEnabled: boolean;
+  sessionId: string;
+}
+
+const SESSION_ABSOLUTE_MS = 7 * 24 * 3600_000;
+const SESSION_IDLE_MS = 24 * 3600_000;
+const SETUP_CODE_TTL_MS = 24 * 3600_000;
+
+export class Identity {
+  constructor(
+    private readonly db: Db,
+    private readonly box: SecretBox,
+    private readonly dataDir: string,
+  ) {}
+
+  // ------------------------------------------------------------------ first run
+
+  needsSetup(): boolean {
+    return !this.db.get("SELECT 1 AS x FROM users LIMIT 1");
+  }
+
+  /**
+   * Issues a one-time setup code (only while no user exists). The code is printed in the app log (visible to Nexus
+   * administrators) and written to the data folder, so only someone with access to the server can create the owner.
+   */
+  issueSetupCode(): string | null {
+    if (!this.needsSetup()) return null;
+    const raw = randomToken(9).replace(/[^A-Za-z0-9]/g, "").slice(0, 10).toUpperCase().padEnd(10, "X");
+    const code = `${raw.slice(0, 5)}-${raw.slice(5, 10)}`;
+    this.db.run("INSERT INTO settings (key, value, updated_at) VALUES ('setup_code', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", [
+      JSON.stringify({ digest: sha256(code), expiresAt: Date.now() + SETUP_CODE_TTL_MS }),
+      nowIso(),
+    ]);
+    try {
+      writeFileSync(join(this.dataDir, "setup-code.txt"), `${code}\n`, { mode: 0o600 });
+    } catch {
+      /* the log line is enough */
+    }
+    return code;
+  }
+
+  checkSetupCode(code: string): boolean {
+    const row = this.db.get<{ value: string }>("SELECT value FROM settings WHERE key = 'setup_code'");
+    if (!row) return false;
+    const { digest, expiresAt } = JSON.parse(row.value) as { digest: string; expiresAt: number };
+    return Date.now() < expiresAt && safeEqual(digest, sha256(code.trim().toUpperCase()));
+  }
+
+  consumeSetupCode(): void {
+    this.db.run("DELETE FROM settings WHERE key = 'setup_code'");
+    try {
+      rmSync(join(this.dataDir, "setup-code.txt"), { force: true });
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // ------------------------------------------------------------------ users
+
+  async createUser(input: { username: string; displayName: string; password: string; platformRole: PlatformRole | null }): Promise<UserRow> {
+    const username = input.username.trim();
+    if (!/^[A-Za-z0-9._-]{3,64}$/.test(username)) throw AppError.invalid("Usernames use 3–64 letters, digits, dots, dashes or underscores.");
+    const problem = passwordProblem(input.password);
+    if (problem) throw AppError.invalid(problem);
+    if (this.db.get("SELECT 1 AS x FROM users WHERE username = ?", [username])) throw AppError.conflict("That username is already taken.");
+    const id = newId("usr");
+    this.db.run(
+      "INSERT INTO users (id, username, display_name, password_hash, platform_role, created_at) VALUES (?,?,?,?,?,?)",
+      [id, username, input.displayName.trim() || username, await hashPassword(input.password), input.platformRole, nowIso()],
+    );
+    return this.requireUser(id);
+  }
+
+  getUser(id: string): UserRow | undefined {
+    return this.db.get<UserRow>("SELECT * FROM users WHERE id = ?", [id]);
+  }
+
+  requireUser(id: string): UserRow {
+    const u = this.getUser(id);
+    if (!u) throw AppError.notFound("User");
+    return u;
+  }
+
+  findByUsername(username: string): UserRow | undefined {
+    return this.db.get<UserRow>("SELECT * FROM users WHERE username = ?", [username.trim()]);
+  }
+
+  /** Constant-ish time credential check. */
+  async verifyCredentials(username: string, password: string): Promise<UserRow | null> {
+    const u = this.findByUsername(username);
+    const ok = await verifyPassword(password, u?.password_hash ?? DUMMY_PASSWORD_HASH);
+    return u && ok && u.status === "active" ? u : null;
+  }
+
+  async changePassword(userId: string, current: string, next: string): Promise<void> {
+    const u = this.requireUser(userId);
+    if (!(await verifyPassword(current, u.password_hash))) throw AppError.invalid("Your current password is not correct.");
+    const problem = passwordProblem(next);
+    if (problem) throw AppError.invalid(problem);
+    this.db.run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(next), userId]);
+    // Sign out every other session.
+    this.db.run("DELETE FROM sessions WHERE user_id = ?", [userId]);
+  }
+
+  // ------------------------------------------------------------------ TOTP
+
+  beginTotp(userId: string): { secret: string; uri: string } {
+    const u = this.requireUser(userId);
+    const secret = newTotpSecret();
+    this.db.run("UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?", [this.box.seal(secret), userId]);
+    return { secret, uri: otpauthUri(secret, u.username) };
+  }
+
+  confirmTotp(userId: string, code: string): void {
+    const u = this.requireUser(userId);
+    if (!u.totp_secret) throw AppError.conflict("Start two-step verification setup first.");
+    if (!verifyTotp(this.box.open(u.totp_secret), code)) throw AppError.invalid("That code didn't match. Check your phone's clock and try the newest code.");
+    this.db.run("UPDATE users SET totp_enabled = 1 WHERE id = ?", [userId]);
+  }
+
+  disableTotp(userId: string): void {
+    this.db.run("UPDATE users SET totp_secret = NULL, totp_enabled = 0 WHERE id = ?", [userId]);
+  }
+
+  checkTotp(u: UserRow, code: string | undefined): boolean {
+    if (!u.totp_enabled || !u.totp_secret) return true;
+    return !!code && verifyTotp(this.box.open(u.totp_secret), code);
+  }
+
+  // ------------------------------------------------------------------ sessions
+
+  createSession(userId: string, tenantId: string, meta: { mfa: boolean; ip: string | null; userAgent: string | null }): { token: string; expiresAt: string } {
+    const token = randomToken(32);
+    const now = Date.now();
+    const expiresAt = new Date(now + SESSION_ABSOLUTE_MS).toISOString();
+    this.db.run(
+      "INSERT INTO sessions (id, user_id, tenant_id, mfa, created_at, expires_at, last_seen_at, ip, user_agent) VALUES (?,?,?,?,?,?,?,?,?)",
+      [sha256(token), userId, tenantId, meta.mfa ? 1 : 0, nowIso(), expiresAt, nowIso(), meta.ip, meta.userAgent?.slice(0, 300) ?? null],
+    );
+    this.db.run("UPDATE users SET last_login_at = ? WHERE id = ?", [nowIso(), userId]);
+    return { token, expiresAt };
+  }
+
+  /** Resolves a session cookie to a principal (membership re-checked on every request). */
+  resolveSession(token: string | undefined): UserPrincipal | null {
+    if (!token || token.length > 100) return null;
+    const id = sha256(token);
+    const s = this.db.get<{ id: string; user_id: string; tenant_id: string | null; mfa: number; expires_at: string; last_seen_at: string }>(
+      "SELECT id, user_id, tenant_id, mfa, expires_at, last_seen_at FROM sessions WHERE id = ?",
+      [id],
+    );
+    if (!s) return null;
+    const now = Date.now();
+    if (now > Date.parse(s.expires_at) || now - Date.parse(s.last_seen_at) > SESSION_IDLE_MS) {
+      this.db.run("DELETE FROM sessions WHERE id = ?", [id]);
+      return null;
+    }
+    const u = this.getUser(s.user_id);
+    if (!u || u.status !== "active") return null;
+    const tenant = this.resolveTenantAccess(u, s.tenant_id);
+    if (!tenant) return null;
+    if (now - Date.parse(s.last_seen_at) > 60_000) this.db.run("UPDATE sessions SET last_seen_at = ? WHERE id = ?", [nowIso(), id]);
+    return {
+      kind: "user",
+      userId: u.id,
+      username: u.username,
+      displayName: u.display_name,
+      platformRole: u.platform_role,
+      tenantId: tenant.tenantId,
+      tenantRole: tenant.role,
+      mfa: !!s.mfa,
+      totpEnabled: !!u.totp_enabled,
+      sessionId: id,
+    };
+  }
+
+  switchTenant(sessionId: string, user: UserRow, tenantId: string): void {
+    if (!this.resolveTenantAccess(user, tenantId, true)) throw AppError.forbidden("You don't have access to that workspace.");
+    this.db.run("UPDATE sessions SET tenant_id = ? WHERE id = ?", [tenantId, sessionId]);
+  }
+
+  revokeSession(sessionId: string): void {
+    this.db.run("DELETE FROM sessions WHERE id = ?", [sessionId]);
+  }
+
+  /**
+   * Which tenant this user may act in. Platform owners/admins may enter any active tenant; others need a membership.
+   * Falls back to the user's first tenant when the requested one is no longer accessible (unless strict).
+   */
+  resolveTenantAccess(u: UserRow, tenantId: string | null, strict = false): { tenantId: string; role: TenantRole | null } | null {
+    if (tenantId) {
+      if (u.platform_role) {
+        const t = this.db.get<{ id: string }>("SELECT id FROM tenants WHERE id = ? AND status = 'active'", [tenantId]);
+        if (t) return { tenantId, role: null };
+      } else {
+        const m = this.db.get<{ role: TenantRole }>(
+          "SELECT m.role FROM memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? AND m.tenant_id = ? AND t.status = 'active'",
+          [u.id, tenantId],
+        );
+        if (m) return { tenantId, role: m.role };
+      }
+      if (strict) return null;
+    }
+    if (u.platform_role) {
+      const t = this.db.get<{ id: string }>("SELECT id FROM tenants WHERE status = 'active' ORDER BY kind = 'owner' DESC, created_at LIMIT 1");
+      return t ? { tenantId: t.id, role: null } : null;
+    }
+    const m = this.db.get<{ tenant_id: string; role: TenantRole }>(
+      "SELECT m.tenant_id, m.role FROM memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? AND t.status = 'active' ORDER BY m.created_at LIMIT 1",
+      [u.id],
+    );
+    return m ? { tenantId: m.tenant_id, role: m.role } : null;
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.nxllm-dev/
+*.log
+*.gguf
+*.part
+.env
+.env.local
+.env.*.local
+.DS_Store
+Thumbs.db
+benchmarks/results/*.local.json

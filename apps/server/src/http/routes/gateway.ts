@@ -1,0 +1,308 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
+import type { AppContext } from "../../context";
+import { agentDocsMarkdown, agentOpenApi, type Agent } from "../../modules/agents";
+import { complete, embed, streamCompletion, type ChatMessage, type CompletionParams, type Usage } from "../../modules/chat";
+import { extractRememberRequest } from "../../modules/memory";
+import type { InstalledModel } from "../../modules/models";
+import { keyAllowsAgent, type KeyPrincipal } from "../../modules/security";
+import { AppError, isAppError } from "../../modules/shared";
+import { disconnectSignal, openSse, parse } from "../helpers";
+import { publicBaseUrl } from "./studio-agents";
+
+const contentSchema = z.union([
+  z.string().max(200_000),
+  z.array(z.object({ type: z.string(), text: z.string().max(200_000).optional() }).passthrough()).max(100),
+]);
+
+const chatSchema = z
+  .object({
+    model: z.string().max(200).optional(),
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(["system", "developer", "user", "assistant", "tool"]),
+          content: contentSchema.nullable().optional(),
+          name: z.string().max(64).optional(),
+          tool_call_id: z.string().max(200).optional(),
+          tool_calls: z.unknown().optional(),
+        }),
+      )
+      .min(1)
+      .max(500),
+    stream: z.boolean().default(false),
+    stream_options: z.object({ include_usage: z.boolean().optional() }).optional(),
+    max_tokens: z.number().int().min(1).max(32_768).optional(),
+    max_completion_tokens: z.number().int().min(1).max(32_768).optional(),
+    temperature: z.number().min(0).max(2).optional(),
+    top_p: z.number().min(0).max(1).optional(),
+    stop: z.union([z.string().max(200), z.array(z.string().max(200)).max(8)]).optional(),
+    seed: z.number().int().optional(),
+    n: z.number().int().optional(),
+    user: z.string().max(128).optional(),
+    response_format: z.object({ type: z.enum(["text", "json_object", "json_schema"]) }).passthrough().optional(),
+    reasoning_effort: z.enum(["low", "medium", "high"]).optional(),
+    tools: z.array(z.unknown()).max(64).optional(),
+    tool_choice: z.unknown().optional(),
+  })
+  .passthrough();
+
+type ChatBody = z.infer<typeof chatSchema>;
+
+function textOf(c: ChatBody["messages"][number]["content"]): string {
+  if (c == null) return "";
+  if (typeof c === "string") return c;
+  return c.map((p) => (p.type === "text" ? (p.text ?? "") : "")).join("");
+}
+
+function normalizeMessages(body: ChatBody): ChatMessage[] {
+  return body.messages.map((m) => ({
+    role: m.role === "developer" ? "system" : m.role,
+    content: textOf(m.content),
+    ...(m.name ? { name: m.name } : {}),
+    ...(m.tool_call_id ? { tool_call_id: m.tool_call_id } : {}),
+    ...(m.tool_calls ? { tool_calls: m.tool_calls } : {}),
+  }));
+}
+
+const completionId = () => `chatcmpl-${randomBytes(12).toString("base64url")}`;
+
+export function registerGateway(app: FastifyInstance, ctx: AppContext) {
+  const inflight = new Map<string, number>();
+
+  function authenticate(req: FastifyRequest): KeyPrincipal {
+    const header = req.headers.authorization;
+    const presented = header?.startsWith("Bearer ") ? header.slice(7).trim() : (req.headers["x-api-key"] as string | undefined);
+    const p = ctx.apiKeys.verify(presented);
+    if (!p) throw AppError.unauthorized("A valid Nexus API key is required (Authorization: Bearer nx_live_…).");
+    const wait = ctx.rateLimiter.take(`key:${p.keyId}`, p.rateLimitPerMinute);
+    if (wait > 0) throw new AppError("rate_limited", "Rate limit reached for this key.", { retryAfterSeconds: wait });
+    return p;
+  }
+
+  /** Per-tenant concurrency guard so one client can't starve others. */
+  async function withTenantSlot<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
+    const limit = ctx.tenants.get(tenantId)?.limits.maxConcurrentRequests ?? 4;
+    const n = inflight.get(tenantId) ?? 0;
+    if (n >= limit) throw new AppError("rate_limited", "Too many simultaneous requests for this workspace.", { retryAfterSeconds: 2 });
+    inflight.set(tenantId, n + 1);
+    try {
+      return await fn();
+    } finally {
+      inflight.set(tenantId, (inflight.get(tenantId) ?? 1) - 1);
+    }
+  }
+
+  function resolveAgent(key: KeyPrincipal, slug: string): Agent {
+    const a = ctx.agents.bySlug(slug);
+    // Another tenant's agent is reported as missing, not forbidden, so its existence isn't revealed.
+    if (!a || a.tenantId !== key.tenantId) throw new AppError("not_found", "No published specialist at this address.");
+    if (!keyAllowsAgent(key, a)) throw AppError.forbidden("This key isn't allowed to use this specialist.");
+    return a;
+  }
+
+  function baseModelFor(key: KeyPrincipal, name: string): InstalledModel | null {
+    if (!key.scopes.includes("models.invoke")) return null;
+    return ctx.models.list().find((m) => m.kind === "chat" && m.enabled && (m.id === name || m.catalogId === name || m.name === name)) ?? null;
+  }
+
+  async function sendChat(req: FastifyRequest, reply: FastifyReply, key: KeyPrincipal, body: ChatBody, target: { agent: Agent } | { model: InstalledModel }) {
+    if (body.n && body.n > 1) throw AppError.invalid("n > 1 is not supported.");
+    const started = Date.now();
+    const ctl = disconnectSignal(req, reply);
+    const messages = normalizeMessages(body);
+    const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+    const maxTokens = body.max_completion_tokens ?? body.max_tokens ?? null;
+    const modelName = "agent" in target ? target.agent.slug : (target.model.catalogId ?? target.model.id);
+    const agentId = "agent" in target ? target.agent.id : null;
+
+    let lease: import("../../modules/engine").WorkerLease;
+    let params: CompletionParams;
+    let citations: unknown[] = [];
+    let modelLabel: string;
+    if ("agent" in target) {
+      const config = ctx.agents.publishedConfig(target.agent);
+      if (!config) throw new AppError("not_found", "No published specialist at this address.");
+      if (body.tools?.length) throw AppError.invalid("Tool calling isn't available on specialist routes yet.");
+      const customerRef = body.user?.trim() || null;
+      const memoryAccess =
+        config.memory === "customer" && customerRef
+          ? { tenantId: key.tenantId, agentId: target.agent.id, customerRef }
+          : config.memory === "agent"
+            ? { tenantId: key.tenantId, agentId: target.agent.id }
+            : null;
+      const remember = config.memory === "customer" && customerRef ? extractRememberRequest(lastUser) : null;
+      if (remember) await ctx.memory.add({ tenantId: key.tenantId, scope: "customer", agentId: target.agent.id, customerRef, content: remember, source: "api" }).catch(() => undefined);
+      const prepared = await ctx.chat.prepare({
+        tenantId: key.tenantId,
+        config,
+        history: messages.filter((m) => m.role !== "tool"),
+        query: lastUser,
+        ...(body.reasoning_effort ? { effort: body.reasoning_effort } : {}),
+        maxTokens,
+        temperature: body.temperature ?? null,
+        memoryAccess,
+        signal: ctl.signal,
+      });
+      lease = prepared.lease;
+      params = { ...prepared.params, ...(body.top_p !== undefined ? { topP: body.top_p } : {}), ...(body.stop ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] } : {}), ...(body.seed !== undefined ? { seed: body.seed } : {}), ...(body.response_format ? { responseFormat: body.response_format } : {}) };
+      citations = prepared.citations.map((c) => ({ index: c.index, title: c.title, section: c.section, version: c.version }));
+      modelLabel = prepared.model.name;
+    } else {
+      const m = target.model;
+      lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m), { signal: ctl.signal });
+      params = {
+        messages,
+        maxTokens: Math.min(maxTokens ?? 1024, Math.floor(lease.ctxPerSlot * 0.5)),
+        ...(body.temperature !== undefined ? { temperature: body.temperature } : {}),
+        ...(body.top_p !== undefined ? { topP: body.top_p } : {}),
+        ...(body.stop ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] } : {}),
+        ...(body.seed !== undefined ? { seed: body.seed } : {}),
+        ...(body.response_format ? { responseFormat: body.response_format } : {}),
+        ...(body.tools ? { tools: body.tools } : {}),
+        ...(body.tool_choice ? { toolChoice: body.tool_choice } : {}),
+      };
+      modelLabel = m.name;
+    }
+
+    const id = completionId();
+    const created = Math.floor(Date.now() / 1000);
+    let usage: Usage | null = null;
+    let status = 200;
+    let ttft: number | null = null;
+    try {
+      if (body.stream) {
+        const sse = openSse(reply);
+        const chunk = (delta: Record<string, unknown>, finish: string | null) => sse.data({ id, object: "chat.completion.chunk", created, model: modelName, choices: [{ index: 0, delta, finish_reason: finish }] });
+        try {
+          chunk({ role: "assistant", content: "" }, null);
+          let finish: string | null = null;
+          for await (const ev of streamCompletion(lease, params, ctl.signal)) {
+            if (ev.type === "delta") {
+              ttft ??= Date.now() - started;
+              chunk({ content: ev.content }, null);
+            } else if (ev.type === "tool_calls") chunk({ tool_calls: ev.delta }, null);
+            else if (ev.type === "done") {
+              usage = ev.usage;
+              finish = ev.finishReason;
+            }
+          }
+          sse.data({ id, object: "chat.completion.chunk", created, model: modelName, choices: [{ index: 0, delta: {}, finish_reason: finish ?? "stop" }], ...(citations.length ? { nexus: { citations } } : {}) });
+          if (body.stream_options?.include_usage && usage) sse.data({ id, object: "chat.completion.chunk", created, model: modelName, choices: [], usage });
+          sse.data("[DONE]");
+        } catch (e) {
+          status = ctl.signal.aborted ? 499 : isAppError(e) ? e.status : 500;
+          if (!ctl.signal.aborted) sse.data({ error: isAppError(e) ? e.toJSON().error : { type: "internal", code: "internal", message: "The AI engine stopped unexpectedly." } });
+        } finally {
+          sse.end();
+        }
+        return;
+      }
+      const r = await complete(lease, params, ctl.signal);
+      usage = r.usage;
+      ttft = Date.now() - started;
+      return reply.send({
+        id,
+        object: "chat.completion",
+        created,
+        model: modelName,
+        choices: [{ index: 0, message: { role: "assistant", content: r.content, ...(r.toolCalls ? { tool_calls: r.toolCalls } : {}) }, finish_reason: r.finishReason }],
+        usage: usage ?? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        ...(citations.length ? { nexus: { citations } } : {}),
+      });
+    } catch (e) {
+      status = isAppError(e) ? e.status : 500;
+      throw e;
+    } finally {
+      lease.release();
+      ctx.chat.recordUsage({ tenantId: key.tenantId, apiKeyId: key.keyId, agentId, model: modelLabel, endpoint: "chat.completions", status, usage, latencyMs: Date.now() - started, ttftMs: ttft });
+    }
+  }
+
+  // ------------------------------------------------------------------ OpenAI-compatible root API
+
+  app.get("/v1/models", async (req) => {
+    const key = authenticate(req);
+    const agents = ctx.agents
+      .list(key.tenantId)
+      .filter((a) => a.status === "published" && keyAllowsAgent(key, a))
+      .map((a) => ({ id: a.slug, object: "model", created: Math.floor(Date.parse(a.createdAt) / 1000), owned_by: "nexus-llm", nexus: { type: "specialist", name: a.name } }));
+    const base = key.scopes.includes("models.invoke")
+      ? ctx.models.list().filter((m) => m.enabled && m.kind === "chat").map((m) => ({ id: m.catalogId ?? m.id, object: "model", created: Math.floor(Date.parse(m.createdAt) / 1000), owned_by: "nexus-llm", nexus: { type: "base_model", name: m.name } }))
+      : [];
+    return { object: "list", data: [...agents, ...base] };
+  });
+
+  app.post("/v1/chat/completions", async (req, reply) => {
+    const key = authenticate(req);
+    const body = parse(chatSchema, req.body);
+    if (!body.model) throw AppError.invalid("model is required: use a specialist name or an installed model id.");
+    const agent = ctx.agents.bySlug(body.model);
+    if (agent && agent.tenantId === key.tenantId) {
+      const a = resolveAgent(key, body.model);
+      return withTenantSlot(key.tenantId, () => sendChat(req, reply, key, body, { agent: a }));
+    }
+    const m = baseModelFor(key, body.model);
+    if (!m) throw new AppError("not_found", `The model "${body.model}" does not exist or this key can't use it.`);
+    return withTenantSlot(key.tenantId, () => sendChat(req, reply, key, body, { model: m }));
+  });
+
+  app.post("/v1/embeddings", async (req) => {
+    const key = authenticate(req);
+    if (!key.scopes.includes("embeddings")) throw AppError.forbidden("This key isn't allowed to create embeddings.");
+    const body = parse(z.object({ input: z.union([z.string().max(100_000), z.array(z.string().max(100_000)).min(1).max(256)]), model: z.string().max(200).optional(), encoding_format: z.enum(["float"]).optional() }), req.body);
+    const m = ctx.embedder.model();
+    if (!m) throw AppError.unavailable("No embedding model is installed.");
+    const inputs = Array.isArray(body.input) ? body.input : [body.input];
+    const started = Date.now();
+    return withTenantSlot(key.tenantId, async () => {
+      const lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m));
+      try {
+        const maxChars = Math.floor(lease.ctxPerSlot * 2.8);
+        const vectors = await embed(lease, inputs.map((t) => t.slice(0, maxChars)));
+        const tokens = inputs.reduce((a, t) => a + Math.ceil(t.length / 4), 0);
+        ctx.chat.recordUsage({ tenantId: key.tenantId, apiKeyId: key.keyId, model: m.name, endpoint: "embeddings", status: 200, usage: { prompt_tokens: tokens, completion_tokens: 0, total_tokens: tokens }, latencyMs: Date.now() - started });
+        return { object: "list", model: m.catalogId ?? m.id, data: vectors.map((v, i) => ({ object: "embedding", index: i, embedding: Array.from(v) })), usage: { prompt_tokens: tokens, total_tokens: tokens } };
+      } finally {
+        lease.release();
+      }
+    });
+  });
+
+  // ------------------------------------------------------------------ agent-specific API: /agents/<slug>/v1
+
+  app.get("/agents/:slug/v1/models", async (req) => {
+    const key = authenticate(req);
+    const a = resolveAgent(key, (req.params as { slug: string }).slug);
+    return { object: "list", data: [{ id: a.slug, object: "model", created: Math.floor(Date.parse(a.createdAt) / 1000), owned_by: "nexus-llm", nexus: { type: "specialist", name: a.name } }] };
+  });
+
+  app.get("/agents/:slug/v1/info", async (req) => {
+    const key = authenticate(req);
+    const a = resolveAgent(key, (req.params as { slug: string }).slug);
+    const config = ctx.agents.publishedConfig(a);
+    return { id: a.slug, name: a.name, description: a.description, version: a.publishedVersion, capabilities: { streaming: true, memory: config?.memory ?? "none", citations: config?.citeSources ?? false, tools: false, asyncTasks: false } };
+  });
+
+  app.get("/agents/:slug/v1/openapi.json", async (req) => {
+    const key = authenticate(req);
+    const a = resolveAgent(key, (req.params as { slug: string }).slug);
+    const config = ctx.agents.publishedConfig(a);
+    return agentOpenApi({ name: a.name, slug: a.slug, description: a.description, baseUrl: publicBaseUrl(ctx, req), rateLimitPerMinute: key.rateLimitPerMinute, memory: config?.memory ?? "none", publishedVersion: a.publishedVersion });
+  });
+
+  app.get("/agents/:slug/v1/docs", async (req, reply) => {
+    const key = authenticate(req);
+    const a = resolveAgent(key, (req.params as { slug: string }).slug);
+    const config = ctx.agents.publishedConfig(a);
+    return reply.type("text/markdown; charset=utf-8").send(agentDocsMarkdown({ name: a.name, slug: a.slug, description: a.description, baseUrl: publicBaseUrl(ctx, req), rateLimitPerMinute: key.rateLimitPerMinute, memory: config?.memory ?? "none", publishedVersion: a.publishedVersion }));
+  });
+
+  app.post("/agents/:slug/v1/chat/completions", async (req, reply) => {
+    const key = authenticate(req);
+    const a = resolveAgent(key, (req.params as { slug: string }).slug);
+    const body = parse(chatSchema, req.body);
+    return withTenantSlot(key.tenantId, () => sendChat(req, reply, key, body, { agent: a }));
+  });
+}

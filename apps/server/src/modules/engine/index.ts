@@ -1,0 +1,94 @@
+import os from "node:os";
+import type { AppConfig } from "../../config";
+import type { Logger } from "../shared";
+import type { Settings } from "../tenancy";
+import { hardwareSnapshot } from "./hardware";
+import { EngineRuntime, type Accelerator } from "./runtime";
+import { WorkerPool, type ResourceBudget } from "./workers";
+
+export * from "./gguf";
+export * from "./hardware";
+export * from "./runtime";
+export * from "./workers";
+export * from "./download";
+
+export interface ResourceSettings {
+  ramBudgetMb: number | null;
+  threads: number | null;
+  idleUnloadMinutes: number | null;
+  maxContext: number;
+  chatSlots: number;
+  allowOversized: boolean;
+  accelerator: Accelerator;
+}
+
+export const DEFAULT_RESOURCE_SETTINGS: ResourceSettings = {
+  ramBudgetMb: null,
+  threads: null,
+  idleUnloadMinutes: null,
+  maxContext: 8192,
+  chatSlots: 2,
+  allowOversized: false,
+  accelerator: "cpu",
+};
+
+const GB = 1024 ** 3;
+
+/**
+ * Nexus Engine facade: native runtime + worker pool + the resource budget that protects other Nexus applications.
+ * The automatic RAM budget is at most half of physical memory and never more than what is currently available
+ * (plus what Nexus LLM itself already holds) minus a 1.5 GB reserve.
+ */
+export class Engine {
+  readonly runtime: EngineRuntime;
+  readonly pool: WorkerPool;
+
+  constructor(
+    private readonly config: AppConfig,
+    private readonly settings: Settings,
+    log: Logger,
+  ) {
+    this.runtime = new EngineRuntime(config.runtimeDir, log.child({ module: "engine" }));
+    this.pool = new WorkerPool({
+      serverPath: () => this.runtime.serverPath(this.resourceSettings().accelerator),
+      runtimeDir: config.runtimeDir,
+      log: log.child({ module: "workers" }),
+      budget: () => this.budget(),
+    });
+  }
+
+  resourceSettings(): ResourceSettings {
+    return { ...DEFAULT_RESOURCE_SETTINGS, ...this.settings.get<Partial<ResourceSettings>>("resources", {}) };
+  }
+
+  budget(): ResourceBudget {
+    const s = this.resourceSettings();
+    const total = os.totalmem();
+    const held = this.pool ? this.pool.usedBytes() : 0;
+    const auto = Math.max(1 * GB, Math.min(total * 0.5, os.freemem() + held - 1.5 * GB));
+    const configured = s.ramBudgetMb ?? this.config.limits.ramBudgetMb;
+    const logical = os.availableParallelism();
+    const threads = Math.max(1, Math.min(logical, s.threads ?? this.config.limits.maxThreads ?? Math.max(1, Math.floor(logical / 2))));
+    return {
+      ramBytes: configured ? configured * 1024 * 1024 : Math.floor(auto),
+      threads,
+      idleUnloadMs: (s.idleUnloadMinutes ?? this.config.limits.idleUnloadMinutes) * 60_000,
+      maxContext: Math.max(2048, Math.min(131_072, s.maxContext)),
+      chatSlots: Math.max(1, Math.min(8, s.chatSlots)),
+      maxQueue: 16,
+      allowOversized: s.allowOversized,
+    };
+  }
+
+  status() {
+    const b = this.budget();
+    return {
+      engine: this.runtime.describe(),
+      variants: this.runtime.variants(),
+      installing: this.runtime.busy,
+      budget: { ...b, usedBytes: this.pool.usedBytes() },
+      workers: this.pool.status(),
+      hardware: hardwareSnapshot(),
+    };
+  }
+}

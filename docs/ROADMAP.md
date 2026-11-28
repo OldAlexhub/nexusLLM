@@ -1,0 +1,70 @@
+# Nexus LLM Roadmap
+
+**Priority:** technological innovation first, practical usability second, commercial opportunity third.
+The native **Nexus Adaptive Inference Engine** is the foundation; everything else is built on it.
+
+Status words follow [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md): *Planned · In progress · Implemented ·
+Tested · Experimental · Blocked*.
+
+## Track R — Native inference research (foundation)
+
+Research question and success criteria: [research/METHODOLOGY.md](research/METHODOLOGY.md).
+Prior art: [research/PRIOR_ART.md](research/PRIOR_ART.md).
+
+| Stage | Goal | Exit criterion | Status |
+|---|---|---|---|
+| **E0** Prior art & baseline | Literature and repository review; reproducible benchmark tooling; strongest-upstream baselines | PRIOR_ART published; harness with preflight and abort; baselines for a dense model and Qwen3-30B-A3B across load modes, threads and budgets | In progress |
+| **E1** Native runtime | Build llama.cpp/ggml from pinned source; native Nexus worker exposing internals; same platform API; isolated process | Our build passes upstream output equality with the same-toolchain baseline; platform e2e tests pass on the native worker | In progress (source build) |
+| **E2** Instrumentation | Expert routing traces, tensor access order, per-layer compute time, disk access, residency, KV use, CPU and I/O stalls; instrumentation overhead measured separately | Trace datasets for ≥ 2 MoE architectures × 4 workloads; bottleneck report stating where time goes at 3 budgets | Planned |
+| **E3** Offline simulation | Replay traces through LRU, LFU, frequency/recency/cost-aware, predictive, layer-aware, dense-first and hybrid policies; Belady upper bound | Simulator with tests; curves per model/workload; explicit decision of which policies are worth building | Planned |
+| **E4** Explicit weight streaming | Aligned unbuffered reads, async I/O, double buffering, bounded pools, tensor-level residency, compute/I-O overlap | Byte-identical output; fewer bytes read and/or lower latency than mmap and `dio` at the same budget | Planned |
+| **E5** Adaptive memory controller | Allocate RAM across dense, attention, shared and routed experts, embeddings, KV and buffers by measured latency saved per byte | Beats the best static split at ≥ 2 budgets by more than noise | Planned |
+| **E6** Predictive prefetch | Only where E2/E3 show predictability (e.g. next-layer gate lookahead); routing untouched; auto-disable when harmful | Measured precision/recall, useful vs wasted bytes, net latency gain | Planned |
+| **E7** Further optimisation | Expert-major layout, repacking, read amplification, adaptive KV, CPU speculative decoding, prompt processing, batching, prefix cache, thread allocation — **ordered by measured bottleneck** | Each item: a measured result, positive or negative | Planned |
+| **E8** Autonomous tuning | Calibrate per hardware and model; store validated profiles; recommend settings automatically | Tuner finds a configuration within 5% of exhaustive search at a fraction of its cost | Planned |
+
+Model plan: methodology on small models first (Qwen2.5-0.5B dense; a small MoE if needed for fast iteration),
+then **Qwen3-30B-A3B Q4_K_M** (approved 2026-11-28; download and SHA-256 status in DEVELOPMENT_STATUS). gpt-oss-120b is **not** to be
+downloaded until the owner approves it after the smaller-model results.
+
+## Track I — AI intelligence capabilities
+
+| Capability | Today | Next |
+|---|---|---|
+| Knowledge (RAG) | Tested e2e: hybrid FTS5 + vector, citations, versioning, tenant isolation | PDF/DOCX parsing; reranking; retrieval evaluation set |
+| Long-term memory | Tested e2e: scoped, explicit capture, isolation | Consolidation jobs; correction workflows; retrieval quality evaluation |
+| Reasoning | Budgets only (profiles, effort) | Decomposition, deterministic calculator/verifier tools, measured benefit (Phase 5) |
+| Coding | — | Tree-sitter repository index, sandboxed test execution (sandbox required first) |
+| Training | — | Python worker (PEFT LoRA), CPU first, optional GPU worker; held-out evaluation; adapter deployment via llama.cpp `--lora` |
+| Agents | Specialists answer only (autonomy level 0) | Tool registry, approvals, durable task execution, multi-agent delegation |
+| Intelligent model selection | Default = largest model that fits | Route by measured task accuracy × speed from Evaluation |
+
+## Track U — Product usability
+
+Backend APIs exist for setup, chat, models, knowledge, memory, specialists, keys, clients and activity (tested
+e2e). **Studio UI: not built.** Next: a lean Studio centred on the engine first (model analysis, benchmark results,
+chat), then the specialist wizard, knowledge, memory and API centre. No buttons for unbuilt features.
+
+## Track N — Nexus compatibility
+
+| Item | Status |
+|---|---|
+| Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
+| Nexus's own analyzer on this repository | **Tested: 13/13 checks pass** (`npm run nexus:preflight`) |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | Planned (`infrastructure/nexus/simulate-release.mjs`) |
+| Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Finding recorded; preflight warning planned |
+| Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
+| Live deployment on a Nexus host | Blocked until compatibility and security tests pass and deployment is authorised |
+
+## Track S — Security & reliability
+
+Done and tested: scrypt, TOTP, sessions with CSRF header, API-key lifecycle, tenant isolation (unit and e2e),
+hash-chained audit, rate limits, login throttling, private-by-default management surface. Next: security test
+suite (cross-tenant fuzzing of every route), dependency vulnerability scan, untrusted-code sandbox (required before
+coding agents execute anything), backup/restore drill through Nexus.
+
+## Explicitly deferred
+
+* Large-model downloads beyond Qwen3-30B-A3B (owner approval required).
+* Any modification of Smart Windows Server Platform or its services.
+* Production deployment.

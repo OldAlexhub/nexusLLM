@@ -106,7 +106,7 @@ export const CATALOG: CatalogEntry[] = [
     source: { repo: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF", revision: "13fb94bfda8c8cf22497dc57b78f391a9acb426a", publisher: "official" },
     files: [{ name: "qwen2.5-coder-7b-instruct-q4_k_m.gguf", url: hf("Qwen/Qwen2.5-Coder-7B-Instruct-GGUF", "13fb94bfda8c8cf22497dc57b78f391a9acb426a", "qwen2.5-coder-7b-instruct-q4_k_m.gguf"), sha256: "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c", size: 4683073536 }],
     tier: "medium",
-    notes: "Expect a few tokens per second on a 6-core CPU.",
+    notes: "Speed on the target CPU has not been benchmarked yet.",
     verifiedOnEngine: false,
   },
   {
@@ -124,7 +124,7 @@ export const CATALOG: CatalogEntry[] = [
     source: { repo: "Qwen/Qwen3-8B-GGUF", revision: "7c41481f57cb95916b40956ab2f0b139b296d974", publisher: "official" },
     files: [{ name: "Qwen3-8B-Q4_K_M.gguf", url: hf("Qwen/Qwen3-8B-GGUF", "7c41481f57cb95916b40956ab2f0b139b296d974", "Qwen3-8B-Q4_K_M.gguf"), sha256: "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", size: 5027783488 }],
     tier: "medium",
-    notes: "Expect a few tokens per second on a 6-core CPU.",
+    notes: "Speed on the target CPU has not been benchmarked yet.",
     verifiedOnEngine: false,
   },
   {
@@ -143,7 +143,7 @@ export const CATALOG: CatalogEntry[] = [
     source: { repo: "ggml-org/gpt-oss-20b-GGUF", revision: "41e8a94d15d62070b36cf4553a0250717ecf46b8", publisher: "official" },
     files: [{ name: "gpt-oss-20b-MXFP4.gguf", url: hf("ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf"), sha256: "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", size: 12109566624 }],
     tier: "large",
-    notes: "Needs ~13 GB RAM plus context. MoE keeps generation faster than its size suggests. Not yet benchmarked on this hardware.",
+    notes: "12.1 GB of weights plus context. Not yet benchmarked on this hardware.",
     verifiedOnEngine: false,
   },
   {
@@ -198,7 +198,7 @@ export const CATALOG: CatalogEntry[] = [
     source: { repo: "Qwen/Qwen3-Embedding-0.6B-GGUF", revision: "370f27d7550e0def9b39c1f16d3fbaa13aa67728", publisher: "official" },
     files: [{ name: "Qwen3-Embedding-0.6B-Q8_0.gguf", url: hf("Qwen/Qwen3-Embedding-0.6B-GGUF", "370f27d7550e0def9b39c1f16d3fbaa13aa67728", "Qwen3-Embedding-0.6B-Q8_0.gguf"), sha256: "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439", size: 639150592 }],
     tier: "small",
-    notes: "Better for non-English documents; slower than Nomic Embed.",
+    notes: "Better for non-English documents; larger than Nomic Embed (0.6B vs 137M parameters).",
     verifiedOnEngine: false,
   },
 ];

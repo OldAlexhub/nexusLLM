@@ -1,0 +1,59 @@
+{
+  "$comment": "Fixed benchmark workloads. Prompts are original text written for this project. Generation is greedy with a fixed length (ignore_eos) so outputs are comparable byte-for-byte across configurations.",
+  "version": 1,
+  "workloads": [
+    {
+      "id": "code-python-lru",
+      "category": "coding",
+      "maxTokens": 192,
+      "messages": [
+        { "role": "user", "content": "Write a Python class LRUCache with get(key) and put(key, value) in O(1) time using a dict and a doubly linked list. Include type hints and a short docstring. Then write three pytest tests for it." }
+      ]
+    },
+    {
+      "id": "code-review-sql",
+      "category": "coding",
+      "maxTokens": 160,
+      "messages": [
+        { "role": "user", "content": "Review this Node.js function for security and correctness problems, then show a fixed version:\n\nasync function findUser(db, name) {\n  const rows = await db.query(\"SELECT * FROM users WHERE name = '\" + name + \"'\");\n  if (rows.length = 0) return null;\n  return rows[0];\n}" }
+      ]
+    },
+    {
+      "id": "reason-trains",
+      "category": "reasoning",
+      "maxTokens": 192,
+      "messages": [
+        { "role": "user", "content": "A freight train leaves a depot at 09:10 travelling at 48 km/h. A passenger train leaves the same depot on the same track at 09:40 travelling at 72 km/h in the same direction. At what time does the passenger train catch up, and how far from the depot? Show the reasoning step by step and check the answer." }
+      ]
+    },
+    {
+      "id": "reason-logic",
+      "category": "reasoning",
+      "maxTokens": 160,
+      "messages": [
+        { "role": "user", "content": "Three colleagues, Amira, Bilal and Chen, each own exactly one of a bicycle, a scooter and a car. Amira does not own the car. The person who owns the scooter is not Chen. Bilal owns neither the scooter nor the car. Who owns what? Explain each deduction." }
+      ]
+    },
+    {
+      "id": "chat-support",
+      "category": "conversation",
+      "maxTokens": 128,
+      "messages": [
+        { "role": "system", "content": "You are a friendly support assistant for a small online bookshop. Be brief." },
+        { "role": "user", "content": "Hi, my order arrived with a damaged cover. What can I do?" },
+        { "role": "assistant", "content": "I'm sorry to hear that! Could you tell me your order number and whether you'd prefer a replacement or a refund?" },
+        { "role": "user", "content": "Order 50213. A replacement please, but I need it before Friday." }
+      ]
+    },
+    {
+      "id": "long-context-doc-qa",
+      "category": "long-context",
+      "maxTokens": 128,
+      "contextFile": "docs/NEXUS_COMPATIBILITY.md",
+      "contextChars": 24000,
+      "messages": [
+        { "role": "user", "content": "Read the document below and answer: which port range does Nexus allocate to applications, and why must the inference workers avoid it? Answer in two sentences.\n\n<document>\n{{CONTEXT}}\n</document>" }
+      ]
+    }
+  ]
+}

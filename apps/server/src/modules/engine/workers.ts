@@ -39,6 +39,7 @@ export interface WorkerPlan {
   weightBytes: number;
   kvBytes: number;
   overheadBytes: number;
+  promptCacheBytes: number;
   oversized: boolean;
 }
 
@@ -104,17 +105,21 @@ export function planWorker(model: WorkerModel, budget: ResourceBudget, ctxPerSlo
   // Oversized MoE: count the dense part plus 3x the active-expert share as the resident working set.
   const weightBytes = budget.allowOversized && moe ? Math.min(fullWeights, Math.round((f!.activeBytesPerToken! - (fullWeights - f!.expertBytes)) * 3 + (fullWeights - f!.expertBytes))) : fullWeights;
   const kvBytes = f ? kvCacheBytes(f, ctxPerSlot * slots) : Math.round(ctxPerSlot * slots * 0.125 * MB);
-  // Compute/output buffers: grows with vocabulary and batch; measured ≈ 120–400 MB for 0.5B–8B models on CPU.
+  // Compute/output buffers. UNCALIBRATED ESTIMATE (grows with vocabulary and batch); to be replaced by values
+  // measured in the E0 benchmark campaign (docs/BENCHMARKS.md).
   const vocab = f?.vocabSize ?? 64_000;
   const overheadBytes = Math.round(96 * MB + vocab * 512 * 4 * (model.kind === "embedding" ? 0 : 0.5) + kvBytes * 0.05);
+  // llama-server's host prompt cache defaults to 8 GiB; it must be an explicit, budgeted part of the plan.
+  const promptCacheBytes = model.kind === "chat" ? Math.min(1024 * MB, Math.max(0, Math.floor(budget.ramBytes * 0.05))) : 0;
   return {
     ctxPerSlot,
     slots,
     threads: budget.threads,
-    estimateBytes: weightBytes + kvBytes + overheadBytes,
+    estimateBytes: weightBytes + kvBytes + overheadBytes + promptCacheBytes,
     weightBytes,
     kvBytes,
     overheadBytes,
+    promptCacheBytes,
     oversized: weightBytes < fullWeights,
   };
 }
@@ -351,6 +356,9 @@ export class WorkerPool {
       "-tb", String(plan.threads),
       "--no-webui",
       "--metrics",
+      // Explicit, so behaviour doesn't change with upstream defaults: mmap'd weights, budgeted prompt cache.
+      "--load-mode", "mmap",
+      "--cache-ram", String(Math.round(plan.promptCacheBytes / MB)),
       ...(model.kind === "embedding" ? ["--embeddings", "-b", String(plan.ctxPerSlot), "-ub", String(plan.ctxPerSlot)] : []),
       ...(this.opts.extraArgs?.(model) ?? []),
     ];

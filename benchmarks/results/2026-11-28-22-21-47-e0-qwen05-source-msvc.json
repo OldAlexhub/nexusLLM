@@ -1,0 +1,165 @@
+{
+  "mode": "llama-bench",
+  "label": "e0-qwen05-source-msvc",
+  "environment": {
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-28T22:21:45.390Z",
+    "binary": "version: 1.1.0-dev (build 0, commit unknown)\r | built with MSVC 19.50.35721.0 for Windows AMD64",
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "modelBytes": 491400032,
+    "modelSha256": null,
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+    "hostId": "ae201f611759"
+  },
+  "preflight": {
+    "ok": true,
+    "problems": [],
+    "memory": {
+      "availableBytes": 8552128512,
+      "totalBytes": 34043850752,
+      "cacheBytes": 789000192,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 13.1925181795332,
+    "diskFreeBytes": 6369584087040
+  },
+  "runs": [
+    {
+      "config": {
+        "t": "8",
+        "lm": "mmap",
+        "fa": "auto",
+        "d": "0"
+      },
+      "exitCode": 0,
+      "aborted": null,
+      "results": [
+        {
+          "test": "pp",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 839.115877,
+          "stddev_ts": 14.104491,
+          "samples_ts": [
+            837.702,
+            844.627,
+            839.1,
+            856.505,
+            817.645
+          ],
+          "build": "unknown",
+          "cpu": "Intel(R) Core(TM) Ultra 9 285",
+          "type": "qwen2 1B Q4_K - Medium",
+          "threads": 8
+        },
+        {
+          "test": "tg",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 108.578291,
+          "stddev_ts": 1.044647,
+          "samples_ts": [
+            109.119,
+            107.013,
+            108.034,
+            109.58,
+            109.145
+          ],
+          "build": "unknown",
+          "cpu": "Intel(R) Core(TM) Ultra 9 285",
+          "type": "qwen2 1B Q4_K - Medium",
+          "threads": 8
+        }
+      ],
+      "resources": {
+        "samples": 6,
+        "durationMs": 8665,
+        "procPeakWorkingSetBytes": 559407104,
+        "procPeakPrivateBytes": 487919616,
+        "procPeakWorkingSetPrivateBytes": 148541440,
+        "procIoReadBytes": 0,
+        "procPageFaults": 65871,
+        "systemMinAvailableBytes": 7941517312,
+        "systemPeakCacheBytes": 789135360,
+        "systemPeakCommittedBytes": 54553706496,
+        "systemPeakPagefileUsedMb": 3005,
+        "systemDiskReadBytes": 692224,
+        "systemPagesInput": 750
+      }
+    },
+    {
+      "config": {
+        "t": "16",
+        "lm": "mmap",
+        "fa": "auto",
+        "d": "0"
+      },
+      "exitCode": 0,
+      "aborted": null,
+      "results": [
+        {
+          "test": "pp",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 989.443299,
+          "stddev_ts": 5.296353,
+          "samples_ts": [
+            996.03,
+            988.254,
+            986.98,
+            993.317,
+            982.636
+          ],
+          "build": "unknown",
+          "cpu": "Intel(R) Core(TM) Ultra 9 285",
+          "type": "qwen2 1B Q4_K - Medium",
+          "threads": 16
+        },
+        {
+          "test": "tg",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 123.635029,
+          "stddev_ts": 2.431947,
+          "samples_ts": [
+            121.136,
+            122.725,
+            127.646,
+            123.731,
+            122.937
+          ],
+          "build": "unknown",
+          "cpu": "Intel(R) Core(TM) Ultra 9 285",
+          "type": "qwen2 1B Q4_K - Medium",
+          "threads": 16
+        }
+      ],
+      "resources": {
+        "samples": 4,
+        "durationMs": 6258,
+        "procPeakWorkingSetBytes": 560906240,
+        "procPeakPrivateBytes": 492380160,
+        "procPeakWorkingSetPrivateBytes": 151748608,
+        "procIoReadBytes": 0,
+        "procPageFaults": 7925,
+        "systemMinAvailableBytes": 8011669504,
+        "systemPeakCacheBytes": 789655552,
+        "systemPeakCommittedBytes": 54587916288,
+        "systemPeakPagefileUsedMb": 3005,
+        "systemDiskReadBytes": 372736,
+        "systemPagesInput": 51
+      }
+    }
+  ]
+}

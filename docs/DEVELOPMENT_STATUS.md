@@ -18,14 +18,20 @@ research contribution.
 | Real-prompt baselines (load modes, threads) | Planned | Waiting for a quiet period |
 | Pinned llama.cpp source fetch and verification | Tested | `scripts/engine/fetch-llama-src.mjs` (commit matches manifest, clean tree) |
 | Native build from source (MSVC, CPU-only, runtime CPU dispatch) | Tested (builds) | `engine/`, `scripts/engine/build-engine.cmd` |
-| `nexus-trace` (MoE routing trace + gate-lookahead prediction) | Implemented, **not yet run** | Needs a MoE model (download in progress) |
-| Trace analyser and cache simulator (LRU, LFU, static pinning, Belady) | Tested (unit) | `tests/unit/trace-sim.test.ts` |
+| `nexus-trace` (MoE routing trace + gate-lookahead prediction) | **Tested** on OLMoE-1B-7B: 6 workloads, output identical with/without tracing | BENCHMARKS E2-1 |
+| Trace analyser, cache simulator (LRU, LFU, static, Belady), server replay | Tested (unit + real traces) | `tests/unit/trace-sim.test.ts`, E2-1 |
+| E0-3 repacking memory/speed measurement | Tested (2 pairs, ABAB) | BENCHMARKS E0-3 |
+| Model anatomy tool | Tested | `npm run bench:anatomy` |
 | Expert-aware residency, explicit streaming, memory controller, prefetch | Planned | E4–E6 |
 | **Original inference optimisations** | **None yet** | — |
 
 Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
-download in progress); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes, download in progress). Each is
-SHA-256-verified before use.
+**SHA-256 verified**); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes; first download interrupted at
+11.6 GB and correctly refused by the size check; resuming). Each is SHA-256-verified before use.
+
+**Preliminary research findings (OLMoE only; see BENCHMARKS E2-1):** strong routing locality; LRU collapses below
+the per-token working set; 87–89% gate-lookahead predictability; default repacking costs ~3 GB private memory for
+prefill-only gains and changes outputs.
 
 ## Platform (standard engineering, not research)
 

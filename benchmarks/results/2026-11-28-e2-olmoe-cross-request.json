@@ -1,0 +1,170 @@
+{
+  "traces": [
+    "chat-support",
+    "code-python-lru",
+    "code-review-sql",
+    "long-context-doc-qa",
+    "reason-logic",
+    "reason-trains"
+  ],
+  "nLayer": 16,
+  "nExpert": 64,
+  "k": 8,
+  "decodeAccesses": 73728,
+  "sequential": [
+    {
+      "capacityFraction": 0.1,
+      "capacityExperts": 102,
+      "lru": 0,
+      "lfu": 0.2607421875,
+      "belady": 0.5252414279513888
+    },
+    {
+      "capacityFraction": 0.25,
+      "capacityExperts": 256,
+      "lru": 0.5335557725694444,
+      "lfu": 0.4637586805555556,
+      "belady": 0.753662109375
+    },
+    {
+      "capacityFraction": 0.5,
+      "capacityExperts": 512,
+      "lru": 0.7805718315972222,
+      "lfu": 0.7315131293402778,
+      "belady": 0.9080403645833334
+    },
+    {
+      "capacityFraction": 0.75,
+      "capacityExperts": 768,
+      "lru": 0.9303249782986112,
+      "lfu": 0.9108072916666666,
+      "belady": 0.9708930121527778
+    }
+  ],
+  "leaveOneOutStatic": [
+    {
+      "capacityFraction": 0.1,
+      "capacityExperts": 102,
+      "mean": 0.23642306857638892,
+      "perWorkload": [
+        {
+          "id": "chat-support",
+          "hitRate": 0.12068684895833333
+        },
+        {
+          "id": "code-python-lru",
+          "hitRate": 0.3056640625
+        },
+        {
+          "id": "code-review-sql",
+          "hitRate": 0.3378092447916667
+        },
+        {
+          "id": "long-context-doc-qa",
+          "hitRate": 0.2716471354166667
+        },
+        {
+          "id": "reason-logic",
+          "hitRate": 0.167236328125
+        },
+        {
+          "id": "reason-trains",
+          "hitRate": 0.21549479166666666
+        }
+      ]
+    },
+    {
+      "capacityFraction": 0.25,
+      "capacityExperts": 256,
+      "mean": 0.40930175781250006,
+      "perWorkload": [
+        {
+          "id": "chat-support",
+          "hitRate": 0.2998046875
+        },
+        {
+          "id": "code-python-lru",
+          "hitRate": 0.4269205729166667
+        },
+        {
+          "id": "code-review-sql",
+          "hitRate": 0.5245768229166666
+        },
+        {
+          "id": "long-context-doc-qa",
+          "hitRate": 0.455322265625
+        },
+        {
+          "id": "reason-logic",
+          "hitRate": 0.3570149739583333
+        },
+        {
+          "id": "reason-trains",
+          "hitRate": 0.3921712239583333
+        }
+      ]
+    },
+    {
+      "capacityFraction": 0.5,
+      "capacityExperts": 512,
+      "mean": 0.6845703125,
+      "perWorkload": [
+        {
+          "id": "chat-support",
+          "hitRate": 0.6045735677083334
+        },
+        {
+          "id": "code-python-lru",
+          "hitRate": 0.6778971354166666
+        },
+        {
+          "id": "code-review-sql",
+          "hitRate": 0.7705891927083334
+        },
+        {
+          "id": "long-context-doc-qa",
+          "hitRate": 0.7359212239583334
+        },
+        {
+          "id": "reason-logic",
+          "hitRate": 0.6517740885416666
+        },
+        {
+          "id": "reason-trains",
+          "hitRate": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "capacityFraction": 0.75,
+      "capacityExperts": 768,
+      "mean": 0.8812662760416669,
+      "perWorkload": [
+        {
+          "id": "chat-support",
+          "hitRate": 0.8286946614583334
+        },
+        {
+          "id": "code-python-lru",
+          "hitRate": 0.8890787760416666
+        },
+        {
+          "id": "code-review-sql",
+          "hitRate": 0.9280598958333334
+        },
+        {
+          "id": "long-context-doc-qa",
+          "hitRate": 0.9099934895833334
+        },
+        {
+          "id": "reason-logic",
+          "hitRate": 0.8619791666666666
+        },
+        {
+          "id": "reason-trains",
+          "hitRate": 0.8697916666666666
+        }
+      ]
+    }
+  ]
+}

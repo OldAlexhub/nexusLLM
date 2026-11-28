@@ -178,8 +178,12 @@ with batch prefetch, trunk ring with pinning, trace and simulation, cgroup admis
 - **Q1 Routing locality per architecture.** How skewed and how temporally local is expert usage in Qwen3-30B-A3B
   (128 experts, top-8, global-batch balancing) and in other MoEs, during incremental decode, per workload (code,
   reasoning, chat, long context)?
+  *Preliminary (OLMoE-1B-7B, 6 workloads × 96 decode tokens, BENCHMARKS E2-1):* strongly local, with 36–48%
+  token-to-token reuse (random 12.5%) and the top 10% of experts taking 26–45% of uses, increasing with depth.
 - **Q2 Predictability.** How accurately does the next layer's gate applied to the current hidden state predict the next
   layer's top-k on these models, and how far ahead (1, 2, 4 layers)?
+  *Preliminary (OLMoE):* 87–89% one layer ahead (68% at layer 1, up to 95% in deep layers). Multi-layer lookahead
+  not yet measured.
 - **Q3 Marginal value per byte.** For each component (attention weights, shared experts, routed experts by layer,
   embeddings, KV cache, compute buffers), what latency reduction does one more resident GB buy, and does that curve
   change with prompt length, context length and concurrency?

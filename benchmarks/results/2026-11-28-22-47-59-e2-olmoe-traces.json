@@ -1,0 +1,2044 @@
+{
+  "label": "e2-olmoe-traces",
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-28T22:45:22.904Z",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "modelBytes": 4213512672,
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "preflight": {
+    "ok": true,
+    "problems": [],
+    "memory": {
+      "availableBytes": 11031494656,
+      "totalBytes": 34043850752,
+      "cacheBytes": 672546816,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 14.0449845902675,
+    "diskFreeBytes": 6355132350464
+  },
+  "gen": 96,
+  "threads": 16,
+  "workloads": [
+    {
+      "id": "code-python-lru",
+      "category": "coding",
+      "traced": {
+        "prompt_tokens": 66,
+        "gen_tokens": 96,
+        "prefill_ms": 563.824,
+        "decode_ms": 1925.35,
+        "decode_tps": 49.8611,
+        "prefill_tps": 117.058,
+        "trace": true,
+        "records": 4957,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.878541,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.636574,
+          0.787037,
+          0.828704,
+          0.816358,
+          0.875,
+          0.904321,
+          0.917438,
+          0.928241,
+          0.931327,
+          0.917438,
+          0.908951,
+          0.946759,
+          0.951389,
+          0.946759,
+          0.884021
+        ],
+        "text_bytes": 351
+      },
+      "untraced": {
+        "prompt_tokens": 66,
+        "gen_tokens": 96,
+        "prefill_ms": 331.882,
+        "decode_ms": 1494.079,
+        "decode_tps": 64.2944,
+        "prefill_tps": 198.866,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 351
+      },
+      "overhead": 0.2886534112319361,
+      "sameOutput": true,
+      "resources": {
+        "samples": 4,
+        "durationMs": 5088,
+        "procPeakWorkingSetBytes": 7787601920,
+        "procPeakPrivateBytes": 3913236480,
+        "procPeakWorkingSetPrivateBytes": 3743391744,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1739279,
+        "systemMinAvailableBytes": 3133767680,
+        "systemPeakCacheBytes": 682094592,
+        "systemPeakCommittedBytes": 58078593024,
+        "systemPeakPagefileUsedMb": 5604,
+        "systemDiskReadBytes": 2069504,
+        "systemPagesInput": 4811
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 4.886664494945579,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.44905598958333326,
+          "meanUnused": 11.5
+        },
+        "tokenToTokenOverlap": 0.47796052631578945,
+        "reuseDistanceTokens": {
+          "p50": 1,
+          "p90": 8,
+          "p99": 41
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.27978515625,
+            "belady": 0.3670247395833333,
+            "staticPinned": 0.302734375
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.4313151041666667,
+            "belady": 0.5799153645833334,
+            "staticPinned": 0.4788411458333333
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.6424967447916666,
+            "lfu": 0.6820475260416666,
+            "belady": 0.8207194010416666,
+            "staticPinned": 0.7137044270833334
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.8900553385416666,
+            "lfu": 0.8678385416666666,
+            "belady": 0.9252115885416666,
+            "staticPinned": 0.88916015625
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.929443359375,
+            "lfu": 0.9290364583333334,
+            "belady": 0.931640625,
+            "staticPinned": 0.9747721354166666
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8696180555555556,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 66,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 7928,
+        "skew": {
+          "meanEntropyBits": 4.985145655819754,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.4109848484848484,
+          "meanUnused": 13.75
+        },
+        "tokenToTokenOverlap": 0.46384615384615385,
+        "reuseDistanceTokens": {
+          "p50": 1,
+          "p90": 11,
+          "p99": 43
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.24407164480322907,
+            "belady": 0.37815338042381436,
+            "staticPinned": 0.2590909090909091
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.36970232088799193,
+            "belady": 0.5746720484359233,
+            "staticPinned": 0.3467171717171717
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.5932139253279516,
+            "lfu": 0.6040615539858728,
+            "belady": 0.7820383451059536,
+            "staticPinned": 0.5623737373737374
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.8242936427850656,
+            "lfu": 0.815590312815338,
+            "belady": 0.8806760847628657,
+            "staticPinned": 0.8239898989898989
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8965691220988901,
+            "lfu": 0.8973259334006054,
+            "belady": 0.8985872855701312,
+            "staticPinned": 0.9525252525252526
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8924324324324324,
+          "predictions": 925
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.543988772679123,
+          "maxEntropyBits": 6,
+          "top10Share": 0.28125,
+          "unused": 3
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.472007626698334,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3216145833333333,
+          "unused": 1
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.288688988530446,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3841145833333333,
+          "unused": 1
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.193399527965516,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3567708333333333,
+          "unused": 11
+        },
+        {
+          "layer": 4,
+          "entropyBits": 4.769896692933531,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4739583333333333,
+          "unused": 15
+        },
+        {
+          "layer": 5,
+          "entropyBits": 4.571368405294508,
+          "maxEntropyBits": 6,
+          "top10Share": 0.53515625,
+          "unused": 20
+        },
+        {
+          "layer": 6,
+          "entropyBits": 4.797483819544524,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4440104166666667,
+          "unused": 16
+        },
+        {
+          "layer": 7,
+          "entropyBits": 4.671693381692078,
+          "maxEntropyBits": 6,
+          "top10Share": 0.5078125,
+          "unused": 14
+        },
+        {
+          "layer": 8,
+          "entropyBits": 4.859518094717848,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4557291666666667,
+          "unused": 12
+        },
+        {
+          "layer": 9,
+          "entropyBits": 4.62089769730814,
+          "maxEntropyBits": 6,
+          "top10Share": 0.5325520833333334,
+          "unused": 12
+        },
+        {
+          "layer": 10,
+          "entropyBits": 4.9688659354243505,
+          "maxEntropyBits": 6,
+          "top10Share": 0.40625,
+          "unused": 8
+        },
+        {
+          "layer": 11,
+          "entropyBits": 4.633094254055446,
+          "maxEntropyBits": 6,
+          "top10Share": 0.5052083333333334,
+          "unused": 14
+        },
+        {
+          "layer": 12,
+          "entropyBits": 4.584435162446038,
+          "maxEntropyBits": 6,
+          "top10Share": 0.515625,
+          "unused": 17
+        },
+        {
+          "layer": 13,
+          "entropyBits": 4.5146753825931505,
+          "maxEntropyBits": 6,
+          "top10Share": 0.5703125,
+          "unused": 12
+        },
+        {
+          "layer": 14,
+          "entropyBits": 4.794490681512398,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4622395833333333,
+          "unused": 13
+        },
+        {
+          "layer": 15,
+          "entropyBits": 4.902127495733832,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4322916666666667,
+          "unused": 15
+        }
+      ]
+    },
+    {
+      "id": "code-review-sql",
+      "category": "coding",
+      "traced": {
+        "prompt_tokens": 88,
+        "gen_tokens": 96,
+        "prefill_ms": 623.766,
+        "decode_ms": 1870.969,
+        "decode_tps": 51.3103,
+        "prefill_tps": 141.079,
+        "trace": true,
+        "records": 5617,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.887626,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.683424,
+          0.805027,
+          0.863451,
+          0.798913,
+          0.875679,
+          0.900815,
+          0.917799,
+          0.925272,
+          0.947011,
+          0.925951,
+          0.919158,
+          0.942935,
+          0.94837,
+          0.954484,
+          0.92268
+        ],
+        "text_bytes": 464
+      },
+      "untraced": {
+        "prompt_tokens": 88,
+        "gen_tokens": 96,
+        "prefill_ms": 377.707,
+        "decode_ms": 1539.2185,
+        "decode_tps": 62.37425,
+        "prefill_tps": 232.985,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 464
+      },
+      "overhead": 0.215531777976941,
+      "sameOutput": true,
+      "resources": {
+        "samples": 4,
+        "durationMs": 5045,
+        "procPeakWorkingSetBytes": 7830519808,
+        "procPeakPrivateBytes": 3913564160,
+        "procPeakWorkingSetPrivateBytes": 3747553280,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1861210,
+        "systemMinAvailableBytes": 3087572992,
+        "systemPeakCacheBytes": 682913792,
+        "systemPeakCommittedBytes": 58033086464,
+        "systemPeakPagefileUsedMb": 5604,
+        "systemDiskReadBytes": 565248,
+        "systemPagesInput": 2663
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 5.214195241419651,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.3756510416666667,
+          "meanUnused": 6.8125
+        },
+        "tokenToTokenOverlap": 0.4599506578947368,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 15,
+          "p99": 36
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.2523600260416667,
+            "belady": 0.3495279947916667,
+            "staticPinned": 0.2705078125
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.3543294270833333,
+            "belady": 0.5445963541666666,
+            "staticPinned": 0.3756510416666667
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.560546875,
+            "lfu": 0.5528157552083334,
+            "belady": 0.7583821614583334,
+            "staticPinned": 0.564453125
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.793212890625,
+            "lfu": 0.78173828125,
+            "belady": 0.8861490885416666,
+            "staticPinned": 0.8076171875
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8994954427083334,
+            "lfu": 0.9046223958333334,
+            "belady": 0.923095703125,
+            "staticPinned": 0.9446614583333334
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8936631944444444,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 88,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 10568,
+        "skew": {
+          "meanEntropyBits": 4.909700108153911,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.4327059659090909,
+          "meanUnused": 11.5
+        },
+        "tokenToTokenOverlap": 0.4829501915708812,
+        "reuseDistanceTokens": {
+          "p50": 1,
+          "p90": 11,
+          "p99": 44
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.2514193792581378,
+            "belady": 0.3812452687358062,
+            "staticPinned": 0.2863636363636364
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.4039553368660106,
+            "belady": 0.6043716881150644,
+            "staticPinned": 0.45340909090909093
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.6628501135503406,
+            "lfu": 0.6697577592732779,
+            "belady": 0.820117335352006,
+            "staticPinned": 0.7113636363636363
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.8589137017411053,
+            "lfu": 0.8516275548826646,
+            "belady": 0.9061317183951552,
+            "staticPinned": 0.8746212121212121
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.9169190007570023,
+            "lfu": 0.9179598788796366,
+            "belady": 0.9205147615442847,
+            "staticPinned": 0.9700757575757576
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8805758313057583,
+          "predictions": 1233
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.563791690823488,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2955729166666667,
+          "unused": 1
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.5191714392582085,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3111979166666667,
+          "unused": 0
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.342369873520048,
+          "maxEntropyBits": 6,
+          "top10Share": 0.33984375,
+          "unused": 4
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.394941363393526,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3307291666666667,
+          "unused": 2
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.195311652109009,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3854166666666667,
+          "unused": 5
+        },
+        {
+          "layer": 5,
+          "entropyBits": 4.9089140806181035,
+          "maxEntropyBits": 6,
+          "top10Share": 0.45703125,
+          "unused": 13
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.1147733472962935,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4049479166666667,
+          "unused": 10
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.286856013156949,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3111979166666667,
+          "unused": 10
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.305576948226305,
+          "maxEntropyBits": 6,
+          "top10Share": 0.32421875,
+          "unused": 8
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.398486334812182,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3177083333333333,
+          "unused": 6
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.526905308382225,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2825520833333333,
+          "unused": 3
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.0542780180420435,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4309895833333333,
+          "unused": 9
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.101876362735028,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4166666666666667,
+          "unused": 8
+        },
+        {
+          "layer": 13,
+          "entropyBits": 4.912696202762578,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4505208333333333,
+          "unused": 10
+        },
+        {
+          "layer": 14,
+          "entropyBits": 4.78299825325577,
+          "maxEntropyBits": 6,
+          "top10Share": 0.49609375,
+          "unused": 14
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.018176974322651,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4557291666666667,
+          "unused": 6
+        }
+      ]
+    },
+    {
+      "id": "reason-trains",
+      "category": "reasoning",
+      "traced": {
+        "prompt_tokens": 87,
+        "gen_tokens": 96,
+        "prefill_ms": 666.185,
+        "decode_ms": 1822.456,
+        "decode_tps": 52.6762,
+        "prefill_tps": 130.594,
+        "trace": true,
+        "records": 5587,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.885906,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.683743,
+          0.795765,
+          0.862022,
+          0.836066,
+          0.887978,
+          0.894809,
+          0.886612,
+          0.935792,
+          0.948087,
+          0.939208,
+          0.88388,
+          0.95082,
+          0.954235,
+          0.946038,
+          0.881443
+        ],
+        "text_bytes": 439
+      },
+      "untraced": {
+        "prompt_tokens": 87,
+        "gen_tokens": 96,
+        "prefill_ms": 367.142,
+        "decode_ms": 2285.1059999999998,
+        "decode_tps": 47.39955,
+        "prefill_tps": 236.966,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 439
+      },
+      "overhead": -0.2024632555338789,
+      "sameOutput": true,
+      "resources": {
+        "samples": 5,
+        "durationMs": 6755,
+        "procPeakWorkingSetBytes": 7874252800,
+        "procPeakPrivateBytes": 3914051584,
+        "procPeakWorkingSetPrivateBytes": 3747528704,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1916032,
+        "systemMinAvailableBytes": 2984505344,
+        "systemPeakCacheBytes": 683347968,
+        "systemPeakCommittedBytes": 58118918144,
+        "systemPeakPagefileUsedMb": 5591,
+        "systemDiskReadBytes": 55260160,
+        "systemPagesInput": 19604
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 5.280035018871335,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.3446451822916667,
+          "meanUnused": 6.9375
+        },
+        "tokenToTokenOverlap": 0.41356907894736844,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 14,
+          "p99": 39
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.216796875,
+            "belady": 0.3392740885416667,
+            "staticPinned": 0.24039713541666666
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.3184407552083333,
+            "belady": 0.51318359375,
+            "staticPinned": 0.3430989583333333
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.5093587239583334,
+            "lfu": 0.539306640625,
+            "belady": 0.74951171875,
+            "staticPinned": 0.5535481770833334
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.7869466145833334,
+            "lfu": 0.7820638020833334,
+            "belady": 0.8780924479166666,
+            "staticPinned": 0.8074544270833334
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.90234375,
+            "lfu": 0.9048665364583334,
+            "belady": 0.9236653645833334,
+            "staticPinned": 0.9505208333333334
+          }
+        ],
+        "lookahead": {
+          "recall": 0.88046875,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 87,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 10448,
+        "skew": {
+          "meanEntropyBits": 5.290943113543711,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.32947198275862066,
+          "meanUnused": 7.5
+        },
+        "tokenToTokenOverlap": 0.40319767441860466,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 14,
+          "p99": 45
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.1801301684532925,
+            "belady": 0.34762633996937214,
+            "staticPinned": 0.17481060606060606
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.28675344563552835,
+            "belady": 0.5270865237366003,
+            "staticPinned": 0.26193181818181815
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.5172281776416539,
+            "lfu": 0.5064127105666156,
+            "belady": 0.7471286370597243,
+            "staticPinned": 0.45681818181818185
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.772875191424196,
+            "lfu": 0.7669410413476263,
+            "belady": 0.8772970903522205,
+            "staticPinned": 0.7263257575757576
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8988323124042878,
+            "lfu": 0.8995980091883614,
+            "belady": 0.9134762633996937,
+            "staticPinned": 0.9206439393939394
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8923297785069729,
+          "predictions": 1219
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.5515611462178,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2825520833333333,
+          "unused": 1
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.542803537828684,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3203125,
+          "unused": 1
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.570049813908604,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2565104166666667,
+          "unused": 3
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.436709813275169,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2578125,
+          "unused": 8
+        },
+        {
+          "layer": 4,
+          "entropyBits": 4.958774510808243,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4427083333333333,
+          "unused": 13
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.0356286689772585,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4375,
+          "unused": 9
+        },
+        {
+          "layer": 6,
+          "entropyBits": 4.889901478014236,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4309895833333333,
+          "unused": 15
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.102343958619003,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3723958333333333,
+          "unused": 12
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.105053637810302,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4049479166666667,
+          "unused": 10
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.305580973189859,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3294270833333333,
+          "unused": 5
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.56283664408438,
+          "maxEntropyBits": 6,
+          "top10Share": 0.26953125,
+          "unused": 3
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.2268852477042405,
+          "maxEntropyBits": 6,
+          "top10Share": 0.35546875,
+          "unused": 8
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.275443105844892,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3372395833333333,
+          "unused": 5
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.130594482884859,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3854166666666667,
+          "unused": 9
+        },
+        {
+          "layer": 14,
+          "entropyBits": 5.533147067607996,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2604166666666667,
+          "unused": 4
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.253246215165849,
+          "maxEntropyBits": 6,
+          "top10Share": 0.37109375,
+          "unused": 5
+        }
+      ]
+    },
+    {
+      "id": "reason-logic",
+      "category": "reasoning",
+      "traced": {
+        "prompt_tokens": 78,
+        "gen_tokens": 96,
+        "prefill_ms": 628.615,
+        "decode_ms": 1822.99,
+        "decode_tps": 52.6607,
+        "prefill_tps": 124.082,
+        "trace": true,
+        "records": 5317,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.878504,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.714799,
+          0.764368,
+          0.841954,
+          0.831178,
+          0.861351,
+          0.891523,
+          0.887213,
+          0.920259,
+          0.942529,
+          0.9375,
+          0.891523,
+          0.943247,
+          0.938218,
+          0.941092,
+          0.864691
+        ],
+        "text_bytes": 375
+      },
+      "untraced": {
+        "prompt_tokens": 78,
+        "gen_tokens": 96,
+        "prefill_ms": 357.758,
+        "decode_ms": 1530.027,
+        "decode_tps": 62.74865,
+        "prefill_tps": 218.024,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 375
+      },
+      "overhead": 0.19147570598427355,
+      "sameOutput": true,
+      "resources": {
+        "samples": 3,
+        "durationMs": 4822,
+        "procPeakWorkingSetBytes": 7892574208,
+        "procPeakPrivateBytes": 3913285632,
+        "procPeakWorkingSetPrivateBytes": 3745320960,
+        "procIoReadBytes": 0,
+        "procPageFaults": 887006,
+        "systemMinAvailableBytes": 2984509440,
+        "systemPeakCacheBytes": 672190464,
+        "systemPeakCommittedBytes": 58101411840,
+        "systemPeakPagefileUsedMb": 5591,
+        "systemDiskReadBytes": 1437696,
+        "systemPagesInput": 3263
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 5.531387703977377,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.2594401041666667,
+          "meanUnused": 4.8125
+        },
+        "tokenToTokenOverlap": 0.3571546052631579,
+        "reuseDistanceTokens": {
+          "p50": 3,
+          "p90": 15,
+          "p99": 38
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.14982096354166666,
+            "belady": 0.3097330729166667,
+            "staticPinned": 0.16357421875
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.22395833333333334,
+            "belady": 0.4683430989583333,
+            "staticPinned": 0.2555338541666667
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.4383138020833333,
+            "lfu": 0.4334309895833333,
+            "belady": 0.6817220052083334,
+            "staticPinned": 0.470703125
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.6717122395833334,
+            "lfu": 0.6930338541666666,
+            "belady": 0.8377278645833334,
+            "staticPinned": 0.75048828125
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.858642578125,
+            "lfu": 0.8751627604166666,
+            "belady": 0.9144694010416666,
+            "staticPinned": 0.93310546875
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8699652777777778,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 78,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 9368,
+        "skew": {
+          "meanEntropyBits": 5.433470068057674,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.28084935897435903,
+          "meanUnused": 6.6875
+        },
+        "tokenToTokenOverlap": 0.329978354978355,
+        "reuseDistanceTokens": {
+          "p50": 3,
+          "p90": 13,
+          "p99": 48
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.1406917164816396,
+            "belady": 0.3123398804440649,
+            "staticPinned": 0.14722222222222223
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.22235269000853972,
+            "belady": 0.482066609735269,
+            "staticPinned": 0.22008547008547008
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.43605892399658414,
+            "lfu": 0.42388983774551664,
+            "belady": 0.7032450896669513,
+            "staticPinned": 0.4113247863247863
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.7113578138343296,
+            "lfu": 0.7050597779675492,
+            "belady": 0.85333048676345,
+            "staticPinned": 0.7141025641025641
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8816182749786508,
+            "lfu": 0.8731853116994022,
+            "belady": 0.8992314261315115,
+            "staticPinned": 0.9220085470085471
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8897529734675206,
+          "predictions": 1093
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.782690923612945,
+          "maxEntropyBits": 6,
+          "top10Share": 0.19270833333333334,
+          "unused": 0
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.707774981530295,
+          "maxEntropyBits": 6,
+          "top10Share": 0.23567708333333334,
+          "unused": 0
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.711030627895017,
+          "maxEntropyBits": 6,
+          "top10Share": 0.21223958333333334,
+          "unused": 3
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.633012123523594,
+          "maxEntropyBits": 6,
+          "top10Share": 0.20963541666666666,
+          "unused": 5
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.200636107798693,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3541666666666667,
+          "unused": 10
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.293134934624564,
+          "maxEntropyBits": 6,
+          "top10Share": 0.31640625,
+          "unused": 9
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.062450625595566,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4127604166666667,
+          "unused": 13
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.405977213411966,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3125,
+          "unused": 5
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.404485505041228,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2903645833333333,
+          "unused": 6
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.473970164993371,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2760416666666667,
+          "unused": 5
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.695890227229452,
+          "maxEntropyBits": 6,
+          "top10Share": 0.20963541666666666,
+          "unused": 3
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.533024253113523,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2552083333333333,
+          "unused": 3
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.505856106218749,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2669270833333333,
+          "unused": 7
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.673057738134679,
+          "maxEntropyBits": 6,
+          "top10Share": 0.1796875,
+          "unused": 5
+        },
+        {
+          "layer": 14,
+          "entropyBits": 5.744169329512291,
+          "maxEntropyBits": 6,
+          "top10Share": 0.17838541666666666,
+          "unused": 2
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.6750424014021075,
+          "maxEntropyBits": 6,
+          "top10Share": 0.24869791666666666,
+          "unused": 1
+        }
+      ]
+    },
+    {
+      "id": "chat-support",
+      "category": "conversation",
+      "traced": {
+        "prompt_tokens": 104,
+        "gen_tokens": 96,
+        "prefill_ms": 688.418,
+        "decode_ms": 1879.123,
+        "decode_tps": 51.0877,
+        "prefill_tps": 151.071,
+        "trace": true,
+        "records": 6097,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.890447,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.7125,
+          0.803125,
+          0.874375,
+          0.83375,
+          0.866875,
+          0.895625,
+          0.885,
+          0.9225,
+          0.9525,
+          0.9275,
+          0.918125,
+          0.96,
+          0.955,
+          0.96,
+          0.889175
+        ],
+        "text_bytes": 454
+      },
+      "untraced": {
+        "prompt_tokens": 104,
+        "gen_tokens": 96,
+        "prefill_ms": 411.182,
+        "decode_ms": 1507.4645,
+        "decode_tps": 63.68585,
+        "prefill_tps": 252.929,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 454
+      },
+      "overhead": 0.2465454410369199,
+      "sameOutput": true,
+      "resources": {
+        "samples": 4,
+        "durationMs": 5131,
+        "procPeakWorkingSetBytes": 7869587456,
+        "procPeakPrivateBytes": 3913723904,
+        "procPeakWorkingSetPrivateBytes": 3749761024,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1688694,
+        "systemMinAvailableBytes": 2997448704,
+        "systemPeakCacheBytes": 682975232,
+        "systemPeakCommittedBytes": 58063560704,
+        "systemPeakPagefileUsedMb": 5591,
+        "systemDiskReadBytes": 1024000,
+        "systemPagesInput": 3704
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 5.417999153636918,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.2940266927083333,
+          "meanUnused": 5.4375
+        },
+        "tokenToTokenOverlap": 0.39407894736842103,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 13,
+          "p99": 41
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.17130533854166666,
+            "belady": 0.3314615885416667,
+            "staticPinned": 0.17008463541666666
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.2631022135416667,
+            "belady": 0.50341796875,
+            "staticPinned": 0.2701822916666667
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.503662109375,
+            "lfu": 0.488525390625,
+            "belady": 0.7123209635416666,
+            "staticPinned": 0.49462890625
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.7193196614583334,
+            "lfu": 0.7582194010416666,
+            "belady": 0.8716634114583334,
+            "staticPinned": 0.767578125
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8955891927083334,
+            "lfu": 0.8994954427083334,
+            "belady": 0.9198404947916666,
+            "staticPinned": 0.9384765625
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8901909722222222,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 104,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12488,
+        "skew": {
+          "meanEntropyBits": 5.385684507416266,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.30273437499999994,
+          "meanUnused": 6.125
+        },
+        "tokenToTokenOverlap": 0.40566343042071196,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 17,
+          "p99": 43
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.14798206278026907,
+            "belady": 0.3451313260730301,
+            "staticPinned": 0.14551282051282052
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.26393337604099937,
+            "belady": 0.524583600256246,
+            "staticPinned": 0.24871794871794872
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.5104900704676489,
+            "lfu": 0.5053651505445227,
+            "belady": 0.7268577834721333,
+            "staticPinned": 0.4810897435897436
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.7431133888532991,
+            "lfu": 0.7489590006406149,
+            "belady": 0.8606662395900064,
+            "staticPinned": 0.7427884615384616
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.8879724535554132,
+            "lfu": 0.8919762972453555,
+            "belady": 0.9203235105701474,
+            "staticPinned": 0.930448717948718
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8907000686341798,
+          "predictions": 1457
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.671542530938946,
+          "maxEntropyBits": 6,
+          "top10Share": 0.25390625,
+          "unused": 1
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.676405532911387,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2591145833333333,
+          "unused": 0
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.5727219402000445,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2526041666666667,
+          "unused": 4
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.357754264516467,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2864583333333333,
+          "unused": 7
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.393956594139396,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3294270833333333,
+          "unused": 4
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.3240658588134675,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3151041666666667,
+          "unused": 3
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.005790851924923,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4296875,
+          "unused": 7
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.354541010019764,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3190104166666667,
+          "unused": 5
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.313566448772001,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3229166666666667,
+          "unused": 9
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.287228390322873,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3515625,
+          "unused": 5
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.501590865995056,
+          "maxEntropyBits": 6,
+          "top10Share": 0.26171875,
+          "unused": 5
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.4427077872365235,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2669270833333333,
+          "unused": 8
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.36704420028893,
+          "maxEntropyBits": 6,
+          "top10Share": 0.30078125,
+          "unused": 7
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.505046500717381,
+          "maxEntropyBits": 6,
+          "top10Share": 0.23177083333333334,
+          "unused": 9
+        },
+        {
+          "layer": 14,
+          "entropyBits": 5.396649032918293,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2643229166666667,
+          "unused": 8
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.517374648475244,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2591145833333333,
+          "unused": 5
+        }
+      ]
+    },
+    {
+      "id": "long-context-doc-qa",
+      "category": "long-context",
+      "traced": {
+        "prompt_tokens": 3279,
+        "gen_tokens": 96,
+        "prefill_ms": 20838.073,
+        "decode_ms": 2773.87,
+        "decode_tps": 34.6087,
+        "prefill_tps": 157.356,
+        "trace": true,
+        "records": 101348,
+        "lookahead": true,
+        "lookahead_hit_rate": 0.872458,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          0.677926,
+          0.786444,
+          0.860519,
+          0.811778,
+          0.876407,
+          0.882407,
+          0.88363,
+          0.901704,
+          0.918519,
+          0.905222,
+          0.886148,
+          0.928148,
+          0.947778,
+          0.947556,
+          0.880102
+        ],
+        "text_bytes": 454
+      },
+      "untraced": {
+        "prompt_tokens": 3279,
+        "gen_tokens": 96,
+        "prefill_ms": 8325.876,
+        "decode_ms": 2318.5280000000002,
+        "decode_tps": 41.406499999999994,
+        "prefill_tps": 393.832,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "lookahead_hit_rate": 0,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "layer_hit_rate": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "text_bytes": 454
+      },
+      "overhead": 0.1963927112374746,
+      "sameOutput": true,
+      "resources": {
+        "samples": 17,
+        "durationMs": 26142,
+        "procPeakWorkingSetBytes": 7937822720,
+        "procPeakPrivateBytes": 3921154048,
+        "procPeakWorkingSetPrivateBytes": 3805716480,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1723499,
+        "systemMinAvailableBytes": 2968772608,
+        "systemPeakCacheBytes": 681312256,
+        "systemPeakCommittedBytes": 58215337984,
+        "systemPeakPagefileUsedMb": 5591,
+        "systemDiskReadBytes": 22049792,
+        "systemPagesInput": 22116
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 96,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 12288,
+        "skew": {
+          "meanEntropyBits": 5.311781319562781,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.336669921875,
+          "meanUnused": 5.875
+        },
+        "tokenToTokenOverlap": 0.40879934210526314,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 14,
+          "p99": 41
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.21744791666666666,
+            "belady": 0.340087890625,
+            "staticPinned": 0.22298177083333334
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.3097330729166667,
+            "belady": 0.515380859375,
+            "staticPinned": 0.31298828125
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.525634765625,
+            "lfu": 0.5240071614583334,
+            "belady": 0.7252604166666666,
+            "staticPinned": 0.5185546875
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.740478515625,
+            "lfu": 0.7759602864583334,
+            "belady": 0.8754069010416666,
+            "staticPinned": 0.7936197916666666
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.899169921875,
+            "lfu": 0.8981119791666666,
+            "belady": 0.92138671875,
+            "staticPinned": 0.93603515625
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8729166666666667,
+          "predictions": 1440
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 1024,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 393496,
+        "skew": {
+          "meanEntropyBits": 5.051634981397183,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.4188205245501677,
+          "meanUnused": 4.0625
+        },
+        "tokenToTokenOverlap": 0.38766554604726977,
+        "reuseDistanceTokens": {
+          "p50": 1,
+          "p90": 5,
+          "p99": 30
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0.31315184906581006,
+            "lfu": 0.2981097647752455,
+            "belady": 0.4362916014394047,
+            "staticPinned": 0.29517085454348535
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0.31315184906581006,
+            "lfu": 0.4427211458312156,
+            "belady": 0.5668621790310447,
+            "staticPinned": 0.41575733781002927
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.436070506434627,
+            "lfu": 0.6836689572448005,
+            "belady": 0.8103233577977921,
+            "staticPinned": 0.6379088595256146
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.8636606217089882,
+            "lfu": 0.8866163823774574,
+            "belady": 0.9492396364893163,
+            "staticPinned": 0.843753384598722
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.9771306442759266,
+            "lfu": 0.9786706853436884,
+            "belady": 0.9916288856811759,
+            "staticPinned": 0.9686721542293946
+          }
+        ],
+        "lookahead": {
+          "recall": 0.5088237536209788,
+          "predictions": 45913
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.572343035148821,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2838541666666667,
+          "unused": 2
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.627158212808076,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2630208333333333,
+          "unused": 1
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.293478989892393,
+          "maxEntropyBits": 6,
+          "top10Share": 0.36328125,
+          "unused": 2
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.399895795559514,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3138020833333333,
+          "unused": 5
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.287555795304822,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3359375,
+          "unused": 6
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.072016036268868,
+          "maxEntropyBits": 6,
+          "top10Share": 0.40234375,
+          "unused": 9
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.186156766528147,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3776041666666667,
+          "unused": 8
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.285567542163832,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3072916666666667,
+          "unused": 9
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.4396465163804875,
+          "maxEntropyBits": 6,
+          "top10Share": 0.2955729166666667,
+          "unused": 3
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.3413506892951395,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3046875,
+          "unused": 9
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.612161740071066,
+          "maxEntropyBits": 6,
+          "top10Share": 0.23828125,
+          "unused": 3
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.197255656191737,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3684895833333333,
+          "unused": 7
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.345380095873944,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3268229166666667,
+          "unused": 6
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.194725538372288,
+          "maxEntropyBits": 6,
+          "top10Share": 0.37109375,
+          "unused": 8
+        },
+        {
+          "layer": 14,
+          "entropyBits": 4.989960330114902,
+          "maxEntropyBits": 6,
+          "top10Share": 0.4479166666666667,
+          "unused": 8
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.1438483730304725,
+          "maxEntropyBits": 6,
+          "top10Share": 0.38671875,
+          "unused": 8
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,6 @@
 // Trace file (little-endian):
 //   header: "NXTR" u32 version=1, u32 n_layer, u32 n_expert, u32 k, u32 flags(bit0: lookahead), u32 n_prompt
 //   records: u32 token_index, u16 layer, u8 phase(0 prefill,1 decode), u8 kind(0 actual,1 predicted), u16 experts[k]
-//   footer record with layer=0xFFFF: u32 token_index=n_tokens_total, kind=2, experts[0..1] = decode ms*100 (u32)
 #include "arg.h"
 #include "common.h"
 #include "log.h"
@@ -242,10 +241,15 @@ int main(int argc, char ** argv) {
 
     using clk = std::chrono::steady_clock;
     const auto t0 = clk::now();
-    tr.base_token = 0;
     tr.phase = 0;
-    common_batch batch = common_batch_get_one(ctx, tokens);
-    if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get())) { LOG_ERR("prefill failed\n"); return 1; }
+    // Prefill in chunks of the context's batch size (a single batch may not exceed n_batch tokens).
+    const size_t n_batch = (size_t)llama_n_batch(ctx);
+    for (size_t i = 0; i < tokens.size(); i += n_batch) {
+        const size_t n = std::min(n_batch, tokens.size() - i);
+        tr.base_token = (uint32_t)i;
+        common_batch chunk = common_batch_get_one(ctx, tokens.data() + i, (int32_t)n);
+        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, chunk.get())) { LOG_ERR("prefill failed at token %zu\n", i); return 1; }
+    }
     const auto t1 = clk::now();
 
     llama_sampler * smpl = llama_sampler_init_greedy();

@@ -1,0 +1,122 @@
+{
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-28T22:48:46.193Z",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "preflight": {
+    "ok": true,
+    "problems": [],
+    "memory": {
+      "availableBytes": 11121692672,
+      "totalBytes": 34043850752,
+      "cacheBytes": 671932416,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 15.6794393085458,
+    "diskFreeBytes": 6352120053760
+  },
+  "rows": [
+    {
+      "repack": true,
+      "code": 0,
+      "aborted": null,
+      "decodeTps": 63.9007,
+      "prefillTps": 271.953,
+      "resources": {
+        "samples": 3,
+        "durationMs": 3246,
+        "procPeakWorkingSetBytes": 7871062016,
+        "procPeakPrivateBytes": 3904987136,
+        "procPeakWorkingSetPrivateBytes": 3740876800,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1736843,
+        "systemMinAvailableBytes": 3441213440,
+        "systemPeakCacheBytes": 673583104,
+        "systemPeakCommittedBytes": 57744240640,
+        "systemPeakPagefileUsedMb": 5590,
+        "systemDiskReadBytes": 106823680,
+        "systemPagesInput": 24582
+      },
+      "outputSha256": "02f74512634f4439f1254d30792b8a11b2be962c741923bb5d05dca7fbfedf5f"
+    },
+    {
+      "repack": false,
+      "code": 0,
+      "aborted": null,
+      "decodeTps": 68.191,
+      "prefillTps": 134.868,
+      "resources": {
+        "samples": 2,
+        "durationMs": 1762,
+        "procPeakWorkingSetBytes": 34865152,
+        "procPeakPrivateBytes": 36683776,
+        "procPeakWorkingSetPrivateBytes": 26951680,
+        "procIoReadBytes": 0,
+        "procPageFaults": 0,
+        "systemMinAvailableBytes": 11188981760,
+        "systemPeakCacheBytes": 638332928,
+        "systemPeakCommittedBytes": 53922869248,
+        "systemPeakPagefileUsedMb": 5590,
+        "systemDiskReadBytes": 42987520,
+        "systemPagesInput": 11245
+      },
+      "outputSha256": "360e074348636a0b3c7a46fca41a5bb534dbf07d23086f9d207562f1515ab81d"
+    },
+    {
+      "repack": true,
+      "code": 0,
+      "aborted": null,
+      "decodeTps": 64.5536,
+      "prefillTps": 259.301,
+      "resources": {
+        "samples": 3,
+        "durationMs": 3361,
+        "procPeakWorkingSetBytes": 7870849024,
+        "procPeakPrivateBytes": 3904978944,
+        "procPeakWorkingSetPrivateBytes": 3740651520,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1707933,
+        "systemMinAvailableBytes": 3614937088,
+        "systemPeakCacheBytes": 638930944,
+        "systemPeakCommittedBytes": 57679724544,
+        "systemPeakPagefileUsedMb": 5615,
+        "systemDiskReadBytes": 84635648,
+        "systemPagesInput": 20911
+      },
+      "outputSha256": "02f74512634f4439f1254d30792b8a11b2be962c741923bb5d05dca7fbfedf5f"
+    },
+    {
+      "repack": false,
+      "code": 0,
+      "aborted": null,
+      "decodeTps": 64.4253,
+      "prefillTps": 147.185,
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 2080890880,
+        "procPeakPrivateBytes": 746328064,
+        "procPeakWorkingSetPrivateBytes": 589373440,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 11411075072,
+        "systemPeakCacheBytes": 637997056,
+        "systemPeakCommittedBytes": 53817745408,
+        "systemPeakPagefileUsedMb": 5615,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      },
+      "outputSha256": "360e074348636a0b3c7a46fca41a5bb534dbf07d23086f9d207562f1515ab81d"
+    }
+  ]
+}

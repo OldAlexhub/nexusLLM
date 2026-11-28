@@ -1,0 +1,71 @@
+# Licence Registry
+
+Nexus LLM is Apache-2.0. Everything below was checked on 2026-11-28 unless noted. "Bundled" means shipped in this
+repository or its npm dependencies; "downloaded" means fetched on the owner's request into the runtime or model
+folders (never committed).
+
+## Runtime npm dependencies (pinned in package-lock.json)
+
+| Package | Version | Licence |
+|---|---|---|
+| fastify | 5.12.8 | MIT |
+| @fastify/static | 10.1.11 | MIT |
+| @fastify/cookie | 11.1.5 | MIT |
+| @fastify/multipart | 10.1.8 | MIT |
+| zod | 4.6.7 | MIT |
+
+## Build and test tooling (devDependencies)
+
+| Package | Version | Licence |
+|---|---|---|
+| typescript | 5.9.3 | Apache-2.0 |
+| esbuild | 0.28.2 | MIT |
+| vite | 8.3.8 | MIT |
+| @vitejs/plugin-react | 6.3.0 | MIT |
+| vitest | 5.1.0 | MIT |
+| tsx | 4.23.15 | MIT |
+| react, react-dom | 19.3.1 | MIT |
+| marked | 18.2.0 | MIT |
+| dompurify | 3.4.17 | MPL-2.0 OR Apache-2.0 |
+| @types/node, @types/react, @types/react-dom | 24.19.2 / 19.3.0 / 19.3.0 | MIT |
+
+Versions were chosen as the newest release at least two weeks old on the pin date. A full transitive SBOM
+(`npm sbom --sbom-format spdx`) is planned for the release-candidate phase.
+
+## Native engine (downloaded or built from source)
+
+| Component | Version | Licence | Notes |
+|---|---|---|---|
+| llama.cpp / ggml | v1.1.0, build b12774, commit `171527522` | MIT | Release zips SHA-256-verified (`workers/inference/engine-manifest.json`); source build from the same commit |
+| LLVM OpenMP runtime (`libomp.dll` in the CPU zip) | bundled by upstream | Apache-2.0 WITH LLVM-exception | Shipped inside the llama.cpp release zip |
+| NVIDIA CUDA runtime (optional CUDA variant only) | 13.5 | NVIDIA CUDA EULA (redistributable) | Optional, not needed for CPU operation; review before redistribution |
+
+## Host and toolchain (not redistributed)
+
+Windows (host OS), Visual Studio Build Tools 18 (MSVC 14.50, CMake, Ninja), Windows SDK 10.0.26100 and Node.js 24 are
+used to build and run, and are not part of Nexus LLM. Their licences apply to their own use.
+
+## Models
+
+See [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md) for the catalogue. Licences were read from each Hugging Face
+repository's model-card metadata on 2026-11-28; open-weight is not assumed to mean unrestricted.
+
+| Model | Repository (revision) | Licence | Commercial use | Status |
+|---|---|---|---|---|
+| Qwen2.5 0.5B / 1.5B Instruct | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
+| Qwen2.5 Coder 7B Instruct | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
+| Qwen3 4B / 8B | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
+| Qwen3-30B-A3B | Qwen/Qwen3-30B-A3B-GGUF (`e4d4baf`) | Apache-2.0 | Yes | Research model (approved) |
+| Qwen3 Coder 30B-A3B | unsloth/… (`b17cb02`), community GGUF of an Apache-2.0 base | Apache-2.0 | Yes | Catalogue; community conversion |
+| gpt-oss 20B | ggml-org/gpt-oss-20b-GGUF (`41e8a94`) | Apache-2.0 + usage policy | Yes | Catalogue |
+| OLMoE-1B-7B-0924-Instruct | allenai/OLMoE-1B-7B-0924-Instruct-GGUF (`02ab6ea`) | Apache-2.0 | Yes | Research model (methodology) |
+| Nomic Embed Text v1.5 | nomic-ai/… (`0188c9b`) | Apache-2.0 | Yes | Catalogue |
+| Qwen3 Embedding 0.6B | Qwen/… (`370f27d`) | Apache-2.0 | Yes | Catalogue |
+| **Qwen2.5 3B Instruct** | Qwen/… | **Qwen Research License** | **Restricted** | **Excluded** |
+| OLMoE-1B-7B-0125-Instruct | allenai/… | not declared in repository metadata | Unknown | Not used |
+
+## Research references (studied, not bundled)
+
+| Project | Licence | Use |
+|---|---|---|
+| kimi-k3-in-c (commit `b26ee82`) | Apache-2.0 | Read for prior-art study; no code copied |

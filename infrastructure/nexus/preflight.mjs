@@ -40,6 +40,24 @@ const checks = [
   ["no detection warnings", a.warnings.length === 0],
 ];
 
+// Nexus's release copy excludes node_modules/.git/caches but NOT arbitrary dot-folders or model files, so a local
+// dev folder would be copied into every release (and the app folder is included in Nexus backups).
+const { readdirSync, statSync } = await import("node:fs");
+const heavy = [];
+const scan = (dir, depth) => {
+  if (depth > 4) return;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (["node_modules", ".git"].includes(e.name)) continue;
+    const p = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === ".nxllm-dev") heavy.push(`${p} (development data, engine and models)`);
+      else scan(p, depth + 1);
+    } else if (/\.(gguf|safetensors|bin|part)$/i.test(e.name) && statSync(p).size > 50 * 1024 * 1024) heavy.push(`${p} (${(statSync(p).size / 1024 ** 3).toFixed(1)} GB)`);
+  }
+};
+scan(root, 0);
+const warnings = heavy.length ? [`This folder contains data Nexus would copy into every release: ${heavy.slice(0, 5).join("; ")}. Deploy from a clean checkout or GitHub instead.`] : [];
+
 if (asJson) {
   console.log(JSON.stringify({ analysis: a, checks: Object.fromEntries(checks) }, null, 2));
 } else {
@@ -47,5 +65,6 @@ if (asJson) {
   for (const [label, ok] of checks) console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
   if (a.warnings.length) console.log("Warnings:", a.warnings);
   console.log("Settings Nexus will show:", a.env.map((e) => `${e.name}${e.managed ? " (managed)" : ""}`).join(", "));
+  for (const w of warnings) console.log(`WARN  ${w}`);
 }
 process.exit(checks.every(([, ok]) => ok) ? 0 : 1);

@@ -51,8 +51,8 @@ chat), then the specialist wizard, knowledge, memory and API centre. No buttons 
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
 | Nexus's own analyzer on this repository | **Tested: 13/13 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | Planned (`infrastructure/nexus/simulate-release.mjs`) |
-| Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Finding recorded; preflight warning planned |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | **Tested: 15/15** (`npm run nexus:simulate`) |
+| Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Blocked until compatibility and security tests pass and deployment is authorised |
 

@@ -204,3 +204,23 @@ with batch prefetch, trunk ring with pinning, trace and simulation, cgroup admis
 
 Every contribution must clear the strongest relevant baseline, best upstream settings included, by more than the
 measured noise. Otherwise it is reported as a negative result.
+
+## 6. Model anatomy at consumer scale (computed, not benchmarked)
+
+From tensor tables (`node --import tsx benchmarks/anatomy.mjs <model>`); bytes are the quantized tensor sizes:
+
+| | Qwen3-30B-A3B Q4_K_M | OLMoE-1B-7B Q4_K_M | Kimi K3 (its docs) |
+|---|---:|---:|---:|
+| Routed experts | 16.35 GB (94.6%) | 3.63 GB (92.6%) | 1.45 TB |
+| Dense part (attention, embeddings, lm_head, router, norms) | 0.93 GB | 0.29 GB | 108.81 GB + 4.70 GB |
+| One expert, one layer (gate+up+down) | 2.92 MB | 3.89 MB | 17.5 MB |
+| Routed bytes touched per token (top-k × MoE layers) | 1.09 GB | 0.49 GB | 25.83 GB |
+| KV cache per 1k tokens (f16) | 96 MB | 128 MB | 2.37 GB (MLA) |
+
+**Consequence for the research plan (hypothesis):** Kimi's strongest lever, dense-first allocation, costs under
+1 GB at consumer scale, so it is exhausted at any budget ≥ ~3 GB. Between that point and full residency, almost
+every additional byte is expert pool, and the payoff depends on (a) routing locality in *these* routers, (b) how far
+mmap plus OS paging is from expert-aware residency, and (c) whether reads can overlap compute. With ~1.1 GB of
+experts per token, a configuration that misses half of them reads ~0.55 GB per token; at a sustained 3 GB/s that
+alone bounds decode near 5 tok/s. So **disk throughput per useful byte** and **hit rate** are the variables to
+measure first (E2), before building any policy.

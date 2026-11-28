@@ -134,7 +134,7 @@ try {
   mkdirSync(join(work, "src"), { recursive: true });
   const tarFile = join(work, "src.tar");
   execFileSync("git", ["-c", `safe.directory=${root.replace(/\\/g, "/")}`, "archive", "--format=tar", "-o", tarFile, commit], { cwd: root });
-  execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", tarFile, "-C", join(work, "src")]);
+  execFileSync(join(process.env["SystemRoot"] ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", tarFile, "-C", join(work, "src")]);
   step("clean source from git archive", existsSync(join(work, "src", "package.json")), commit);
 
   const rel1 = join(work, "Apps", "nexus-llm", "releases", "1");

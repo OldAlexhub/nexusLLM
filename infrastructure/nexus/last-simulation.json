@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-28T22:24:12.539Z",
+  "commit": "44cd353",
+  "node": "v24.22.2",
+  "results": [
+    {
+      "name": "clean source from git archive",
+      "ok": true,
+      "detail": "44cd353"
+    },
+    {
+      "name": "release copy with Nexus exclusion rules",
+      "ok": true,
+      "detail": "19 excluded dir names from Nexus source"
+    },
+    {
+      "name": "npm ci --include=dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm run build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "release 1 opens its port within 90 s",
+      "ok": true,
+      "detail": "1026 ms"
+    },
+    {
+      "name": "release 1 /health returns 200 {status: ok}",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "release 1 holds the job lease",
+      "ok": true,
+      "detail": "31552-01m8j42twkpfaag718zkwt"
+    },
+    {
+      "name": "release 2 starts beside release 1 (zero-downtime overlap)",
+      "ok": true,
+      "detail": "1831 ms"
+    },
+    {
+      "name": "only one instance holds the job lease during overlap",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "release 1 stopped the way Nexus stops apps (taskkill /T, then /F)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "release 2 takes over the lease after release 1 stops",
+      "ok": true,
+      "detail": "20408-01m8j431ry9njhxztzpn6c"
+    },
+    {
+      "name": "forced kill leaves a consistent database",
+      "ok": true,
+      "detail": "2 migrations recorded"
+    },
+    {
+      "name": "release 2 restarts after a forced kill",
+      "ok": true,
+      "detail": "611 ms"
+    },
+    {
+      "name": "rollback: release 1 starts on storage written by release 2",
+      "ok": true,
+      "detail": "617 ms"
+    },
+    {
+      "name": "storage stayed outside releases",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+# Development Status
+
+Updated 2026-11-28. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
+**Implemented** = code exists and compiles, not yet exercised by tests · **Partial** · **Experimental** ·
+**Planned** · **Blocked**.
+
+Standard integration and original research are listed separately. Nothing in the integration table is a
+research contribution.
+
+## Track R — Native inference research
+
+| Item | Status | Evidence |
+|---|---|---|
+| Prior-art study (kimi-k3-in-c, llama.cpp b12774) | Done (first edition) | `docs/research/PRIOR_ART.md` |
+| Methodology (success dimensions, memory accounting, correctness gates) | Done (first edition) | `docs/research/METHODOLOGY.md` |
+| Benchmark harness: preflight, abort on low memory, llama-bench mode, real-prompt server mode | Tested | Refusal verified (exit 3 at 76% CPU); llama-bench runs recorded |
+| E0 compiler-effect baseline (dense 0.5B) | Tested (single session) | `docs/BENCHMARKS.md` E0-1 |
+| Real-prompt baselines (load modes, threads) | Planned | Waiting for a quiet period |
+| Pinned llama.cpp source fetch and verification | Tested | `scripts/engine/fetch-llama-src.mjs` (commit matches manifest, clean tree) |
+| Native build from source (MSVC, CPU-only, runtime CPU dispatch) | Tested (builds) | `engine/`, `scripts/engine/build-engine.cmd` |
+| `nexus-trace` (MoE routing trace + gate-lookahead prediction) | Implemented, **not yet run** | Needs a MoE model (download in progress) |
+| Trace analyser and cache simulator (LRU, LFU, static pinning, Belady) | Tested (unit) | `tests/unit/trace-sim.test.ts` |
+| Expert-aware residency, explicit streaming, memory controller, prefetch | Planned | E4–E6 |
+| **Original inference optimisations** | **None yet** | — |
+
+Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
+download in progress); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes, download in progress). Each is
+SHA-256-verified before use.
+
+## Platform (standard engineering, not research)
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Server: config (`NXLLM_*`), SQLite + migrations, structured logs | Tested | unit + e2e |
+| Security: scrypt, TOTP (RFC vector), sessions + CSRF header, API keys, RBAC, audit chain, rate limits | Tested | `tests/unit/security.test.ts`, e2e |
+| Tenancy and isolation (knowledge, specialists, keys, memory) | Tested (e2e, 2 companies) | `tests/integration/server.e2e.test.ts` |
+| llama-server worker pool (budget, LRU, queue, idle unload, orphan reaping) | Tested e2e for load/serve; eviction/orphan paths not yet tested | Overlaps upstream router-mode LRU |
+| GGUF metadata reader | Tested on real files | unit |
+| Model catalog (licence-verified, pinned revisions), verified resumable downloads | Partial: catalog integrity tested; download job not exercised by tests | |
+| Chat streaming (Studio SSE), conversations, export, branching | Tested (stream + persist); branch/export not tested | |
+| Knowledge: txt/md/csv/json/html/code, chunking, FTS5 + vectors, RRF, citations, versioning | Tested e2e | PDF/DOCX/XLSX: Planned |
+| Memory: scoped, explicit "remember", retrieval, deletion | Tested e2e (customer isolation) | Consolidation: Planned |
+| Specialists: templates, wizard draft, versions, publish/rollback, generated docs + OpenAPI | Tested (unit + e2e publish) | |
+| OpenAI-compatible gateway (`/v1`, `/agents/<slug>/v1`, streaming, embeddings) | Tested e2e | Tool calling on agent routes: Planned |
+| Reasoning | Budgets only (profiles, effort) | Orchestration: Planned |
+| Coding, training, autonomous agents, evaluation | Planned | |
+| Studio web application | **Not built** | |
+
+## Nexus compatibility
+
+| Item | Status |
+|---|---|
+| Source inspection report | Done |
+| Nexus's own analyzer on this repository | Tested: 13/13 (`npm run nexus:preflight`) |
+| Release lifecycle simulation | **Tested: 15/15 steps** on commit `44cd353` (clean archive, Nexus copy rules, `npm ci`, build, isolated env, health, overlap + lease, Nexus-style stop, forced kill, restart, rollback) — `infrastructure/nexus/last-simulation.json`. Limits: ran as the developer account with Node v24.22.2, without Nexus's job-object helper, health monitor or gateway |
+| Dev-data deployment guard | Tested: preflight warns when the folder holds `.nxllm-dev/` or model files |
+| Live Nexus deployment | Blocked (not authorised; compatibility and security tests first) |
+
+## Known issues
+
+* Worker RAM estimates for compute buffers are uncalibrated (marked in code); E0 will replace them with measurements.
+* Workstation benchmarks run beside a live Nexus Server; they are development evidence only.
+* Deploying this working folder (instead of a clean checkout) would copy `.nxllm-dev/` into every Nexus release.

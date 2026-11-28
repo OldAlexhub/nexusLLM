@@ -1,0 +1,1759 @@
+{
+  "mode": "server",
+  "label": "e0-qwen05-msvc-loadmodes",
+  "note": null,
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-28T22:29:56.118Z",
+    "binary": "version: 1.1.0-dev (build 0, commit unknown)\r | built with MSVC 19.50.35721.0 for Windows AMD64",
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "modelBytes": 491400032,
+    "modelSha256": null,
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "preflight": {
+    "ok": true,
+    "problems": [],
+    "memory": {
+      "availableBytes": 8392253440,
+      "totalBytes": 34043850752,
+      "cacheBytes": 788193280,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 19.2643264667646,
+    "diskFreeBytes": 6365648781312
+  },
+  "repeats": 3,
+  "configs": [
+    {
+      "config": {
+        "threads": "16",
+        "loadMode": "mmap",
+        "ctx": "8192",
+        "extra": []
+      },
+      "loadMs": 680,
+      "aborted": null,
+      "workloads": [
+        {
+          "id": "code-python-lru",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1679,
+              "t0": 1795904821505,
+              "t1": 1795904823184,
+              "promptTokens": 78,
+              "promptMs": 97.993,
+              "promptTps": 795.9752227199903,
+              "genTokens": 192,
+              "genMs": 1576.213,
+              "genTps": 121.17651611806272,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1646,
+              "t0": 1795904823185,
+              "t1": 1795904824831,
+              "promptTokens": 78,
+              "promptMs": 93.008,
+              "promptTps": 838.6375365559952,
+              "genTokens": 192,
+              "genMs": 1551.131,
+              "genTps": 123.13595692433456,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1676,
+              "t0": 1795904824831,
+              "t1": 1795904826507,
+              "promptTokens": 78,
+              "promptMs": 84.379,
+              "promptTps": 924.4006210075967,
+              "genTokens": 192,
+              "genMs": 1588.421,
+              "genTps": 120.24519947797214,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1679,
+            "t0": 1795904821505,
+            "t1": 1795904823184,
+            "promptTokens": 78,
+            "promptMs": 97.993,
+            "promptTps": 795.9752227199903,
+            "genTokens": 192,
+            "genMs": 1576.213,
+            "genTps": 121.17651611806272,
+            "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 881.519078781796,
+              "sd": 60.64365859120195,
+              "median": 881.519078781796,
+              "min": 838.6375365559952,
+              "max": 924.4006210075967,
+              "cv": 0.06879449356332443
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 121.69057820115336,
+              "sd": 2.0440741930883806,
+              "median": 121.69057820115336,
+              "min": 120.24519947797214,
+              "max": 123.13595692433456,
+              "cv": 0.01679730857806876
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 88.6935,
+              "sd": 6.101624414858712,
+              "median": 88.6935,
+              "min": 84.379,
+              "max": 93.008,
+              "cv": 0.06879449356332439
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          ]
+        },
+        {
+          "id": "code-review-sql",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1446,
+              "t0": 1795904826507,
+              "t1": 1795904827953,
+              "promptTokens": 94,
+              "promptMs": 100.979,
+              "promptTps": 930.886619990295,
+              "genTokens": 160,
+              "genMs": 1342.449,
+              "genTps": 118.44025359622599,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1402,
+              "t0": 1795904827953,
+              "t1": 1795904829355,
+              "promptTokens": 94,
+              "promptMs": 98.857,
+              "promptTps": 950.8684261104423,
+              "genTokens": 160,
+              "genMs": 1301.29,
+              "genTps": 122.18644575767124,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1431,
+              "t0": 1795904829356,
+              "t1": 1795904830787,
+              "promptTokens": 94,
+              "promptMs": 99.342,
+              "promptTps": 946.2261681866684,
+              "genTokens": 160,
+              "genMs": 1329.661,
+              "genTps": 119.57935142867241,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1446,
+            "t0": 1795904826507,
+            "t1": 1795904827953,
+            "promptTokens": 94,
+            "promptMs": 100.979,
+            "promptTps": 930.886619990295,
+            "genTokens": 160,
+            "genMs": 1342.449,
+            "genTps": 118.44025359622599,
+            "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 948.5472971485553,
+              "sd": 3.2825720579175557,
+              "median": 948.5472971485553,
+              "min": 946.2261681866684,
+              "max": 950.8684261104423,
+              "cv": 0.003460630869736652
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 120.88289859317183,
+              "sd": 1.843494079228062,
+              "median": 120.88289859317183,
+              "min": 119.57935142867241,
+              "max": 122.18644575767124,
+              "cv": 0.015250247145647064
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 99.0995,
+              "sd": 0.34294678887547514,
+              "median": 99.0995,
+              "min": 98.857,
+              "max": 99.342,
+              "cv": 0.0034606308697367302
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          ]
+        },
+        {
+          "id": "reason-trains",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1695,
+              "t0": 1795904830787,
+              "t1": 1795904832482,
+              "promptTokens": 108,
+              "promptMs": 118.503,
+              "promptTps": 911.3693324219639,
+              "genTokens": 192,
+              "genMs": 1574.324,
+              "genTps": 121.32191340537273,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1714,
+              "t0": 1795904832482,
+              "t1": 1795904834196,
+              "promptTokens": 108,
+              "promptMs": 115.642,
+              "promptTps": 933.9167430518323,
+              "genTokens": 192,
+              "genMs": 1595.954,
+              "genTps": 119.67763481904868,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1705,
+              "t0": 1795904834196,
+              "t1": 1795904835901,
+              "promptTokens": 108,
+              "promptMs": 119.085,
+              "promptTps": 906.9152286182139,
+              "genTokens": 192,
+              "genMs": 1583.803,
+              "genTps": 120.59580642289475,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1695,
+            "t0": 1795904830787,
+            "t1": 1795904832482,
+            "promptTokens": 108,
+            "promptMs": 118.503,
+            "promptTps": 911.3693324219639,
+            "genTokens": 192,
+            "genMs": 1574.324,
+            "genTps": 121.32191340537273,
+            "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 920.4159858350231,
+              "sd": 19.09295395831806,
+              "median": 920.4159858350231,
+              "min": 906.9152286182139,
+              "max": 933.9167430518323,
+              "cv": 0.020743831324264193
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 120.13672062097172,
+              "sd": 0.649245367372489,
+              "median": 120.13672062097172,
+              "min": 119.67763481904868,
+              "max": 120.59580642289475,
+              "cv": 0.00540422082454574
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 117.36349999999999,
+              "sd": 2.4345686476252815,
+              "median": 117.36349999999999,
+              "min": 115.642,
+              "max": 119.085,
+              "cv": 0.020743831324264203
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          ]
+        },
+        {
+          "id": "reason-logic",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1423,
+              "t0": 1795904835901,
+              "t1": 1795904837324,
+              "promptTokens": 90,
+              "promptMs": 99.595,
+              "promptTps": 903.6598222802351,
+              "genTokens": 160,
+              "genMs": 1321.11,
+              "genTps": 120.35333923745941,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1434,
+              "t0": 1795904837324,
+              "t1": 1795904838758,
+              "promptTokens": 90,
+              "promptMs": 98.295,
+              "promptTps": 915.6111704562795,
+              "genTokens": 160,
+              "genMs": 1333.232,
+              "genTps": 119.25906368884036,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1425,
+              "t0": 1795904838758,
+              "t1": 1795904840183,
+              "promptTokens": 90,
+              "promptMs": 97.269,
+              "promptTps": 925.2690990963205,
+              "genTokens": 160,
+              "genMs": 1326.043,
+              "genTps": 119.9056139205139,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1423,
+            "t0": 1795904835901,
+            "t1": 1795904837324,
+            "promptTokens": 90,
+            "promptMs": 99.595,
+            "promptTps": 903.6598222802351,
+            "genTokens": 160,
+            "genMs": 1321.11,
+            "genTps": 120.35333923745941,
+            "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 920.4401347763,
+              "sd": 6.829186833588727,
+              "median": 920.4401347763,
+              "min": 915.6111704562795,
+              "max": 925.2690990963205,
+              "cv": 0.007419479633239226
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 119.58233880467714,
+              "sd": 0.4571800531940962,
+              "median": 119.58233880467714,
+              "min": 119.25906368884036,
+              "max": 119.9056139205139,
+              "cv": 0.003823140254355143
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 97.78200000000001,
+              "sd": 0.7254915574973951,
+              "median": 97.78200000000001,
+              "min": 97.269,
+              "max": 98.295,
+              "cv": 0.007419479633239196
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          ]
+        },
+        {
+          "id": "chat-support",
+          "category": "conversation",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1129,
+              "t0": 1795904840183,
+              "t1": 1795904841312,
+              "promptTokens": 98,
+              "promptMs": 104.794,
+              "promptTps": 935.1680439719831,
+              "genTokens": 128,
+              "genMs": 1021.778,
+              "genTps": 124.29314391188693,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1166,
+              "t0": 1795904841312,
+              "t1": 1795904842478,
+              "promptTokens": 98,
+              "promptMs": 108.755,
+              "promptTps": 901.1079950347112,
+              "genTokens": 128,
+              "genMs": 1055.196,
+              "genTps": 120.35678679600757,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1146,
+              "t0": 1795904842478,
+              "t1": 1795904843624,
+              "promptTokens": 98,
+              "promptMs": 107.66,
+              "promptTps": 910.2730819245775,
+              "genTokens": 128,
+              "genMs": 1036.399,
+              "genTps": 122.53967825132986,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1129,
+            "t0": 1795904840183,
+            "t1": 1795904841312,
+            "promptTokens": 98,
+            "promptMs": 104.794,
+            "promptTps": 935.1680439719831,
+            "genTokens": 128,
+            "genMs": 1021.778,
+            "genTps": 124.29314391188693,
+            "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 905.6905384796444,
+              "sd": 6.480695089988387,
+              "median": 905.6905384796444,
+              "min": 901.1079950347112,
+              "max": 910.2730819245775,
+              "cv": 0.0071555291952893054
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 121.44823252366871,
+              "sd": 1.5435373506525638,
+              "median": 121.44823252366871,
+              "min": 120.35678679600757,
+              "max": 122.53967825132986,
+              "cv": 0.012709426218712143
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 108.2075,
+              "sd": 0.7742819253992688,
+              "median": 108.2075,
+              "min": 107.66,
+              "max": 108.755,
+              "cv": 0.007155529195289318
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          ]
+        },
+        {
+          "id": "long-context-doc-qa",
+          "category": "long-context",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 9881,
+              "t0": 1795904843624,
+              "t1": 1795904853505,
+              "promptTokens": 6162,
+              "promptMs": 8343.02,
+              "promptTps": 738.5814728959057,
+              "genTokens": 128,
+              "genMs": 1528.387,
+              "genTps": 83.09413780672043,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 9927,
+              "t0": 1795904853505,
+              "t1": 1795904863432,
+              "promptTokens": 6162,
+              "promptMs": 8376.644,
+              "promptTps": 735.6167935512121,
+              "genTokens": 128,
+              "genMs": 1540.372,
+              "genTps": 82.4476165497685,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 9905,
+              "t0": 1795904863432,
+              "t1": 1795904873337,
+              "promptTokens": 6162,
+              "promptMs": 8361.569,
+              "promptTps": 736.9430306680481,
+              "genTokens": 128,
+              "genMs": 1533.948,
+              "genTps": 82.79289780357612,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 9881,
+            "t0": 1795904843624,
+            "t1": 1795904853505,
+            "promptTokens": 6162,
+            "promptMs": 8343.02,
+            "promptTps": 738.5814728959057,
+            "genTokens": 128,
+            "genMs": 1528.387,
+            "genTps": 83.09413780672043,
+            "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 736.2799121096301,
+              "sd": 0.9377912587759993,
+              "median": 736.2799121096301,
+              "min": 735.6167935512121,
+              "max": 736.9430306680481,
+              "cv": 0.0012736885026361615
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 82.62025717667231,
+              "sd": 0.2441507159839667,
+              "median": 82.62025717667231,
+              "min": 82.4476165497685,
+              "max": 82.79289780357612,
+              "cv": 0.002955095085965216
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 8369.1065,
+              "sd": 10.659634726387718,
+              "median": 8369.1065,
+              "min": 8361.569,
+              "max": 8376.644,
+              "cv": 0.0012736885026361797
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          ]
+        }
+      ],
+      "resources": {
+        "samples": 27,
+        "durationMs": 50145,
+        "procPeakWorkingSetBytes": 670941184,
+        "procPeakPrivateBytes": 321093632,
+        "procPeakWorkingSetPrivateBytes": 260468736,
+        "procIoReadBytes": 0,
+        "procPageFaults": 24266,
+        "systemMinAvailableBytes": 7758999552,
+        "systemPeakCacheBytes": 790634496,
+        "systemPeakCommittedBytes": 54453153792,
+        "systemPeakPagefileUsedMb": 3005,
+        "systemDiskReadBytes": 460419584,
+        "systemPagesInput": 113214
+      },
+      "error": null
+    },
+    {
+      "config": {
+        "threads": "16",
+        "loadMode": "none",
+        "ctx": "8192",
+        "extra": []
+      },
+      "loadMs": 777,
+      "aborted": null,
+      "workloads": [
+        {
+          "id": "code-python-lru",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1699,
+              "t0": 1795904874242,
+              "t1": 1795904875941,
+              "promptTokens": 78,
+              "promptMs": 90.336,
+              "promptTps": 863.4431455897981,
+              "genTokens": 192,
+              "genMs": 1606.726,
+              "genTps": 118.87527804989773,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1652,
+              "t0": 1795904875941,
+              "t1": 1795904877593,
+              "promptTokens": 78,
+              "promptMs": 88.484,
+              "promptTps": 881.5153022015281,
+              "genTokens": 192,
+              "genMs": 1561.078,
+              "genTps": 122.35134951616767,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1660,
+              "t0": 1795904877593,
+              "t1": 1795904879253,
+              "promptTokens": 78,
+              "promptMs": 89.096,
+              "promptTps": 875.4601777857591,
+              "genTokens": 192,
+              "genMs": 1568.242,
+              "genTps": 121.79242744423374,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1699,
+            "t0": 1795904874242,
+            "t1": 1795904875941,
+            "promptTokens": 78,
+            "promptMs": 90.336,
+            "promptTps": 863.4431455897981,
+            "genTokens": 192,
+            "genMs": 1606.726,
+            "genTps": 118.87527804989773,
+            "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 878.4877399936436,
+              "sd": 4.281619535318493,
+              "median": 878.4877399936436,
+              "min": 875.4601777857591,
+              "max": 881.5153022015281,
+              "cv": 0.004873852349208053
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 122.0718884802007,
+              "sd": 0.3952175872193209,
+              "median": 122.0718884802007,
+              "min": 121.79242744423374,
+              "max": 122.35134951616767,
+              "cv": 0.0032375806759426247
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 88.78999999999999,
+              "sd": 0.43274935008617343,
+              "median": 88.78999999999999,
+              "min": 88.484,
+              "max": 89.096,
+              "cv": 0.004873852349207945
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          ]
+        },
+        {
+          "id": "code-review-sql",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1459,
+              "t0": 1795904879253,
+              "t1": 1795904880712,
+              "promptTokens": 94,
+              "promptMs": 102.243,
+              "promptTps": 919.3783437496944,
+              "genTokens": 160,
+              "genMs": 1354.952,
+              "genTps": 117.34733038513542,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1405,
+              "t0": 1795904880712,
+              "t1": 1795904882117,
+              "promptTokens": 94,
+              "promptMs": 101.681,
+              "promptTps": 924.4598302534398,
+              "genTokens": 160,
+              "genMs": 1301.972,
+              "genTps": 122.12244195727712,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1443,
+              "t0": 1795904882118,
+              "t1": 1795904883561,
+              "promptTokens": 94,
+              "promptMs": 100.773,
+              "promptTps": 932.7895368799183,
+              "genTokens": 160,
+              "genMs": 1340.706,
+              "genTps": 118.59423318758924,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1459,
+            "t0": 1795904879253,
+            "t1": 1795904880712,
+            "promptTokens": 94,
+            "promptMs": 102.243,
+            "promptTps": 919.3783437496944,
+            "genTokens": 160,
+            "genMs": 1354.952,
+            "genTps": 117.34733038513542,
+            "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 928.6246835666791,
+              "sd": 5.889992040877446,
+              "median": 928.6246835666791,
+              "min": 924.4598302534398,
+              "max": 932.7895368799183,
+              "cv": 0.006342704587880492
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 120.35833757243319,
+              "sd": 2.494820346488145,
+              "median": 120.35833757243319,
+              "min": 118.59423318758924,
+              "max": 122.12244195727712,
+              "cv": 0.020728271898793303
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 101.227,
+              "sd": 0.6420529573173861,
+              "median": 101.227,
+              "min": 100.773,
+              "max": 101.681,
+              "cv": 0.0063427045878805665
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          ]
+        },
+        {
+          "id": "reason-trains",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1781,
+              "t0": 1795904883561,
+              "t1": 1795904885342,
+              "promptTokens": 108,
+              "promptMs": 115.915,
+              "promptTps": 931.7172065737824,
+              "genTokens": 192,
+              "genMs": 1662.649,
+              "genTps": 114.87692230891788,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1701,
+              "t0": 1795904885342,
+              "t1": 1795904887043,
+              "promptTokens": 108,
+              "promptMs": 117.132,
+              "promptTps": 922.0366765700235,
+              "genTokens": 192,
+              "genMs": 1581.618,
+              "genTps": 120.7624091278678,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1719,
+              "t0": 1795904887043,
+              "t1": 1795904888762,
+              "promptTokens": 108,
+              "promptMs": 116.7,
+              "promptTps": 925.4498714652956,
+              "genTokens": 192,
+              "genMs": 1600.4,
+              "genTps": 119.34516370907272,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1781,
+            "t0": 1795904883561,
+            "t1": 1795904885342,
+            "promptTokens": 108,
+            "promptMs": 115.915,
+            "promptTps": 931.7172065737824,
+            "genTokens": 192,
+            "genMs": 1662.649,
+            "genTps": 114.87692230891788,
+            "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 923.7432740176596,
+              "sd": 2.4134932559582194,
+              "median": 923.7432740176596,
+              "min": 922.0366765700235,
+              "max": 925.4498714652956,
+              "cv": 0.0026127316147712266
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 120.05378641847025,
+              "sd": 1.0021438462355667,
+              "median": 120.05378641847025,
+              "min": 119.34516370907272,
+              "max": 120.7624091278678,
+              "cv": 0.008347457220069713
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 116.916,
+              "sd": 0.30547012947259006,
+              "median": 116.916,
+              "min": 116.7,
+              "max": 117.132,
+              "cv": 0.0026127316147712036
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          ]
+        },
+        {
+          "id": "reason-logic",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1405,
+              "t0": 1795904888762,
+              "t1": 1795904890167,
+              "promptTokens": 90,
+              "promptMs": 96.834,
+              "promptTps": 929.4256149699486,
+              "genTokens": 160,
+              "genMs": 1306.326,
+              "genTps": 121.71540641463157,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1416,
+              "t0": 1795904890167,
+              "t1": 1795904891583,
+              "promptTokens": 90,
+              "promptMs": 95.604,
+              "promptTps": 941.3832057236099,
+              "genTokens": 160,
+              "genMs": 1318.101,
+              "genTps": 120.62808540468446,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1412,
+              "t0": 1795904891583,
+              "t1": 1795904892995,
+              "promptTokens": 90,
+              "promptMs": 100.585,
+              "promptTps": 894.7656211164687,
+              "genTokens": 160,
+              "genMs": 1309.439,
+              "genTps": 121.42604581045775,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1405,
+            "t0": 1795904888762,
+            "t1": 1795904890167,
+            "promptTokens": 90,
+            "promptMs": 96.834,
+            "promptTps": 929.4256149699486,
+            "genTokens": 160,
+            "genMs": 1306.326,
+            "genTps": 121.71540641463157,
+            "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 918.0744134200393,
+              "sd": 32.963610198247174,
+              "median": 918.0744134200393,
+              "min": 894.7656211164687,
+              "max": 941.3832057236099,
+              "cv": 0.03590516162567924
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 121.0270656075711,
+              "sd": 0.5642432140406665,
+              "median": 121.0270656075711,
+              "min": 120.62808540468446,
+              "max": 121.42604581045775,
+              "cv": 0.004662124221620136
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 98.0945,
+              "sd": 3.5220988770901895,
+              "median": 98.0945,
+              "min": 95.604,
+              "max": 100.585,
+              "cv": 0.035905161625679215
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          ]
+        },
+        {
+          "id": "chat-support",
+          "category": "conversation",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1145,
+              "t0": 1795904892995,
+              "t1": 1795904894140,
+              "promptTokens": 98,
+              "promptMs": 110.149,
+              "promptTps": 889.7039464725054,
+              "genTokens": 128,
+              "genMs": 1032.977,
+              "genTps": 122.94562221617711,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1153,
+              "t0": 1795904894140,
+              "t1": 1795904895293,
+              "promptTokens": 98,
+              "promptMs": 104.667,
+              "promptTps": 936.3027506281828,
+              "genTokens": 128,
+              "genMs": 1046.396,
+              "genTps": 121.36896547769678,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1168,
+              "t0": 1795904895293,
+              "t1": 1795904896461,
+              "promptTokens": 98,
+              "promptMs": 109.934,
+              "promptTps": 891.443957283461,
+              "genTokens": 128,
+              "genMs": 1055.689,
+              "genTps": 120.30058094760861,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1145,
+            "t0": 1795904892995,
+            "t1": 1795904894140,
+            "promptTokens": 98,
+            "promptMs": 110.149,
+            "promptTps": 889.7039464725054,
+            "genTokens": 128,
+            "genMs": 1032.977,
+            "genTps": 122.94562221617711,
+            "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 913.8733539558219,
+              "sd": 31.719956969898746,
+              "median": 913.8733539558219,
+              "min": 891.443957283461,
+              "max": 936.3027506281828,
+              "cv": 0.034709357519392275
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 120.83477321265269,
+              "sd": 0.7554619461401461,
+              "median": 120.83477321265269,
+              "min": 120.30058094760861,
+              "max": 121.36896547769678,
+              "cv": 0.0062520243639687745
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 107.3005,
+              "sd": 3.7243314165095427,
+              "median": 107.3005,
+              "min": 104.667,
+              "max": 109.934,
+              "cv": 0.0347093575193922
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          ]
+        },
+        {
+          "id": "long-context-doc-qa",
+          "category": "long-context",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 9976,
+              "t0": 1795904896461,
+              "t1": 1795904906437,
+              "promptTokens": 6162,
+              "promptMs": 8372.999,
+              "promptTps": 735.9370280588831,
+              "genTokens": 128,
+              "genMs": 1594.422,
+              "genTps": 79.65268918768055,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 9891,
+              "t0": 1795904906437,
+              "t1": 1795904916328,
+              "promptTokens": 6162,
+              "promptMs": 8361.318,
+              "promptTps": 736.9651531014608,
+              "genTokens": 128,
+              "genMs": 1519.571,
+              "genTps": 83.57621986731782,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 9942,
+              "t0": 1795904916328,
+              "t1": 1795904926270,
+              "promptTokens": 6162,
+              "promptMs": 8385.786,
+              "promptTps": 734.8148402546881,
+              "genTokens": 128,
+              "genMs": 1547.428,
+              "genTps": 82.07166989352655,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 9976,
+            "t0": 1795904896461,
+            "t1": 1795904906437,
+            "promptTokens": 6162,
+            "promptMs": 8372.999,
+            "promptTps": 735.9370280588831,
+            "genTokens": 128,
+            "genMs": 1594.422,
+            "genTps": 79.65268918768055,
+            "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 735.8899966780745,
+              "sd": 1.5205007956255605,
+              "median": 735.8899966780745,
+              "min": 734.8148402546881,
+              "max": 736.9651531014608,
+              "cv": 0.002066206637526458
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 82.82394488042218,
+              "sd": 1.0638774891018499,
+              "median": 82.82394488042218,
+              "min": 82.07166989352655,
+              "max": 83.57621986731782,
+              "cv": 0.012845047294448879
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 8373.552,
+              "sd": 17.30148872207298,
+              "median": 8373.552,
+              "min": 8361.318,
+              "max": 8385.786,
+              "cv": 0.002066206637526462
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          ]
+        }
+      ],
+      "resources": {
+        "samples": 27,
+        "durationMs": 50587,
+        "procPeakWorkingSetBytes": 728264704,
+        "procPeakPrivateBytes": 776982528,
+        "procPeakWorkingSetPrivateBytes": 716603392,
+        "procIoReadBytes": 0,
+        "procPageFaults": 22843,
+        "systemMinAvailableBytes": 7699005440,
+        "systemPeakCacheBytes": 798089216,
+        "systemPeakCommittedBytes": 54845648896,
+        "systemPeakPagefileUsedMb": 3005,
+        "systemDiskReadBytes": 21059584,
+        "systemPagesInput": 5252
+      },
+      "error": null
+    },
+    {
+      "config": {
+        "threads": "16",
+        "loadMode": "dio",
+        "ctx": "8192",
+        "extra": []
+      },
+      "loadMs": 13428,
+      "aborted": null,
+      "workloads": [
+        {
+          "id": "code-python-lru",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1716,
+              "t0": 1795904939812,
+              "t1": 1795904941528,
+              "promptTokens": 78,
+              "promptMs": 87.912,
+              "promptTps": 887.2508872508871,
+              "genTokens": 192,
+              "genMs": 1625.576,
+              "genTps": 117.49681343720624,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1665,
+              "t0": 1795904941528,
+              "t1": 1795904943193,
+              "promptTokens": 78,
+              "promptMs": 87.956,
+              "promptTps": 886.8070398835781,
+              "genTokens": 192,
+              "genMs": 1575.234,
+              "genTps": 121.25182671272967,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1664,
+              "t0": 1795904943193,
+              "t1": 1795904944857,
+              "promptTokens": 78,
+              "promptMs": 89.66,
+              "promptTps": 869.9531563685033,
+              "genTokens": 192,
+              "genMs": 1572.304,
+              "genTps": 121.47778037834921,
+              "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1716,
+            "t0": 1795904939812,
+            "t1": 1795904941528,
+            "promptTokens": 78,
+            "promptMs": 87.912,
+            "promptTps": 887.2508872508871,
+            "genTokens": 192,
+            "genMs": 1625.576,
+            "genTps": 117.49681343720624,
+            "outputSha256": "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 878.3800981260407,
+              "sd": 11.917495322837565,
+              "median": 878.3800981260407,
+              "min": 869.9531563685033,
+              "max": 886.8070398835781,
+              "cv": 0.013567583496327688
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 121.36480354553944,
+              "sd": 0.15977336919353596,
+              "median": 121.36480354553944,
+              "min": 121.25182671272967,
+              "max": 121.47778037834921,
+              "cv": 0.001316472029170999
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 88.80799999999999,
+              "sd": 1.2049099551418723,
+              "median": 88.80799999999999,
+              "min": 87.956,
+              "max": 89.66,
+              "cv": 0.013567583496327723
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "055296ec1d982b04440c26b69f75642a96fd248d28a57cc74e8456e759d881f4"
+          ]
+        },
+        {
+          "id": "code-review-sql",
+          "category": "coding",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1447,
+              "t0": 1795904944857,
+              "t1": 1795904946304,
+              "promptTokens": 94,
+              "promptMs": 120.552,
+              "promptTps": 779.7464994359281,
+              "genTokens": 160,
+              "genMs": 1324.258,
+              "genTps": 120.06723765308573,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1433,
+              "t0": 1795904946304,
+              "t1": 1795904947737,
+              "promptTokens": 94,
+              "promptMs": 101.159,
+              "promptTps": 929.2302217301475,
+              "genTokens": 160,
+              "genMs": 1330.229,
+              "genTps": 119.52829174525588,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1426,
+              "t0": 1795904947737,
+              "t1": 1795904949163,
+              "promptTokens": 94,
+              "promptMs": 101.033,
+              "promptTps": 930.3890807953836,
+              "genTokens": 160,
+              "genMs": 1322.061,
+              "genTps": 120.26676530054212,
+              "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1447,
+            "t0": 1795904944857,
+            "t1": 1795904946304,
+            "promptTokens": 94,
+            "promptMs": 120.552,
+            "promptTps": 779.7464994359281,
+            "genTokens": 160,
+            "genMs": 1324.258,
+            "genTps": 120.06723765308573,
+            "outputSha256": "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 929.8096512627656,
+              "sd": 0.8194371034679705,
+              "median": 929.8096512627656,
+              "min": 929.2302217301475,
+              "max": 930.3890807953836,
+              "cv": 0.0008812955451205532
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 119.897528522899,
+              "sd": 0.5221796586698347,
+              "median": 119.897528522899,
+              "min": 119.52829174525588,
+              "max": 120.26676530054212,
+              "cv": 0.004355216200891953
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 101.096,
+              "sd": 0.08909545442950836,
+              "median": 101.096,
+              "min": 101.033,
+              "max": 101.159,
+              "cv": 0.0008812955451205622
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "bf5e55e128aafed519454f4fb9df4212a13aea4b7fc2563c821ffea92a9bc808"
+          ]
+        },
+        {
+          "id": "reason-trains",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1715,
+              "t0": 1795904949163,
+              "t1": 1795904950878,
+              "promptTokens": 108,
+              "promptMs": 116.694,
+              "promptTps": 925.4974548819991,
+              "genTokens": 192,
+              "genMs": 1596.952,
+              "genTps": 119.60284341670884,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1720,
+              "t0": 1795904950878,
+              "t1": 1795904952598,
+              "promptTokens": 108,
+              "promptMs": 113.706,
+              "promptTps": 949.8179515592844,
+              "genTokens": 192,
+              "genMs": 1604.025,
+              "genTps": 119.07545081903336,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1723,
+              "t0": 1795904952598,
+              "t1": 1795904954321,
+              "promptTokens": 108,
+              "promptMs": 114.114,
+              "promptTps": 946.4219990535779,
+              "genTokens": 192,
+              "genMs": 1606.417,
+              "genTps": 118.89814413069583,
+              "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1715,
+            "t0": 1795904949163,
+            "t1": 1795904950878,
+            "promptTokens": 108,
+            "promptMs": 116.694,
+            "promptTps": 925.4974548819991,
+            "genTokens": 192,
+            "genMs": 1596.952,
+            "genTps": 119.60284341670884,
+            "outputSha256": "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 948.1199753064311,
+              "sd": 2.4013010453725365,
+              "median": 948.1199753064311,
+              "min": 946.4219990535779,
+              "max": 949.8179515592844,
+              "cv": 0.002532697451708513
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 118.9867974748646,
+              "sd": 0.12537476167320274,
+              "median": 118.9867974748646,
+              "min": 118.89814413069583,
+              "max": 119.07545081903336,
+              "cv": 0.0010536863276758715
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 113.91,
+              "sd": 0.28849956672411226,
+              "median": 113.91,
+              "min": 113.706,
+              "max": 114.114,
+              "cv": 0.002532697451708474
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "a63a04c16c08d98353d78a7fca16faee7be066c1ba390fff955ef3e7fa71cab4"
+          ]
+        },
+        {
+          "id": "reason-logic",
+          "category": "reasoning",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1427,
+              "t0": 1795904954321,
+              "t1": 1795904955748,
+              "promptTokens": 90,
+              "promptMs": 95.089,
+              "promptTps": 946.4817171281641,
+              "genTokens": 160,
+              "genMs": 1330.052,
+              "genTps": 119.54419827194727,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1423,
+              "t0": 1795904955748,
+              "t1": 1795904957171,
+              "promptTokens": 90,
+              "promptMs": 96.092,
+              "promptTps": 936.6024226782666,
+              "genTokens": 160,
+              "genMs": 1325.119,
+              "genTps": 119.98922360935133,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1432,
+              "t0": 1795904957171,
+              "t1": 1795904958603,
+              "promptTokens": 90,
+              "promptMs": 97.252,
+              "promptTps": 925.430839468597,
+              "genTokens": 160,
+              "genMs": 1333.819,
+              "genTps": 119.20657900359794,
+              "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1427,
+            "t0": 1795904954321,
+            "t1": 1795904955748,
+            "promptTokens": 90,
+            "promptMs": 95.089,
+            "promptTps": 946.4817171281641,
+            "genTokens": 160,
+            "genMs": 1330.052,
+            "genTps": 119.54419827194727,
+            "outputSha256": "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 931.0166310734319,
+              "sd": 7.899502244147165,
+              "median": 931.0166310734319,
+              "min": 925.430839468597,
+              "max": 936.6024226782666,
+              "cv": 0.008484813246611175
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 119.59790130647463,
+              "sd": 0.553413307987294,
+              "median": 119.59790130647463,
+              "min": 119.20657900359794,
+              "max": 119.98922360935133,
+              "cv": 0.004627282769529118
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 96.672,
+              "sd": 0.8202438661763928,
+              "median": 96.672,
+              "min": 96.092,
+              "max": 97.252,
+              "cv": 0.008484813246611147
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "37bcb5a0fed9a3ddb5ad1d89347e97ca9d5ad2fb190557c6b9c8afa47965a7eb"
+          ]
+        },
+        {
+          "id": "chat-support",
+          "category": "conversation",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 1181,
+              "t0": 1795904958604,
+              "t1": 1795904959785,
+              "promptTokens": 98,
+              "promptMs": 105.66,
+              "promptTps": 927.5033125118304,
+              "genTokens": 128,
+              "genMs": 1073.24,
+              "genTps": 118.3332712161306,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 1174,
+              "t0": 1795904959785,
+              "t1": 1795904960959,
+              "promptTokens": 98,
+              "promptMs": 104.442,
+              "promptTps": 938.3198330173685,
+              "genTokens": 128,
+              "genMs": 1067.494,
+              "genTps": 118.97022372022701,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 1161,
+              "t0": 1795904960959,
+              "t1": 1795904962120,
+              "promptTokens": 98,
+              "promptMs": 108.341,
+              "promptTps": 904.5513702107236,
+              "genTokens": 128,
+              "genMs": 1051.251,
+              "genTps": 120.80844631776807,
+              "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 1181,
+            "t0": 1795904958604,
+            "t1": 1795904959785,
+            "promptTokens": 98,
+            "promptMs": 105.66,
+            "promptTps": 927.5033125118304,
+            "genTokens": 128,
+            "genMs": 1073.24,
+            "genTps": 118.3332712161306,
+            "outputSha256": "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 921.435601614046,
+              "sd": 23.87790904082436,
+              "median": 921.435601614046,
+              "min": 904.5513702107236,
+              "max": 938.3198330173685,
+              "cv": 0.025913812098206618
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 119.88933501899754,
+              "sd": 1.2998196640516348,
+              "median": 119.88933501899754,
+              "min": 118.97022372022701,
+              "max": 120.80844631776807,
+              "cv": 0.010841828957059998
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 106.3915,
+              "sd": 2.7570093398463493,
+              "median": 106.3915,
+              "min": 104.442,
+              "max": 108.341,
+              "cv": 0.025913812098206618
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "04865d9f5bec8fe5baae713706164bbf43bc6745f69cd74451f18f9438bb38b3"
+          ]
+        },
+        {
+          "id": "long-context-doc-qa",
+          "category": "long-context",
+          "runs": [
+            {
+              "repeat": 0,
+              "wallMs": 9947,
+              "t0": 1795904962120,
+              "t1": 1795904972067,
+              "promptTokens": 6162,
+              "promptMs": 8396.092,
+              "promptTps": 733.9128727984399,
+              "genTokens": 128,
+              "genMs": 1541.275,
+              "genTps": 82.3993122577087,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 1,
+              "wallMs": 11854,
+              "t0": 1795904972067,
+              "t1": 1795904983921,
+              "promptTokens": 6162,
+              "promptMs": 10215.91,
+              "promptTps": 603.176809505957,
+              "genTokens": 128,
+              "genMs": 1627.975,
+              "genTps": 78.0110259678435,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            },
+            {
+              "repeat": 2,
+              "wallMs": 12069,
+              "t0": 1795904983921,
+              "t1": 1795904995990,
+              "promptTokens": 6162,
+              "promptMs": 10484.836,
+              "promptTps": 587.705902123791,
+              "genTokens": 128,
+              "genMs": 1574.037,
+              "genTps": 80.68425329264814,
+              "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+            }
+          ],
+          "firstRun": {
+            "repeat": 0,
+            "wallMs": 9947,
+            "t0": 1795904962120,
+            "t1": 1795904972067,
+            "promptTokens": 6162,
+            "promptMs": 8396.092,
+            "promptTps": 733.9128727984399,
+            "genTokens": 128,
+            "genMs": 1541.275,
+            "genTps": 82.3993122577087,
+            "outputSha256": "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          },
+          "warm": {
+            "promptTps": {
+              "n": 2,
+              "mean": 595.441355814874,
+              "sd": 10.93958352103855,
+              "median": 595.441355814874,
+              "min": 587.705902123791,
+              "max": 603.176809505957,
+              "cv": 0.018372226608391183
+            },
+            "genTps": {
+              "n": 2,
+              "mean": 79.34763963024582,
+              "sd": 1.890257169022536,
+              "median": 79.34763963024582,
+              "min": 78.0110259678435,
+              "max": 80.68425329264814,
+              "cv": 0.023822475096058254
+            },
+            "promptMs": {
+              "n": 2,
+              "mean": 10350.373,
+              "sd": 190.15939823737313,
+              "median": 10350.373,
+              "min": 10215.91,
+              "max": 10484.836,
+              "cv": 0.01837222660839113
+            }
+          },
+          "deterministic": true,
+          "outputSha256": [
+            "cfbb88b4c3426c84881b2fd881b166acd369af61c0fd64a716a4e2c07e957c40"
+          ]
+        }
+      ],
+      "resources": {
+        "samples": 40,
+        "durationMs": 68115,
+        "procPeakWorkingSetBytes": 728989696,
+        "procPeakPrivateBytes": 777498624,
+        "procPeakWorkingSetPrivateBytes": 717324288,
+        "procIoReadBytes": 471907168,
+        "procPageFaults": 246897,
+        "systemMinAvailableBytes": 7754285056,
+        "systemPeakCacheBytes": 791740416,
+        "systemPeakCommittedBytes": 54815838208,
+        "systemPeakPagefileUsedMb": 3017,
+        "systemDiskReadBytes": 482749440,
+        "systemPagesInput": 1389
+      },
+      "error": null
+    }
+  ]
+}

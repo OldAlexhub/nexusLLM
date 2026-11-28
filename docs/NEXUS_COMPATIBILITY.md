@@ -240,6 +240,12 @@ Automated (in `nexus-llm:tests/nexus-compatibility/`):
 5. **Surface classification**: Studio routes return 404 for public Host headers; API routes require keys.
 6. **Settings**: no configuration variable starts with `NEXUS_`.
 
+**Results (2026-11-28):** items 1 (`npm run nexus:preflight`, 13/13) and 2–4 (`npm run nexus:simulate`, 15/15 on
+commit `44cd353`) pass; item 5 is covered by the end-to-end test suite. Additional finding: Nexus's release copy
+does not exclude `.nxllm-dev/`, so Nexus LLM must be deployed from a clean checkout or GitHub; the preflight warns.
+The simulation ran as the developer account with Node v24.22.2, without Nexus's job-object helper, health monitor
+or gateway, so it does not replace item 7.
+
 Manual on a Nexus host (not yet performed — **blocking claim of production compatibility**):
 
 7. Register the app through the control center, verify health validation, local URL, public URL with HTTPS, update with zero downtime, rollback, backup and restore, removal leaving other apps unaffected.

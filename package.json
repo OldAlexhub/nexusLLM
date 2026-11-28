@@ -20,7 +20,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "nexus:preflight": "node infrastructure/nexus/preflight.mjs",
     "nexus:simulate": "node infrastructure/nexus/simulate-release.mjs",
-    "bench": "node benchmarks/inference-bench.mjs"
+    "bench": "node benchmarks/bench.mjs",
+    "bench:anatomy": "node --import tsx benchmarks/anatomy.mjs",
+    "trace:collect": "node benchmarks/trace/collect.mjs",
+    "trace:analyze": "node benchmarks/trace/analyze.mjs",
+    "engine:fetch": "node scripts/engine/fetch-llama-src.mjs",
+    "engine:build": "scripts\\engine\\build-engine.cmd .nxllm-dev\\src\\llama.cpp .nxllm-dev\\build\\engine-msvc"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

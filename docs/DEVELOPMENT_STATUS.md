@@ -26,8 +26,9 @@ research contribution.
 | **Original inference optimisations** | **None yet** | — |
 
 Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
-**SHA-256 verified**); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes; first download interrupted at
-11.6 GB and correctly refused by the size check; resuming). Each is SHA-256-verified before use.
+**SHA-256 verified**); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes, **SHA-256 verified** after one interrupted download was
+refused by the size check and resumed). Not yet run: needs ~19 GB resident; the workstation has ~10 GB available
+beside the live Nexus (see Decisions in the session report). Each is SHA-256-verified before use.
 
 **Preliminary research findings (OLMoE only; see BENCHMARKS E2-1):** strong routing locality; LRU collapses below
 the per-token working set; 87–89% gate-lookahead predictability; default repacking costs ~3 GB private memory for

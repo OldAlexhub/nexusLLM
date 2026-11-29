@@ -301,7 +301,7 @@ try {
   }
   const setup = await request(a, "/api/studio/setup", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-nexus-llm": "1" },
+    headers: { "content-type": "application/json", "x-nexus-llm": "studio" },
     body: JSON.stringify({
       setupCode: code,
       username: "release-owner",

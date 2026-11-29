@@ -3,8 +3,8 @@
 Method: [research/METHODOLOGY.md](research/METHODOLOGY.md). Every number here is transcribed from a result file in
 `benchmarks/results/`. If a table and its file disagree, the file is right.
 
-> **No Nexus engine optimisation has been benchmarked yet**, because none exists yet. The tables below are E0
-> baseline measurements of upstream llama.cpp, recorded to calibrate the methodology.
+> **No original Nexus inference speedup has been validated yet.** The results below cover upstream llama.cpp
+> baselines, research instrumentation and offline simulations. Simulated throughput is not measured engine throughput.
 
 ## E0-1 Compiler effect on the same source (dense model)
 
@@ -35,7 +35,7 @@ Files: `benchmarks/results/2026-11-28-22-21-20-e0-qwen05-official-clang.json`,
    the official binary.
 2. Thread count interacts with the compiler, so thread sweeps are part of every baseline.
 3. These are single-session results with background activity. They must be replicated in a quiet period before being
-   quoted.
+   used to support performance claims. The README publishes them as preliminary observations with these conditions.
 
 ## E0-2 Load modes with real prompts (dense model, resident)
 
@@ -221,8 +221,11 @@ median **36.97%** decode time (range **15.76?43.49%**). Timing uncertainty and b
 | code-python-lru | 66 | 25.53 | 18.90 | 25.49 ? 0.24 | 88.67% |
 | code-review-sql | 88 | 24.97 | 18.27 | 25.00 ? 0.19 | 89.14% |
 | long-context-doc-qa | 1866 | 20.74 | 15.94 | 20.08 ? 1.53 | 88.12% |
-| reason-logic | 78 | 25.64 | 18.68 | 25.68 ? 0.23 | 88.10% |
-| reason-trains | 87 | 25.64 | 18.48 | 25.68 ? 0.13 | 88.75% |
+| reason-logic | 78 | 25.65 | 18.68 | 25.68 ? 0.23 | 88.10% |
+| reason-trains | 87 | 25.65 | 18.48 | 25.68 ? 0.13 | 88.75% |
+
+The untraced median uses the three per-repeat bracket averages in `untraced.decode_tps`;
+the traced median uses the three `traced.decode_tps` values. Values are rounded to two decimal places.
 
 Complete collection: `benchmarks/results/2026-11-29-00-38-12-e2v3-fixed-tune.json`.
 Earlier CPU refusal and completed trials: `2026-11-29-00-32-21-e2v3-fixed-tune.json`; the resumed report preserves

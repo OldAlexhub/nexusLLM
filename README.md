@@ -17,6 +17,75 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
 
+## Benchmark results
+
+Recorded **28 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
+(24 cores), 32 GB RAM, Windows 11 Home 26300, CPU only**. Some report filenames use the following UTC date.
+These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**.
+SERVER-OAH performance remains unmeasured.
+
+### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M
+
+Both builds use llama.cpp **b12774**, source commit `171527522610996f5f0acf12334e185156ca8f44`.
+The official binary uses Clang 22.1.8; the local source build uses MSVC 19.50. Each result is the mean
+± sample standard deviation of five runs, in tokens per second (higher is faster).
+
+| CPU threads | Build | Prompt processing (512 tokens) | Generation (128 tokens) |
+|---:|---|---:|---:|
+| 8 | Official Clang | 834.63 ± 17.58 | 98.95 ± 0.49 |
+| 8 | Source MSVC | 839.12 ± 14.10 | 108.58 ± 1.04 |
+| 16 | Official Clang | 1035.65 ± 6.86 | 134.98 ± 0.83 |
+| 16 | Source MSVC | 989.44 ± 5.30 | 123.64 ± 2.43 |
+
+Command: `llama-bench -p 512 -n 128 -r 5 -lm mmap -fa auto -ngl 0`.
+**Preliminary:** these single-session runs had background Nexus activity and two model downloads;
+quiet-system replication is pending. Compiler and thread-count effects are not Nexus algorithm improvements.
+Raw results: [official Clang](benchmarks/results/2026-11-28-22-21-20-e0-qwen05-official-clang.json),
+[source MSVC](benchmarks/results/2026-11-28-22-21-47-e0-qwen05-source-msvc.json).
+
+### MoE model: OLMoE-1B-7B-0924-Instruct Q4_K_M
+
+Same upstream source, CPU MSVC build, **4 threads, 4096-token context, weight repacking off, 32 greedy
+generated tokens**. Each prompt has three untraced/traced/untraced repetitions. Untraced throughput is the
+median of the three bracket averages; traced throughput is the median of the three instrumented runs.
+
+| Prompt | Untraced generation (tok/s) | With research tracing (tok/s) |
+|---|---:|---:|
+| Chat support | 25.57 | 18.77 |
+| Python LRU coding | 25.53 | 18.90 |
+| SQL code review | 24.97 | 18.27 |
+| Long-context document Q&A | 20.74 | 15.94 |
+| Logic reasoning | 25.65 | 18.68 |
+| Train-speed reasoning | 25.65 | 18.48 |
+
+All **18 repetitions** produced identical nonempty token streams. Traced-versus-untraced comparisons checked
+**28,975,104 logit values with zero maximum absolute difference**. Full three-predictor instrumentation added
+**36.97% median decode time**. This checks numerical preservation; it does not score answer quality.
+Model verification warmed the file cache, and the workstation was shared. These short runs do not establish
+cold-start, long-session or production performance.
+[Raw timing and correctness report](benchmarks/results/2026-11-29-00-38-12-e2v3-fixed-tune.json).
+
+### Prediction and simulation findings
+
+On the tuning trace set, the P1 expert predictor achieved **88.64% precision and recall** when predicting
+8 experts, and **96.51% recall / 64.34% precision** when predicting 12. It covers 15 of 16 layers.
+After charging prediction and I/O costs, **all ten tuning-selected simulation configurations disabled
+prediction**. High routing recall has not established a throughput benefit. The simulations assume hypothetical
+1 GB/s and 3 GB/s SSDs; they are estimates, and held-out validation remains incomplete.
+See the [predictor report](benchmarks/results/2026-11-28-e2v3-predictability.json),
+[1 GB/s simulation](benchmarks/results/2026-11-28-e3-v2-tuning-1000.json), and
+[3 GB/s simulation](benchmarks/results/2026-11-28-e3-v2-tuning-3000.json).
+
+After `npm ci`, reproduce the offline prediction and simulation analyses from the committed traces:
+
+```bash
+npm run research:reproduce
+```
+
+This requires no model download or GPU; it does not rerun native inference timing.
+See [all benchmark results and limitations](docs/BENCHMARKS.md) and the
+[measurement methodology](docs/research/METHODOLOGY.md) for model hashes, settings and reproduction details.
+
 ## Develop
 
 Requirements: Node.js >=22.13, PostgreSQL binaries (18 used in tests), and Microsoft Edge for browser tests.

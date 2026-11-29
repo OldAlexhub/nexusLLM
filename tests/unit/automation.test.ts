@@ -186,6 +186,58 @@ it("refuses coordinator context loss and releases the acquired model lease", asy
   expect(request.effort).toBe("low");
 });
 
+it("honors published specialist output and context limits and refunds unused tokens", async () => {
+  const { ctx, tenant, user } = await environment();
+  const specialist = await ctx.agents.create(
+    tenant.id,
+    {
+      name: "Bounded specialist",
+      config: { instructions: "Answer briefly.", maxOutputTokens: 64 },
+    },
+    user.id,
+  );
+  await ctx.agents.publish(tenant.id, specialist.id, "Reviewed limit", user.id);
+  await ctx.agents.update(tenant.id, specialist.id, {
+    config: { maxOutputTokens: 1024 },
+  });
+  const release = vi.fn();
+  const prepare = vi.spyOn(ctx.chat, "prepare").mockResolvedValue({
+    lease: { release, baseUrl: "http://127.0.0.1:1", apiKey: "test-only" },
+    params: { messages: [], maxTokens: 32 },
+    citations: [],
+  } as any);
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({
+      choices: [
+        { message: { content: "A bounded answer" }, finish_reason: "stop" },
+      ],
+      usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
+    }),
+  );
+  planner(ctx.automation, [
+    {
+      tool: "specialist",
+      target: specialist.id,
+      input: "Give a brief answer",
+      summary: "Consult specialist",
+    },
+  ]);
+  const run = await ctx.automation.create(tenant.id, user.id, {
+    objective: "Consult the selected specialist",
+    tools: ["specialist"],
+    specialistIds: [specialist.id],
+  });
+  const final = await waitFor(ctx, tenant.id, run.id, "succeeded");
+  expect(prepare.mock.calls[0]![0].maxTokens).toBe(64);
+  expect(prepare.mock.calls[0]![0].config?.maxOutputTokens).toBe(64);
+  expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string).max_tokens).toBe(
+    32,
+  );
+  expect(final.tokens_used).toBe(48);
+  expect(final.steps[0]!.result).toMatchObject({ answer: "A bounded answer" });
+  expect(release).toHaveBeenCalledTimes(1);
+});
+
 it("requires explicit approval for a personal memory and rejects other users and replay", async () => {
   const { ctx, user, tenant } = await environment();
   planner(ctx.automation, [

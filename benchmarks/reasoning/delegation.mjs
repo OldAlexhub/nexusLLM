@@ -174,7 +174,10 @@ try {
             (s) =>
               s.action.tool === "database" &&
               s.action.target === lookup.id &&
-              JSON.parse(s.action.input).sku === sku,
+              JSON.parse(s.action.input).sku === sku &&
+              s.result?.rows?.some(
+                (row) => row.sku === sku && Number.isFinite(row.stock),
+              ),
           ),
         ),
         verifiedAnswer: complete.some(

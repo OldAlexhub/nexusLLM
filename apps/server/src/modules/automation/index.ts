@@ -751,7 +751,11 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
               config.maxTokens - (await this.require(tenantId, id)).tokens_used;
             if (budget < 32)
               throw AppError.invalid("The token budget is exhausted.");
-            const reserved = Math.min(512, budget);
+            const reserved = Math.min(
+              512,
+              budget,
+              published.maxOutputTokens ?? 512,
+            );
             await this.checkpoint(context, id, () =>
               this.ctx.db.run(
                 "UPDATE agent_runs SET tokens_used=tokens_used+? WHERE id=?",
@@ -765,12 +769,15 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
               query: action.input,
               memoryAccess: null,
               signal,
-              maxTokens: Math.min(512, budget),
+              maxTokens: reserved,
             });
             try {
               const answer = await complete(
                 prepared.lease,
-                { ...prepared.params, maxTokens: reserved },
+                {
+                  ...prepared.params,
+                  maxTokens: Math.min(reserved, prepared.params.maxTokens),
+                },
                 signal,
               );
               result = {

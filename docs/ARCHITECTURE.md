@@ -24,7 +24,7 @@ Core tables cover identity/memberships/sessions, settings, model registrations, 
 | `engine`, `models` | Hardware/GGUF inspection, pinned runtime and model installation, integrity checks, worker admission/queues, idle unload and safe removal |
 | `chat`, `reasoning` | Streaming/history/branching, explicit/default model choice, bounded context/output profiles, deterministic arithmetic |
 | `knowledge`, `attachments` | Document parsing/retrieval, citations and private conversation uploads |
-| `memory` | Scoped facts, expiry/archive/export, duplicate consolidation and opt-in reviewed direct-statement suggestions |
+| `memory` | Scoped facts, expiry/archive/export, reviewed suggestions and semantic consolidation; optional local comparisons quote both sources and never automatically change trusted facts |
 | `agents`, `api-tasks` | Specialist configuration/publication, key-scoped APIs and durable asynchronous requests |
 | `automation` | Bounded tool-using tasks, persisted steps, permission checks, memory approval and recurring schedules |
 | `coding` | Private ZIP/GitHub snapshots, TypeScript syntax/symbol analysis, dependency context, reviewed multi-file edits, isolated JS/TS verification, bounded correction, Git patch export and reviewed atomic GitHub publication |
@@ -47,7 +47,7 @@ Private Nexus/loopback surfaces expose Studio. Public surfaces expose health and
 
 The source parser does not evaluate uploaded modules or repository configuration. Explicit test jobs transpile supported source with fixed compiler settings and execute it in QuickJS WebAssembly without host callbacks, filesystem, credentials, network or installed packages. Interpreter memory/stack/time limits and an outer cancellable worker deadline bound execution. This is not a host shell or arbitrary project test environment. A test-verified AI candidate still needs review before it changes the saved source. GitHub publication is a separate reviewed action.
 
-Approved external tools have fixed endpoints or reviewed schemas, private credentials, selected task scope and execution/output budgets. PostgreSQL tools allow parameterized read-only lookups with fixed workspace filters and column grants, not model-generated SQL. Specialist delegation is bounded; broader tool protocols, writes and general autonomous collaboration remain incomplete. See [Coding Workspace](CODING.md), [Memory](MEMORY.md), [Training](TRAINING.md), [MCP](MCP.md), [database tools](DATABASE_TOOLS.md) and [current agent capabilities](DEVELOPMENT_STATUS.md) for evidence and limits.
+Approved external tools have fixed endpoints or reviewed schemas, private credentials, selected task scope and execution/output budgets. PostgreSQL tools allow parameterized read-only lookups with fixed workspace filters and column grants, not model-generated SQL. The coordinator receives bounded names/descriptions of only the selected workspace specialists, chooses a permitted target, and records its answer and citations. The specialist uses its published configuration; calls share the parent deadline/token budget and cannot recursively delegate or inherit the coordinator's database/API credentials. Descriptions and observations are untrusted reference data. Broader tool protocols, writes and general autonomous collaboration remain incomplete. See [Coding Workspace](CODING.md), [Memory](MEMORY.md), [Training](TRAINING.md), [MCP](MCP.md), [database tools](DATABASE_TOOLS.md) and [current agent capabilities](DEVELOPMENT_STATUS.md) for evidence and limits.
 
 ## Storage and release
 

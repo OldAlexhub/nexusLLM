@@ -32,3 +32,9 @@ node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/evalua
 ```
 
 This uses a disposable local PostgreSQL database. It does not connect to SERVER-OAH's application database, download models or change the server's configuration. Broader model comparisons, representative domain datasets, calibrated routing decisions and deeper answer verification remain acceptance work.
+
+## Bounded specialist delegation
+
+In Agents, select the specialists and tools permitted for the task. Give each specialist a concise description explaining its expertise, review its instructions/knowledge and publish it. The coordinator sees only selected names/descriptions and IDs; it does not receive private instructions or another workspace's specialists. It may ask successive specialists, combine their observations and verify arithmetic with the calculator. Each result remains in the task's step history. Child answers cannot execute further tools or expand the parent's approved scope.
+
+The fixed [delegation study](../benchmarks/reasoning/delegation-cases.json) exercises inventory reads, two policy specialists and verified purchase/profit calculations. Run `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/delegation.mjs` with the pinned 4B GGUF already installed. It uses separate disposable databases, three cases repeated twice and strict answer plus required-observation checks. Actual results are pending. Sharing one model across policy specialists and succeeding on a small fixture would not demonstrate broad independent-agent collaboration.

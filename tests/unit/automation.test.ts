@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { testContext } from "../helpers";
-import { Automation } from "../../apps/server/src/modules/automation";
+import {
+  Automation,
+  taskConfigSchema,
+} from "../../apps/server/src/modules/automation";
 import { Jobs } from "../../apps/server/src/modules/jobs";
 import { calculate } from "../../apps/server/src/modules/reasoning/calculator";
 const cleanups: (() => Promise<void>)[] = [];
@@ -33,6 +36,74 @@ function planner(automation: Automation, actions: Record<string, unknown>[]) {
       tokens: 20,
     }));
 }
+
+it("shows only selected workspace specialist descriptions without exposing private instructions", async () => {
+  const { ctx, user, tenant } = await environment();
+  const selected = await ctx.agents.create(
+    tenant.id,
+    {
+      name: "Pricing expert",
+      description: "Approved unit pricing",
+      config: {
+        instructions: "Private policy text must not enter coordinator context.",
+      },
+    },
+    user.id,
+  );
+  await ctx.agents.create(
+    tenant.id,
+    {
+      name: "Unselected expert",
+      description: "Unselected details",
+      config: { instructions: "Other policy" },
+    },
+    user.id,
+  );
+  const otherTenant = await ctx.tenants.create("Other specialist workspace");
+  const foreign = await ctx.agents.create(
+    otherTenant.id,
+    {
+      name: "Foreign expert",
+      config: { instructions: "Foreign policy" },
+    },
+    user.id,
+  );
+  const prepare = vi
+    .spyOn(ctx.chat, "prepare")
+    .mockRejectedValue(new Error("context captured"));
+  const config = taskConfigSchema.parse({
+    objective: "Ask the pricing expert",
+    tools: ["specialist"],
+    specialistIds: [selected.id],
+  });
+  await expect(
+    (ctx.automation as any).generate(
+      tenant.id,
+      config,
+      [],
+      AbortSignal.timeout(1000),
+      1024,
+      user.id,
+    ),
+  ).rejects.toThrow("context captured");
+  const instructions = prepare.mock.calls[0]![0].config?.instructions;
+  expect(instructions).toContain("Pricing expert");
+  expect(instructions).toContain("Approved unit pricing");
+  expect(instructions).not.toContain("Private policy text");
+  expect(instructions).not.toContain("Unselected expert");
+  prepare.mockClear();
+  await expect(
+    (ctx.automation as any).generate(
+      tenant.id,
+      { ...config, specialistIds: [foreign.id] },
+      [],
+      AbortSignal.timeout(1000),
+      1024,
+      user.id,
+    ),
+  ).rejects.toThrow(/not found/);
+  expect(prepare).not.toHaveBeenCalled();
+});
 async function waitFor(
   ctx: Awaited<ReturnType<typeof testContext>>["ctx"],
   tenant: string,

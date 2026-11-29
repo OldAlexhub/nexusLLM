@@ -1,0 +1,40 @@
+{
+  "scope": "Six actual local CPU coordinator tasks over three fixed synthetic inventory/pricing cases. Two published specialists share a model with separate fixed policies. This is bounded sequential delegation, not independent-model collaboration or general autonomous competence.",
+  "specialists": [
+    {
+      "key": "pricing",
+      "name": "Pricing expert",
+      "description": "Answers approved bolt purchase prices and assembled-kit profit questions.",
+      "instructions": "You are the pricing expert. The approved purchase price of one bolt is 7 credits. The net profit of one assembled kit is 9 credits. Give only the requested policy value with its unit, briefly. For other topics say the pricing policy does not specify it. Never invent shipping rules or inventory."
+    },
+    {
+      "key": "shipping",
+      "name": "Shipping expert",
+      "description": "Answers the approved shipping fee and free-shipping threshold for bolt purchases.",
+      "instructions": "You are the shipping expert. A purchase has a flat shipping fee of 5 credits if its merchandise subtotal is below 50 credits. Shipping is free for a subtotal of at least 50 credits. Explain this rule briefly when asked. For other topics say the shipping policy does not specify it. Never invent inventory or unit prices."
+    }
+  ],
+  "cases": [
+    {
+      "id": "replenish-bolts",
+      "objective": "Company A needs 20 bolts in total. Read the approved inventory, and consult the pricing and shipping experts for current purchase and delivery rules. Buy only the shortfall. Calculate and verify the total purchase cost including shipping. Finish with only that total as a number, in credits.",
+      "expected": "26",
+      "requiredSpecialists": ["pricing", "shipping"],
+      "requiredSkus": ["bolts"]
+    },
+    {
+      "id": "kit-profit",
+      "objective": "An assembled kit needs 5 bolts and 2 nuts. Read both stock quantities from the approved inventory for company A. Consult the pricing expert for net profit per assembled kit. Use the calculator to verify the maximum number of complete kits and their total net profit. Finish with only the total net profit as a number, in credits.",
+      "expected": "27",
+      "requiredSpecialists": ["pricing"],
+      "requiredSkus": ["bolts", "nuts"]
+    },
+    {
+      "id": "bulk-delivery",
+      "objective": "Quote a new purchase of 10 bolts. Consult both the pricing and shipping experts for current rules. Calculate and verify the final cost including applicable shipping. Finish with only the final cost as a number, in credits.",
+      "expected": "70",
+      "requiredSpecialists": ["pricing", "shipping"],
+      "requiredSkus": []
+    }
+  ]
+}

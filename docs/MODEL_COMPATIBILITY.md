@@ -30,9 +30,15 @@ engine (llama.cpp b12774, CPU) in a recorded test or benchmark in this repositor
 * Thinking-capable models (Qwen3, gpt-oss) are controlled with `chat_template_kwargs.enable_thinking`; raw
   thinking text is never stored.
 
-## Production storage status (2026-11-28 recovery)
+## Production storage status (2026-11-29)
 
-The designated share is `\\Server-oah\c\models` and the required production-local path is `C:/models`.
-Reachability, a reversible write/read probe and free space were checked. Runtime-account access, the actual share
-mapping and hardware budget still need owner-side confirmation. No production model has been transferred or
-registered by this recovery. Existing workstation models are development evidence only.
+The four GGUFs above (Qwen2.5 0.5B, Nomic Embed Text v1.5, OLMoE and Qwen3-30B-A3B) are now present on
+`\\Server-oah\c\models`. Every destination file passed a full SHA-256 read and size verification. The workstation
+originals remain intact. See the [verified manifest](../infrastructure/nexus/server-oah-models.json) for exact
+filenames, bytes, hashes and pinned download sources.
+
+The intended production-local directory is `C:/models`. The owner still needs to confirm the share mapping,
+runtime-account access and actual server memory budget, then discover/import the files in Model Manager.
+No model has been registered or run by this recovery inside the production application. A verified file copy
+is separate from model compatibility and live inference. Start with Qwen2.5 0.5B and Nomic for acceptance;
+Qwen3 remains subject to its physical-memory requirement.

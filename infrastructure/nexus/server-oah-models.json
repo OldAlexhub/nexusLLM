@@ -1,0 +1,55 @@
+{
+  "destination": "\\\\SERVER-OAH\\c\\models",
+  "startedAt": "2026-11-29T04:57:57.996214+00:00",
+  "status": "complete",
+  "files": [
+    {
+      "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "size": 491400032,
+      "model": "Qwen2.5 0.5B Instruct",
+      "action": "copied",
+      "verifiedAt": "2026-11-29T05:01:07.802093+00:00",
+      "verifiedSize": 491400032
+    },
+    {
+      "name": "nomic-embed-text-v1.5.Q4_K_M.gguf",
+      "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/0188c9bf409793f810680a5a431e7b899c46104c/nomic-embed-text-v1.5.Q4_K_M.gguf",
+      "sha256": "d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac",
+      "size": 84106624,
+      "model": "Nomic Embed Text v1.5",
+      "action": "copied",
+      "verifiedAt": "2026-11-29T05:01:41.013607+00:00",
+      "verifiedSize": 84106624
+    },
+    {
+      "name": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+      "sha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+      "size": 4213512672,
+      "model": "OLMoE-1B-7B-0924-Instruct-GGUF",
+      "source": "https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct-GGUF/resolve/02ab6ea6894a8418eb14f6d8ee1bfb08bd298080/olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+      "action": "copied",
+      "verifiedAt": "2026-11-29T05:30:07.946701+00:00",
+      "verifiedSize": 4213512672
+    },
+    {
+      "name": "Qwen3-30B-A3B-Q4_K_M.gguf",
+      "sha256": "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5",
+      "size": 18556685824,
+      "model": "Qwen3-30B-A3B-GGUF",
+      "source": "https://huggingface.co/Qwen/Qwen3-30B-A3B-GGUF/resolve/e4d4bafdfb96a411a163846265362aceb0b9c63a/Qwen3-30B-A3B-Q4_K_M.gguf",
+      "action": "copied",
+      "verifiedAt": "2026-11-29T07:36:55.021720+00:00",
+      "verifiedSize": 18556685824
+    }
+  ],
+  "finishedAt": "2026-11-29T07:36:55.100979+00:00",
+  "verification": "Full source and destination SHA-256 reads before final filename publication; size checked again after completion.",
+  "workstationOriginalsPreserved": true,
+  "runtimeInferenceVerifiedOnServer": false,
+  "runtimeAccountAccessVerified": false,
+  "expectedServerLocalDirectory": "C:/models",
+  "shareMappingIndependentlyVerified": false,
+  "totalBytes": 23345705152
+}

@@ -72,11 +72,12 @@ The owner will remove/redeploy the old application and perform server-side Nexus
 The current application has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
 mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
 
-The designated model share was readable/writable, with approximately 850 GB free before transfer. On 2026-11-29,
-Qwen2.5 0.5B, Nomic Embed Text v1.5 and OLMoE were copied to `\\Server-oah\c\models` and their SHA-256 hashes verified
-from the destination. Transfer of the already-downloaded Qwen3 research model is in progress.
-Destination files do not establish service-account access or successful server inference. Retained SQLite/WAL
-files were left untouched. See the compatibility report.
+The designated model share had approximately 850 GB free before transfer. On 2026-11-29, all four GGUFs
+(Qwen2.5 0.5B, Nomic Embed Text v1.5, OLMoE and Qwen3-30B-A3B) were copied to `\\Server-oah\c\models` and
+fully SHA-256 verified by reading the destination bytes. Total: **23,345,705,152 bytes**. Workstation originals
+were preserved. [Verified manifest](../infrastructure/nexus/server-oah-models.json) records exact filenames,
+sizes, hashes, pinned sources and completion times. Server runtime-account access, the share's local mapping
+and production inference remain unverified. Retained SQLite/WAL files were left untouched.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
 PostgreSQL release readiness. The updated simulation passed **28/28 checks** at commit `d5d81d9`, including compiled repository parsing, reviewed source patches, encrypted API configuration and restored source/API records,
@@ -89,6 +90,21 @@ process overlap/restart and a separate-database backup/restore drill. See `infra
 - Do not deploy the development working folder: Nexus does not exclude `.nxllm-dev`.
 - Legacy SQLite data is retained but not automatically imported into the new PostgreSQL database.
 - Product and native-research acceptance remain incomplete; local checks do not substitute for production evidence.
+
+## Remaining acceptance work
+
+The eight requested areas are still **partially complete**. The remaining acceptance work is:
+
+| Area | Remaining work |
+|---|---|
+| Inference engine | Native NVMe comparisons, broader exact-output checks, adaptive total-memory control, and validated operation beyond available RAM. No original performance win is established. |
+| Coding intelligence | Sandboxed project test execution and remote Git workflows beyond private snapshots and reviewed patch export. |
+| Advanced reasoning | Broader answer verification, measured task quality and model selection based on evaluation evidence. |
+| Long-term memory | Evaluated semantic consolidation and contradiction detection beyond reviewed direct facts and exact matches. |
+| Autonomous agents | MCP tools, direct database integrations and full multi-agent collaboration beyond bounded tasks, specialist calls and selected HTTPS read APIs. |
+| Specialized training | Larger supported architectures, suitable training hardware and controlled domain-quality evaluation. Current real training support is Qwen2.5 0.5B CPU LoRA. |
+| User experience | Reviewed automatic configuration and simpler setup workflows beyond the read-only administrative assistant. |
+| Production deployment | Owner-side runtime identity, configuration, model import/inference, HTTPS routing, backup/restore and live end-to-end acceptance on SERVER-OAH. |
 
 ## Latest research checkpoint
 

@@ -190,3 +190,7 @@ The raw workstation probe measured 70.90 / 41.05 / 28.11 tokens/s at four / two 
 The subsequent complete regression run passes **169 tests across 30 files**, including the unchanged attachment-answer assertion, real evaluation routing and real CPU tuning with reviewed apply/undo. Production build and type checking pass. The earlier variable-answer failure remains recorded above.
 
 Clean release `17cb2af` passes **45/45** migration, readiness, restart, authenticated-feature and separate-database restore checks using installed Nexus code. [Raw release report](../benchmarks/results/2026-11-29-nexus-release-17cb2af.json). This remains a local disposable rehearsal; SERVER-OAH acceptance is unverified.
+
+## Domain training checkpoint (2026-11-29)
+
+The single predeclared 240-step rank-8 CPU LoRA experiment improved 16 held-out support-policy exact answers from 0 to 12, but reduced eight general controls from 8 to 2. Validation loss fell from 1.993192 to 0.027914. The adapter was exercised only in a disposable benchmark workspace and is unsuitable as a general replacement. [Raw evidence](../benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json). This result motivates evaluating actual candidate answers before approval; larger-model/GPU training and broadly useful domain specialization remain incomplete.

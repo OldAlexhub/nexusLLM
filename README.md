@@ -117,6 +117,12 @@ A live GitHub run imported **251 files**, published one approved validation rece
 
 Memory candidate retrieval on a fixed **12-pair held-out fixture** measured **87.5% precision/recall** (7 true candidates, 1 false candidate). Conflict cues caught only **1 of 4** contradictions, so broader contradiction detection remains incomplete. [Raw scores and limits](benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json).
 
+[Measured model selection](docs/EVALUATION.md) can use a completed private evaluation in general chat, rank eligible base models by recorded checks, and retain the decision with the answer. The real CPU acceptance fixture passed 4/4 selection checks and 2/4 held-out strict-format checks with one eligible model; no routing-quality gain is established. [Raw results](benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json).
+
+[Measured CPU tuning](docs/CPU_TUNING.md) now compares real thread-count performance in System Settings, with reviewed apply and undo. The Qwen2.5 0.5B probe measured 70.90 tokens/s at four threads, 41.05 at two, and 28.11 at one, recommending the current four-thread setting. All twelve sample outputs matched. These are upstream tuning measurements, not an original engine speedup. [Raw data](benchmarks/results/2026-11-29T18-05-55-140Z-cpu-tuning.json).
+
+Domain fine-tuning on a fixed synthetic support-policy fixture improved held-out exact answers from **0/16 to 12/16**, while general controls regressed from **8/8 to 2/8**. This adapter is unsuitable as a general replacement. [Raw answers and losses](benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json); [method and limits](docs/TRAINING.md#domain-adaptation-experiment-29-november-2026).
+
 ## Develop
 
 Requirements: Node.js >=22.13, PostgreSQL binaries (18 used in tests), and Microsoft Edge for browser tests.
@@ -141,7 +147,3 @@ Production consumes Nexus-injected environment variables; local configuration is
 
 Apache License 2.0. Free for personal and commercial use. Models and the inference engine binaries are downloaded
 separately and keep their own licences (see [LICENSE_REGISTRY](docs/LICENSE_REGISTRY.md)).
-
-[Measured model selection](docs/EVALUATION.md) can use a completed private evaluation in general chat, rank eligible base models by recorded checks, and retain the decision with the answer. The real CPU acceptance fixture passed 4/4 selection checks and 2/4 held-out strict-format checks with one eligible model; no routing-quality gain is established. [Raw results](benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json).
-
-[Measured CPU tuning](docs/CPU_TUNING.md) now compares real thread-count performance in System Settings, with reviewed apply and undo. The Qwen2.5 0.5B probe measured 70.90 tokens/s at four threads, 41.05 at two, and 28.11 at one, recommending the current four-thread setting. All twelve sample outputs matched. These are upstream tuning measurements, not an original engine speedup. [Raw data](benchmarks/results/2026-11-29T18-05-55-140Z-cpu-tuning.json).

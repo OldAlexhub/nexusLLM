@@ -29,7 +29,7 @@ Every edit clears its approval checkbox. Repeat across conversations, then add t
 dataset editor. Normalized duplicate prompts are refused; adding examples preserves the existing editor text.
 
 The draft holds up to 200 reviewed examples at a time in this browser tab. It is not saved until you name,
-approve and save the dataset. The existing backend validates the final 6?10,000 examples, stores the private
+approve and save the dataset. The existing backend validates the final 6–10,000 examples, stores the private
 immutable dataset and creates a deterministic held-out split. Explicit split labels, if used, must be provided
 for every record. Saving a dataset does not start training or approve an adapter. A saved dataset is a separate
 approved copy; deleting its source conversation does not remove that training dataset.
@@ -55,3 +55,27 @@ that a resulting adapter improves useful behavior rather than memorizing these e
 Save up to 20 prompts and expected answers, then evaluate one or two models/specialist draft snapshots. Checks support normalized exact text, contained text, finite numeric answers and equivalent JSON. Each answer, pass/fail result, output-token count and measured latency is persisted; results export as JSON. Jobs are cancellable and resume completed answer checkpoints after restart. Personal memory is excluded; knowledge retrieval uses the current collection contents, so a changed collection changes the experiment.
 
 Text checks are deliberately narrow and may miss semantic errors. Inspect the actual answers, use independent held-out questions and test more than this small acceptance fixture. Screen latency includes the current model/cache/loading conditions; use the research benchmark harness for controlled performance comparisons.
+
+## Domain adaptation experiment (29 November 2026)
+
+A predeclared single CPU run used an original synthetic Harbor Desk support-policy dataset: 48 training questions, 8 validation questions, 16 independent test questions and 8 unrelated controls. The three domain splits use distinct wording about the same eight policy facts; this tests adaptation to known domain facts, not discovery of unseen facts or general reasoning. No customer data was used.
+
+Qwen2.5 0.5B trained rank-8 query/value LoRA for 240 steps at learning rate 0.0005, 128-token sequences and a 4 GiB job budget. Training took 164.406 seconds. Both before/after answer runs used the same quantized base, instructions, temperature 0, seed 42 and 64-token output limit, with no knowledge retrieval or memory. No hyperparameters were selected using the test answers.
+
+| Check | Before | After |
+|---|---:|---:|
+| Held-out domain exact answers | 0/16 | 12/16 |
+| General controls | 8/8 | 2/8 |
+| Validation assistant-token loss | 1.993192 | 0.027914 |
+
+The domain improvement comes with substantial regressions. Three domain answers confused the damage-report period with the return or warranty period; another omitted UTC. Several unrelated arithmetic and factual answers became wrong. One control failed the strict wording check by answering Cool instead of cold. **This adapter is unsuitable as a general replacement**, and lower validation loss alone is not a release-quality gate. It was approved only inside the disposable benchmark database to exercise inference and was not published or deployed.
+
+[Fixed original fixture](../benchmarks/reasoning/domain-training-cases.json) and [raw before/after answers, losses, checksums and settings](../benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json). Adapter files remain in the ignored local `.nxllm-dev/domain-training/2026-11-29T18-17-10-737Z` folder; hashes are in the report. Larger-model and GPU training remain incomplete.
+
+Reproduce with existing verified local weights and runtime:
+
+```powershell
+node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/domain-training.mjs
+```
+
+The script uses disposable PostgreSQL and existing CPU/memory guards. It downloads no model, writes no production configuration and preserves the trained adapter locally for inspection. Independent task/control evaluation and explicit review are required before using learned weights in a deployed specialist.

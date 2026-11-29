@@ -1,0 +1,185 @@
+{
+  "description": "Original synthetic Harbor Desk support-policy fixture. No real customer data. Training, validation and test questions use distinct wording about the same eight facts; this measures domain fact adaptation, not discovery of unseen knowledge or general reasoning.",
+  "promptPrefix": "For Harbor Desk support, ",
+  "promptSuffix": " Reply with the policy value only.",
+  "policies": [
+    {
+      "id": "returns",
+      "value": "21 days",
+      "train": [
+        "what is the return window?",
+        "how long can a customer request a return?",
+        "state the allowed return period.",
+        "give the return deadline after delivery.",
+        "how many days are allowed for returning an order?",
+        "tell me the standard returns timeframe."
+      ],
+      "validation": "what duration is set for customer returns?",
+      "test": [
+        "a buyer asks how much time they have to send an item back; what interval applies?",
+        "which time limit should I quote for an ordinary return?"
+      ]
+    },
+    {
+      "id": "warranty",
+      "value": "14 months",
+      "train": [
+        "what is the warranty duration?",
+        "how long does the product warranty last?",
+        "state the warranty coverage period.",
+        "give the number of months covered by warranty.",
+        "tell me the length of the standard warranty.",
+        "what coverage term applies to a new product?"
+      ],
+      "validation": "what is the period of warranty protection?",
+      "test": [
+        "a customer wants to know when their warranty coverage ends; what duration should I provide?",
+        "which coverage length should appear in a warranty response?"
+      ]
+    },
+    {
+      "id": "shipping",
+      "value": "4 business days",
+      "train": [
+        "how long does standard shipping take?",
+        "what is the standard delivery estimate?",
+        "state the usual shipping time.",
+        "give the delivery window for standard service.",
+        "how many business days does regular shipping need?",
+        "tell me the expected standard transit duration."
+      ],
+      "validation": "what transit time is quoted for a regular shipment?",
+      "test": [
+        "a buyer selected the ordinary delivery option; which arrival timeframe should I quote?",
+        "what wait is expected for standard shipment delivery?"
+      ]
+    },
+    {
+      "id": "damage",
+      "value": "72 hours",
+      "train": [
+        "what is the deadline for reporting delivery damage?",
+        "how long does a customer have to report a damaged parcel?",
+        "state the damage reporting window.",
+        "give the allowed time for a transit-damage claim.",
+        "how many hours are allowed to report shipping damage?",
+        "tell me the delivery damage notification deadline."
+      ],
+      "validation": "what time limit applies to a parcel damage report?",
+      "test": [
+        "an item arrived broken; within what interval must the buyer notify support?",
+        "which reporting period should a transit-damage response mention?"
+      ]
+    },
+    {
+      "id": "return_fee",
+      "value": "7 USD",
+      "train": [
+        "what is the standard return label fee?",
+        "how much does a return shipping label cost?",
+        "state the charge for the return label.",
+        "give the return label price in USD.",
+        "what amount is charged for a customer return label?",
+        "tell me the fee for issuing a return label."
+      ],
+      "validation": "what price applies to a standard label for returning goods?",
+      "test": [
+        "a customer requests a prepaid label to send an item back; what charge should I quote?",
+        "which amount belongs on a return-label fee response?"
+      ]
+    },
+    {
+      "id": "escalation",
+      "value": "Cedar",
+      "train": [
+        "which queue receives escalated support tickets?",
+        "where should an unresolved support issue be escalated?",
+        "state the escalation queue name.",
+        "give the queue for cases needing escalation.",
+        "what destination handles escalated tickets?",
+        "tell me the approved support escalation queue."
+      ],
+      "validation": "what is the destination queue for escalations?",
+      "test": [
+        "the first support team cannot resolve a case; which queue should receive it?",
+        "which queue name belongs in an unresolved-ticket escalation?"
+      ]
+    },
+    {
+      "id": "order_prefix",
+      "value": "HD",
+      "train": [
+        "what prefix is used for order identifiers?",
+        "which letters start an order number?",
+        "state the order ID prefix.",
+        "give the prefix on customer order references.",
+        "what two-letter code begins order identifiers?",
+        "tell me the standard order-number prefix."
+      ],
+      "validation": "which prefix appears at the start of order references?",
+      "test": [
+        "a buyer is trying to recognize a valid order reference; which leading letters should they look for?",
+        "what leading code identifies this company's order numbers?"
+      ]
+    },
+    {
+      "id": "support_hours",
+      "value": "08:00-18:00 UTC",
+      "train": [
+        "what are the support operating hours?",
+        "when is the support desk open?",
+        "state the support availability window in UTC.",
+        "give the daily opening and closing times for support.",
+        "what hours can customers reach the support team?",
+        "tell me the UTC hours for the support desk."
+      ],
+      "validation": "which UTC time window covers support availability?",
+      "test": [
+        "a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide?",
+        "which daily time range should appear in a support-hours reply?"
+      ]
+    }
+  ],
+  "control": [
+    {
+      "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+      "expected": "144",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 7 plus 5? Reply with only the number.",
+      "expected": "12",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 18 minus 7? Reply with only the number.",
+      "expected": "11",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+      "expected": "72",
+      "rule": "number"
+    },
+    {
+      "prompt": "Name the capital of France. Reply with only the city name.",
+      "expected": "Paris",
+      "rule": "exact"
+    },
+    {
+      "prompt": "What is the opposite of hot? Reply with one word.",
+      "expected": "cold",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+      "expected": "Mars",
+      "rule": "exact"
+    },
+    {
+      "prompt": "How many sides does a triangle have? Reply with only the number.",
+      "expected": "3",
+      "rule": "number"
+    }
+  ]
+}

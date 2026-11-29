@@ -567,3 +567,11 @@ harness alternates configuration order, verifies full logits against the pinned 
 per-arm guards and resource sampling. Larger and longer controlled inference trials are still necessary.
 
 The 2026-11-29 11:26 EST retry on the existing NVMe copy was also refused, with 6.2 GiB available against the unchanged 5.9 GiB requirement plus 4 GiB reserve. No inference process started. [Raw retry](../benchmarks/results/2026-11-29T16-26-57-332Z-e4-stream-smoke.json). Platform development continued while this hardware gate remained closed.
+
+## Application integration acceptance (29 November 2026)
+
+These are application checks, not native inference speedups. Live GitHub publication imported 251 files, created one approved receipt on the existing main branch, and verified its remote blob and local baseline in 7.117 seconds ([raw report](../benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)).
+
+Live public MCP discovery found three supported Microsoft Learn tools and performed an approved documentation search in 3.024 seconds ([raw report](../benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)). The report records code hashes, definitions, query, response hash/length, links and truncation. It omits provider text. This is one network-dependent acceptance run, not a latency distribution or intelligence benchmark. Protocol tests separately use real TLS and the official MCP server; a real Qwen2.5 0.5B CPU browser task reads and reports its result.
+
+All 147 regression tests across 24 files pass. Clean release `ec61ba4` passes 40/40 lifecycle and separate-database restore checks ([raw report](../benchmarks/results/2026-11-29-nexus-release-ec61ba4.json)). SERVER-OAH acceptance remains unverified.

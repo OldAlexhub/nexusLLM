@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T16:42:27.587Z",
-  "commit": "e6643e0661b36c9741873f80cd2e6a43707e4470",
+  "at": "2026-11-29T17:21:45.103Z",
+  "commit": "ec61ba47f1ce96b9ffc6665edfd86abbfbbdffaf",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-Bl3exisG.js",
+      "name": "Studio asset served: /assets/index-e9c5PM-T.js",
       "ok": true,
       "detail": ""
     },
@@ -107,6 +107,16 @@
     },
     {
       "name": "compiled API configuration encrypts credentials and omits them from listings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled MCP integration starts with a private empty listing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled MCP approval preserves private credential and reviewed definition",
       "ok": true,
       "detail": ""
     },
@@ -167,6 +177,16 @@
     },
     {
       "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains approved MCP tools without exposing credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored MCP connection can be revoked through the compiled release",
       "ok": true,
       "detail": ""
     },

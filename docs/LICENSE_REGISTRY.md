@@ -13,6 +13,11 @@ folders (never committed).
 | @fastify/cookie | 11.1.5 | MIT |
 | @fastify/multipart | 10.1.8 | MIT |
 | zod | 4.6.7 | MIT |
+| pg | 8.23.1 | MIT |
+| mammoth | 1.13.0 | BSD-2-Clause |
+| exceljs | 4.4.0 | MIT |
+| pdfjs-dist | 6.5.438 | Apache-2.0 |
+| fflate | 0.8.3 | MIT |
 
 ## Build and test tooling (devDependencies)
 
@@ -29,8 +34,12 @@ folders (never committed).
 | dompurify | 3.4.17 | MPL-2.0 OR Apache-2.0 |
 | @types/node, @types/react, @types/react-dom | 24.19.2 / 19.3.0 / 19.3.0 | MIT |
 
-Versions were chosen as the newest release at least two weeks old on the pin date. A full transitive SBOM
-(`npm sbom --sbom-format spdx`) is planned for the release-candidate phase.
+Additional build/test tools: @playwright/test 1.65.1 (Apache-2.0), pgsql-parser 18.4.9 (MIT),
+prettier 3.10.1 (MIT), @types/pg 8.23.1 (MIT). Added package licences were checked from the installed package
+manifests. Exact transitive versions are locked. ExcelJS uses an override to UUID ^11.1.1 for its v4 ID generator.
+
+The generated CycloneDX inventory is [SBOM.cdx.json](SBOM.cdx.json). It includes runtime and build dependencies.
+Regenerate with `npm sbom --sbom-format cyclonedx`. Package metadata is inventory evidence, not a legal opinion.
 
 ## Native engine (downloaded or built from source)
 

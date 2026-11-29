@@ -51,7 +51,12 @@ export async function readiness(ctx: AppContext) {
     studio,
     runtime,
     chatModel,
-    inference: !runtime || !chatModel ? "not_available" : ctx.engine.pool.lastVerifiedInference ? "verified_this_process" : "available_unverified",
+    inference:
+      !runtime || !chatModel
+        ? "not_available"
+        : ctx.engine.pool.lastVerifiedInference
+          ? "verified_this_process"
+          : "available_unverified",
     lastVerifiedInference: ctx.engine.pool.lastVerifiedInference,
   };
 }

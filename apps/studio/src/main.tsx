@@ -67,7 +67,10 @@ function useResource<T = any>(path: string | null, poll = 0) {
     setData(null);
     void refresh();
     const timer = poll ? setInterval(() => void refresh(), poll) : undefined;
-    return () => { generation.current++; clearInterval(timer); };
+    return () => {
+      generation.current++;
+      clearInterval(timer);
+    };
   }, [refresh, poll]);
   return { data, error, refresh };
 }
@@ -442,7 +445,9 @@ function Home({
 function Workspace() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
-  const history = useResource<Row[]>(`/conversations?q=${encodeURIComponent(search)}`);
+  const history = useResource<Row[]>(
+    `/conversations?q=${encodeURIComponent(search)}`,
+  );
   const models = useResource("/models");
   const agents = useResource<Row[]>("/agents");
   const knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge");
@@ -473,12 +478,16 @@ function Workspace() {
           setMessages(data.messages);
           setAgent(data.agentId || "");
         })
-        .catch((e) => { if (active) setError(e.message); });
+        .catch((e) => {
+          if (active) setError(e.message);
+        });
     } else {
       setMessages([]);
       sessionStorage.removeItem("conversation");
     }
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [id, busy]);
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
@@ -563,16 +572,16 @@ function Workspace() {
         />
         {history.error && <Notice error>{history.error}</Notice>}
         {history.data?.map((c) => (
-            <button
-              className={`conversation ${id === c.id ? "selected" : ""}`}
-              disabled={busy}
-              key={c.id}
-              onClick={() => setId(c.id)}
-            >
-              <b>{c.title}</b>
-              <small>{new Date(c.updatedAt).toLocaleDateString()}</small>
-            </button>
-          ))}
+          <button
+            className={`conversation ${id === c.id ? "selected" : ""}`}
+            disabled={busy}
+            key={c.id}
+            onClick={() => setId(c.id)}
+          >
+            <b>{c.title}</b>
+            <small>{new Date(c.updatedAt).toLocaleDateString()}</small>
+          </button>
+        ))}
       </aside>
       <section className="chat">
         <div className="chat-options">

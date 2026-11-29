@@ -11,21 +11,32 @@ strongest unmodified upstream baseline (llama.cpp) before any improvement is cla
 On top of the engine, Nexus LLM provides persistent memory, company knowledge, specialists, an OpenAI-compatible API
 and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
-> **Status (v0.1, 2026-11-28):** the engine currently runs **unmodified** llama.cpp (build b12774). No original
-> inference optimisation exists yet. See [DEVELOPMENT_STATUS](docs/DEVELOPMENT_STATUS.md) for exactly what is
-> implemented, compiled and tested, and [ROADMAP](docs/ROADMAP.md) for the research plan.
+ > **Development status (v0.2, 2026-11-28):** React Studio, PostgreSQL migrations, company specialists,
+> knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
+> and server verification are performed by the owner. Training, autonomous workflows and evaluation are still
+> incomplete. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
+> See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
+> [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
 
 ## Develop
 
-Requirements: Node.js ≥ 22.13 (24 recommended), Windows 10/11 or Linux.
+Requirements: Node.js >=22.13, PostgreSQL binaries (18 used in tests), and Microsoft Edge for browser tests.
+Set `NXLLM_TEST_PG_BIN` if PostgreSQL is installed outside `C:/Program Files/PostgreSQL/18/bin`.
+Tests create a disposable cluster and never use a production DATABASE_URL.
 
 ```bash
-npm install
-npm run typecheck
-npm test                 # unit tests; end-to-end tests run when .nxllm-dev/ has the dev engine and models
+npm ci
 npm run build
-npm run nexus:preflight  # runs Nexus Server's own project analyzer against this repository
+npm test
+npm run nexus:preflight
+npm run dev
 ```
+
+On the development workstation, `npm run dev` creates a private PostgreSQL cluster and complete ignored
+configuration with generated credentials. If `.env` already exists it is preserved and the development
+configuration is written to `.env.development.local`. It never installs a service on SERVER-OAH.
+Open http://127.0.0.1:8787 and use the setup code in the local application logs. Model weights remain outside Git.
+Production consumes Nexus-injected environment variables; local configuration is not a production substitute.
 
 ## Licence
 

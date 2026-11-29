@@ -80,7 +80,9 @@ try {
   console.log("Disposable PostgreSQL is ready; running application tests.");
   const child = spawn(
     process.execPath,
-    process.argv[2] === "--script" ? process.argv.slice(3) : ["node_modules/vitest/vitest.mjs", "run", ...process.argv.slice(2)],
+    process.argv[2] === "--script"
+      ? process.argv.slice(3)
+      : ["node_modules/vitest/vitest.mjs", "run", ...process.argv.slice(2)],
     {
       stdio: "inherit",
       windowsHide: true,

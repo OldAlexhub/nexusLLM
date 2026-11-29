@@ -1,6 +1,6 @@
 # Nexus LLM Roadmap
 
-**Priority:** technological innovation first, practical usability second, commercial opportunity third.
+**Priority:** recover PostgreSQL and a usable Studio, verify production inference, then complete intelligence capabilities and native optimization.
 The native **Nexus Adaptive Inference Engine** is the foundation; everything else is built on it.
 
 Status words follow [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md): *Planned · In progress · Implemented ·
@@ -31,7 +31,7 @@ downloaded until the owner approves it after the smaller-model results.
 
 | Capability | Today | Next |
 |---|---|---|
-| Knowledge (RAG) | Tested e2e: hybrid FTS5 + vector, citations, versioning, tenant isolation | PDF/DOCX parsing; reranking; retrieval evaluation set |
+| Knowledge (RAG) | Tested e2e: PostgreSQL full-text + local vectors, citations, versioning, tenant isolation | PDF/DOCX/XLSX parsing implemented; reranking and retrieval evaluation pending |
 | Long-term memory | Tested e2e: scoped, explicit capture, isolation | Consolidation jobs; correction workflows; retrieval quality evaluation |
 | Reasoning | Budgets only (profiles, effort) | Decomposition, deterministic calculator/verifier tools, measured benefit (Phase 5) |
 | Coding | — | Tree-sitter repository index, sandboxed test execution (sandbox required first) |
@@ -41,20 +41,21 @@ downloaded until the owner approves it after the smaller-model results.
 
 ## Track U — Product usability
 
-Backend APIs exist for setup, chat, models, knowledge, memory, specialists, keys, clients and activity (tested
-e2e). **Studio UI: not built.** Next: a lean Studio centred on the engine first (model analysis, benchmark results,
-chat), then the specialist wizard, knowledge, memory and API centre. No buttons for unbuilt features.
+React Studio now connects setup, chat, models, projects, knowledge, memory, specialists, keys, clients, activity
+and diagnostics to the backend. Browser tests exercise setup, document indexing, publication and real streamed CPU
+inference. Training, autonomous agents, automations and evaluation explicitly report unavailable while unimplemented.
+Next: complete those capabilities and their acceptance tests; refine guided first-run setup and chat attachments.
 
 ## Track N — Nexus compatibility
 
 | Item | Status |
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
-| Nexus's own analyzer on this repository | **Tested: 13/13 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | **Tested: 15/15** (`npm run nexus:simulate`) |
+| Nexus's own analyzer on this repository | **Tested: 15/15 checks pass** (`npm run nexus:preflight`) |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | PostgreSQL replacement in validation; earlier 15/15 SQLite result is historical |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
-| Live deployment on a Nexus host | Blocked until compatibility and security tests pass and deployment is authorised |
+| Live deployment on a Nexus host | Owner will deploy after the development branch is ready |
 
 ## Track S — Security & reliability
 
@@ -67,4 +68,4 @@ coding agents execute anything), backup/restore drill through Nexus.
 
 * Large-model downloads beyond Qwen3-30B-A3B (owner approval required).
 * Any modification of Smart Windows Server Platform or its services.
-* Production deployment.
+* Production deployment and server administration are handled by the owner.

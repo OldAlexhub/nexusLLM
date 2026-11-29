@@ -1,6 +1,6 @@
 {
   "name": "nexus-llm-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Nexus LLM - open-source, self-hosted, trainable and agentic AI platform for Nexus Server.",
   "license": "Apache-2.0",
@@ -19,7 +19,7 @@
     "test:integration": "node scripts/test-postgres.mjs tests/integration",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "nexus:preflight": "node infrastructure/nexus/preflight.mjs",
-    "nexus:simulate": "node infrastructure/nexus/simulate-release.mjs",
+    "nexus:simulate": "node scripts/test-postgres.mjs --script infrastructure/nexus/simulate-release.mjs",
     "bench": "node benchmarks/bench.mjs",
     "bench:anatomy": "node --import tsx benchmarks/anatomy.mjs",
     "trace:collect": "node benchmarks/trace/collect.mjs",

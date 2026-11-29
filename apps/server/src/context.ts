@@ -80,7 +80,9 @@ async function openSecretBox(
   log.error(
     "encryption key changed: stored two-step verification secrets cannot be read",
   );
-  throw new Error("APP_SECRET does not match this database. Restore the original Nexus-managed secret before starting; encrypted data has not been changed.");
+  throw new Error(
+    "APP_SECRET does not match this database. Restore the original Nexus-managed secret before starting; encrypted data has not been changed.",
+  );
 }
 
 export async function createContext(

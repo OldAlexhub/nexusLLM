@@ -52,9 +52,12 @@ let settings;
 if (existsSync(configFile))
   settings = JSON.parse(readFileSync(configFile, "utf8"));
 else {
-  if (existsSync(join(root, ".env")))
+  const envFile = existsSync(join(root, ".env"))
+    ? ".env.development.local"
+    : ".env";
+  if (existsSync(join(root, envFile)))
     throw new Error(
-      "A local .env already exists. It has not been overwritten.",
+      "A local development environment already exists. It has not been overwritten.",
     );
   const port = await new Promise((resolvePort, reject) => {
     const server = net.createServer();
@@ -64,22 +67,31 @@ else {
       server.close(() => resolvePort(port));
     });
   });
-  const password = randomBytes(24).toString("hex");
-  settings = { port };
   const pw = join(local, "init-password");
+  const initialized = existsSync(join(data, "PG_VERSION"));
+  if (initialized && !existsSync(pw))
+    throw new Error(
+      "An existing development cluster needs its original environment. It has not been changed.",
+    );
+  const password = initialized
+    ? readFileSync(pw, "utf8").trim()
+    : randomBytes(24).toString("hex");
+  settings = { port, envFile };
   writeFileSync(pw, password, { mode: 0o600 });
-  run("initdb", [
-    "-D",
-    data,
-    "-U",
-    "nxllm_development",
-    "--pwfile",
-    pw,
-    "--auth=scram-sha-256",
-    "--encoding=UTF8",
-    "--locale=C",
-  ]);
-  rmSync(pw);
+  if (!initialized)
+    run("initdb", [
+      "-D",
+      data,
+      "-U",
+      "nxllm_development",
+      "--pwfile",
+      pw,
+      "--auth=scram-sha-256",
+      "--encoding=UTF8",
+      "--locale=C",
+      "--no-sync",
+    ]);
+  run("pg_controldata", [data]);
   writeFileSync(configFile, JSON.stringify(settings), { mode: 0o600 });
   const env = {
     NODE_ENV: "development",
@@ -97,7 +109,7 @@ else {
     NXLLM_PUBLIC_BASE_URL: "http://127.0.0.1:8787",
   };
   writeFileSync(
-    join(root, ".env"),
+    join(root, envFile),
     Object.entries(env)
       .map(
         ([key, value]) =>
@@ -106,22 +118,33 @@ else {
       .join("\n") + "\n",
     { mode: 0o600 },
   );
+  rmSync(pw);
 }
-const alreadyRunning = spawnSync(executable("pg_ctl"), ["-D",data,"status"], {windowsHide:true,stdio:"ignore"}).status === 0;
-if (!alreadyRunning) run("pg_ctl", [
-  "-D",
-  data,
-  "-l",
-  join(local, "postgres.log"),
-  "-o",
-  `-h 127.0.0.1 -p ${settings.port} -c shared_buffers=32MB -c max_connections=24`,
-  "-w",
-  "start",
-]);
+const alreadyRunning =
+  spawnSync(executable("pg_ctl"), ["-D", data, "status"], {
+    windowsHide: true,
+    stdio: "ignore",
+  }).status === 0;
+if (!alreadyRunning)
+  run("pg_ctl", [
+    "-D",
+    data,
+    "-l",
+    join(local, "postgres.log"),
+    "-o",
+    `-h 127.0.0.1 -p ${settings.port} -c shared_buffers=32MB -c max_connections=24`,
+    "-w",
+    "start",
+  ]);
 let stopping = false;
 const child = spawn(
   process.execPath,
-  ["--env-file=.env", process.argv.includes("--check") ? "apps/server/dist/validate-config.js" : "apps/server/dist/main.js"],
+  [
+    `--env-file=${settings.envFile || ".env"}`,
+    process.argv.includes("--check")
+      ? "apps/server/dist/validate-config.js"
+      : "apps/server/dist/main.js",
+  ],
   { cwd: root, stdio: "inherit", windowsHide: true },
 );
 function stop() {

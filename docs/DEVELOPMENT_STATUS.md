@@ -34,40 +34,48 @@ beside the live Nexus (see Decisions in the session report). Each is SHA-256-ver
 the per-token working set; 87–89% gate-lookahead predictability; default repacking costs ~3 GB private memory for
 prefill-only gains and changes outputs.
 
-## Platform (standard engineering, not research)
+## Platform recovery (development branch)
 
-| Capability | Status | Evidence |
-|---|---|---|
-| Server: config (`NXLLM_*`), SQLite + migrations, structured logs | Tested | unit + e2e |
-| Security: scrypt, TOTP (RFC vector), sessions + CSRF header, API keys, RBAC, audit chain, rate limits | Tested | `tests/unit/security.test.ts`, e2e |
-| Tenancy and isolation (knowledge, specialists, keys, memory) | Tested (e2e, 2 companies) | `tests/integration/server.e2e.test.ts` |
-| llama-server worker pool (budget, LRU, queue, idle unload, orphan reaping) | Tested e2e for load/serve; eviction/orphan paths not yet tested | Overlaps upstream router-mode LRU |
-| GGUF metadata reader | Tested on real files | unit |
-| Model catalog (licence-verified, pinned revisions), verified resumable downloads | Partial: catalog integrity tested; download job not exercised by tests | |
-| Chat streaming (Studio SSE), conversations, export, branching | Tested (stream + persist); branch/export not tested | |
-| Knowledge: txt/md/csv/json/html/code, chunking, FTS5 + vectors, RRF, citations, versioning | Tested e2e | PDF/DOCX/XLSX: Planned |
-| Memory: scoped, explicit "remember", retrieval, deletion | Tested e2e (customer isolation) | Consolidation: Planned |
-| Specialists: templates, wizard draft, versions, publish/rollback, generated docs + OpenAPI | Tested (unit + e2e publish) | |
-| OpenAI-compatible gateway (`/v1`, `/agents/<slug>/v1`, streaming, embeddings) | Tested e2e | Tool calling on agent routes: Planned |
-| Reasoning | Budgets only (profiles, effort) | Orchestration: Planned |
-| Coding, training, autonomous agents, evaluation | Planned | |
-| Studio web application | **Not built** | |
-
-## Nexus compatibility
-
-| Item | Status |
+| Capability | Status and evidence |
 |---|---|
-| Source inspection report | Done |
-| Nexus's own analyzer on this repository | Tested: 13/13 (`npm run nexus:preflight`) |
-| Release lifecycle simulation | **Tested: 15/15 steps** on commit `44cd353` (clean archive, Nexus copy rules, `npm ci`, build, isolated env, health, overlap + lease, Nexus-style stop, forced kill, restart, rollback) — `infrastructure/nexus/last-simulation.json`. Limits: ran as the developer account with Node v24.22.2, without Nexus's job-object helper, health monitor or gateway |
-| Dev-data deployment guard | Tested: preflight warns when the folder holds `.nxllm-dev/` or model files |
-| Live Nexus deployment | Blocked (not authorised; compatibility and security tests first) |
+| PostgreSQL client, transactional/checksummed migrations, concurrent startup, native full-text search | Tested on real PostgreSQL 18; no SQLite fallback. |
+| Nexus analyzer | 15/15 checks against G:\Smart Windows Server Platform, commit c58d8da. |
+| React Studio | Browser-tested setup/login, dashboard, model import, streaming chat, company knowledge, specialist publication and all navigation routes; desktop/mobile inspected. |
+| Projects | Implemented: private projects, instructions and conversation grouping; ownership enforced in the database and routes. |
+| Security | Tested: password/TOTP, sessions/CSRF, role checks, audit chain, API-key lifecycle and two-company isolation. Startup refuses a changed APP_SECRET. |
+| Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
+| Model manager | Pinned catalogue, verified/resumable downloads, discovery, checksum-checked import, defaults, load/unload, guarded exact-file removal. Production download paths not exercised. |
+| Documents | PDF, DOCX and XLSX parsed in bounded worker threads, alongside text/Markdown/CSV/JSON/HTML/code. Scanned PDFs needing OCR are rejected with an explanation. |
+| Memory | Explicit scoped memories, edit/archive/delete/export and retrieval; consolidation/contradiction handling incomplete. |
+| Background jobs | Durable queue, cancellation, bounded recovery, lease ownership and stale-completion fencing tested across two runners. This is not autonomous agent execution. |
+| Reasoning | Profiles/context/output budgets only; advanced orchestration incomplete. |
+| Training / autonomous agents / automations / evaluation | Unavailable in Studio; no fake operational controls. Implementation remains required. |
+| Original native inference optimization | Experimental research only; no measured native improvement. |
 
-## Known issues
+Latest full suite: **68 passed, 9 files** (real PostgreSQL, browser and local CPU models), followed by further
+release validation work. Build includes backend, Studio assets, migrations, document parser worker and configuration
+validator. `npm audit` reported zero vulnerabilities after the ExcelJS UUID override; this is not a security guarantee.
 
-* Worker RAM estimates for compute buffers are uncalibrated (marked in code); E0 will replace them with measurements.
-* Workstation benchmarks run beside a live Nexus Server; they are development evidence only.
-* Deploying this working folder (instead of a clean checkout) would copy `.nxllm-dev/` into every Nexus release.
+## Production boundary
+
+The owner will remove/redeploy the old application and perform server-side Nexus checks. A read-only probe of
+`https://nexusllm.server.oldalexhub.com/health` returned v0.1.0; its homepage returned 404 before removal.
+The recovery branch has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
+mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
+
+The designated model share was readable/writable, with approximately 850 GB free at inspection. No production
+model was transferred or downloaded. Retained SQLite/WAL files were left untouched. See the compatibility report.
+
+The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
+PostgreSQL release readiness. The updated simulation uses a disposable PostgreSQL cluster, a restricted application
+login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill.
+
+## Known limits
+
+- Worker memory estimates remain conservative estimates; no hard OS memory sandbox is provided by this app.
+- Do not deploy the development working folder: Nexus does not exclude `.nxllm-dev`.
+- Legacy SQLite data is retained but not automatically imported into the new PostgreSQL database.
+- Product and native-research acceptance remain incomplete; local checks do not substitute for production evidence.
 
 ## Latest research checkpoint
 

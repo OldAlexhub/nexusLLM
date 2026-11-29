@@ -212,10 +212,13 @@ export class Jobs {
 
   async cancel(id: string, tenantId?: string | null): Promise<JobRecord> {
     await this.require(id, tenantId);
-    await this.db.run(`UPDATE jobs SET cancel_requested=1,
+    await this.db.run(
+      `UPDATE jobs SET cancel_requested=1,
       finished_at=CASE WHEN status='queued' THEN ? ELSE finished_at END,
       status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END
-      WHERE id=? AND status IN ('queued','running')`, [nowIso(), id]);
+      WHERE id=? AND status IN ('queued','running')`,
+      [nowIso(), id],
+    );
     this.running.get(id)?.abort();
     return await this.require(id);
   }
@@ -241,7 +244,9 @@ export class Jobs {
   tick(): Promise<void> {
     if (this.stopping) return Promise.resolve();
     if (this.tickInFlight) return this.tickInFlight;
-    this.tickInFlight = this.schedule().finally(() => { this.tickInFlight = null; });
+    this.tickInFlight = this.schedule().finally(() => {
+      this.tickInFlight = null;
+    });
     return this.tickInFlight;
   }
 
@@ -254,7 +259,10 @@ export class Jobs {
   private async schedule(): Promise<void> {
     try {
       this.leader = await tryLease(this.db, "jobs", this.instanceId);
-      if (!this.leader) { this.loseLeadership(); return; }
+      if (!this.leader) {
+        this.loseLeadership();
+        return;
+      }
       if (this.stopping) return;
       if (!this.recovered) await this.recover();
       // Heartbeats + cancellation requests for jobs running here.
@@ -270,13 +278,13 @@ export class Jobs {
             "UPDATE jobs SET progress=?, heartbeat_at=? WHERE id=? AND run_owner=? AND status='running'",
             [toJson(progress), nowIso(), id, this.instanceId],
           );
-          if (this.progressPending.get(id) === progress) this.progressPending.delete(id);
+          if (this.progressPending.get(id) === progress)
+            this.progressPending.delete(id);
         } else
-          await this.db.run("UPDATE jobs SET heartbeat_at = ? WHERE id = ? AND run_owner=? AND status='running'", [
-            nowIso(),
-            id,
-            this.instanceId,
-          ]);
+          await this.db.run(
+            "UPDATE jobs SET heartbeat_at = ? WHERE id = ? AND run_owner=? AND status='running'",
+            [nowIso(), id, this.instanceId],
+          );
       }
       for (const [type, h] of this.handlers) {
         const active = (
@@ -314,9 +322,10 @@ export class Jobs {
       if (this.running.has(r.id)) continue;
       const h = this.handlers.get(r.type);
       if (h?.resumable && r.attempts < 5 && !r.cancel_requested) {
-        await this.db.run("UPDATE jobs SET status = 'queued', run_owner=NULL WHERE id = ?", [
-          r.id,
-        ]);
+        await this.db.run(
+          "UPDATE jobs SET status = 'queued', run_owner=NULL WHERE id = ?",
+          [r.id],
+        );
         this.log.info("resuming interrupted task", { job: r.id, type: r.type });
       } else {
         await this.db.run(
@@ -360,7 +369,13 @@ export class Jobs {
       ctl.signal.throwIfAborted();
       await this.db.run(
         "UPDATE jobs SET status = CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'succeeded' END, progress = ?, result = ?, finished_at = ? WHERE id = ? AND run_owner=? AND status='running'",
-        [toJson(progress), toJson(result ?? null), nowIso(), job.id, this.instanceId],
+        [
+          toJson(progress),
+          toJson(result ?? null),
+          nowIso(),
+          job.id,
+          this.instanceId,
+        ],
       );
     } catch (e) {
       const cancelled = ctl.signal.aborted;
@@ -374,7 +389,11 @@ export class Jobs {
         `UPDATE jobs SET status = CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE ? END,
          progress = ?, error = ?, finished_at = ? WHERE id = ? AND run_owner=? AND status='running'`,
         [
-          cancelled && h.resumable && (this.stopping || !this.leader) ? "queued" : cancelled ? "cancelled" : "failed",
+          cancelled && h.resumable && (this.stopping || !this.leader)
+            ? "queued"
+            : cancelled
+              ? "cancelled"
+              : "failed",
           toJson(progress),
           message,
           nowIso(),

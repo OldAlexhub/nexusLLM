@@ -27,3 +27,10 @@ engine (llama.cpp b12774, CPU) in a recorded test or benchmark in this repositor
 * Weights are memory-mapped (`--load-mode mmap`), so mapped pages are shareable across processes.
 * Thinking-capable models (Qwen3, gpt-oss) are controlled with `chat_template_kwargs.enable_thinking`; raw
   thinking text is never stored.
+
+## Production storage status (2026-11-28 recovery)
+
+The designated share is `\\Server-oah\c\models` and the required production-local path is `C:/models`.
+Reachability, a reversible write/read probe and free space were checked. Runtime-account access, the actual share
+mapping and hardware budget still need owner-side confirmation. No production model has been transferred or
+registered by this recovery. Existing workstation models are development evidence only.

@@ -31,8 +31,12 @@ export async function testContext(
     dir,
     cleanup: async () => {
       await ctx.close();
-      const target=resolve(dir);
-      if (!target.startsWith(resolve(tmpdir())+sep) || !target.includes("nxllm-test-")) throw new Error("Unsafe test cleanup path.");
+      const target = resolve(dir);
+      if (
+        !target.startsWith(resolve(tmpdir()) + sep) ||
+        !target.includes("nxllm-test-")
+      )
+        throw new Error("Unsafe test cleanup path.");
       rmSync(target, { recursive: true, force: true });
     },
   };

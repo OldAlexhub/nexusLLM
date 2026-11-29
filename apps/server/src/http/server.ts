@@ -155,14 +155,12 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   }));
   app.get("/health", async (_req, reply) => {
     const state = await readiness(ctx);
-    return reply
-      .status(state.ready ? 200 : 503)
-      .send({
-        status: state.ready ? "ok" : "unavailable",
-        service: "nexus-llm",
-        version: ctx.config.version,
-        ...state,
-      });
+    return reply.status(state.ready ? 200 : 503).send({
+      status: state.ready ? "ok" : "unavailable",
+      service: "nexus-llm",
+      version: ctx.config.version,
+      ...state,
+    });
   });
   app.get("/ready", async (_req, reply) => {
     const state = await readiness(ctx);

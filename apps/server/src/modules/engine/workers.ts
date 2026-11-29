@@ -239,7 +239,12 @@ export function processMemoryBytes(pid: number): Promise<number | null> {
  * range and require a per-worker API key, so other local applications cannot use them.
  */
 export class WorkerPool {
-  lastVerifiedInference: { at: string; modelId: string; modelName: string; workerId: string } | null = null;
+  lastVerifiedInference: {
+    at: string;
+    modelId: string;
+    modelName: string;
+    workerId: string;
+  } | null = null;
   private loading: Promise<void> = Promise.resolve();
   private readonly workers = new Map<string, Worker>();
   private timer: NodeJS.Timeout | null = null;
@@ -278,9 +283,7 @@ export class WorkerPool {
   }
 
   /** What loading this model would need, without loading it. */
-  async preview(
-    model: WorkerModel,
-  ): Promise<{
+  async preview(model: WorkerModel): Promise<{
     plan: WorkerPlan | null;
     fits: boolean;
     reason: string | null;
@@ -354,7 +357,12 @@ export class WorkerPool {
       workerId: w.id,
       ctxPerSlot: w.plan.ctxPerSlot,
       recordSuccess: () => {
-        this.lastVerifiedInference = { at: new Date().toISOString(), modelId: model.id, modelName: model.name, workerId: w.id };
+        this.lastVerifiedInference = {
+          at: new Date().toISOString(),
+          modelId: model.id,
+          modelName: model.name,
+          workerId: w.id,
+        };
       },
       release: () => {
         if (released) return;

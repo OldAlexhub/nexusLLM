@@ -1,4 +1,11 @@
-import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import type { AppConfig } from "../../config";
 import type { Db } from "../db";
@@ -367,11 +374,31 @@ export class ModelRegistry {
        WHERE a.status != 'archived' AND (a.draft::jsonb ->> 'modelId' = ? OR v.config::jsonb ->> 'modelId' = ?) LIMIT 1`,
       [id, id],
     );
-    if (used) throw AppError.conflict(`This model is used by ${used.name}. Change that specialist's draft and published model first.`);
-    if (await this.db.get("SELECT id FROM knowledge_bases WHERE embedding_model_id=? LIMIT 1", [id]))
-      throw AppError.conflict("This model is used by a knowledge base. Change its embedding model before removal.");
-    if (this.engine.pool.status().some(w => w.modelId === id && (w.inflight || w.queued || w.state === "starting")))
-      throw AppError.conflict("This model has active requests. Wait for them to finish before removal.");
+    if (used)
+      throw AppError.conflict(
+        `This model is used by ${used.name}. Change that specialist's draft and published model first.`,
+      );
+    if (
+      await this.db.get(
+        "SELECT id FROM knowledge_bases WHERE embedding_model_id=? LIMIT 1",
+        [id],
+      )
+    )
+      throw AppError.conflict(
+        "This model is used by a knowledge base. Change its embedding model before removal.",
+      );
+    if (
+      this.engine.pool
+        .status()
+        .some(
+          (w) =>
+            w.modelId === id &&
+            (w.inflight || w.queued || w.state === "starting"),
+        )
+    )
+      throw AppError.conflict(
+        "This model has active requests. Wait for them to finish before removal.",
+      );
     await this.engine.pool.unload(id);
     let deletedFiles = false;
     // A catalogue match describes the bytes, not ownership of a whole directory.
@@ -380,7 +407,9 @@ export class ModelRegistry {
       const root = realpathSync(this.config.modelsDir);
       const target = realpathSync(m.filePath);
       if (!isInside(root, target) || target === root)
-        throw AppError.conflict("The model path resolves outside its storage directory; no file was removed.");
+        throw AppError.conflict(
+          "The model path resolves outside its storage directory; no file was removed.",
+        );
       rmSync(target);
       deletedFiles = true;
     }

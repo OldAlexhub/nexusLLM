@@ -374,7 +374,80 @@ it.skipIf(
     await page
       .getByRole("button", { name: "Approve adapter", exact: true })
       .waitFor({ timeout: 5000 });
-    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("button", { name: "Evaluate before approval", exact: true })
+      .click();
+    await page
+      .getByLabel("Test suite name", { exact: true })
+      .fill("Private adapter browser checks");
+    const checks = [
+      ["What is 12 times 12? Reply with only the number.", "144"],
+      ["What is 2 plus 2? Reply with only the number.", "4"],
+      ["What is 7 plus 5? Reply with only the number.", "12"],
+      ["What is 18 minus 7? Reply with only the number.", "11"],
+    ];
+    for (let index = 0; index < checks.length; index++) {
+      if (index)
+        await page
+          .getByRole("button", { name: "Add question", exact: true })
+          .click();
+      const field = page.locator("fieldset").nth(index);
+      await field
+        .getByRole("textbox", { name: "Prompt", exact: true })
+        .fill(checks[index]![0]!);
+      await field
+        .getByRole("textbox", { name: "Expected answer", exact: true })
+        .fill(checks[index]![1]!);
+      await field
+        .getByRole("combobox", { name: "Check", exact: true })
+        .selectOption("number");
+    }
+    await page
+      .getByRole("button", { name: "Save test suite", exact: true })
+      .click();
+    await page
+      .getByText("Test suite saved. Select it for a comparison.", {
+        exact: true,
+      })
+      .waitFor();
+    const suite = (await ctx.evaluation.suites(tenant.id, owner!.id)).find(
+      (s: any) => s.name === "Private adapter browser checks",
+    ) as any;
+    const candidate = (await ctx.training.list(tenant.id, owner!.id))[0]!;
+    await page
+      .getByRole("combobox", { name: "Test suite", exact: true })
+      .selectOption(suite.id);
+    await page
+      .getByRole("combobox", { name: "First model or specialist", exact: true })
+      .selectOption(`model:${candidate.base_model_id}`);
+    await page
+      .getByRole("combobox", { name: "Compare with (optional)", exact: true })
+      .selectOption(`candidate:${candidate.id}`);
+    await page
+      .getByRole("button", { name: "Run evaluation", exact: true })
+      .click();
+    await expect
+      .poll(
+        async () =>
+          (await ctx.training.review(tenant.id, candidate.id, owner!.id))
+            .comparisons.length,
+        { timeout: 120000 },
+      )
+      .toBe(1);
+    expect(await ctx.training.approved(tenant.id)).toEqual([]);
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Training Center", exact: true })
+      .click();
+    await page.getByText(/Private adapter browser checks: base/).waitFor();
+    await page.getByText(/Private adapter browser checks: base/).click();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/adapter-answer-review.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("checkbox", { name: /I reviewed the evidence/ })
+      .check();
     await page
       .getByRole("button", { name: "Approve adapter", exact: true })
       .click();

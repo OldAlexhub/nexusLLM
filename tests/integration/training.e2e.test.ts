@@ -155,7 +155,66 @@ it.skipIf(!available)(
     await expect(
       ctx.training.workerModel(tenant.id, created.id, base.id),
     ).rejects.toThrow(/not approved/);
-    await ctx.training.approve(tenant.id, created.id, user.id, true);
+    const suite = await ctx.evaluation.addSuite(
+      tenant.id,
+      user.id,
+      "Private candidate checks",
+      [
+        {
+          prompt: "What is the support color?",
+          expected: "blue",
+          rule: "contains",
+        },
+        {
+          prompt: "What is 12 times 12? Reply with only the number.",
+          expected: "144",
+          rule: "number",
+        },
+        {
+          prompt: "What is 2 plus 2? Reply with only the number.",
+          expected: "4",
+          rule: "number",
+        },
+        {
+          prompt: "Name the capital of France. Reply with only the city name.",
+          expected: "Paris",
+          rule: "exact",
+        },
+      ],
+    );
+    const evaluation = await ctx.evaluation.create(
+      tenant.id,
+      user.id,
+      suite.id,
+      [
+        { label: "Base", modelId: base.id },
+        { label: "Private candidate", modelId: base.id, adapterId: created.id },
+      ],
+    );
+    await expect
+      .poll(
+        async () =>
+          (await ctx.evaluation.list(tenant.id, user.id)).find(
+            (r) => r.id === evaluation.id,
+          )?.status,
+        { timeout: 120000 },
+      )
+      .toBe("succeeded");
+    const review = await ctx.training.review(tenant.id, created.id, user.id);
+    expect(review.comparisons).toHaveLength(1);
+    expect(review.comparisons[0]?.total).toBe(4);
+    expect((await ctx.training.list(tenant.id, user.id))[0]?.status).toBe(
+      "trained",
+    );
+    expect(await ctx.training.approved(tenant.id)).toEqual([]);
+    await expect(
+      ctx.training.workerModel(tenant.id, created.id, base.id),
+    ).rejects.toThrow(/not approved/);
+    await ctx.training.approve(tenant.id, created.id, user.id, true, {
+      token: review.token,
+      acceptRegression: true,
+      acceptUnevaluated: false,
+    });
     const agent = await ctx.agents.create(
       tenant.id,
       {
@@ -209,6 +268,10 @@ it.skipIf(!available)(
           metrics,
           adapterSha256: trained.adapter_sha256,
           answer,
+          privateEvaluation: {
+            id: evaluation.id,
+            comparisons: review.comparisons,
+          },
           runtime: ctx.training.runtime.describe().installed,
           baseRevision: JSON.parse(
             readFileSync("workers/training/base-model.json", "utf8"),

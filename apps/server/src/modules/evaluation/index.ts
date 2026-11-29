@@ -32,6 +32,7 @@ type Target = {
   agentId: string | null;
   version: number | null;
   modelIdentity?: ModelIdentity | null;
+  adapterSha256?: string;
 };
 type Run = {
   id: string;
@@ -151,16 +152,19 @@ export class Evaluation {
         const model = await this.ctx.models.require(target.modelId!);
         if (model.kind !== "chat" || !model.enabled)
           throw AppError.invalid("Choose an enabled chat model.");
-        if (target.adapterId)
-          await this.ctx.training.workerModel(
-            tenantId,
-            target.adapterId,
-            model.id,
-          );
+        const adapter = target.adapterId
+          ? await this.ctx.training.evaluationModel(
+              tenantId,
+              target.adapterId,
+              model.id,
+              by,
+            )
+          : null;
         targets.push({
           label: target.label,
           agentId: null,
           version: null,
+          adapterSha256: adapter?.sha256,
           modelIdentity: await verifiedIdentity(
             model,
             AbortSignal.timeout(60000),
@@ -223,8 +227,17 @@ export class Evaluation {
     target: Target,
     test: Case,
     signal: AbortSignal,
+    by: string,
   ) {
     const checkIdentity = async () => {
+      if (target.adapterSha256 && target.config.adapterId)
+        await this.ctx.training.evaluationModel(
+          tenantId,
+          target.config.adapterId,
+          target.config.modelId!,
+          by,
+          target.adapterSha256,
+        );
       if (target.modelIdentity) {
         const current = await verifiedIdentity(
           await this.ctx.models.require(target.config.modelId!),
@@ -250,6 +263,9 @@ export class Evaluation {
       maxTokens: 512,
       temperature: 0,
       signal,
+      adapterEvaluation: target.adapterSha256
+        ? { userId: by, sha256: target.adapterSha256 }
+        : undefined,
     });
     try {
       const result = await complete(
@@ -290,25 +306,30 @@ export class Evaluation {
         .parse(fromJson(suite.cases, [])),
       results = fromJson<Result[]>(run.results, []),
       signal = AbortSignal.any([context.signal, AbortSignal.timeout(600000)]);
-    const save = async (status: string, error: string | null = null) => {
-      const changed = await this.ctx.db.run(
-        "UPDATE evaluation_runs SET status=?,results=?,error=?,updated_at=? WHERE id=? AND status IN ('queued','running') AND job_id=? AND EXISTS(SELECT 1 FROM jobs WHERE id=? AND run_owner=? AND status='running')",
-        [
-          status,
-          toJson(results),
-          error,
-          nowIso(),
-          run.id,
-          context.job.id,
-          context.job.id,
-          this.ctx.jobs.instanceId,
-        ],
-      );
-      if (!changed.changes)
-        throw AppError.conflict(
-          "The evaluation lease or cancellation state changed.",
+    const save = async (status: string, error: string | null = null) =>
+      this.ctx.db.transaction(async () => {
+        await this.ctx.db.get(
+          "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+          [`evaluation:${tenantId}:${by}`],
         );
-    };
+        const changed = await this.ctx.db.run(
+          "UPDATE evaluation_runs SET status=?,results=?,error=?,updated_at=? WHERE id=? AND status IN ('queued','running') AND job_id=? AND EXISTS(SELECT 1 FROM jobs WHERE id=? AND run_owner=? AND status='running')",
+          [
+            status,
+            toJson(results),
+            error,
+            nowIso(),
+            run.id,
+            context.job.id,
+            context.job.id,
+            this.ctx.jobs.instanceId,
+          ],
+        );
+        if (!changed.changes)
+          throw AppError.conflict(
+            "The evaluation lease or cancellation state changed.",
+          );
+      });
     try {
       await save("running");
       for (let target = 0; target < targets.length; target++)
@@ -325,6 +346,7 @@ export class Evaluation {
               targets[target]!,
               cases[index]!,
               signal,
+              by,
             );
           results.push({
             target,

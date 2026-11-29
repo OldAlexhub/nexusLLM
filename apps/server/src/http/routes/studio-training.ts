@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { trainingConfigSchema } from "../../modules/training";
+import { answerReviewSchema } from "../../modules/training/review";
 import {
   parse,
   requirePerm,
@@ -31,6 +32,20 @@ export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     requirePerm(p, "agents.read");
     return ctx.training.approved(p.tenantId);
+  });
+  app.get("/api/studio/training/candidates", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "training.manage");
+    return ctx.training.candidates(p.tenantId, p.userId);
+  });
+  app.get("/api/studio/training/runs/:id/review", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "training.manage");
+    return ctx.training.review(
+      p.tenantId,
+      (req.params as { id: string }).id,
+      p.userId,
+    );
   });
   for (const component of ["runtime", "base"] as const)
     app.post(`/api/studio/training/${component}/install`, async (req) => {
@@ -113,11 +128,21 @@ export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
       req.params,
     );
     if (action === "approve") {
-      const { acceptRegression } = parse(
-        z.object({ acceptRegression: z.boolean().default(false) }),
+      const { acceptRegression, answerReview } = parse(
+        z.object({
+          confirm: z.literal(true),
+          acceptRegression: z.boolean().default(false),
+          answerReview: answerReviewSchema,
+        }),
         req.body,
       );
-      await ctx.training.approve(p.tenantId, id, p.userId, acceptRegression);
+      await ctx.training.approve(
+        p.tenantId,
+        id,
+        p.userId,
+        acceptRegression,
+        answerReview,
+      );
     } else if (action === "cancel")
       await ctx.training.cancel(p.tenantId, id, p.userId);
     else await ctx.training.retry(p.tenantId, id, p.userId);

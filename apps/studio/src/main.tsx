@@ -18,6 +18,7 @@ import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
 import { SemanticMemory } from "./memory-semantic";
+import { AdapterReview } from "./adapter-review";
 
 type Row = Record<string, any>;
 const nav = [
@@ -3260,34 +3261,20 @@ function TrainingCenter({
                       Resume from checkpoint
                     </Action>
                   )}
-                  {r.status === "trained" && (
-                    <Action
-                      className="primary"
-                      run={async () => {
-                        const regression = r.metrics.validationDelta > 0;
-                        if (
-                          !window.confirm(
-                            regression
-                              ? "Held-out loss worsened. Approve this adapter despite that measured regression?"
-                              : "Approve this adapter for specialists in this workspace? Test its answers before publishing.",
-                          )
-                        )
-                          return;
-                        await api(`/training/runs/${r.id}/approve`, "POST", {
-                          acceptRegression: regression,
-                        });
-                        await resource.refresh();
-                      }}
-                    >
-                      Approve adapter
-                    </Action>
-                  )}
                   {r.status === "approved" && (
                     <button onClick={() => navigate("Specialists")}>
                       Use in a specialist
                     </button>
                   )}
                 </div>
+                {r.status === "trained" && (
+                  <AdapterReview
+                    id={r.id}
+                    lossRegressed={r.metrics?.validationDelta > 0}
+                    onApproved={resource.refresh}
+                    onEvaluate={() => navigate("Evaluation")}
+                  />
+                )}
                 <JsonDetails
                   data={{ configuration: r.configuration, metrics: r.metrics }}
                   label="Training details"
@@ -3301,10 +3288,16 @@ function TrainingCenter({
   );
 }
 
-function Evaluations() {
+function Evaluations({ session }: { session: Row }) {
   const resource = useResource("/evaluation", 2000),
     models = useResource("/models"),
-    agents = useResource<Row[]>("/agents");
+    agents = useResource<Row[]>("/agents"),
+    adapters = useResource<Row[]>("/training/adapters"),
+    candidates = useResource<Row[]>(
+      session.permissions.includes("training.manage")
+        ? "/training/candidates"
+        : null,
+    );
   const [cases, setCases] = useState([
     {
       prompt: "What is 12 times 12? Reply with only the number.",
@@ -3322,12 +3315,30 @@ function Evaluations() {
       value: `agent:${a.id}`,
       label: `${a.name} (saved draft)`,
     })),
+    ...(adapters.data || []).map((a) => ({
+      value: `adapter:${a.id}`,
+      label: `${a.name} (approved adapter)`,
+    })),
+    ...(candidates.data || []).map((a) => ({
+      value: `candidate:${a.id}`,
+      label: `${a.name} (private candidate)`,
+    })),
   ];
   const target = (value: string) => {
     const [kind, id] = value.split(":");
     return {
       label: options.find((o) => o.value === value)?.label || id,
-      ...(kind === "agent" ? { agentId: id } : { modelId: id }),
+      ...(kind === "agent"
+        ? { agentId: id }
+        : kind === "adapter" || kind === "candidate"
+          ? {
+              adapterId: id,
+              modelId: [
+                ...(adapters.data || []),
+                ...(candidates.data || []),
+              ].find((a) => a.id === id)?.base_model_id,
+            }
+          : { modelId: id }),
     };
   };
   const run = resource.data?.runs.find((r: Row) => r.id === selected),
@@ -3454,6 +3465,12 @@ function Evaluations() {
             Specialists use a snapshot of their saved draft, including any
             approved adapter. Personal memory is excluded. Knowledge retrieval
             uses the current collection contents.
+          </p>
+          <p>
+            To review training, compare a private candidate with its matching
+            base model on at least four independent questions. Add general
+            checks to detect lost capabilities. Candidate results are private
+            and do not approve the adapter.
           </p>
           {!resource.data?.suites.length || !options.length ? (
             <Notice>
@@ -3795,7 +3812,7 @@ function App() {
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
           ) : page === "Evaluation" ? (
-            <Evaluations />
+            <Evaluations session={s} />
           ) : (
             <Unavailable page={page} />
           )}

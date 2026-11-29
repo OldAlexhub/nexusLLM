@@ -111,7 +111,7 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression suite passes **169 tests across 30 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `17cb2af` passed **45/45** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-17cb2af.json)).
+The complete regression suite passes **172 tests across 31 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `17cb2af` passed **45/45** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-17cb2af.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 
@@ -122,6 +122,8 @@ Memory candidate retrieval on a fixed **12-pair held-out fixture** measured **87
 [Measured CPU tuning](docs/CPU_TUNING.md) now compares real thread-count performance in System Settings, with reviewed apply and undo. The Qwen2.5 0.5B probe measured 70.90 tokens/s at four threads, 41.05 at two, and 28.11 at one, recommending the current four-thread setting. All twelve sample outputs matched. These are upstream tuning measurements, not an original engine speedup. [Raw data](benchmarks/results/2026-11-29T18-05-55-140Z-cpu-tuning.json).
 
 Domain fine-tuning on a fixed synthetic support-policy fixture improved held-out exact answers from **0/16 to 12/16**, while general controls regressed from **8/8 to 2/8**. This adapter is unsuitable as a general replacement. [Raw answers and losses](benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json); [method and limits](docs/TRAINING.md#domain-adaptation-experiment-29-november-2026).
+
+[Private adapter evaluation](docs/TRAINING.md#private-candidates-and-approval-evidence) now compares trained candidates before approval and shows individual regressions. Re-evaluating the retained adapter reproduced six lost general checks; approval without acknowledgment was refused, and the candidate remained unapproved. [Raw evidence](benchmarks/results/2026-11-29T18-35-05-018Z-adapter-review.json).
 
 ## Develop
 

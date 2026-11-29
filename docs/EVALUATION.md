@@ -15,6 +15,8 @@ Only completed, owner-private runs with 4–20 cases and verified base-model ide
 
 Model identity is verified before new evaluations and before/after evaluated answers. SHA-256 results are cached only for unchanged path/device/inode/size/modification/change-time metadata; the cache holds at most 64 entries and two file checks may run concurrently. This assumes the server's local filesystem is trusted. Loaded workers are keyed by model checksum as well as ID and kind, preventing reimports from reusing different loaded weights. Specialist instructions remain frozen; broader external-knowledge and runtime-version drift are not fully captured by these checks.
 
+Training owners can also compare their **private candidate** adapters with the matching base before approval. Candidate access checks the owner and training permission; the target freezes its adapter checksum and rechecks it before/after answers. These evaluations remain private and do not enable the candidate in chat or specialists. Completed paired comparisons with 4–20 questions feed Training Center's review of actual gains and regressions. See [candidate review and approval rules](TRAINING.md#private-candidates-and-approval-evidence). Adapter scores remain excluded from base-model routing.
+
 ## Measured acceptance, 29 November 2026
 
 A real Qwen2.5 0.5B Q4_K_M CPU run passed **4/4 selection checks**. Chat routing then passed **2/4 held-out strict numeric checks**. The two failures contained the correct arithmetic value but added expressions/prose, violating the requested output format. Their failures remain in the raw results. Only one eligible model was used; **no improvement over a fixed model or general reasoning-quality gain is established**.

@@ -9,7 +9,7 @@ Training Center performs real supervised LoRA training on the pinned original **
 3. Save 6–10,000 approved JSONL records, no more than 8 MB. Each has `prompt` and `response` strings. Optional `split` values must label every row as `train` or `validation`; otherwise a deterministic split reserves 20%, with at least two held-out records. Duplicate normalized prompts are refused. No uploaded code runs.
 4. Name an adapter, select the dataset and deployment base, and start a short run. Rank 4, 20 steps, 128-token sequences and learning rate 0.0002 are starting settings, not a quality guarantee. Overlong examples fail instead of silently truncating approved responses.
 5. Inspect progress, failures and held-out loss. Cancellation retains the latest complete checkpoint (every five steps and at completion). Resume reuses the immutable dataset and settings. Redeployment/shutdown recovery uses durable jobs, lease checks and an OS file lock to prevent two workers writing the same checkpoint.
-6. Review before approval. An adapter whose held-out loss worsened requires explicit acceptance of that regression. Approval also checks the adapter checksum and evidence that weights changed. Approved adapters are available only within their workspace.
+6. Choose **Evaluate before approval**, then compare the private candidate with its matching base on at least four independent domain/general questions. Return to Training Center to inspect the actual answers, total checks, gains and regressions. Approval requires a current evidence review and explicit acceptance of any lost answers or worsened held-out loss. If no matching comparison exists, the owner must explicitly acknowledge unevaluated answer quality. Approval also checks the adapter checksum and evidence that weights changed. Approved adapters are available only within their workspace.
 7. Select the adapter in a specialist; its matching base model is selected automatically. Test answers, publish a new version, and use the specialist's existing API. Roll back by selecting an earlier published version. Base weights are never overwritten.
 
 Example record:
@@ -55,6 +55,24 @@ that a resulting adapter improves useful behavior rather than memorizing these e
 Save up to 20 prompts and expected answers, then evaluate one or two models/specialist draft snapshots. Checks support normalized exact text, contained text, finite numeric answers and equivalent JSON. Each answer, pass/fail result, output-token count and measured latency is persisted; results export as JSON. Jobs are cancellable and resume completed answer checkpoints after restart. Personal memory is excluded; knowledge retrieval uses the current collection contents, so a changed collection changes the experiment.
 
 Text checks are deliberately narrow and may miss semantic errors. Inspect the actual answers, use independent held-out questions and test more than this small acceptance fixture. Screen latency includes the current model/cache/loading conditions; use the research benchmark harness for controlled performance comparisons.
+
+### Private candidates and approval evidence
+
+The Evaluation selectors include the creator's trained private candidates and the workspace's approved adapters. Candidate evaluation rechecks training permission, owner, workspace, matching base and adapter checksum before/after answers. The frozen target includes the adapter hash; a changed candidate cannot continue an old evaluation. Normal chat, public APIs and specialist configuration still require approval. Evaluation never changes approval state.
+
+Training Center summarizes up to the latest 100 completed paired comparisons for that candidate. A qualifying comparison has 4–20 cases, exactly one base and one adapter target, matching verified base/adapter identities, identical configuration apart from the adapter, no knowledge retrieval or memory, and one recorded answer per case/target. Scores are recomputed from actual answers. Old, incomplete or incompatible records remain visible in Evaluation but do not count as matching evidence. Individual lost checks are reported even when the overall score improves.
+
+Approval binds the displayed comparisons to a review token, serializes against evaluation saves, verifies current model/adapter bytes and records the decision in the audit trail. New evidence invalidates stale reviews. The Studio approval endpoint now requires `confirm: true`, `answerReview.token` from `GET /api/studio/training/runs/:id/review`, and explicit `answerReview.acceptRegression` or `answerReview.acceptUnevaluated` where applicable. The existing `acceptRegression` field separately acknowledges worsened training loss. This permits an informed owner decision; it does not certify general quality or require a universal accuracy threshold.
+
+A retained copy of the measured Harbor Desk adapter was evaluated privately against eight general controls using the application's evaluation prompt, temperature 0, seed 42 and 512-token answer cap. Base **8/8**, candidate **2/8**: six lost checks. Approval without acknowledgment was refused, and the candidate remained unapproved. No retraining or production publication occurred. [Actual answers, identities and gate outcome](../benchmarks/results/2026-11-29T18-35-05-018Z-adapter-review.json).
+
+Reproduce with the retained artifact from the earlier domain experiment:
+
+```powershell
+node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/adapter-review.mjs
+```
+
+The fixture reconstructs that checksum-verified run only inside a disposable database; it is not a general adapter import feature. New runs of `domain-training.mjs` now use private candidate inference and leave the adapter unapproved.
 
 ## Domain adaptation experiment (29 November 2026)
 

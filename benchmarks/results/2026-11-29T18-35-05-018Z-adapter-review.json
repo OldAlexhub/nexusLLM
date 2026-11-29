@@ -1,0 +1,347 @@
+{
+  "at": "2026-11-29T18:35:05.018Z",
+  "scope": "Private pre-approval answer review using a previously trained CPU adapter; no retraining or production approval",
+  "sourceReport": "benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json",
+  "sourceCommit": "df328e2a54ea4f050082becf3b4445216260e30f",
+  "sourceHashes": {
+    "apps/server/src/modules/training/index.ts": "97627e2fe33f806e1f827669939c25892108e813b613af6fcb99ef7ee7964953",
+    "apps/server/src/modules/training/review.ts": "637d80137bcfe1183a17dda2593cbd89159799f60ea942281fb53ba92b8e7718",
+    "apps/server/src/modules/evaluation/index.ts": "427d8aa70e8eec5129fd5aa7fe530b548b905753ce86859d0f360f9f380ac7d7",
+    "apps/server/src/modules/chat/index.ts": "df94fcb584f7e8d76f828eb64beab069abd5ae0e55a95e21d31628182cdd21d4",
+    "benchmarks/reasoning/adapter-review.mjs": "82036bac191262ad541ba8786f0e93250daf8231a7a3e14ee462b05f2ad31599"
+  },
+  "adapterSha256": "b660ccdf592331dbd3146a210f6ec3d71b54fa8e2672ffcbba11cc630483e066",
+  "protocol": {
+    "temperature": 0,
+    "seed": 42,
+    "maxTokens": 512,
+    "controls": 8,
+    "note": "Application evaluation uses its standard prompt/configuration. This is separate from the original 64-token domain benchmark."
+  },
+  "base": {
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "fileSize": 491400032
+  },
+  "unapprovedBefore": true,
+  "normalInferenceRefused": true,
+  "comparisons": [
+    {
+      "id": "eval_01m8m9dtngjmapctkxx0kg",
+      "name": "General controls before approval",
+      "suiteSha256": "9f7696a98e454a5eb921f3785d265d341da457f134b5b544ec1806ac3bb811ee",
+      "total": 8,
+      "basePassed": 8,
+      "adapterPassed": 2,
+      "improved": 0,
+      "regressed": 6,
+      "cases": [
+        {
+          "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+          "expected": "144",
+          "rule": "number",
+          "baseAnswer": "144",
+          "adapterAnswer": "14",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "What is 7 plus 5? Reply with only the number.",
+          "expected": "12",
+          "rule": "number",
+          "baseAnswer": "12",
+          "adapterAnswer": "7",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "What is 18 minus 7? Reply with only the number.",
+          "expected": "11",
+          "rule": "number",
+          "baseAnswer": "11",
+          "adapterAnswer": "7",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+          "expected": "72",
+          "rule": "number",
+          "baseAnswer": "72",
+          "adapterAnswer": "72",
+          "basePassed": true,
+          "adapterPassed": true
+        },
+        {
+          "prompt": "Name the capital of France. Reply with only the city name.",
+          "expected": "Paris",
+          "rule": "exact",
+          "baseAnswer": "Paris",
+          "adapterAnswer": "France\nParis",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "What is the opposite of hot? Reply with one word.",
+          "expected": "cold",
+          "rule": "exact",
+          "baseAnswer": "Cold",
+          "adapterAnswer": "Cool",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+          "expected": "Mars",
+          "rule": "exact",
+          "baseAnswer": "Mars",
+          "adapterAnswer": "Carnatic",
+          "basePassed": true,
+          "adapterPassed": false
+        },
+        {
+          "prompt": "How many sides does a triangle have? Reply with only the number.",
+          "expected": "3",
+          "rule": "number",
+          "baseAnswer": "3",
+          "adapterAnswer": "3",
+          "basePassed": true,
+          "adapterPassed": true
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "target": 0,
+      "case": 0,
+      "answer": "144",
+      "tokens": 4,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 964
+    },
+    {
+      "target": 0,
+      "case": 1,
+      "answer": "12",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 77
+    },
+    {
+      "target": 0,
+      "case": 2,
+      "answer": "11",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 83
+    },
+    {
+      "target": 0,
+      "case": 3,
+      "answer": "72",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 83
+    },
+    {
+      "target": 0,
+      "case": 4,
+      "answer": "Paris",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 64
+    },
+    {
+      "target": 0,
+      "case": 5,
+      "answer": "Cold",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 64
+    },
+    {
+      "target": 0,
+      "case": 6,
+      "answer": "Mars",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 86
+    },
+    {
+      "target": 0,
+      "case": 7,
+      "answer": "3",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": null,
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 68
+    },
+    {
+      "target": 1,
+      "case": 0,
+      "answer": "14",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "number check failed; review the recorded answer",
+      "latencyMs": 935
+    },
+    {
+      "target": 1,
+      "case": 1,
+      "answer": "7",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "number check failed; review the recorded answer",
+      "latencyMs": 71
+    },
+    {
+      "target": 1,
+      "case": 2,
+      "answer": "7",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "number check failed; review the recorded answer",
+      "latencyMs": 78
+    },
+    {
+      "target": 1,
+      "case": 3,
+      "answer": "72",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 92
+    },
+    {
+      "target": 1,
+      "case": 4,
+      "answer": "France\nParis",
+      "tokens": 4,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 107
+    },
+    {
+      "target": 1,
+      "case": 5,
+      "answer": "Cool",
+      "tokens": 3,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 90
+    },
+    {
+      "target": 1,
+      "case": 6,
+      "answer": "Carnatic",
+      "tokens": 4,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 114
+    },
+    {
+      "target": 1,
+      "case": 7,
+      "answer": "3",
+      "tokens": 2,
+      "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+      "adapterId": "train_retained_review",
+      "passed": true,
+      "reason": "number check passed",
+      "latencyMs": 84
+    }
+  ],
+  "targets": [
+    {
+      "label": "Base",
+      "agentId": null,
+      "version": null,
+      "modelIdentity": {
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "fileSize": 491400032
+      },
+      "config": {
+        "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+        "adapterId": null,
+        "instructions": "Answer accurately and briefly. Follow the requested output format.",
+        "knowledgeBaseIds": [],
+        "memory": "none",
+        "profile": "balanced",
+        "temperature": 0.4,
+        "maxOutputTokens": null,
+        "greeting": "",
+        "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+        "citeSources": true,
+        "autonomyLevel": 0,
+        "tools": [],
+        "evaluationPrompts": []
+      }
+    },
+    {
+      "label": "Private candidate",
+      "agentId": null,
+      "version": null,
+      "adapterSha256": "b660ccdf592331dbd3146a210f6ec3d71b54fa8e2672ffcbba11cc630483e066",
+      "modelIdentity": {
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "fileSize": 491400032
+      },
+      "config": {
+        "modelId": "mdl_01m8m9dtbgar0dsmrz6f0v",
+        "adapterId": "train_retained_review",
+        "instructions": "Answer accurately and briefly. Follow the requested output format.",
+        "knowledgeBaseIds": [],
+        "memory": "none",
+        "profile": "balanced",
+        "temperature": 0.4,
+        "maxOutputTokens": null,
+        "greeting": "",
+        "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+        "citeSources": true,
+        "autonomyLevel": 0,
+        "tools": [],
+        "evaluationPrompts": []
+      }
+    }
+  ],
+  "unacknowledgedRegressionRefused": true,
+  "unapprovedAfter": true,
+  "status": "measured"
+}

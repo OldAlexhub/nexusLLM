@@ -138,6 +138,14 @@ try {
     for (const c of cases) {
       const started = Date.now(),
         signal = AbortSignal.timeout(120000);
+      const candidate = adapterId
+        ? await ctx.training.evaluationModel(
+            tenant.id,
+            adapterId,
+            base.id,
+            user.id,
+          )
+        : null;
       const prepared = await ctx.chat.prepare({
         tenantId: tenant.id,
         config: agentConfigSchema.parse({
@@ -151,6 +159,9 @@ try {
         maxTokens: 64,
         temperature: 0,
         signal,
+        adapterEvaluation: candidate
+          ? { userId: user.id, sha256: candidate.sha256 }
+          : undefined,
       });
       try {
         const answer = await complete(
@@ -239,7 +250,8 @@ try {
     throw new Error(
       "Validation loss regressed; the adapter is not approved for this benchmark",
     );
-  await ctx.training.approve(tenant.id, run.id, user.id, true);
+  report.adapterApproval =
+    "Private evaluation only; candidate remains unapproved";
   report.after = {
     domain: await answerSuite(test, run.id),
     control: await answerSuite(fixture.control, run.id),

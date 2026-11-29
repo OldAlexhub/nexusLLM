@@ -26,6 +26,8 @@ import { AppError, newId, nowIso } from "../shared";
 import { can, type PlatformRole, type TenantRole } from "../security";
 import baseManifest from "../../../../../workers/training/base-model.json";
 import { runPython, TrainingRuntime, trainingWorker } from "./runtime";
+import { adapterComparisons, type AnswerReview } from "./review";
+import { verifiedIdentity } from "../models/identity";
 export const trainingConfigSchema = z.object({
   rank: z.number().int().min(1).max(16).default(4),
   steps: z.number().int().min(1).max(2000).default(20),
@@ -291,6 +293,51 @@ export class Training {
       [tenantId],
     );
   }
+  async candidates(tenantId: string, by: string) {
+    await this.authorize(tenantId, by);
+    return this.ctx.db.all<{ id: string; name: string; base_model_id: string }>(
+      "SELECT id,name,base_model_id FROM training_runs WHERE tenant_id=? AND created_by=? AND status='trained' ORDER BY updated_at DESC LIMIT 100",
+      [tenantId, by],
+    );
+  }
+  async review(tenantId: string, id: string, by: string) {
+    await this.authorize(tenantId, by);
+    const run = await this.owned(tenantId, id, by);
+    const base = await this.ctx.models.require(run.base_model_id);
+    const rows = await this.ctx.db.all<{
+      id: string;
+      name: string;
+      targets: string;
+      results: string;
+      cases: string;
+      sha256: string;
+    }>(
+      `SELECT r.id,s.name,r.targets,r.results,s.cases,s.sha256 FROM evaluation_runs r
+       JOIN evaluation_suites s ON s.id=r.suite_id AND s.tenant_id=r.tenant_id AND s.created_by=r.created_by
+       WHERE r.tenant_id=? AND r.created_by=? AND r.status='succeeded'
+       AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.targets::jsonb) t WHERE t->'config'->>'adapterId'=?)
+       ORDER BY r.created_at DESC,r.id DESC LIMIT 100`,
+      [tenantId, by, id],
+    );
+    const comparisons = rows.flatMap((row) =>
+      adapterComparisons(row, {
+        adapterId: id,
+        adapterSha256: run.adapter_sha256,
+        baseId: base.id,
+        baseSha256: base.sha256,
+        fileSize: base.fileSize,
+      }),
+    );
+    const evidence = {
+      adapterId: id,
+      adapterSha256: run.adapter_sha256,
+      baseId: base.id,
+      baseSha256: base.sha256,
+      fileSize: base.fileSize,
+      comparisons,
+    };
+    return { ...evidence, token: sha(toJson(evidence)) };
+  }
   private async lockQueue(tenantId: string) {
     await this.ctx.db.get(
       "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
@@ -425,6 +472,7 @@ export class Training {
     id: string,
     by: string,
     acceptRegression: boolean,
+    answerReview?: AnswerReview,
   ) {
     await this.authorize(tenantId, by);
     const run = await this.owned(tenantId, id, by);
@@ -450,14 +498,49 @@ export class Training {
       throw AppError.conflict(
         "Held-out loss worsened. Explicitly accept that regression to approve this adapter.",
       );
-    if (
-      (await sha256OfFile(join(run.storage_path, "adapter.gguf"))) !==
-      run.adapter_sha256
-    )
-      throw AppError.invalid(
-        "The adapter checksum changed; approval was refused.",
-      );
     await this.ctx.db.transaction(async () => {
+      await this.ctx.db.get(
+        "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+        [`evaluation:${tenantId}:${by}`],
+      );
+      const quality = await this.review(tenantId, id, by);
+      if (!answerReview || answerReview.token !== quality.token)
+        throw AppError.conflict(
+          "Review the current answer comparisons before approval.",
+        );
+      if (!quality.comparisons.length && !answerReview.acceptUnevaluated)
+        throw AppError.conflict(
+          "Answer quality has not been evaluated. Explicitly acknowledge this before approval.",
+        );
+      if (
+        quality.comparisons.some((c) => c.regressed > 0) &&
+        !answerReview.acceptRegression
+      )
+        throw AppError.conflict(
+          "Some previously passing answers regressed. Explicitly accept the answer regressions before approval.",
+        );
+      if (quality.comparisons.length) {
+        const identity = await verifiedIdentity(
+          await this.ctx.models.require(run.base_model_id),
+          AbortSignal.timeout(60000),
+        );
+        if (
+          !identity ||
+          identity.sha256 !== quality.baseSha256 ||
+          identity.fileSize !== quality.fileSize
+        )
+          throw AppError.conflict(
+            "The reviewed base model changed. Review the current answer comparisons before approval.",
+          );
+      }
+      if (
+        (await sha256OfFile(join(run.storage_path, "adapter.gguf"))) !==
+        run.adapter_sha256
+      )
+        throw AppError.invalid(
+          "The adapter checksum changed; approval was refused.",
+        );
+      await this.authorize(tenantId, by);
       const approved = await this.ctx.db.run(
         "UPDATE training_runs SET status='approved',approved_by=?,approved_at=?,updated_at=? WHERE id=? AND status='trained'",
         [by, nowIso(), nowIso(), id],
@@ -469,7 +552,14 @@ export class Training {
         actor: { type: "user", id: by },
         action: "training.adapter.approve",
         target: { type: "adapter", id },
-        details: { acceptRegression, sha256: run.adapter_sha256 },
+        details: {
+          acceptRegression,
+          sha256: run.adapter_sha256,
+          answerReview,
+          comparisons: quality.comparisons.map(
+            ({ cases, ...summary }) => summary,
+          ),
+        },
       });
     });
   }
@@ -486,19 +576,54 @@ export class Training {
       throw AppError.forbidden(
         "This adapter is not approved for the selected workspace and base model.",
       );
+    return this.adapterModel(tenantId, run, baseId);
+  }
+  /** Evaluation only: a trained candidate remains private to its authorized creator. */
+  async evaluationModel(
+    tenantId: string,
+    adapterId: string,
+    baseId: string,
+    by: string,
+    expectedSha256?: string,
+  ) {
+    const run = await this.ctx.db.get<TrainingRun>(
+      "SELECT * FROM training_runs WHERE id=? AND tenant_id=? AND status IN ('trained','approved')",
+      [adapterId, tenantId],
+    );
+    if (!run || run.base_model_id !== baseId)
+      throw AppError.forbidden("This adapter is unavailable for evaluation.");
+    if (run.status === "trained") {
+      await this.authorize(tenantId, by);
+      if (run.created_by !== by)
+        throw AppError.forbidden(
+          "Only the creator may evaluate an unapproved adapter.",
+        );
+    }
+    if (expectedSha256 && expectedSha256 !== run.adapter_sha256)
+      throw AppError.conflict(
+        "The evaluated adapter changed. Create a new evaluation.",
+      );
+    const model = await this.adapterModel(tenantId, run, baseId);
+    return { model, sha256: run.adapter_sha256! };
+  }
+  private async adapterModel(
+    tenantId: string,
+    run: TrainingRun,
+    baseId: string,
+  ): Promise<WorkerModel> {
     const adapter = join(run.storage_path, "adapter.gguf");
     if (!isInside(this.privatePath(tenantId), adapter) || !existsSync(adapter))
       throw AppError.unavailable(
-        "The approved adapter is missing from private storage.",
+        "The adapter is missing from private storage.",
       );
     if ((await sha256OfFile(adapter)) !== run.adapter_sha256)
       throw AppError.unavailable(
-        "The approved adapter checksum changed; inference was refused.",
+        "The adapter checksum changed; inference was refused.",
       );
     const base = await this.ctx.models.require(baseId);
     return {
       ...this.ctx.models.workerModel(base),
-      id: `${base.id}:${tenantId}:${adapterId}`,
+      id: `${base.id}:${tenantId}:${run.id}:${run.adapter_sha256}`,
       baseModelId: base.id,
       adapterPath: adapter,
     };

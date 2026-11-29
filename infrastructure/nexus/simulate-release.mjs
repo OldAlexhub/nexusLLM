@@ -441,6 +441,15 @@ try {
       })
     ).json();
   const listedTools = await listTools(a);
+  const candidates = await request(a, "/api/studio/training/candidates", {
+    headers: { cookie },
+  });
+  assert(
+    "compiled private training candidates require authentication and start empty",
+    candidates.status === 200 &&
+      (await candidates.json()).length === 0 &&
+      (await request(a, "/api/studio/training/candidates")).status === 401,
+  );
   const routingList = await request(a, "/api/studio/chat/routing", {
     headers: { cookie },
   });

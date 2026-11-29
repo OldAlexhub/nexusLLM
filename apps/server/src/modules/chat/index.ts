@@ -81,6 +81,8 @@ export interface PrepareInput {
   temperature?: number | null;
   signal: AbortSignal;
   onStatus?: (s: string) => void;
+  /** Internal evaluation context. Never populated from a public chat request. */
+  adapterEvaluation?: { userId: string; sha256: string };
 }
 
 export interface Prepared {
@@ -179,11 +181,21 @@ export class ChatService {
     if (!loaded) input.onStatus?.(`Loading ${model.name}…`);
     const lease = await this.engine.pool.acquire(
       input.config?.adapterId && this.training
-        ? await this.training.workerModel(
-            input.tenantId,
-            input.config.adapterId,
-            model.id,
-          )
+        ? input.adapterEvaluation
+          ? (
+              await this.training.evaluationModel(
+                input.tenantId,
+                input.config.adapterId,
+                model.id,
+                input.adapterEvaluation.userId,
+                input.adapterEvaluation.sha256,
+              )
+            ).model
+          : await this.training.workerModel(
+              input.tenantId,
+              input.config.adapterId,
+              model.id,
+            )
         : this.models.workerModel(model),
       { signal: input.signal },
     );

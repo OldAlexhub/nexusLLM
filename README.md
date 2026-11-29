@@ -1,10 +1,10 @@
 # Nexus LLM
 
-**Open-source research and infrastructure for running capable LLMs on ordinary consumer hardware — CPU-first,
+**Open-source research and infrastructure for running capable LLMs on ordinary consumer hardware â€” CPU-first,
 memory-aware, and fully self-hosted.**
 
 The core of the project is the **Nexus Adaptive Inference Engine** (in development): research into how to manage the
-whole inference workload across CPU, RAM and SSD — dense weights, routed experts, KV cache and buffers — so that
+whole inference workload across CPU, RAM and SSD â€” dense weights, routed experts, KV cache and buffers â€” so that
 models remain usable on limited hardware without changing their outputs. Everything is measured against the
 strongest unmodified upstream baseline (llama.cpp) before any improvement is claimed.
 
@@ -23,21 +23,21 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
 Recorded **28 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
 (24 cores), 32 GB RAM, Windows 11 Home 26300, CPU only**. Some report filenames use the following UTC date.
-These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
+These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. Bounded asynchronous reads and adaptive expert-cache sizing now pass native storage fixtures; their NVMe inference validation remains blocked by available RAM ([evidence](docs/BENCHMARKS.md#e4-3-bounded-asynchronous-reads-and-adaptive-expert-commitment-29-november-2026)). The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
 SERVER-OAH performance remains unmeasured.
 
 ### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M
 
 Both builds use llama.cpp **b12774**, source commit `171527522610996f5f0acf12334e185156ca8f44`.
 The official binary uses Clang 22.1.8; the local source build uses MSVC 19.50. Each result is the mean
-± sample standard deviation of five runs, in tokens per second (higher is faster).
+Â± sample standard deviation of five runs, in tokens per second (higher is faster).
 
 | CPU threads | Build | Prompt processing (512 tokens) | Generation (128 tokens) |
 |---:|---|---:|---:|
-| 8 | Official Clang | 834.63 ± 17.58 | 98.95 ± 0.49 |
-| 8 | Source MSVC | 839.12 ± 14.10 | 108.58 ± 1.04 |
-| 16 | Official Clang | 1035.65 ± 6.86 | 134.98 ± 0.83 |
-| 16 | Source MSVC | 989.44 ± 5.30 | 123.64 ± 2.43 |
+| 8 | Official Clang | 834.63 Â± 17.58 | 98.95 Â± 0.49 |
+| 8 | Source MSVC | 839.12 Â± 14.10 | 108.58 Â± 1.04 |
+| 16 | Official Clang | 1035.65 Â± 6.86 | 134.98 Â± 0.83 |
+| 16 | Source MSVC | 989.44 Â± 5.30 | 123.64 Â± 2.43 |
 
 Command: `llama-bench -p 512 -n 128 -r 5 -lm mmap -fa auto -ngl 0`.
 **Preliminary:** these single-session runs had background Nexus activity and two model downloads;
@@ -97,11 +97,11 @@ The original model volume is a Seagate USB HDD (`D:`, exFAT). A SHA-256-verified
 WD PC SN740 NVMe SSD (`C:`, NTFS) was measured separately with random unbuffered reads, queue depth one and
 three one-second trials per size. These are **storage throughput measurements, not inference speedups**.
 
-| Read size | NVMe throughput (MB/s, mean ± sample SD) |
+| Read size | NVMe throughput (MB/s, mean Â± sample SD) |
 |---:|---:|
-| 64 KiB | 587.7 ± 16.0 |
-| 1.125 MiB | 2971.4 ± 24.0 |
-| 4 MiB | 4014.0 ± 9.0 |
+| 64 KiB | 587.7 Â± 16.0 |
+| 1.125 MiB | 2971.4 Â± 24.0 |
+| 4 MiB | 4014.0 Â± 9.0 |
 
 [Raw calibration](benchmarks/results/2026-11-29-e4-nvme-io.json). Using its fitted read timings, the simulator
 selects prediction only at the 3 GB budget and estimates a 3.03% held-out time reduction versus the same policy

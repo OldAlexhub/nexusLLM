@@ -1,0 +1,60 @@
+{
+  "scope": "Synthetic GGUF storage validation using actual local file reads; not model inference or a performance benchmark. Memory-pressure inputs are injected fixtures, not induced system pressure.",
+  "at": "2026-11-29T14:46:59.591Z",
+  "baseCommit": "81b77b2253b32cdc6936a1675c778aed2604d38a",
+  "upstreamCommit": "171527522610996f5f0acf12334e185156ca8f44",
+  "sourceSha256LF": {
+    "engine/tools/aligned-reader.h": "fd96e38999ad47bba5a732ca477138a158e76e26c6451f1b91c112c8fa66136c",
+    "engine/tools/aligned-reader.cpp": "eec59214553086c1fa073bcfccc6554f5cd513342c15a72caca9506f991fceac",
+    "engine/tools/expert-stream.h": "42e437d45fad560d72fc8130691bb704824c9ae3706220efeb4063fc885461db",
+    "engine/tools/expert-stream.cpp": "e13cac7e4f4fb7e88069af08dc5a707be0b4c53c649cc9b3bafc8528c653f85f",
+    "engine/tools/expert-stream-test.cpp": "6eb77d8feab93ad879faf98f8c9b583ecb36dd9d54d31f89ac84ef1c6a607270",
+    "engine/tools/nexus-stream.cpp": "5edb40160f8c1b69b15bc41555ba3e8cd215c8b0766bfaad10b742030d281a88",
+    "engine/CMakeLists.txt": "9cbe848b2d33547a8ec01627781a03a343b61ad474c0f1a1a0e74bf52c6b2fd8"
+  },
+  "binarySha256": {
+    "nexus-stream-test.exe": "62e3d6733f92861eada43b272fdab13bf8b63e96a181f8346626b064d8488b95",
+    "nexus-stream.exe": "cb2bfe7e66f3d0f95483dacf7e79418773f72b5fd0f59c686f407b6d90d6da77",
+    "ggml-base.dll": "f24e97ca68f6d972b293aba46cb165a6c5e74c1c32890027afd8bbe172d4099b",
+    "ggml-cpu-alderlake.dll": "acc22f7c133825a51ce798fc4abae35efc4d86e2a87055b36803a8bc4beff64a"
+  },
+  "command": ".nxllm-dev/build/engine-msvc/bin/nexus-stream-test.exe",
+  "exitCode": 0,
+  "stdout": "PASS lru/expert/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS 40 queued cancellation/EOF/reuse cycles; no file/event handle leaks\r\nPASS tensor storage restored; synthetic fixture removed\r\n",
+  "stderr": "load_backend: loaded CPU backend from D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\build\\engine-msvc\\bin\\ggml-cpu-alderlake.dll\r\n",
+  "invalidOptions": [
+    {
+      "args": [
+        "--io-depth",
+        "3"
+      ],
+      "exitCode": 1,
+      "stderr": "nexus-stream: io-depth must be 0 (sync), 1, 2 or 4"
+    },
+    {
+      "args": [
+        "--io-depth",
+        "2junk"
+      ],
+      "exitCode": 1,
+      "stderr": "nexus-stream: io-depth must be 0 (sync), 1, 2 or 4"
+    },
+    {
+      "args": [
+        "--adaptive-reserve-mib",
+        "4095"
+      ],
+      "exitCode": 1,
+      "stderr": "nexus-stream: adaptive reserve must be 0 (fixed cache) or 4096..16384 MiB"
+    },
+    {
+      "args": [
+        "--adaptive-reserve-mib",
+        "-1"
+      ],
+      "exitCode": 1,
+      "stderr": "nexus-stream: adaptive reserve must be an integer"
+    }
+  ],
+  "status": "passed storage validation only"
+}

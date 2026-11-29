@@ -1,13 +1,13 @@
 # Development Status
 
-Updated 2026-11-29. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
-**Implemented** = code exists and compiles, not yet exercised by tests · **Partial** · **Experimental** ·
-**Planned** · **Blocked**.
+Updated 2026-11-29. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass Â·
+**Implemented** = code exists and compiles, not yet exercised by tests Â· **Partial** Â· **Experimental** Â·
+**Planned** Â· **Blocked**.
 
 Standard integration and original research are listed separately. Nothing in the integration table is a
 research contribution.
 
-## Track R — Native inference research
+## Track R â€” Native inference research
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -23,7 +23,7 @@ research contribution.
 | E0-3 repacking memory/speed measurement | Tested (2 pairs, ABAB) | BENCHMARKS E0-3 |
 | Model anatomy tool | Tested | `npm run bench:anatomy` |
 | Explicit expert demand streaming | Experimental | Synthetic LRU/LFU tests and two-token OLMoE byte-identical smoke; very slow. BENCHMARKS E4-1. Adaptive memory control and prefetch remain incomplete. |
-| **Original inference optimisations** | **None yet** | — |
+| **Original inference optimisations** | **None yet** | â€” |
 
 Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
 **SHA-256 verified**); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes, **SHA-256 verified** after one interrupted download was
@@ -31,7 +31,7 @@ refused by the size check and resumed). Not yet run: needs ~19 GB resident; the 
 beside the live Nexus (see Decisions in the session report). Each is SHA-256-verified before use.
 
 **Preliminary research findings (OLMoE only; see BENCHMARKS E2-1):** strong routing locality; LRU collapses below
-the per-token working set; 87–89% gate-lookahead predictability; default repacking costs ~3 GB private memory for
+the per-token working set; 87â€“89% gate-lookahead predictability; default repacking costs ~3 GB private memory for
 prefill-only gains and changes outputs.
 
 ## Platform recovery (`main`, as requested by the owner)
@@ -124,3 +124,8 @@ A verified OLMoE research copy on the workstation NVMe measured 2.97 GB/s at 1.1
 Next: lightweight-hook overhead calibration, broader streaming correctness on the NVMe copy, and isolated memory/latency comparison
 against the strongest pinned upstream configuration. Qwen3 remains subject to its separate physical-memory gate.
 No production deployment or Nexus service changes were performed.
+
+E4-3 adds bounded asynchronous reads (depths 1/2/4), cancellation draining and optional adaptive expert-cache
+commitment. All 16 native storage configurations and 40 cancellation/failure cycles pass. The actual NVMe
+inference comparison was refused with 7.95 GiB available versus 9.92 GiB required. Native inference speed,
+end-to-end memory savings and larger-than-physical-RAM operation remain unvalidated. See BENCHMARKS E4-3.

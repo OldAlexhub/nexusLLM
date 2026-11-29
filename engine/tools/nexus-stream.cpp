@@ -30,7 +30,7 @@ void require(bool ok,const char * message) { if(!ok)throw std::runtime_error(mes
 struct routing {
     nexus_expert_stream * cache=nullptr;
     std::string error;
-    uint64_t callbacks=0;
+    uint64_t callbacks=0, reserve_bytes=0;
 };
 int routed_layer(const char * name) {
     constexpr const char * prefix="ffn_moe_topk-";
@@ -54,6 +54,11 @@ bool callback(ggml_tensor * tensor,bool ask,void * state) {
             memcpy(&id,(char *)tensor->data+token*tensor->nb[1]+slot*tensor->nb[0],sizeof(id));
             experts.push_back(id);
         }
+        if(route.reserve_bytes) {
+            MEMORYSTATUSEX memory{};memory.dwLength=sizeof(memory);
+            require(GlobalMemoryStatusEx(&memory)!=0,"cannot measure memory for adaptive cache");
+            route.cache->adapt_budget(memory.ullAvailPhys,route.reserve_bytes);
+        }
         route.cache->demand(layer,experts);
         route.callbacks++;
         return true;
@@ -65,11 +70,11 @@ bool callback(ggml_tensor * tensor,bool ask,void * state) {
 void metrics(const char * name,const nexus_expert_stream::metrics & m) {
     printf("\"%s\":{\"requests\":%llu,\"hits\":%llu,\"misses\":%llu,\"evictions\":%llu,"
            "\"payload_bytes\":%llu,\"aligned_read_bytes\":%llu,\"reads\":%llu,\"committed_bytes\":%llu,"
-           "\"peak_committed_bytes\":%llu,\"bounce_bytes\":%llu,\"read_ms\":%.3f,\"demand_ms\":%.3f}",name,
+           "\"peak_committed_bytes\":%llu,\"bounce_bytes\":%llu,\"peak_outstanding_reads\":%llu,\"budget_bytes\":%llu,\"budget_changes\":%llu,\"read_ms\":%.3f,\"wait_ms\":%.3f,\"io_wall_ms\":%.3f,\"demand_ms\":%.3f}",name,
            (unsigned long long)m.requests,(unsigned long long)m.hits,(unsigned long long)m.misses,
            (unsigned long long)m.evictions,(unsigned long long)m.payload_bytes,(unsigned long long)m.aligned_read_bytes,
            (unsigned long long)m.reads,(unsigned long long)m.committed_bytes,(unsigned long long)m.peak_committed_bytes,
-           (unsigned long long)m.bounce_bytes,m.read_ms,m.demand_ms);
+           (unsigned long long)m.bounce_bytes,(unsigned long long)m.peak_outstanding_reads,(unsigned long long)m.budget_bytes,(unsigned long long)m.budget_changes,m.read_ms,m.wait_ms,m.io_wall_ms,m.demand_ms);
 }
 }
 
@@ -78,6 +83,7 @@ int main(int argc,char ** argv) {
     try {
         std::string prompt_file,verify_file,policy="lru",read_order="expert";
         size_t cache_mib=0;
+        unsigned io_depth=0,adaptive_reserve_mib=0;
         std::vector<char *> pass;
         for(int i=0;i<argc;i++) {
             const std::string arg=argv[i];
@@ -86,6 +92,18 @@ int main(int argc,char ** argv) {
             else if(arg=="--cache-mib" && i+1<argc)cache_mib=std::stoull(argv[++i]);
             else if(arg=="--policy" && i+1<argc)policy=argv[++i];
             else if(arg=="--read-order" && i+1<argc)read_order=argv[++i];
+            else if(arg=="--io-depth" && i+1<argc) {
+                const std::string value=argv[++i];
+                require(value=="0" || value=="1" || value=="2" || value=="4","io-depth must be 0 (sync), 1, 2 or 4");
+                io_depth=(unsigned)std::stoul(value);
+            }
+            else if(arg=="--adaptive-reserve-mib" && i+1<argc) {
+                const std::string value=argv[++i];
+                require(!value.empty() && value.find_first_not_of("0123456789")==std::string::npos,"adaptive reserve must be an integer");
+                const uint64_t reserve=std::stoull(value);
+                require(reserve==0 || (reserve>=4096 && reserve<=16384),"adaptive reserve must be 0 (fixed cache) or 4096..16384 MiB");
+                adaptive_reserve_mib=(unsigned)reserve;
+            }
             else pass.push_back(argv[i]);
         }
         require(!prompt_file.empty() && !verify_file.empty(),"supply --prompt-file and --verify-out; correctness artifacts are required");
@@ -116,7 +134,7 @@ int main(int argc,char ** argv) {
         require(input.good(),"cannot read prompt");
         std::stringstream contents;contents<<input.rdbuf();const std::string prompt=contents.str();
         require(!prompt.empty() && prompt.size()<=65536,"prompt must contain 1..65536 bytes");
-        routing route;
+        routing route;route.reserve_bytes=(uint64_t)adaptive_reserve_mib*1024*1024;
         if(cache_mib) { params.cb_eval=callback;params.cb_eval_user_data=&route; }
         llama_backend_init();llama_numa_init(params.numa);
         const auto loaded_at=clock_type::now();
@@ -126,7 +144,7 @@ int main(int argc,char ** argv) {
         std::unique_ptr<nexus_expert_stream> cache;
         if(cache_mib) {
             cache=std::make_unique<nexus_expert_stream>();
-            cache->attach(model->tensors_by_name,params.model.path,cache_mib*1024*1024,policy,read_order);
+            cache->attach(model->tensors_by_name,params.model.path,cache_mib*1024*1024,policy,read_order,io_depth);
             route.cache=cache.get();
         }
         std::unique_ptr<llama_context,decltype(&llama_free)> context(llama_init_from_model(model,common_context_params_to_llama(params)),llama_free);
@@ -175,10 +193,10 @@ int main(int argc,char ** argv) {
         require(!cache || route.callbacks>0,"streaming hook did not observe routing");
         PROCESS_MEMORY_COUNTERS_EX counters{};counters.cb=sizeof(counters);
         require(GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS *)&counters,sizeof(counters))!=0,"cannot measure process memory");
-        printf("{\"version\":2,\"experimental\":true,\"startup_prefetch_disabled\":false,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_order\":\"%s\",\"read_mode\":\"%s\","
+        printf("{\"version\":3,\"experimental\":true,\"startup_prefetch_disabled\":false,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_order\":\"%s\",\"read_mode\":\"%s\",\"io_depth\":%u,\"adaptive_reserve_mib\":%u,"
                "\"prompt_tokens\":%zu,\"gen_tokens\":%d,\"load_ms\":%.3f,\"prefill_ms\":%.3f,\"decode_ms\":%.3f,\"decode_tps\":%.6f,"
                "\"peak_working_set_bytes\":%llu,\"peak_private_bytes\":%llu,\"sector_alignment\":%zu,\"expert_bytes\":%zu,\"callbacks\":%llu,\"text_bytes\":%zu,",
-               cache_mib,policy.c_str(),read_order.c_str(),cache ? "unbuffered" : "upstream_mmap_lazy",tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
+               cache_mib,policy.c_str(),read_order.c_str(),cache ? (io_depth ? "unbuffered_overlapped" : "unbuffered") : "upstream_mmap_lazy",cache ? io_depth : 0,cache ? adaptive_reserve_mib : 0,tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
                params.n_predict/(decode_ms/1000.0),(unsigned long long)counters.PeakWorkingSetSize,(unsigned long long)counters.PeakPagefileUsage,
                cache ? cache->alignment() : 0,cache ? cache->expert_bytes() : 0,(unsigned long long)route.callbacks,text.size());
         metrics("after_prefill",prefill_stats);printf(",");metrics("total",cache ? cache->snapshot() : nexus_expert_stream::metrics{});printf("}\n");

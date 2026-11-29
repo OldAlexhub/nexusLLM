@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include <windows.h>
 #include "expert-stream.h"
+#include "aligned-reader.h"
 #include "ggml.h"
 #include "ggml-backend.h"
 #include "gguf.h"
@@ -27,13 +28,7 @@ size_t rounded(size_t n, size_t alignment) {
     require(n <= SIZE_MAX - alignment, "weight size overflow");
     return (n + alignment - 1) / alignment * alignment;
 }
-std::wstring wide(const std::string & input) {
-    const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, input.data(), (int)input.size(), nullptr, 0);
-    require(n > 0, "model path is not UTF-8");
-    std::wstring out(n, L'\0');
-    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, input.data(), (int)input.size(), out.data(), n);
-    return out;
-}
+
 }
 
 struct nexus_expert_stream::impl {
@@ -54,9 +49,9 @@ struct nexus_expert_stream::impl {
         int expert = 0;
         bool resident = false, pinned = false;
     };
-    HANDLE file = INVALID_HANDLE_VALUE;
-    char * bounce = nullptr;
-    size_t sector = 0, page = 0, budget = 0, total_expert_bytes = 0;
+    std::unique_ptr<nexus_aligned_reader> reader;
+    size_t slot_bytes = 0;
+    size_t sector = 0, page = 0, budget = 0, ceiling = 0, total_expert_bytes = 0;
     uint64_t sequence = 0;
     bool lfu = false, file_order = false, failed = false;
     std::vector<tensor_storage> tensors;
@@ -64,6 +59,7 @@ struct nexus_expert_stream::impl {
     metrics stats;
 
     ~impl() {
+        if(reader)reader->cancel_all();
         for (auto & storage : tensors) {
             if (storage.tensor) {
                 storage.tensor->data = storage.original_data;
@@ -72,8 +68,6 @@ struct nexus_expert_stream::impl {
             if (storage.buffer) ggml_backend_buffer_free(storage.buffer);
             if (storage.address) VirtualFree(storage.address, 0, MEM_RELEASE);
         }
-        if (bounce) VirtualFree(bounce, 0, MEM_RELEASE);
-        if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
     }
 
     void evict(entry & victim) {
@@ -86,6 +80,21 @@ struct nexus_expert_stream::impl {
         victim.resident = false;
         stats.committed_bytes -= victim.bytes;
         stats.evictions++;
+    }
+
+    void make_room(size_t needed) {
+        require(needed<=budget,"active experts exceed cache budget");
+        while(stats.committed_bytes>budget-needed) {
+            auto best=entries.end();
+            for(auto current=entries.begin();current!=entries.end();++current) {
+                const auto & candidate=current->second;
+                if(!candidate.resident || candidate.pinned)continue;
+                if(best==entries.end() || (lfu && candidate.frequency<best->second.frequency) ||
+                   ((!lfu || candidate.frequency==best->second.frequency) && candidate.last<best->second.last))best=current;
+            }
+            require(best!=entries.end(),"cache cannot evict pinned demand");
+            evict(best->second);
+        }
     }
 
     void load(const std::vector<entry *> & targets) {
@@ -108,6 +117,8 @@ struct nexus_expert_stream::impl {
             stats.peak_committed_bytes = std::max(stats.peak_committed_bytes,stats.committed_bytes);
             require(stats.committed_bytes <= budget, "expert cache exceeded its commitment budget");
         }
+        struct group { size_t first, end, length, minimum; uint64_t offset; };
+        std::vector<group> groups;
         for (size_t first=0;first<slices.size();) {
             const uint64_t offset = slices[first].offset;
             const uint64_t aligned = offset / sector * sector;
@@ -115,29 +126,39 @@ struct nexus_expert_stream::impl {
             uint64_t finish=offset+slices[first].bytes;
             // Merge adjacent demanded payloads only. Never read intervening unrequested experts.
             while(file_order && end<slices.size() && slices[end].offset==finish &&
-                  rounded((size_t)(finish+slices[end].bytes-aligned),sector)<=stats.bounce_bytes) {
+                  rounded((size_t)(finish+slices[end].bytes-aligned),sector)<=slot_bytes) {
                 finish+=slices[end].bytes;end++;
             }
             const size_t length = rounded((size_t)(finish-aligned),sector);
-            require(length <= stats.bounce_bytes && length <= MAXDWORD, "read exceeds bounce buffer");
-            LARGE_INTEGER position; position.QuadPart = (LONGLONG)aligned;
-            DWORD got = 0;
-            const auto start = clock_type::now();
-            require(SetFilePointerEx(file,position,nullptr,FILE_BEGIN)!=0, "cannot seek to aligned expert data");
-            require(ReadFile(file,bounce,(DWORD)length,&got,nullptr)!=0 && got >= finish-aligned,
-                    "unbuffered expert read failed or was incomplete");
-            stats.read_ms += elapsed(start);
-            stats.aligned_read_bytes += got;
-            stats.reads++;
-            for(size_t i=first;i<end;i++) {
-                const auto & item=slices[i];
+            require(length <= slot_bytes && length <= MAXDWORD, "read exceeds staging buffer");
+            groups.push_back({first,end,length,(size_t)(finish-aligned),aligned});
+            first=end;
+        }
+        if(groups.empty())return;
+        const auto io_start=clock_type::now();
+        const auto issue=[&](size_t i) {
+            const auto & group=groups[i];
+            reader->issue((unsigned)(i%reader->slots()),group.offset,group.length);
+        };
+        for(size_t i=0;i<std::min(groups.size(),(size_t)reader->slots());i++)issue(i);
+        // FIFO retirement bounds metadata and staging memory. Other slots keep reading while
+        // completed slices are copied/protected. No overlap with model computation is claimed.
+        for(size_t i=0;i<groups.size();i++) {
+            const auto & group=groups[i];
+            const auto completed=reader->finish((unsigned)(i%reader->slots()),group.minimum);
+            stats.read_ms+=completed.read_ms;stats.wait_ms+=completed.wait_ms;
+            stats.aligned_read_bytes+=completed.bytes;stats.reads++;
+            for(size_t j=group.first;j<group.end;j++) {
+                const auto & item=slices[j];
                 stats.payload_bytes+=item.bytes;
-                memcpy(item.destination,bounce+(size_t)(item.offset-aligned),item.bytes);
+                memcpy(item.destination,completed.data+(size_t)(item.offset-group.offset),item.bytes);
                 DWORD previous;
                 require(VirtualProtect(item.destination,item.bytes,PAGE_READONLY,&previous)!=0, "cannot protect loaded weights");
             }
-            first=end;
+            if(i+reader->slots()<groups.size())issue(i+reader->slots());
         }
+        stats.io_wall_ms+=elapsed(io_start);
+        stats.peak_outstanding_reads=reader->peak_outstanding();
         for(auto * target:targets)target->resident=true;
     }
 };
@@ -145,24 +166,17 @@ struct nexus_expert_stream::impl {
 nexus_expert_stream::nexus_expert_stream() : p(new impl) {}
 nexus_expert_stream::~nexus_expert_stream() = default;
 
-void nexus_expert_stream::attach(const std::vector<std::pair<std::string,ggml_tensor *>> & tensors,const std::string & path,size_t budget,const std::string & policy,const std::string & read_order) {
-    require(p->file==INVALID_HANDLE_VALUE && !tensors.empty(), "stream storage is already attached or model is missing");
+void nexus_expert_stream::attach(const std::vector<std::pair<std::string,ggml_tensor *>> & tensors,const std::string & path,size_t budget,const std::string & policy,const std::string & read_order,unsigned io_depth) {
+    require(!p->reader && !tensors.empty(), "stream storage is already attached or model is missing");
     require(policy=="lru" || policy=="lfu", "supported streaming policies are lru and lfu");
     require(sizeof(void *)==8 && budget>0, "stream cache needs a 64-bit process and a positive budget");
     require(read_order=="expert" || read_order=="file", "supported read orders are expert and file");
-    p->budget=budget; p->lfu=policy=="lfu";p->file_order=read_order=="file";
+    p->budget=budget;p->ceiling=budget;p->stats.budget_bytes=budget;
+    p->lfu=policy=="lfu";p->file_order=read_order=="file";
     SYSTEM_INFO system; GetSystemInfo(&system); p->page=system.dwPageSize;
-    p->file=CreateFileW(wide(path).c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_NO_BUFFERING,nullptr);
-    require(p->file!=INVALID_HANDLE_VALUE, "cannot open the model for unbuffered read-only access");
-    FILE_STORAGE_INFO storage_info{};
-    require(GetFileInformationByHandleEx(p->file,FileStorageInfo,&storage_info,sizeof(storage_info))!=0,
-            "cannot determine physical sector alignment; streaming refused");
-    p->sector=std::max({storage_info.LogicalBytesPerSector,storage_info.PhysicalBytesPerSectorForAtomicity,
-                        storage_info.PhysicalBytesPerSectorForPerformance});
-    require(p->sector && (p->sector & (p->sector-1))==0 && p->sector<=system.dwAllocationGranularity,
-            "unsupported storage sector alignment");
-    LARGE_INTEGER file_length;
-    require(GetFileSizeEx(p->file,&file_length)!=0 && file_length.QuadPart>0,"cannot measure model length");
+    p->reader=std::make_unique<nexus_aligned_reader>(path,io_depth);
+    p->sector=p->reader->alignment();
+    const uint64_t file_length=p->reader->file_bytes();
     ggml_context * raw_meta=nullptr;
     gguf_init_params gp{true,&raw_meta};
     std::unique_ptr<gguf_context,decltype(&gguf_free)> metadata(gguf_init_from_file(path.c_str(),gp),gguf_free);
@@ -188,7 +202,7 @@ void nexus_expert_stream::attach(const std::vector<std::pair<std::string,ggml_te
         require(tensor_id>=0,"expert tensor is missing from source GGUF");
         const uint64_t offset=gguf_get_data_offset(metadata.get())+gguf_get_tensor_offset(metadata.get(),tensor_id);
         const size_t bytes=ggml_nbytes(t);
-        require(bytes==t->nb[2]*(size_t)t->ne[2] && offset<=(uint64_t)file_length.QuadPart && bytes<=(uint64_t)file_length.QuadPart-offset,
+        require(bytes==t->nb[2]*(size_t)t->ne[2] && offset<=file_length && bytes<=file_length-offset,
                 "expert storage differs from GGUF or exceeds source length");
         const size_t index=p->tensors.size();
         p->tensors.push_back({});
@@ -212,9 +226,9 @@ void nexus_expert_stream::attach(const std::vector<std::pair<std::string,ggml_te
     for(const auto & pair:parts) require(pair.second.size()==3,"streaming requires separate gate/up/down expert tensors");
     for(const auto & pair:p->entries) require(pair.second.tensors.size()==3,"inconsistent expert counts within a layer");
     // Bounded, separately reported staging space; coalescing does not expand the expert-cache budget.
-    p->stats.bounce_bytes=rounded(p->file_order ? std::max(largest_read,(size_t)8*1024*1024) : largest_read,p->page);
-    p->bounce=(char *)VirtualAlloc(nullptr,p->stats.bounce_bytes,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
-    require(p->bounce!=nullptr,"cannot allocate aligned read buffer");
+    p->slot_bytes=rounded(p->file_order ? std::max(largest_read,(size_t)8*1024*1024) : largest_read,p->page);
+    p->reader->allocate(p->slot_bytes);
+    p->stats.bounce_bytes=p->reader->buffer_bytes();
 }
 
 void nexus_expert_stream::demand(int layer,const std::vector<int> & experts) {
@@ -239,22 +253,27 @@ void nexus_expert_stream::demand(int layer,const std::vector<int> & experts) {
         p->stats.misses++;missing.push_back(&target);needed+=target.bytes;
     }
     try {
-        while(p->stats.committed_bytes+needed>p->budget) {
-            auto best=p->entries.end();
-            for(auto current=p->entries.begin();current!=p->entries.end();++current) {
-                const auto & candidate=current->second;
-                if(!candidate.resident || candidate.pinned) continue;
-                if(best==p->entries.end() || (p->lfu && candidate.frequency<best->second.frequency) ||
-                   ((!p->lfu || candidate.frequency==best->second.frequency) && candidate.last<best->second.last)) best=current;
-            }
-            require(best!=p->entries.end(),"cache cannot evict pinned demand");
-            p->evict(best->second);
-        }
+        p->make_room(needed);
         p->load(missing);
     } catch(...) {
-        p->failed=true;throw;
+        p->failed=true;p->reader->cancel_all();throw;
     }
     p->stats.demand_ms+=elapsed(start);
+}
+void nexus_expert_stream::adapt_budget(uint64_t available,uint64_t reserve) {
+    require(p->reader && !p->failed && p->reader->outstanding()==0,"cannot adapt unattached, failed or busy storage");
+    // Available physical RAM already excludes our committed/touched cache. Add only the
+    // measured headroom, or return enough existing commitment to cover the observed deficit.
+    const uint64_t committed=p->stats.committed_bytes;
+    uint64_t target=available>=reserve ? committed+std::min<uint64_t>(available-reserve,p->ceiling) :
+        (reserve-available>=committed ? 0 : committed-(reserve-available));
+    target=std::min<uint64_t>(target,p->ceiling)/p->page*p->page;
+    // Shrink immediately; grow only with meaningful headroom to avoid page-by-page oscillation.
+    const size_t growth_step=std::max(p->page,std::min((size_t)32*1024*1024,p->ceiling/8));
+    if(target==p->budget || (target>p->budget && target-p->budget<growth_step))return;
+    p->budget=(size_t)target;p->stats.budget_bytes=target;p->stats.budget_changes++;
+    for(auto & entry:p->entries)entry.second.pinned=false;
+    try { p->make_room(0); } catch(...) { p->failed=true;throw; }
 }
 nexus_expert_stream::metrics nexus_expert_stream::snapshot() const { return p->stats; }
 size_t nexus_expert_stream::alignment() const { return p->sector; }

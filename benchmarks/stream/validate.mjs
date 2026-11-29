@@ -13,6 +13,10 @@ const model=resolve(opt("model",".nxllm-dev/models/olmoe-1b-7b-0924-instruct-q4_
 const sha=opt("model-sha256","8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f");
 const cache=Number(opt("cache-mib","512")),gen=Number(opt("gen","2")),policy=opt("policy","lru");
 const compareOrder=args.includes("--compare-order"),repeats=Number(opt("repeats","1"));
+const compareAsync=args.includes("--compare-async"),ioDepth=Number(opt("io-depth",compareAsync ? "2" : "0")),readOrder=opt("read-order","expert");
+if(![0,1,2,4].includes(ioDepth)||!["expert","file"].includes(readOrder)||(compareAsync&&ioDepth===0))throw new Error("Invalid read-order or io-depth (0 sync, 1/2/4 overlapped); compare-async needs depth > 0");
+const adaptiveReserve=Number(opt("adaptive-reserve-mib","0"));
+if(!Number.isInteger(adaptiveReserve)||(adaptiveReserve!==0&&(adaptiveReserve<4096||adaptiveReserve>16384)))throw new Error("Adaptive reserve must be 0 or 4096..16384 MiB");
 const promptPath=opt("prompt-file",null);
 const prompt=promptPath ? readFileSync(resolve(promptPath),"utf8") : "<|endoftext|><|user|>\nSay hello.\n<|assistant|>\n";
 if(!Number.isInteger(cache)||cache<64||cache>16384||!Number.isInteger(gen)||gen<1||gen>32||!["lru","lfu"].includes(policy)||!Number.isInteger(repeats)||repeats<1||repeats>3||!prompt.length||Buffer.byteLength(prompt)>65536)throw new Error("Invalid cache/generation/policy/repetition/prompt limits");
@@ -22,7 +26,7 @@ mkdirSync(out,{recursive:true});
 const reportPath=resolve("benchmarks/results",`${label}.json`);
 const size=statSync(model).size;
 const requiredBytes=size+Math.min(size,cache*1024**2)+1.5*1024**3;
-const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
+const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,compareAsync,ioDepth,readOrder,adaptiveReserveMiB:adaptiveReserve,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
 const checkpoint=()=>writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");
 checkpoint();
 async function run(name,exe,extra) {
@@ -50,7 +54,11 @@ async function run(name,exe,extra) {
   report.runs.push(result);checkpoint();
   if(code!==0||aborted||summary?.gen_tokens!==gen||!summary.text_bytes||!existsSync(verification))
     throw new Error(`${name} did not complete: ${spawnError||aborted||stderr.slice(-1800)}`);
-  if(name.startsWith("stream") && summary.total.peak_committed_bytes>cache*1024**2)throw new Error("Expert cache exceeded its byte bound");
+  if(name.startsWith("stream")) {
+    if(summary.total.peak_committed_bytes>cache*1024**2)throw new Error("Expert cache exceeded its byte bound");
+    if(summary.total.bounce_bytes>128*1024**2 || summary.total.peak_outstanding_reads>Math.max(1,summary.io_depth))throw new Error("Staging memory or I/O queue exceeded its bound");
+    if(summary.io_depth!==Number(extra[extra.indexOf("--io-depth")+1]))throw new Error("Reader did not use requested I/O depth");
+  }
   console.log(`${name} completed; decode ${summary.decode_tps.toFixed(3)} tok/s (smoke timing only).`);
   return readFileSync(verification);
 }
@@ -71,10 +79,13 @@ try {
   if(!report.referenceCorrectness.pass)throw new Error("Reference initialization changed tokens or logits");
   report.comparisons=[];
   for(let repeat=0;repeat<repeats;repeat++) {
-    const orders=compareOrder ? (repeat%2 ? ["file","expert"] : ["expert","file"]) : ["expert"];
-    for(const order of orders) {
-      const name=`stream-${order}-r${repeat}`;
-      const streamed=await run(name,"nexus-stream.exe",["--cache-mib",String(cache),"--policy",policy,"--read-order",order]);
+    const orders=compareOrder ? ["expert","file"] : [readOrder];
+    const depths=compareAsync ? [0,ioDepth] : [ioDepth];
+    const configurations=orders.flatMap(order=>depths.map(depth=>({order,depth})));
+    if(repeat%2)configurations.reverse();
+    for(const {order,depth} of configurations) {
+      const name=`stream-${order}-d${depth}-r${repeat}`;
+      const streamed=await run(name,"nexus-stream.exe",["--cache-mib",String(cache),"--policy",policy,"--read-order",order,"--io-depth",String(depth),"--adaptive-reserve-mib",String(adaptiveReserve)]);
       const correctness=compareLogits(upstream,streamed,gen);
       report.comparisons.push({name,correctness});report.streamCorrectness=correctness;checkpoint();
       if(!correctness.pass)throw new Error(`${name} changed tokens or logits`);

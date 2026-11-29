@@ -1,4 +1,4 @@
-# Nexus Adaptive Inference Engine — native components built against pinned llama.cpp/ggml source.
+# Nexus Adaptive Inference Engine â€” native components built against pinned llama.cpp/ggml source.
 # Upstream source is NOT vendored in this repository: scripts/engine/fetch-llama-src.mjs checks out the pinned commit
 # (workers/inference/engine-manifest.json) and this project includes it as a subdirectory, so our tools and the
 # same-toolchain baseline binaries come from one build.
@@ -35,12 +35,12 @@ set_target_properties(nexus-iobench PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_
 
 # Research-only Windows storage experiment. No production runtime or upstream source is replaced.
 if(WIN32)
-  add_executable(nexus-stream tools/nexus-stream.cpp tools/expert-stream.cpp)
+  add_executable(nexus-stream tools/nexus-stream.cpp tools/expert-stream.cpp tools/aligned-reader.cpp)
   target_include_directories(nexus-stream PRIVATE "${NXLLM_LLAMA_SRC}/src")
   target_link_libraries(nexus-stream PRIVATE llama-common llama ggml psapi ${CMAKE_THREAD_LIBS_INIT})
   target_compile_features(nexus-stream PRIVATE cxx_std_17)
   set_target_properties(nexus-stream PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-  add_executable(nexus-stream-test tools/expert-stream-test.cpp tools/expert-stream.cpp)
+  add_executable(nexus-stream-test tools/expert-stream-test.cpp tools/expert-stream.cpp tools/aligned-reader.cpp)
   target_link_libraries(nexus-stream-test PRIVATE ggml)
   target_compile_features(nexus-stream-test PRIVATE cxx_std_17)
   set_target_properties(nexus-stream-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

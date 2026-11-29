@@ -11,6 +11,7 @@ import { SpecialistTasks } from "./modules/api-tasks";
 import { Coding } from "./modules/coding";
 import { CodingRemotes } from "./modules/coding/remotes";
 import { Integrations } from "./modules/integrations";
+import { DatabaseTools } from "./modules/database-tools";
 import { McpTools } from "./modules/mcp";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
@@ -56,6 +57,7 @@ export interface AppContext {
   coding: Coding;
   codingRemotes: CodingRemotes;
   integrations: Integrations;
+  databaseTools: DatabaseTools;
   mcp: McpTools;
   chat: ChatService;
   rateLimiter: RateLimiter;
@@ -195,6 +197,13 @@ export async function createContext(
 
   const rateLimiter = new RateLimiter();
   const integrations = new Integrations({ db, box, audit, rateLimiter });
+  const databaseTools = new DatabaseTools({
+    db,
+    box,
+    audit,
+    rateLimiter,
+    config,
+  });
   const mcp = new McpTools({ db, box, audit, rateLimiter, integrations });
   const automation = new Automation({
     db,
@@ -206,6 +215,7 @@ export async function createContext(
     audit,
     log,
     integrations,
+    databaseTools,
     mcp,
   });
   automation.start();
@@ -285,12 +295,14 @@ export async function createContext(
     codingRemotes,
     mcp,
     integrations,
+    databaseTools,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),
     startedAt: Date.now(),
     async close() {
       clearInterval(sweep);
+      databaseTools.close();
       await automation.stop();
       await tuning.close();
       await jobs.stop();

@@ -19,6 +19,7 @@ import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
 import { SemanticMemory } from "./memory-semantic";
 import { AdapterReview } from "./adapter-review";
+import { DatabaseIntegrations, type DatabaseLookup } from "./database-tools";
 
 type Row = Record<string, any>;
 const nav = [
@@ -2406,12 +2407,16 @@ function TaskBuilder({
   canRemember,
   integrations,
   mcpServers,
+  databaseTools,
+  canDatabase,
 }: {
   workflow: boolean;
   created: (id: string) => Promise<void>;
   canRemember: boolean;
   integrations: ApiIntegration[];
   mcpServers: McpServer[];
+  databaseTools: DatabaseLookup[];
+  canDatabase: boolean;
 }) {
   const models = useResource("/models"),
     knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge"),
@@ -2420,7 +2425,8 @@ function TaskBuilder({
     [kbIds, setKbIds] = useState<string[]>([]),
     [agentIds, setAgentIds] = useState<string[]>([]),
     [integrationIds, setIntegrationIds] = useState<string[]>([]),
-    [mcpToolIds, setMcpToolIds] = useState<string[]>([]);
+    [mcpToolIds, setMcpToolIds] = useState<string[]>([]),
+    [databaseToolIds, setDatabaseToolIds] = useState<string[]>([]);
   const toggle = (items: string[], id: string) =>
     items.includes(id) ? items.filter((x) => x !== id) : [...items, id];
   return (
@@ -2448,6 +2454,11 @@ function TaskBuilder({
                 )
               : [],
             maxSteps: Number(values.maxSteps),
+            databaseToolIds: tools.includes("database")
+              ? databaseToolIds.filter((id) =>
+                  databaseTools.some((item) => item.id === id),
+                )
+              : [],
             maxTokens: Number(values.maxTokens),
             timeoutSeconds: Number(values.timeoutSeconds),
           };
@@ -2499,6 +2510,9 @@ function TaskBuilder({
             ["specialist", "Ask selected specialists"],
             ["http", "Call selected HTTPS APIs (sends query data)"],
             ["mcp", "Use selected MCP read tools (sends arguments)"],
+            ...(canDatabase
+              ? [["database", "Read selected database lookups"]]
+              : []),
             ...(canRemember
               ? [["remember", "Propose a memory for my approval"]]
               : []),
@@ -2530,6 +2544,28 @@ function TaskBuilder({
               <small>
                 Create a knowledge base to give this task reference material.
               </small>
+            )}
+          </fieldset>
+        )}
+        {tools.includes("database") && (
+          <fieldset>
+            <legend>Database access</legend>
+            {databaseTools.map((item) => (
+              <label className="check" key={item.id}>
+                <input
+                  type="checkbox"
+                  checked={databaseToolIds.includes(item.id)}
+                  onChange={() =>
+                    setDatabaseToolIds(toggle(databaseToolIds, item.id))
+                  }
+                />
+                {item.name}
+              </label>
+            ))}
+            {!databaseTools.length && (
+              <Notice>
+                Verify and approve a read-only lookup below first.
+              </Notice>
             )}
           </fieldset>
         )}
@@ -2677,6 +2713,9 @@ function Tasks({
   const mcpServers = useResource<McpServer[]>(
     session.permissions.includes("agents.write") ? "/mcp" : null,
   );
+  const databaseTools = useResource<DatabaseLookup[]>(
+    session.permissions.includes("models.manage") ? "/database-tools" : null,
+  );
   const [selected, setSelected] = useState("");
   const detail = useResource<Row>(selected ? `/tasks/${selected}` : null, 1500);
   if (!session.permissions.includes("agents.write"))
@@ -2708,6 +2747,8 @@ function Tasks({
           canRemember={session.permissions.includes("memory.write")}
           integrations={integrations.data ?? []}
           mcpServers={mcpServers.data ?? []}
+          databaseTools={databaseTools.data ?? []}
+          canDatabase={session.permissions.includes("models.manage")}
           created={async (id) => {
             await runs.refresh();
             if (workflow) await flows.refresh();
@@ -2801,6 +2842,13 @@ function Tasks({
         servers={mcpServers.data ?? []}
         refresh={mcpServers.refresh}
       />
+      {databaseTools.error && <Notice error>{databaseTools.error}</Notice>}
+      {session.permissions.includes("models.manage") && (
+        <DatabaseIntegrations
+          items={databaseTools.data ?? []}
+          refresh={databaseTools.refresh}
+        />
+      )}
       {detail.data && (
         <section className="panel">
           <div className="section-heading">

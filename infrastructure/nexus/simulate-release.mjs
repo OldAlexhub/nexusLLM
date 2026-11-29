@@ -14,10 +14,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import net from "node:net";
 import pg from "pg";
-import { build } from "esbuild";
+import { loadNexusContract } from "./contract.mjs";
 import { zipSync, strToU8 } from "fflate";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -114,8 +114,31 @@ async function stop(p) {
   await Promise.race([new Promise((r) => p.once("exit", r)), pause(5000)]);
   children.delete(p);
 }
-let buildIsolatedEnv;
+let buildIsolatedEnv,
+  planDatabaseWiring,
+  resolveCommand,
+  analysis,
+  contractEvidence;
 function environment(port, database = dbUrl.href) {
+  const url = new URL(database);
+  const connection = {
+    host: url.hostname,
+    port: Number(url.port || 5432),
+    database: decodeURIComponent(url.pathname.slice(1)),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    url: database,
+  };
+  const wiring = planDatabaseWiring(
+    analysis.database,
+    analysis.env,
+    connection,
+    "nexusllm",
+  );
+  if (wiring.status !== "auto" || !wiring.env.DATABASE_URL)
+    throw new Error(
+      "Nexus did not automatically wire DATABASE_URL from the detected application settings.",
+    );
   return buildIsolatedEnv({
     homeDir: join(work, "home"),
     pathDirs: [dirname(process.execPath)],
@@ -124,7 +147,7 @@ function environment(port, database = dbUrl.href) {
       NEXUS_APP_ID: "nexus-llm",
       NEXUS_STORAGE_DIR: storage,
       APP_SECRET: secret,
-      DATABASE_URL: database,
+      ...wiring.env,
       NXLLM_MODELS_PATH: models,
       NXLLM_RUNTIME_PATH: runtime,
       NXLLM_RAM_BUDGET_MB: "1024",
@@ -181,15 +204,17 @@ try {
       )
     ).rows.some((r) => r.rolsuper || r.rolcreatedb || r.rolcreaterole),
   );
-  const bundle = join(work, "nexus-env.mjs");
-  await build({
-    entryPoints: [join(nexus, "packages/runtime/src/env.ts")],
-    outfile: bundle,
-    bundle: true,
-    platform: "node",
-    format: "esm",
+  const contract = await loadNexusContract({
+    nexusRoot: nexus,
+    sourceMap: opt("nexus-map"),
+    outputDir: work,
   });
-  ({ buildIsolatedEnv } = await import(pathToFileURL(bundle).href));
+  ({
+    buildIsolatedEnv,
+    planDatabaseWiring,
+    resolveCommand,
+    evidence: contractEvidence,
+  } = contract);
   const archive = join(work, "source.tar"),
     source = join(work, "source");
   mkdirSync(source);
@@ -197,6 +222,13 @@ try {
     cwd: root,
   });
   execFileSync("tar", ["-xf", archive, "-C", source], { windowsHide: true });
+  analysis = JSON.parse(JSON.stringify(contract.analyzeProject(source)));
+  assert(
+    "Nexus detects automatic npm migrations in the clean source",
+    analysis.migrations?.autoRunnable &&
+      analysis.migrations.command?.command === "npm" &&
+      analysis.migrations.command.args.join(" ") === "run migrate",
+  );
   const dep = readFileSync(
     join(nexus, "packages/deployment/src/deployments.ts"),
     "utf8",
@@ -265,9 +297,41 @@ try {
   }
   r = await command(["scripts/build.mjs"], release, env);
   assert("complete production build", r.code === 0, r.code === 0 ? "" : r.tail);
-  r = await command(["apps/server/dist/migrate.js"], release, environment(0));
+  const migration = resolveCommand(
+    analysis.migrations.command.command,
+    analysis.migrations.command.args,
+    { nodeExe: process.execPath },
+  );
+  const migrationEnv = environment(0);
+  const migrationProcessEnv = {
+    ...migrationEnv,
+    ...migration.env,
+    PATH: [...migration.pathDirs, migrationEnv.PATH].join(";"),
+  };
+  // A missing or blank injected value must stop before any schema change, with actionable guidance.
+  for (const value of [undefined, "", "   "]) {
+    const missing = { ...migrationProcessEnv };
+    if (value === undefined) delete missing.DATABASE_URL;
+    else missing.DATABASE_URL = value;
+    r = await command(migration.args, release, missing);
+    assert(
+      `npm migration rejects ${value === undefined ? "missing" : value === "" ? "empty" : "whitespace"} DATABASE_URL`,
+      r.code !== 0 &&
+        r.tail.includes("DATABASE_URL") &&
+        r.tail.includes("Application internals"),
+    );
+  }
   assert(
-    "automatic migrations run with restricted credentials",
+    "rejected migrations leave the database untouched",
+    !(
+      await appDb.query(
+        "SELECT to_regclass('public.schema_migrations') AS table_name",
+      )
+    ).rows[0].table_name,
+  );
+  r = await command(migration.args, release, migrationProcessEnv);
+  assert(
+    "detected npm migrations run with Nexus wiring and restricted credentials",
     r.code === 0,
     r.code === 0 ? "" : r.tail,
   );
@@ -591,6 +655,7 @@ try {
         commit,
         node: process.version,
         database: "postgresql",
+        nexusContract: contractEvidence,
         scope:
           "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
         results,

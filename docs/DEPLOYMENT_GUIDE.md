@@ -25,7 +25,7 @@ Restore a backup into a **separate test application/database** and verify login,
 
 ## Troubleshooting
 
-- DATABASE_URL missing: check the application's linked PostgreSQL database in Nexus and its generated environment injection.
+- DATABASE_URL missing: the migration did not receive a nonempty connection setting. In **Settings → Application internals → nexusllm**, confirm the linked PostgreSQL database and remove any empty manual DATABASE_URL override. The **supplied by Nexus** list describes detected settings; it does not prove injection into the migration process. If injection still fails, copy **this application's own database connection URL** into a secret environment setting named **DATABASE_URL**, then retry deployment. Keep that value inside Nexus, never in Git, logs or support messages. Do not use the database administrator connection or example credentials. If database credentials are rotated later, update this explicit override too.
 - Migration failure: read the specific log; do not edit an already-applied SQL migration or delete migration history.
 - APP_SECRET mismatch: restore the original application secret with the database backup. Startup refuses to replace the encryption key silently.
 - `/live` succeeds but `/ready` fails: inspect database, migrations, storage/model-directory access and Studio assets.

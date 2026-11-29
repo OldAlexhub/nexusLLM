@@ -3,11 +3,12 @@
 //
 // Usage: node infrastructure/nexus/preflight.mjs [--nexus "D:\My Projects\Smart Windows Server Platform"] [--json]
 // Requires the Nexus repository with its node_modules installed. Nothing in that repository is modified.
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { build } from "esbuild";
-import { join, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join, dirname, resolve, sep, basename } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadNexusContract } from "./contract.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -15,30 +16,76 @@ const nexusRoot = args.includes("--nexus")
   ? args[args.indexOf("--nexus") + 1]
   : process.env.NEXUS_SOURCE_DIR || "G:\\Smart Windows Server Platform";
 const asJson = args.includes("--json");
+const sourceMap = args.includes("--nexus-map")
+  ? args[args.indexOf("--nexus-map") + 1]
+  : undefined;
 
 if (
+  !sourceMap &&
   !existsSync(join(nexusRoot, "packages", "detection", "src", "analyze.ts"))
 ) {
   console.error(`Nexus source not found at ${nexusRoot}. Pass --nexus <path>.`);
   process.exit(2);
 }
 
-// Load TypeScript sources through tsx (a devDependency of Nexus LLM).
-// Bundle the authoritative source read-only. Its checkout need not have working workspace symlinks.
+// Bundle the authoritative source read-only. No Nexus service or state is accessed.
 const bundleDir = mkdtempSync(join(tmpdir(), "nxllm-analyzer-"));
-const bundle = join(bundleDir, "analyzer.mjs");
-await build({
-  entryPoints: [join(nexusRoot, "packages/detection/src/index.ts")],
-  outfile: bundle,
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  alias: { "@nexus/shared": join(nexusRoot, "packages/shared/src/index.ts") },
-});
-const { analyzeProject, primary } = await import(pathToFileURL(bundle).href);
+const {
+  analyzeProject,
+  primary,
+  planDatabaseWiring,
+  buildIsolatedEnv,
+  resolveCommand,
+  evidence,
+} = await loadNexusContract({ nexusRoot, sourceMap, outputDir: bundleDir });
 
 const a = analyzeProject(root);
 const main = primary(a.components);
+// Exercise the persisted-analysis boundary and wiring with synthetic credentials only.
+const saved = JSON.parse(JSON.stringify(a));
+const connection = {
+  host: "127.0.0.1",
+  port: 5432,
+  database: "contract_probe",
+  user: "contract_probe",
+  password: "synthetic-probe-password",
+  url: "postgresql://contract_probe:synthetic-probe-password@127.0.0.1:5432/contract_probe",
+};
+const wiring = planDatabaseWiring(
+  saved.database,
+  saved.env,
+  connection,
+  "nexusllm",
+);
+const wiredEnv = wiring.status === "ambiguous" ? {} : wiring.env;
+const isolated = buildIsolatedEnv({
+  homeDir: join(bundleDir, "home"),
+  pathDirs: [],
+  port: 0,
+  appEnv: wiredEnv,
+});
+writeFileSync(
+  join(bundleDir, "package.json"),
+  JSON.stringify({ scripts: { probe: "node probe.cjs" } }),
+);
+writeFileSync(
+  join(bundleDir, "probe.cjs"),
+  `process.exit(process.env.DATABASE_URL === ${JSON.stringify(connection.url)} ? 0 : 1);\n`,
+);
+const command = resolveCommand("npm", ["run", "probe", "--silent"], {
+  nodeExe: process.execPath,
+});
+const probe = spawnSync(command.executable, command.args, {
+  cwd: bundleDir,
+  windowsHide: true,
+  timeout: 30000,
+  stdio: "ignore",
+  env: {
+    ...isolated,
+    ...command.env,
+    PATH: [...command.pathDirs, isolated.PATH].join(";"),
+  },
+});
 const checks = [
   [
     "exactly one runnable component",
@@ -58,7 +105,11 @@ const checks = [
     "start step is npm run start",
     main?.start?.command === "npm" && main.start.args.join(" ") === "run start",
   ],
-  ["health endpoint is /health", a.healthPath === "/health"],
+  [
+    "health endpoint is /health",
+    (a.healthPath ?? a.health?.endpoint?.path ?? a.health?.candidate?.path) ===
+      "/health",
+  ],
   ["port taken from PORT", a.port?.envVar === "PORT"],
   [
     "PostgreSQL is required",
@@ -68,6 +119,15 @@ const checks = [
     "DATABASE_URL is detected",
     a.database.patterns.some((p) => p.vars.url === "DATABASE_URL"),
   ],
+  [
+    "persisted analysis wires DATABASE_URL automatically",
+    wiring.status === "auto" && wiredEnv.DATABASE_URL === connection.url,
+  ],
+  [
+    "isolated environment retains DATABASE_URL",
+    isolated.DATABASE_URL === connection.url,
+  ],
+  ["npm child receives DATABASE_URL", probe.status === 0],
   [
     "automatic migrations are detected",
     a.migrations?.autoRunnable === true &&
@@ -115,13 +175,20 @@ const warnings = heavy.length
 if (asJson) {
   console.log(
     JSON.stringify(
-      { analysis: a, checks: Object.fromEntries(checks) },
+      {
+        evidence,
+        scope:
+          "read-only Nexus code with synthetic credentials; live service state and overrides are not checked",
+        analysis: a,
+        checks: Object.fromEntries(checks),
+      },
       null,
       2,
     ),
   );
 } else {
   console.log(`Nexus analyzer: ${a.summary}`);
+  console.log(`Contract source: ${evidence.kind} (${evidence.path})`);
   for (const [label, ok] of checks)
     console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
   if (a.warnings.length) console.log("Warnings:", a.warnings);
@@ -131,4 +198,11 @@ if (asJson) {
   );
   for (const w of warnings) console.log(`WARN  ${w}`);
 }
+const cleanup = resolve(bundleDir);
+if (
+  !cleanup.startsWith(resolve(tmpdir()) + sep) ||
+  !basename(cleanup).startsWith("nxllm-analyzer-")
+)
+  throw new Error("Unsafe preflight cleanup target");
+rmSync(cleanup, { recursive: true, force: true });
 process.exit(checks.every(([, ok]) => ok) ? 0 : 1);

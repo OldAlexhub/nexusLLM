@@ -287,7 +287,11 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
     const j = await ctx.jobs.get(id);
-    if ((j?.type === "agents.run" || j?.type === "training.run") && j.createdBy !== p.userId)
+    if (
+      j &&
+      ["agents.run", "training.run", "evaluation.run"].includes(j.type) &&
+      j.createdBy !== p.userId
+    )
       throw AppError.notFound("Task");
     if (
       !j ||
@@ -304,9 +308,17 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
       );
       return ctx.jobs.require(id, p.tenantId);
     }
-    if(j.type === "training.run") {
-      await ctx.training.cancel(p.tenantId,String(j.payload.runId),p.userId);
-      return ctx.jobs.require(id,p.tenantId);
+    if (j.type === "training.run") {
+      await ctx.training.cancel(p.tenantId, String(j.payload.runId), p.userId);
+      return ctx.jobs.require(id, p.tenantId);
+    }
+    if (j.type === "evaluation.run") {
+      await ctx.evaluation.cancel(
+        p.tenantId,
+        String(j.payload.runId),
+        p.userId,
+      );
+      return ctx.jobs.require(id, p.tenantId);
     }
     return await ctx.jobs.cancel(id);
   });

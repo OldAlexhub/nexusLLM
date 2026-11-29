@@ -4,7 +4,8 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 import manifest from "../../../../../workers/training/runtime-manifest.json";
-import { downloadVerified } from "../engine";
+import packages from "../../../../../workers/training/packages-win32.json";
+import { diskSpace, downloadVerified } from "../engine";
 import { AppError } from "../shared";
 
 export const trainingWorker = fileURLToPath(
@@ -131,8 +132,16 @@ export class TrainingRuntime {
         readFileSync(join(this.root, "installed.json"), "utf8"),
       );
     } catch {}
+    const installedPackages = installed?.packages as
+      Record<string, string> | undefined;
     return {
-      ready: existsSync(this.python) && !!installed,
+      ready:
+        existsSync(this.python) &&
+        installed?.python === manifest.python.version &&
+        Object.entries(manifest.requirements).every(
+          ([name, version]) =>
+            installedPackages?.[name]?.split("+")[0] === version,
+        ),
       installing: !!this.installing,
       supported: process.platform === "win32" && process.arch === "x64",
       device: "cpu",
@@ -145,6 +154,10 @@ export class TrainingRuntime {
     progress: (value: Record<string, unknown>) => void;
   }) {
     if (this.installing) return this.installing;
+    if (this.describe().ready) {
+      context.progress({ phase: "ready", device: "cpu" });
+      return;
+    }
     if (!this.describe().supported)
       throw AppError.unavailable(
         "Automatic training runtime installation currently supports Windows x64 only.",
@@ -191,6 +204,11 @@ export class TrainingRuntime {
     progress: (value: Record<string, unknown>) => void;
   }) {
     mkdirSync(join(this.root, "cache"), { recursive: true });
+    const free = diskSpace(this.root)?.freeBytes;
+    if (free === undefined || free < 3 * 1024 ** 3)
+      throw AppError.unavailable(
+        "Training runtime installation requires at least 3 GB of free disk space.",
+      );
     for (const item of [manifest.python, manifest.pip]) {
       const archive = join(this.root, "cache", item.file.name);
       await downloadVerified({
@@ -224,27 +242,27 @@ export class TrainingRuntime {
       "--disable-pip-version-check",
       "--no-input",
       "--no-warn-script-location",
+      "--no-compile",
       "--only-binary=:all:",
     ];
-    await runPython(
-      this.python,
-      [
-        ...common,
-        `torch==${manifest.requirements.torch}`,
-        "--index-url",
-        "https://download.pytorch.org/whl/cpu",
-        "--report",
-        join(this.root, "torch-install.json"),
-      ],
-      { signal: context.signal },
+    const lock = join(this.root, "requirements.lock");
+    writeFileSync(
+      lock,
+      packages
+        .map(
+          (item) => `${item.name} @ ${item.url} --hash=sha256:${item.sha256}`,
+        )
+        .join("\n") + "\n",
     );
     await runPython(
       this.python,
       [
         ...common,
-        ...Object.entries(manifest.requirements)
-          .filter(([key]) => key !== "torch")
-          .map(([key, version]) => `${key}==${version}`),
+        "--require-hashes",
+        "--no-deps",
+        "--no-index",
+        "--requirement",
+        lock,
         "--report",
         join(this.root, "packages-install.json"),
       ],

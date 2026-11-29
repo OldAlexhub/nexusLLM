@@ -49,6 +49,16 @@ Regenerate with `npm sbom --sbom-format cyclonedx`. Package metadata is inventor
 | LLVM OpenMP runtime (`libomp.dll` in the CPU zip) | bundled by upstream | Apache-2.0 WITH LLVM-exception | Shipped inside the llama.cpp release zip |
 | NVIDIA CUDA runtime (optional CUDA variant only) | 13.5 | NVIDIA CUDA EULA (redistributable) | Optional, not needed for CPU operation; review before redistribution |
 
+## Optional managed training runtime
+
+CPython 3.12.10 uses PSF-2.0; pip 25.3 uses MIT. The original Qwen2.5 0.5B Instruct weights at revision
+`c89bee90d9f811437d9735454613c35b4a3c4dc8` use Apache-2.0. All are acquired separately through pinned downloads.
+The 27 exact Windows CPU wheel URLs, versions, hashes and wheel-metadata licenses are recorded in
+`workers/training/packages-win32.json` and [SBOM-training.cdx.json](SBOM-training.cdx.json). This includes
+PyTorch 2.14.0+cpu (its bundled components have the compound license expression recorded in the inventory),
+Transformers 4.57.6 (Apache-2.0), safetensors 0.8.0 (Apache-2.0), gguf 0.19.0 (MIT) and psutil 7.2.2 (BSD-3-Clause).
+The application retains wheel license files in the installed runtime. No GPU dependencies are required for this path.
+
 ## Host and toolchain (not redistributed)
 
 Windows (host OS), Visual Studio Build Tools 18 (MSVC 14.50, CMake, Ninja), Windows SDK 10.0.26100 and Node.js 24 are

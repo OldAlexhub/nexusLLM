@@ -4,6 +4,7 @@ import type { AppConfig } from "./config";
 import { Agents } from "./modules/agents";
 import { Automation } from "./modules/automation";
 import { Training } from "./modules/training";
+import { Evaluation } from "./modules/evaluation";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
 import { Engine } from "./modules/engine";
@@ -41,6 +42,7 @@ export interface AppContext {
   agents: Agents;
   automation: Automation;
   training: Training;
+  evaluation: Evaluation;
   chat: ChatService;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
@@ -126,7 +128,15 @@ export async function createContext(
     log.child({ module: "memory" }),
   );
   const agents = new Agents(db);
-  const training = new Training({config,db,jobs,engine,models,audit,log});
+  const training = new Training({
+    config,
+    db,
+    jobs,
+    engine,
+    models,
+    audit,
+    log,
+  });
   const chat = new ChatService(
     db,
     engine,
@@ -179,6 +189,16 @@ export async function createContext(
     log,
   });
   automation.start();
+  const evaluation = new Evaluation({
+    db,
+    jobs,
+    chat,
+    agents,
+    training,
+    automation,
+    models,
+    audit,
+  });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
 
@@ -201,6 +221,7 @@ export async function createContext(
     agents,
     automation,
     training,
+    evaluation,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),

@@ -34,7 +34,7 @@ beside the live Nexus (see Decisions in the session report). Each is SHA-256-ver
 the per-token working set; 87–89% gate-lookahead predictability; default repacking costs ~3 GB private memory for
 prefill-only gains and changes outputs.
 
-## Platform recovery (development branch)
+## Platform recovery (`main`, as requested by the owner)
 
 | Capability | Status and evidence |
 |---|---|
@@ -48,20 +48,23 @@ prefill-only gains and changes outputs.
 | Documents | PDF, DOCX and XLSX parsed in bounded worker threads, alongside text/Markdown/CSV/JSON/HTML/code. Scanned PDFs needing OCR are rejected with an explanation. |
 | Memory | Explicit scoped memories, edit/archive/delete/export and retrieval; consolidation/contradiction handling incomplete. |
 | Background jobs | Durable queue, cancellation, bounded recovery, lease ownership and stale-completion fencing tested across two runners. This is not autonomous agent execution. |
-| Reasoning | Profiles/context/output budgets only; advanced orchestration incomplete. |
+| Reasoning | Profiles/context/output budgets plus bounded multi-step agent execution and a deterministic arithmetic verifier. General reasoning/coding quality remains model-dependent and advanced orchestration is incomplete. |
 | Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
-| Training / evaluation | Unavailable while implementation continues. No model-weight training completion is claimed. |
+| Training | Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5 and served the exported adapter. See TRAINING.md. GPU/QLoRA unavailable. |
+| Evaluation | Saved immutable test suites, one/two-target comparisons, deterministic text/number/JSON checks, private persisted results, recovery and cancellation. Real CPU evaluation passes through the browser. Checks do not establish general model quality. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Foundation suite: **68 passed, 9 files** (real PostgreSQL, browser and local CPU models), followed by further
-release validation work. Six new automation tests and real CPU agent/browser tests now pass independently. Build includes backend, Studio assets, migrations, document parser worker and configuration
-validator. `npm audit` reported zero vulnerabilities after the ExcelJS UUID override; this is not a security guarantee.
+Current suite: **86 passed, 13 files**, including real PostgreSQL, six browser workflows, CPU inference, tool-using agents,
+real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
+migrations, document/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
+27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
+reported zero vulnerabilities. These checks do not establish general model quality or replace production verification.
 
 ## Production boundary
 
 The owner will remove/redeploy the old application and perform server-side Nexus checks. A read-only probe of
 `https://nexusllm.server.oldalexhub.com/health` returned v0.1.0; its homepage returned 404 before removal.
-The recovery branch has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
+The current application has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
 mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
 
 The designated model share was readable/writable, with approximately 850 GB free at inspection. No production
@@ -69,7 +72,7 @@ model was transferred or downloaded. Retained SQLite/WAL files were left untouch
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
 PostgreSQL release readiness. The updated simulation passed **21/21 checks** at commit `77457e5`, using a disposable PostgreSQL cluster, a restricted application
-login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill. Later automation changes still need the same release check.
+login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill. Later automation/training/evaluation changes still need the same release check.
 
 ## Known limits
 

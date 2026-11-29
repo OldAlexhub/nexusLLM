@@ -1,0 +1,39 @@
+# CPU training and evaluation
+
+Training Center performs real supervised LoRA training on the pinned original **Qwen2.5 0.5B Instruct** weights. The worker freezes the base model and optimizes low-rank parameters on the attention query/value projections. Knowledge uploads and instructions remain separate specialization mechanisms.
+
+## Workflow
+
+1. Install the training runtime and original training weights from Training Center. Windows x64 is supported. No system Python, administrator installation, remote account or paid API is required. Downloads require internet access; training and inference then operate locally.
+2. Import the matching verified Qwen2.5 0.5B Instruct Q4_K_M GGUF in Model Manager. The original training weights are shared under the configured model directory; the GGUF is the inference base.
+3. Save 6–10,000 approved JSONL records, no more than 8 MB. Each has `prompt` and `response` strings. Optional `split` values must label every row as `train` or `validation`; otherwise a deterministic split reserves 20%, with at least two held-out records. Duplicate normalized prompts are refused. No uploaded code runs.
+4. Name an adapter, select the dataset and deployment base, and start a short run. Rank 4, 20 steps, 128-token sequences and learning rate 0.0002 are starting settings, not a quality guarantee. Overlong examples fail instead of silently truncating approved responses.
+5. Inspect progress, failures and held-out loss. Cancellation retains the latest complete checkpoint (every five steps and at completion). Resume reuses the immutable dataset and settings. Redeployment/shutdown recovery uses durable jobs, lease checks and an OS file lock to prevent two workers writing the same checkpoint.
+6. Review before approval. An adapter whose held-out loss worsened requires explicit acceptance of that regression. Approval also checks the adapter checksum and evidence that weights changed. Approved adapters are available only within their workspace.
+7. Select the adapter in a specialist; its matching base model is selected automatically. Test answers, publish a new version, and use the specialist's existing API. Roll back by selecting an earlier published version. Base weights are never overwritten.
+
+Example record:
+
+```json
+{"prompt":"How do I contact support?","response":"Contact our approved support mailbox.","split":"train"}
+```
+
+Private datasets, optimizer checkpoints and adapters are stored below the application's persistent `training/<tenant>/` directory and belong in its Nexus backup. User-specific dataset/run history is private to its creator. Adapter approval makes the named adapter available to that workspace's specialists; it does not expose training examples or files through an API.
+
+## Resource and dependency boundaries
+
+- Only the pinned small Qwen architecture is supported. GPU and QLoRA training are not implemented.
+- Each job requires at least 4 GB of available application RAM budget plus a 1.5 GB system reserve. The worker uses at most four CPU threads and respects a lower configured thread limit. The queue runs one training job at a time.
+- The parent monitors process memory, available system memory, job ownership and owner authorization. The Python worker also checks its memory/time limits. These are monitored limits, not an operating-system memory sandbox.
+- CPython, pip, the training base and all 27 Python wheels have pinned URLs and SHA-256 checks. Dependencies install in the application-managed runtime directory. Training disables remote model code, telemetry and Hugging Face network access; application/database/Nexus secrets are excluded from the worker environment.
+- The current implementation trains LoRA directly with PyTorch and exports PEFT-compatible safetensors plus a GGUF LoRA adapter. It does not require the PEFT package.
+
+## Recorded acceptance
+
+`tests/integration/training.e2e.test.ts` uses a real CPU worker and disposable PostgreSQL database. The November 28 development run trained 135,168 parameters on four synthetic examples, cancelled after checkpoint 5, resumed to step 10, evaluated two held-out examples and served a nonempty answer with the approved GGUF adapter. Held-out assistant-token loss changed from **1.817797** to **1.148235**. This tiny fixture proves workflow execution and recoverability, not useful domain specialization or general accuracy. The generated local evidence is `.nxllm-dev/training-acceptance/report.json`; weights and private datasets are never committed.
+
+## Evaluation screen
+
+Save up to 20 prompts and expected answers, then evaluate one or two models/specialist draft snapshots. Checks support normalized exact text, contained text, finite numeric answers and equivalent JSON. Each answer, pass/fail result, output-token count and measured latency is persisted; results export as JSON. Jobs are cancellable and resume completed answer checkpoints after restart. Personal memory is excluded; knowledge retrieval uses the current collection contents, so a changed collection changes the experiment.
+
+Text checks are deliberately narrow and may miss semantic errors. Inspect the actual answers, use independent held-out questions and test more than this small acceptance fixture. Screen latency includes the current model/cache/loading conditions; use the research benchmark harness for controlled performance comparisons.

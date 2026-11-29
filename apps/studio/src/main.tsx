@@ -1425,7 +1425,12 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
               </label>
               <label>
                 Trained adapter
-                <select name="adapterId" defaultValue={edit.adapterId || ""}>
+                <select
+                  name="adapterId"
+                  aria-label="Trained adapter"
+                  aria-describedby="adapter-base-hint"
+                  defaultValue={edit.adapterId || ""}
+                >
                   <option value="">Base weights only</option>
                   {adapters.data?.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -1433,11 +1438,11 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                     </option>
                   ))}
                 </select>
-                <small>
-                  An approved adapter selects its matching base model
-                  automatically.
-                </small>
               </label>
+              <small id="adapter-base-hint">
+                An approved adapter selects its matching base model
+                automatically.
+              </small>
               <label>
                 Reasoning budget
                 <select name="profile" defaultValue={edit.profile}>
@@ -2957,6 +2962,322 @@ function TrainingCenter({
   );
 }
 
+function Evaluations() {
+  const resource = useResource("/evaluation", 2000),
+    models = useResource("/models"),
+    agents = useResource<Row[]>("/agents");
+  const [cases, setCases] = useState([
+    {
+      prompt: "What is 12 times 12? Reply with only the number.",
+      expected: "144",
+      rule: "number",
+    },
+  ]);
+  const [selected, setSelected] = useState("");
+  const [notice, setNotice] = useState("");
+  const options = [
+    ...(models.data?.installed || [])
+      .filter((m: Row) => m.kind === "chat" && m.enabled)
+      .map((m: Row) => ({ value: `model:${m.id}`, label: m.name })),
+    ...(agents.data || []).map((a) => ({
+      value: `agent:${a.id}`,
+      label: `${a.name} (saved draft)`,
+    })),
+  ];
+  const target = (value: string) => {
+    const [kind, id] = value.split(":");
+    return {
+      label: options.find((o) => o.value === value)?.label || id,
+      ...(kind === "agent" ? { agentId: id } : { modelId: id }),
+    };
+  };
+  const run = resource.data?.runs.find((r: Row) => r.id === selected),
+    suite = resource.data?.suites.find((s: Row) => s.id === run?.suite_id);
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Evaluation</h1>
+          <p>
+            Compare repeatable answers against criteria you define. Every result
+            includes the actual answer and measured latency.
+          </p>
+        </div>
+      </div>
+      {resource.error && <Notice error>{resource.error}</Notice>}
+      {notice && <Notice>{notice}</Notice>}
+      <div className="grid two">
+        <section className="panel">
+          <h2>1. Define a test suite</h2>
+          <Form
+            label="Save test suite"
+            submit={async (v) => {
+              await api("/evaluation/suites", "POST", { name: v.name, cases });
+              setNotice("Test suite saved. Select it for a comparison.");
+              await resource.refresh();
+            }}
+          >
+            <Field
+              label="Test suite name"
+              name="name"
+              placeholder="Support policy checks"
+            />
+            {cases.map((c, index) => (
+              <fieldset key={index}>
+                <legend>Question {index + 1}</legend>
+                <label>
+                  Prompt
+                  <textarea
+                    required
+                    value={c.prompt}
+                    rows={2}
+                    onChange={(e) =>
+                      setCases(
+                        cases.map((r, i) =>
+                          i === index ? { ...r, prompt: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Expected answer
+                  <textarea
+                    required
+                    value={c.expected}
+                    rows={2}
+                    onChange={(e) =>
+                      setCases(
+                        cases.map((r, i) =>
+                          i === index ? { ...r, expected: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Check
+                  <select
+                    value={c.rule}
+                    onChange={(e) =>
+                      setCases(
+                        cases.map((r, i) =>
+                          i === index ? { ...r, rule: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="contains">Contains expected text</option>
+                    <option value="exact">
+                      Exact text (ignores case and whitespace)
+                    </option>
+                    <option value="number">Numeric answer only</option>
+                    <option value="json">Equivalent JSON value</option>
+                  </select>
+                </label>
+                {cases.length > 1 && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      setCases(cases.filter((_, i) => i !== index))
+                    }
+                  >
+                    Remove question {index + 1}
+                  </button>
+                )}
+              </fieldset>
+            ))}
+            {cases.length < 20 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setCases([
+                    ...cases,
+                    { prompt: "", expected: "", rule: "contains" },
+                  ])
+                }
+              >
+                Add question
+              </button>
+            )}
+          </Form>
+        </section>
+        <section className="panel">
+          <h2>2. Run a comparison</h2>
+          <p>
+            Specialists use a snapshot of their saved draft, including any
+            approved adapter. Personal memory is excluded. Knowledge retrieval
+            uses the current collection contents.
+          </p>
+          {!resource.data?.suites.length || !options.length ? (
+            <Notice>
+              Save a test suite and install a chat model or create a specialist
+              to begin.
+            </Notice>
+          ) : (
+            <Form
+              label="Run evaluation"
+              submit={async (v) => {
+                const result = await api("/evaluation/runs", "POST", {
+                  suiteId: v.suiteId,
+                  targets: [
+                    target(v.first),
+                    ...(v.second ? [target(v.second)] : []),
+                  ],
+                });
+                setSelected(result.id);
+                await resource.refresh();
+              }}
+            >
+              <label>
+                Test suite
+                <select name="suiteId">
+                  {resource.data.suites.map((s: Row) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {s.cases.length} questions
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                First model or specialist
+                <select name="first">
+                  {options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Compare with (optional)
+                <select name="second">
+                  <option value="">Single target</option>
+                  {options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Notice>
+                Up to 20 questions, two targets, and 512 answer tokens per
+                question. Each run has a ten-minute limit. Text matching checks
+                the specified criteria; it does not establish overall model
+                quality.
+              </Notice>
+            </Form>
+          )}
+          <h3>Saved evaluations</h3>
+          {resource.data?.runs.map((r: Row) => (
+            <button
+              key={r.id}
+              className="list-row"
+              onClick={() => setSelected(r.id)}
+            >
+              <div className="grow">
+                <b>{r.targets.map((t: Row) => t.label).join(" / ")}</b>
+                <small>
+                  {r.results.length} completed answers · {r.created_at}
+                </small>
+              </div>
+              <Badge>{r.status}</Badge>
+            </button>
+          ))}
+        </section>
+      </div>
+      {run && (
+        <section className="panel">
+          <div className="page-heading">
+            <div>
+              <h2>{suite?.name || "Evaluation results"}</h2>
+              <Badge>{run.status}</Badge>
+            </div>
+            <div className="button-row">
+              {["queued", "running"].includes(run.status) && (
+                <Action
+                  run={async () => {
+                    await api(`/evaluation/runs/${run.id}/cancel`, "POST");
+                    await resource.refresh();
+                  }}
+                >
+                  Cancel evaluation
+                </Action>
+              )}
+              <button
+                onClick={() => {
+                  const blob = new Blob(
+                      [JSON.stringify({ suite, run }, null, 2)],
+                      { type: "application/json" },
+                    ),
+                    url = URL.createObjectURL(blob),
+                    link = document.createElement("a");
+                  link.href = url;
+                  link.download = `evaluation-${run.id}.json`;
+                  link.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+              >
+                Export results
+              </button>
+            </div>
+          </div>
+          {run.error && <Notice error>{run.error}</Notice>}
+          <div className="grid two">
+            {run.targets.map((t: Row, index: number) => {
+              const results = run.results.filter(
+                (r: Row) => r.target === index,
+              );
+              return (
+                <div className="stat" key={index}>
+                  <small>{t.label}</small>
+                  <h3>
+                    {results.filter((r: Row) => r.passed).length} /{" "}
+                    {results.length} passed
+                  </h3>
+                  <small>
+                    {results.length
+                      ? (
+                          results.reduce(
+                            (sum: number, r: Row) => sum + r.latencyMs,
+                            0,
+                          ) /
+                          results.length /
+                          1000
+                        ).toFixed(2)
+                      : "—"}{" "}
+                    seconds average
+                  </small>
+                </div>
+              );
+            })}
+          </div>
+          {run.results.map((r: Row) => (
+            <details key={`${r.target}:${r.case}`}>
+              <summary>
+                {r.passed ? "Passed" : "Failed"} · {run.targets[r.target].label}{" "}
+                · Question {r.case + 1}
+              </summary>
+              <p>
+                <b>Prompt:</b> {suite?.cases[r.case]?.prompt}
+              </p>
+              <p>
+                <b>Expected:</b> {suite?.cases[r.case]?.expected}
+              </p>
+              <Markdown text={r.answer} />
+              <small>
+                {r.reason} · {(r.latencyMs / 1000).toFixed(2)} seconds ·{" "}
+                {r.tokens} output tokens
+              </small>
+            </details>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
 function Unavailable({ page }: { page: string }) {
   return (
     <>
@@ -3120,6 +3441,8 @@ function App() {
             <Tasks session={s} workflow={page === "Automations"} />
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
+          ) : page === "Evaluation" ? (
+            <Evaluations />
           ) : (
             <Unavailable page={page} />
           )}

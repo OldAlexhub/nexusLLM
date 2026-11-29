@@ -1,10 +1,10 @@
 # Deploying Nexus LLM through Nexus
 
-This development branch restores the PostgreSQL foundation and working Studio. It is not yet a completed production release: training and evaluation still require implementation; bounded agent tasks and schedules now have local tests. Preserve the existing inference research and any retained application data.
+The current `main` branch includes PostgreSQL, Studio, bounded agents, CPU LoRA training and repeatable evaluation. These capabilities have local acceptance tests; the SERVER-OAH deployment and native research acceptance remain outstanding. Preserve the existing inference research and any retained application data.
 
 The owner is handling the Nexus dashboard and production server checks. Do not install a competing database/service on SERVER-OAH.
 
-1. In Nexus, add a clean Git checkout of `https://github.com/OldAlexhub/nexusLLM`, branch `dev/production-recovery`. Do not select the workstation folder containing `.nxllm-dev`.
+1. In Nexus, add a clean Git checkout of `https://github.com/OldAlexhub/nexusLLM`, branch `main`. Do not select the workstation folder containing `.nxllm-dev`.
 2. Confirm detection selects Node.js >=22.13, `npm ci --include=dev`, `npm run build`, `npm run start`, automatic `npm run migrate`, PostgreSQL required and `/health`.
 3. Select **Create New PostgreSQL Database** and private application access. Keep the retained SQLite files untouched. Nexus should create/link the database and generate/inject its credentials and a stable APP_SECRET. Never substitute example credentials.
 4. Set `NXLLM_MODELS_PATH=C:/models`, `NXLLM_LOG_LEVEL=info`, `NXLLM_IDLE_UNLOAD_MINUTES=15`. Leave HOST, PORT, DATABASE_URL, APP_SECRET, NEXUS_STORAGE_DIR and NEXUS app API variables managed by Nexus.
@@ -14,10 +14,12 @@ The owner is handling the Nexus dashboard and production server checks. Do not i
 8. In Model Manager, install the pinned CPU runtime, discover/import existing GGUFs, or download a small verified catalogue model directly to the server. The first chat model should be Qwen2.5 0.5B for smoke testing; add a practical model only after its reported memory requirement fits the server budget. Download a lightweight embedding model for semantic retrieval. Do not load the 30B research model without a safe budget.
 9. Select a default chat model and send a message in AI Workspace. Verify streamed nonempty output. Diagnostics distinguishes a runtime/model being present from successful inference in the current process.
 10. Create company knowledge and two independent specialists; test and publish each, then test its generated API endpoint/key from an authorized client. Revoke a test key and verify rejection. Do not put real keys in screenshots or Git.
+11. If training is needed, use Training Center to install the isolated CPU runtime and pinned original Qwen2.5 0.5B training base. Import the matching GGUF deployment model, upload approved JSONL examples, and start a small run within the server's available RAM. Review held-out results, approve the adapter, select it in a specialist, test, then publish. See [Training](TRAINING.md).
+12. Save expected answers in Evaluation and compare the specialist against the base model. Agents and Automations provide bounded tool use, schedules and explicit approval for proposed memory changes.
 
 ## Redeployment, backup and rollback
 
-Use Nexus's backup operation for the linked PostgreSQL database, application storage and encrypted configuration. Base-model downloads are replaceable and outside that backup; private documents and future adapters belong in scoped application storage. Keep APP_SECRET stable because it protects stored secrets.
+Use Nexus's backup operation for the linked PostgreSQL database, application storage and encrypted configuration. Base-model downloads are replaceable and outside that backup; private documents, datasets, checkpoints and trained adapters live in scoped application storage. Keep APP_SECRET stable because it protects stored secrets.
 
 Restore a backup into a **separate test application/database** and verify login, conversations, documents, model registrations and specialist keys there. Never restore over the live database as an untested rehearsal. Verify a Nexus release rollback without deleting the newer database. Schema changes must remain backward-compatible with the rollback target; the old SQLite build is not a PostgreSQL rollback target.
 

@@ -11,9 +11,9 @@ strongest unmodified upstream baseline (llama.cpp) before any improvement is cla
 On top of the engine, Nexus LLM provides persistent memory, company knowledge, specialists, an OpenAI-compatible API
 and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
- > **Development status (v0.2, 2026-11-28):** React Studio, PostgreSQL migrations, company specialists,
+> **Development status (v0.2, 2026-11-28):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
-> and server verification are performed by the owner. Training and evaluation remain incomplete; bounded agent tasks and schedules have local tests. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
+> and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
 

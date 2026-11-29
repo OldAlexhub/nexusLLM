@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { buildServer } from "../../apps/server/src/http/server";
 import { testContext } from "../helpers";
+import { Training } from "../../apps/server/src/modules/training";
 
 let env: Awaited<ReturnType<typeof testContext>>;
 let app: Awaited<ReturnType<typeof buildServer>>;
@@ -242,4 +243,172 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     await page.getByText("Daily policy check", { exact: true }).waitFor();
     expect(failures).toEqual([]);
   },
+);
+
+it("validates approved training examples through the browser", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Training Center", exact: true })
+    .click();
+  await page
+    .getByLabel("Dataset name", { exact: true })
+    .fill("Approved browser examples");
+  await page.getByLabel("Training examples", { exact: true }).fill(
+    Array.from({ length: 8 }, (_, i) =>
+      JSON.stringify({
+        prompt: `Training question ${i}`,
+        response: `Approved answer ${i}`,
+      }),
+    ).join("\n"),
+  );
+  await page
+    .getByRole("checkbox", {
+      name: "These examples are approved and I am authorized to use them for training.",
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Validate and save dataset", exact: true })
+    .click();
+  await page
+    .getByText("Dataset saved: 6 training and 2 held-out examples.", {
+      exact: true,
+    })
+    .waitFor();
+  await page.screenshot({
+    path: ".nxllm-dev/screenshots/studio-training.png",
+    fullPage: true,
+  });
+  expect(failures).toEqual([]);
+});
+
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "runs a saved evaluation against real CPU inference through the browser",
+  async () => {
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Evaluation", exact: true })
+      .click();
+    await page
+      .getByLabel("Test suite name", { exact: true })
+      .fill("Arithmetic browser acceptance");
+    await page
+      .getByRole("button", { name: "Save test suite", exact: true })
+      .click();
+    await page
+      .getByText("Test suite saved. Select it for a comparison.", {
+        exact: true,
+      })
+      .waitFor();
+    await page
+      .getByRole("button", { name: "Run evaluation", exact: true })
+      .click();
+    await page
+      .getByRole("heading", { name: "1 / 1 passed", exact: true })
+      .waitFor({ timeout: 60000 });
+    await page.locator("summary").filter({ hasText: "Question 1" }).click();
+    await page.locator(".markdown").filter({ hasText: "144" }).waitFor();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-evaluation.png",
+      fullPage: true,
+    });
+    expect(failures).toEqual([]);
+  },
+);
+
+it.skipIf(
+  !existsSync(".nxllm-dev/runtime/training/installed.json") ||
+    !existsSync(
+      ".nxllm-dev/models/training-base/qwen2.5-0.5b-instruct/verified.json",
+    ),
+)(
+  "trains, approves and selects a real adapter entirely through Studio",
+  async () => {
+    const { ctx } = env;
+    await ctx.settings.set("resources", { ramBudgetMb: 8192, threads: 4 });
+    ctx.training = new Training({
+      ...ctx,
+      config: {
+        ...ctx.config,
+        modelsDir: join(process.cwd(), ".nxllm-dev/models"),
+        runtimeDir: join(process.cwd(), ".nxllm-dev/runtime"),
+      },
+    });
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Model Manager", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Unload", exact: true }).click();
+    await page.getByRole("button", { name: "Load", exact: true }).waitFor();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Training Center", exact: true })
+      .click();
+    await page
+      .getByLabel("Adapter name", { exact: true })
+      .fill("Browser CPU adapter");
+    await page.getByLabel("Training steps", { exact: true }).fill("5");
+    await page.getByLabel("LoRA rank", { exact: true }).fill("2");
+    await page
+      .getByRole("button", { name: "Start training", exact: true })
+      .click();
+    await page
+      .getByText(
+        "Training queued. You can leave this page and return to its progress.",
+        { exact: true },
+      )
+      .waitFor();
+    const tenant = (await ctx.tenants.list())[0]!;
+    const owner = await ctx.db.get<{ id: string }>(
+      "SELECT id FROM users WHERE username='browser-owner'",
+    );
+    for (let i = 0; i < 600; i++) {
+      const run = (await ctx.training.list(tenant.id, owner!.id))[0];
+      if (run?.status === "failed") throw new Error(String((run as any).error));
+      if (run?.status === "trained") break;
+      await page.waitForTimeout(250);
+    }
+    await page
+      .getByRole("button", { name: "Approve adapter", exact: true })
+      .waitFor({ timeout: 5000 });
+    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("button", { name: "Approve adapter", exact: true })
+      .click();
+    await page.getByText("approved", { exact: true }).waitFor();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-trained-adapter.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("button", { name: "Use in a specialist", exact: true })
+      .click();
+    await page
+      .getByRole("button")
+      .filter({ hasText: "Browser support" })
+      .click();
+    await page
+      .getByLabel("Trained adapter", { exact: true })
+      .selectOption({ label: "Browser CPU adapter" });
+    await page
+      .getByRole("button", { name: "Save changes", exact: true })
+      .click();
+    const current = (
+      await ctx.agents.list((await ctx.tenants.list())[0]!.id)
+    ).find((a) => a.name === "Browser support");
+    for (let i = 0; i < 30; i++) {
+      if (
+        (await ctx.agents.require(current!.tenantId, current!.id)).draft
+          .adapterId
+      )
+        break;
+      await page.waitForTimeout(100);
+    }
+    expect(
+      (await ctx.agents.require(current!.tenantId, current!.id)).draft
+        .adapterId,
+    ).toBeTruthy();
+    expect(failures).toEqual([]);
+  },
+  240000,
 );

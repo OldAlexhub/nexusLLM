@@ -1,6 +1,6 @@
-ï»¿# Nexus Server compatibility
+# Nexus Server compatibility
 
-Verified read-only against `G:\Smart Windows Server Platform`, commit `c58d8da7648fc9fdf9e6531bbe4adb0e8c9f24fa`, rechecked on 2026-11-29. The working tree contains owner changes in HTTPS diagnostics/gateway handling; this is not a pristine-commit validation. The current analyzer still passes all 15 checks. These are source findings, not evidence of a live production deployment. No Nexus infrastructure files were changed.
+Verified read-only against `G:\Smart Windows Server Platform`, commit `c58d8da7648fc9fdf9e6531bbe4adb0e8c9f24fa`, rechecked on 2026-11-29. The working tree contains owner changes in HTTPS diagnostics/gateway handling; this is not a pristine-commit validation. The source-checkout preflight now passes all 18 checks, including database wiring and delivery through npm. These are source findings, not evidence of a live production deployment. No Nexus infrastructure files were changed.
 
 | Area | Verified implementation and implication |
 |---|---|
@@ -15,7 +15,17 @@ Verified read-only against `G:\Smart Windows Server Platform`, commit `c58d8da76
 | Backup | `apps/server/src/services/backups.ts`, `packages/backups/`: linked PostgreSQL database, application persistent storage, and encrypted application configuration/secrets are backup targets. Live restore has not been tested. |
 | Secrets/logs | `packages/security/`, deployment/runtime logs: generated application secrets are stored and injected by Nexus. App logs must not print credentials. |
 
-`npm run nexus:preflight -- --nexus "G:/Smart Windows Server Platform"` bundles and executes that checkout's actual analyzer. All 15 checks passed during recovery. The checkout is never modified. This proves analyzer compatibility only.
+`npm run nexus:preflight -- --nexus "G:/Smart Windows Server Platform"` bundles the checkout's actual analyzer, database wiring, environment isolation and command resolution. It serializes/reloads the analysis, wires synthetic credentials and verifies that a real npm child receives DATABASE_URL. The checkout is never modified. This does not inspect live application settings or prove production injection.
+
+## SERVER-OAH migration failure investigation (2026-11-29)
+
+The owner reported release 3 failing at `npm run migrate` because DATABASE_URL was absent, despite the dashboard listing it as supplied by Nexus. Read-only inspection of the installed Nexus code shows that this label comes from detected managed-variable names. It is not a check of the migration process environment. Saved application settings and vault entries override generated database settings, so an empty override is one possible cause; it has not been confirmed in live state.
+
+The installed `server/main.mjs.map` contains newer detection/runtime code than the G: checkout. Preflight can test that shipped code using `--nexus-map "\\SERVER-OAH\c\Program Files\Nexus Server\app\server\main.mjs.map"`. Its database detection, wiring, isolated environment and npm delivery checks pass. Overall it passes 17/18: the remaining check reports a Python-helper dependency warning. The local checkout passes 18/18. [Raw results and the installed source-map SHA-256](../benchmarks/results/2026-11-29-nexus-database-injection.json) contain no connection credentials.
+
+The strengthened release rehearsal for app commit `053cde3` uses the installed Nexus source map for detection/wiring/runtime resolution and a disposable local PostgreSQL database. It passes **36/36 checks**, including actual npm migrations with restricted credentials, missing/empty/whitespace rejection before schema creation, readiness, account setup, restart, backup and separate-database restore. [Raw release results](../benchmarks/results/2026-11-29-nexus-release-053cde3.json).
+
+The earlier rehearsal injected DATABASE_URL directly and did not exercise Nexus's database-wiring selection. Neither rehearsal reads the production settings/vault, provisions through the running Nexus service or verifies its live environment. The protected management state remains inaccessible. The owner-side recovery is documented in [Troubleshooting](DEPLOYMENT_GUIDE.md#troubleshooting); the live deployment is still unverified. No Nexus infrastructure or server configuration was changed.
 
 ## Production storage evidence
 

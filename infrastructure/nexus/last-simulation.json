@@ -1,12 +1,22 @@
 {
-  "at": "2026-11-29T15:00:45.229Z",
-  "commit": "eb45949f4dda519fa3255e226c234494223f6324",
+  "at": "2026-11-29T15:20:38.565Z",
+  "commit": "053cde34b18186088136ee86c25a9cf6abcd7d42",
   "node": "v24.22.2",
   "database": "postgresql",
+  "nexusContract": {
+    "kind": "installed-source-map",
+    "path": "\\\\SERVER-OAH\\c\\Program Files\\Nexus Server\\app\\server\\main.mjs.map",
+    "sha256": "af8cb236809a665ecf8a3da4dac47a9276e5c00f96bb93695b132fa09f045db9"
+  },
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
   "results": [
     {
       "name": "dedicated database uses restricted application login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nexus detects automatic npm migrations in the clean source",
       "ok": true,
       "detail": ""
     },
@@ -36,7 +46,27 @@
       "detail": ""
     },
     {
-      "name": "automatic migrations run with restricted credentials",
+      "name": "npm migration rejects missing DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm migration rejects empty DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm migration rejects whitespace DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rejected migrations leave the database untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "detected npm migrations run with Nexus wiring and restricted credentials",
       "ok": true,
       "detail": ""
     },

@@ -170,3 +170,5 @@ Local embeddings now identify related personal/project memories for explicit rev
 The fixed 12-pair held-out fixture measured 87.5% candidate precision/recall (7 true positives, 1 false positive, 1 false negative). Conflict cues found only 1 of 4 contradictions and warned incorrectly on 1 equivalent pair. These results support candidate retrieval for human review; advanced contradiction detection remains incomplete. [Raw scores and hashes](../benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json).
 
 The complete regression suite passes **154 tests / 26 files**, and the production build and type check pass.
+
+Clean release `39ed6ce` also passes **43/43** migration, lifecycle and separate-database backup/restore checks against installed Nexus code, including retained approved memory lineage and source-deletion privacy. [Raw release report](../benchmarks/results/2026-11-29-nexus-release-39ed6ce.json). Production acceptance remains owner-side and unverified.

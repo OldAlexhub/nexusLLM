@@ -111,7 +111,7 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression suite passes **154 tests across 26 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `ec61ba4` passed **40/40** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-ec61ba4.json)).
+The complete regression suite passes **154 tests across 26 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `39ed6ce` passed **43/43** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-39ed6ce.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 

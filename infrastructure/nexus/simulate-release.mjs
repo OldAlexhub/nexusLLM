@@ -328,6 +328,42 @@ try {
     "x-nexus-llm": "studio",
     "content-type": "application/json",
   };
+  const toolSecret = randomBytes(24).toString("hex");
+  const toolResponse = await request(a, "/api/studio/integrations", {
+    method: "POST",
+    headers: studioHeaders,
+    body: JSON.stringify({
+      name: "Release API fixture",
+      description: "Stored configuration only; no external request is made.",
+      endpoint: "https://api.example.com/catalogue",
+      queryKeys: ["q"],
+      bearerToken: toolSecret,
+      approved: true,
+    }),
+  });
+  const tool = await toolResponse.json();
+  const listTools = async (instance) =>
+    (
+      await request(instance, "/api/studio/integrations", {
+        headers: { cookie },
+      })
+    ).json();
+  const listedTools = await listTools(a);
+  const storedTool = (
+    await appDb.query("SELECT credential FROM http_integrations WHERE id=$1", [
+      tool.id,
+    ])
+  ).rows[0];
+  assert(
+    "compiled API configuration encrypts credentials and omits them from listings",
+    toolResponse.status === 200 &&
+      listedTools[0]?.id === tool.id &&
+      listedTools[0]?.authenticated === true &&
+      !!storedTool?.credential &&
+      !storedTool.credential.includes(toolSecret) &&
+      !JSON.stringify(listedTools).includes(toolSecret) &&
+      !JSON.stringify(listedTools).includes(storedTool.credential),
+  );
   const projectResponse = await request(a, "/api/studio/projects", {
     method: "POST",
     headers: studioHeaders,
@@ -463,6 +499,26 @@ try {
   assert(
     "restored database retains private source and approved changes",
     (await readSource(restored)).content === revised,
+  );
+  const restoredTools = await listTools(restored);
+  assert(
+    "restored database retains private API configuration",
+    restoredTools.length === 1 &&
+      restoredTools[0]?.id === tool.id &&
+      restoredTools[0]?.authenticated === true &&
+      !JSON.stringify(restoredTools).includes(toolSecret),
+  );
+  const revokedTool = await request(
+    restored,
+    `/api/studio/integrations/${tool.id}`,
+    {
+      method: "DELETE",
+      headers: studioHeaders,
+    },
+  );
+  assert(
+    "restored API configuration can be revoked through the compiled release",
+    revokedTool.status === 200 && (await listTools(restored)).length === 0,
   );
   await stop(restored.p);
 } catch (error) {

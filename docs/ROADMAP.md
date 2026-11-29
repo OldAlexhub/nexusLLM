@@ -37,7 +37,7 @@ downloaded until the owner approves it after the smaller-model results.
 | Coding | Private source snapshots, JS/TS/JSON syntax and symbol/import indexing, bounded AI correction, explicit patch review and real Git patch validation | Sandboxed project test execution and remote Git integration |
 | Training | Tested CPU LoRA on pinned Qwen2.5 0.5B: real parameter updates, held-out loss, checkpoint recovery and approved GGUF adapter inference | Broader supported architectures, GPU/QLoRA workers and domain-quality studies |
 | Evaluation | Saved expected-answer suites, two-target comparisons, persisted pass/fail evidence and browser-tested real inference | Semantic grading, broader task suites and controlled quality studies |
-| Agents | Bounded tasks, allow-listed tools, approval gates, schedules and checkpoint recovery tested | Broader authorized integrations, retrieval/verification quality evaluation |
+| Agents | Bounded tasks, selected private HTTPS read APIs, approval gates, schedules and checkpoint recovery tested | MCP, direct database integrations, broader collaboration and retrieval/verification quality evaluation |
 | Intelligent model selection | Default = largest model that fits | Route by measured task accuracy × speed from Evaluation |
 
 ## Track U — Product usability

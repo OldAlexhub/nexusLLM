@@ -8,6 +8,7 @@ import { Evaluation } from "./modules/evaluation";
 import { Attachments } from "./modules/attachments";
 import { SpecialistTasks } from "./modules/api-tasks";
 import { Coding } from "./modules/coding";
+import { Integrations } from "./modules/integrations";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
 import { Engine } from "./modules/engine";
@@ -49,6 +50,7 @@ export interface AppContext {
   attachments: Attachments;
   specialistTasks: SpecialistTasks;
   coding: Coding;
+  integrations: Integrations;
   chat: ChatService;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
@@ -186,6 +188,7 @@ export async function createContext(
   );
 
   const rateLimiter = new RateLimiter();
+  const integrations = new Integrations({ db, box, audit, rateLimiter });
   const automation = new Automation({
     db,
     jobs,
@@ -195,6 +198,7 @@ export async function createContext(
     agents,
     audit,
     log,
+    integrations,
   });
   automation.start();
   const evaluation = new Evaluation({
@@ -243,6 +247,7 @@ export async function createContext(
     attachments,
     specialistTasks,
     coding,
+    integrations,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),

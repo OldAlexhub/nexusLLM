@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T07:02:15.839Z",
+  "scope": "development workstation transport smoke; no agent or production inference",
+  "endpoint": "https://api.github.com/repos/OldAlexhub/nexusLLM",
+  "method": "GET",
+  "credentials": false,
+  "status": 200,
+  "bytes": 5228,
+  "truncated": false,
+  "durationMs": 288,
+  "containsRepositoryName": true
+}

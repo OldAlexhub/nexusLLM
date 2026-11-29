@@ -15,6 +15,7 @@ import { useResource, Notice, Action } from "./ui";
 import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
+import { ApiIntegrations, type ApiIntegration } from "./integrations";
 
 type Row = Record<string, any>;
 const nav = [
@@ -2362,17 +2363,20 @@ function TaskBuilder({
   workflow,
   created,
   canRemember,
+  integrations,
 }: {
   workflow: boolean;
   created: (id: string) => Promise<void>;
   canRemember: boolean;
+  integrations: ApiIntegration[];
 }) {
   const models = useResource("/models"),
     knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge"),
     specialists = useResource<Row[]>("/agents");
   const [tools, setTools] = useState(["calculate", "knowledge"]),
     [kbIds, setKbIds] = useState<string[]>([]),
-    [agentIds, setAgentIds] = useState<string[]>([]);
+    [agentIds, setAgentIds] = useState<string[]>([]),
+    [integrationIds, setIntegrationIds] = useState<string[]>([]);
   const toggle = (items: string[], id: string) =>
     items.includes(id) ? items.filter((x) => x !== id) : [...items, id];
   return (
@@ -2387,6 +2391,11 @@ function TaskBuilder({
             tools,
             knowledgeBaseIds: kbIds,
             specialistIds: agentIds,
+            integrationIds: tools.includes("http")
+              ? integrationIds.filter((id) =>
+                  integrations.some((item) => item.id === id),
+                )
+              : [],
             maxSteps: Number(values.maxSteps),
             maxTokens: Number(values.maxTokens),
             timeoutSeconds: Number(values.timeoutSeconds),
@@ -2437,6 +2446,7 @@ function TaskBuilder({
             ["knowledge", "Search selected knowledge"],
             ["memory", "Read my approved memories"],
             ["specialist", "Ask selected specialists"],
+            ["http", "Call selected HTTPS APIs (sends query data)"],
             ...(canRemember
               ? [["remember", "Propose a memory for my approval"]]
               : []),
@@ -2492,6 +2502,30 @@ function TaskBuilder({
             </small>
           </fieldset>
         )}
+        {tools.includes("http") && (
+          <fieldset>
+            <legend>Approved API access</legend>
+            {integrations.map((item) => (
+              <label className="check" key={item.id}>
+                <input
+                  type="checkbox"
+                  checked={integrationIds.includes(item.id)}
+                  onChange={() =>
+                    setIntegrationIds(toggle(integrationIds, item.id))
+                  }
+                />
+                {item.name}
+              </label>
+            ))}
+            {!integrations.length && (
+              <small>Create an API tool below, then select it here.</small>
+            )}
+            <small>
+              The selected providers receive the query values generated for this
+              task. API replies are saved in your private task history.
+            </small>
+          </fieldset>
+        )}
         <details>
           <summary>Execution limits</summary>
           <div className="form-grid">
@@ -2544,7 +2578,7 @@ function TaskBuilder({
         )}
         <small>
           Tasks use only these tools and resources. Suggested memories wait for
-          your approval. Server commands and external actions are unavailable.
+          your approval. Selected API tools can make bounded HTTPS GET requests.
         </small>
       </Form>
     </section>
@@ -2559,6 +2593,9 @@ function Tasks({
 }) {
   const runs = useResource<Row[]>("/tasks", 2000),
     flows = useResource<Row[]>(workflow ? "/workflows" : null, 5000);
+  const integrations = useResource<ApiIntegration[]>(
+    session.permissions.includes("agents.write") ? "/integrations" : null,
+  );
   const [selected, setSelected] = useState("");
   const detail = useResource<Row>(selected ? `/tasks/${selected}` : null, 1500);
   if (!session.permissions.includes("agents.write"))
@@ -2588,6 +2625,7 @@ function Tasks({
         <TaskBuilder
           workflow={workflow}
           canRemember={session.permissions.includes("memory.write")}
+          integrations={integrations.data ?? []}
           created={async (id) => {
             await runs.refresh();
             if (workflow) await flows.refresh();
@@ -2671,6 +2709,11 @@ function Tasks({
         </section>
       </div>
       {detail.error && <Notice error>{detail.error}</Notice>}
+      {integrations.error && <Notice error>{integrations.error}</Notice>}
+      <ApiIntegrations
+        items={integrations.data ?? []}
+        refresh={integrations.refresh}
+      />
       {detail.data && (
         <section className="panel">
           <div className="section-heading">

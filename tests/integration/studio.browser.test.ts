@@ -1,7 +1,8 @@
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import * as apiTransport from "../../apps/server/src/modules/integrations/transport";
 import { buildServer } from "../../apps/server/src/http/server";
 import { testContext } from "../helpers";
 import { Training } from "../../apps/server/src/modules/training";
@@ -911,6 +912,126 @@ it("prepares corrected private conversation examples with review, deduplication 
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(failures).toEqual([]);
 });
+
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "configures a private API tool and invokes it from a real CPU agent in Studio",
+  async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const read = vi
+      .spyOn(apiTransport, "getPublicText")
+      .mockResolvedValue({
+        status: 200,
+        bytes: 24,
+        text: '{"supportWindowDays":30}',
+        truncated: false,
+      });
+    try {
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Agents", exact: true })
+        .click();
+      await page.getByText("My external API tools", { exact: true }).click();
+      await page
+        .getByLabel("API tool name", { exact: true })
+        .fill("Approved support API");
+      await page
+        .getByLabel("HTTPS endpoint", { exact: true })
+        .fill("https://api.example.com/support");
+      await page
+        .getByLabel("API tool purpose", { exact: true })
+        .fill(
+          "Read the support window in days. Call with an empty JSON object.",
+        );
+      await page
+        .getByLabel("API bearer credential", { exact: true })
+        .fill("browser-api-test-secret");
+      await page
+        .getByRole("checkbox", {
+          name: "I authorize GET requests to this endpoint using the supplied credential and selected query fields.",
+        })
+        .check();
+      await page
+        .getByRole("button", { name: "Save API tool", exact: true })
+        .click();
+      await page
+        .getByRole("heading", { name: "Approved support API", exact: true })
+        .waitFor();
+      expect(
+        await page
+          .getByLabel("API bearer credential", { exact: true })
+          .inputValue(),
+      ).toBe("");
+      expect(await page.locator("body").innerText()).not.toContain(
+        "browser-api-test-secret",
+      );
+      await page
+        .getByRole("button", { name: "Test Approved support API", exact: true })
+        .click();
+      await page
+        .getByLabel("API test result", { exact: true })
+        .filter({ hasText: "supportWindowDays" })
+        .waitFor();
+      await page
+        .getByRole("checkbox", { name: "Calculate and verify arithmetic" })
+        .uncheck();
+      await page
+        .getByRole("checkbox", { name: "Search selected knowledge" })
+        .uncheck();
+      await page
+        .getByRole("checkbox", {
+          name: "Call selected HTTPS APIs (sends query data)",
+        })
+        .check();
+      await page
+        .getByRole("checkbox", { name: "Approved support API", exact: true })
+        .check();
+      await page
+        .getByLabel("Objective", { exact: true })
+        .fill(
+          "Use the http tool to call the selected support API with {} as input. After reading the API response, report its supportWindowDays value. You must call http before answering.",
+        );
+      await page
+        .getByRole("button", { name: "Start task", exact: true })
+        .click();
+      const progress = page
+        .locator("section")
+        .filter({
+          has: page.getByRole("heading", {
+            name: "Task progress",
+            exact: true,
+          }),
+        });
+      await progress
+        .getByText("succeeded", { exact: true })
+        .waitFor({ timeout: 60000 });
+      expect(read.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(
+        read.mock.calls.every(
+          (call) =>
+            call[1] === "browser-api-test-secret" &&
+            call[0].href === "https://api.example.com/support",
+        ),
+      ).toBe(true);
+      expect(await progress.innerText()).toContain("30");
+      await page.screenshot({
+        path: ".nxllm-dev/screenshots/studio-api-tool.png",
+        fullPage: true,
+      });
+      await page
+        .getByRole("button", {
+          name: "Revoke Approved support API",
+          exact: true,
+        })
+        .click();
+      await page
+        .getByRole("heading", { name: "Approved support API", exact: true })
+        .waitFor({ state: "detached" });
+      expect(failures).toEqual([]);
+    } finally {
+      read.mockRestore();
+    }
+  },
+);
 
 async function viWaitUntil(check: () => Promise<void>) {
   const end = Date.now() + 10000;

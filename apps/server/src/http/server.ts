@@ -24,6 +24,7 @@ import { registerStudioMemory } from "./routes/studio-memory";
 import { registerStudioModels } from "./routes/studio-models";
 import { registerStudioSystem } from "./routes/studio-system";
 import { registerSystemAssistant } from "./routes/studio-system-assistant";
+import { registerIntegrations } from "./routes/studio-integrations";
 
 /** Paths reachable from the public internet. Everything else is private unless public Studio access is enabled. */
 const PUBLIC_PATHS =
@@ -176,6 +177,7 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioAuth(app, ctx);
   registerStudioSystem(app, ctx);
   registerSystemAssistant(app, ctx);
+  registerIntegrations(app, ctx);
   registerStudioModels(app, ctx);
   registerStudioChat(app, ctx);
   registerStudioAutomation(app, ctx);

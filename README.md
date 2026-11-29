@@ -15,6 +15,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
 > and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
 > [Coding Workspace](docs/CODING.md) supports private source snapshots, reviewed patches and Git patch export. [Memory](docs/MEMORY.md) supports project facts and opt-in conversation suggestions that require approval.
+> Agents can use [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation examples](docs/TRAINING.md).
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
 

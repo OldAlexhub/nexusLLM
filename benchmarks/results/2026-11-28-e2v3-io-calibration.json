@@ -1,0 +1,457 @@
+{
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-29T00:47:55.315Z",
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "file": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "fileBytes": 4213512672,
+  "queueDepth": 1,
+  "rows": [
+    {
+      "mode": "unbuffered",
+      "read_bytes": 65536,
+      "qd": 1,
+      "reads": 66,
+      "seconds": 1.002,
+      "mb_per_s": 4.3,
+      "iops": 65.9,
+      "lat_ms_p50": 11.227,
+      "lat_ms_p90": 19.758,
+      "lat_ms_p99": 237.586,
+      "repeat": 0,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9489891328,
+          "totalBytes": 34043850752,
+          "cacheBytes": 680681472,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 11.3854153285267,
+        "diskFreeBytes": 6351305310208
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 4284416,
+        "procPeakPrivateBytes": 737280,
+        "procPeakWorkingSetPrivateBytes": 491520,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9453879296,
+        "systemPeakCacheBytes": 681443328,
+        "systemPeakCommittedBytes": 47329964032,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 65536,
+      "qd": 1,
+      "reads": 33,
+      "seconds": 1.001,
+      "mb_per_s": 2.2,
+      "iops": 33,
+      "lat_ms_p50": 11.109,
+      "lat_ms_p90": 92.982,
+      "lat_ms_p99": 186.758,
+      "repeat": 1,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9440837632,
+          "totalBytes": 34043850752,
+          "cacheBytes": 681390080,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 14.5279365315572,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 4288512,
+        "procPeakPrivateBytes": 745472,
+        "procPeakWorkingSetPrivateBytes": 495616,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9382838272,
+        "systemPeakCacheBytes": 681074688,
+        "systemPeakCommittedBytes": 47419346944,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 65536,
+      "qd": 1,
+      "reads": 53,
+      "seconds": 1.012,
+      "mb_per_s": 3.4,
+      "iops": 52.4,
+      "lat_ms_p50": 12.25,
+      "lat_ms_p90": 38.633,
+      "lat_ms_p99": 112.153,
+      "repeat": 2,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9388531712,
+          "totalBytes": 34043850752,
+          "cacheBytes": 679649280,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 9.87669771855625,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 4284416,
+        "procPeakPrivateBytes": 733184,
+        "procPeakWorkingSetPrivateBytes": 491520,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9512873984,
+        "systemPeakCacheBytes": 679940096,
+        "systemPeakCommittedBytes": 47295598592,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 1179648,
+      "qd": 1,
+      "reads": 20,
+      "seconds": 1.009,
+      "mb_per_s": 23.4,
+      "iops": 19.8,
+      "lat_ms_p50": 37.457,
+      "lat_ms_p90": 51.738,
+      "lat_ms_p99": 290.519,
+      "repeat": 0,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9508851712,
+          "totalBytes": 34043850752,
+          "cacheBytes": 680607744,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 15.4194978984609,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 5398528,
+        "procPeakPrivateBytes": 1851392,
+        "procPeakWorkingSetPrivateBytes": 1605632,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9504968704,
+        "systemPeakCacheBytes": 681189376,
+        "systemPeakCommittedBytes": 47288840192,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 1179648,
+      "qd": 1,
+      "reads": 19,
+      "seconds": 1.008,
+      "mb_per_s": 22.2,
+      "iops": 18.8,
+      "lat_ms_p50": 37.882,
+      "lat_ms_p90": 58.976,
+      "lat_ms_p99": 294.049,
+      "repeat": 1,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9490481152,
+          "totalBytes": 34043850752,
+          "cacheBytes": 681304064,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 10.1954585405396,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 5398528,
+        "procPeakPrivateBytes": 1859584,
+        "procPeakWorkingSetPrivateBytes": 1605632,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9401106432,
+        "systemPeakCacheBytes": 680734720,
+        "systemPeakCommittedBytes": 47331340288,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 1179648,
+      "qd": 1,
+      "reads": 20,
+      "seconds": 1.015,
+      "mb_per_s": 23.2,
+      "iops": 19.7,
+      "lat_ms_p50": 39.022,
+      "lat_ms_p90": 49.864,
+      "lat_ms_p99": 288.714,
+      "repeat": 2,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9390403584,
+          "totalBytes": 34043850752,
+          "cacheBytes": 680820736,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 13.1283482871643,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 5410816,
+        "procPeakPrivateBytes": 1871872,
+        "procPeakWorkingSetPrivateBytes": 1617920,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9453735936,
+        "systemPeakCacheBytes": 681218048,
+        "systemPeakCommittedBytes": 47274733568,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 4194304,
+      "qd": 1,
+      "reads": 7,
+      "seconds": 1.023,
+      "mb_per_s": 28.7,
+      "iops": 6.8,
+      "lat_ms_p50": 109.636,
+      "lat_ms_p90": 373.423,
+      "lat_ms_p99": 373.423,
+      "repeat": 0,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9485377536,
+          "totalBytes": 34043850752,
+          "cacheBytes": 681123840,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 13.9129870619433,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 8404992,
+        "procPeakPrivateBytes": 4870144,
+        "procPeakWorkingSetPrivateBytes": 4612096,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9444675584,
+        "systemPeakCacheBytes": 681476096,
+        "systemPeakCommittedBytes": 47238684672,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 4194304,
+      "qd": 1,
+      "reads": 7,
+      "seconds": 1.032,
+      "mb_per_s": 28.4,
+      "iops": 6.8,
+      "lat_ms_p50": 110.951,
+      "lat_ms_p90": 367.694,
+      "lat_ms_p99": 367.694,
+      "repeat": 1,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9431023616,
+          "totalBytes": 34043850752,
+          "cacheBytes": 681209856,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 11.3930832419005,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 8409088,
+        "procPeakPrivateBytes": 4870144,
+        "procPeakWorkingSetPrivateBytes": 4616192,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9409687552,
+        "systemPeakCacheBytes": 680128512,
+        "systemPeakCommittedBytes": 47281070080,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    },
+    {
+      "mode": "unbuffered",
+      "read_bytes": 4194304,
+      "qd": 1,
+      "reads": 7,
+      "seconds": 1.031,
+      "mb_per_s": 28.5,
+      "iops": 6.8,
+      "lat_ms_p50": 111.345,
+      "lat_ms_p90": 366.089,
+      "lat_ms_p99": 366.089,
+      "repeat": 2,
+      "preflight": {
+        "ok": true,
+        "problems": [],
+        "memory": {
+          "availableBytes": 9404059648,
+          "totalBytes": 34043850752,
+          "cacheBytes": 680087552,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 14.0210387051124,
+        "diskFreeBytes": 6351305048064
+      },
+      "resources": {
+        "samples": 1,
+        "durationMs": 0,
+        "procPeakWorkingSetBytes": 8417280,
+        "procPeakPrivateBytes": 4882432,
+        "procPeakWorkingSetPrivateBytes": 4624384,
+        "procIoReadBytes": null,
+        "procPageFaults": null,
+        "systemMinAvailableBytes": 9424478208,
+        "systemPeakCacheBytes": 680972288,
+        "systemPeakCommittedBytes": 47282167808,
+        "systemPeakPagefileUsedMb": 2538,
+        "systemDiskReadBytes": null,
+        "systemPagesInput": null
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "readBytes": 65536,
+      "bandwidthMBs": {
+        "n": 3,
+        "mean": 3.2999999999999994,
+        "sd": 1.0535653752852736,
+        "median": 3.4,
+        "min": 2.2,
+        "max": 4.3,
+        "cv": 0.31926223493493144
+      },
+      "latencyP50Ms": {
+        "n": 3,
+        "mean": 11.528666666666666,
+        "sd": 0.6274729741856084,
+        "median": 11.227,
+        "min": 11.109,
+        "max": 12.25,
+        "cv": 0.054427193736102046
+      }
+    },
+    {
+      "readBytes": 1179648,
+      "bandwidthMBs": {
+        "n": 3,
+        "mean": 22.933333333333334,
+        "sd": 0.6429100507328634,
+        "median": 23.2,
+        "min": 22.2,
+        "max": 23.4,
+        "cv": 0.02803386849125858
+      },
+      "latencyP50Ms": {
+        "n": 3,
+        "mean": 38.12033333333333,
+        "sd": 0.8092640689746036,
+        "median": 37.882,
+        "min": 37.457,
+        "max": 39.022,
+        "cv": 0.021229197077008866
+      }
+    },
+    {
+      "readBytes": 4194304,
+      "bandwidthMBs": {
+        "n": 3,
+        "mean": 28.53333333333333,
+        "sd": 0.1527525231651949,
+        "median": 28.5,
+        "min": 28.4,
+        "max": 28.7,
+        "cv": 0.0053534762791540265
+      },
+      "latencyP50Ms": {
+        "n": 3,
+        "mean": 110.644,
+        "sd": 0.8949061403298122,
+        "median": 110.951,
+        "min": 109.636,
+        "max": 111.345,
+        "cv": 0.008088157878690324
+      }
+    }
+  ],
+  "status": "complete",
+  "serviceModel": {
+    "kind": "QD1 linear fit of per-read elapsed time; includes tool overhead and device effects",
+    "usable": true,
+    "bandwidthMBs": 32.62524283919004,
+    "latencyMs": 17.726687109173234,
+    "residualMs": [
+      1.8010586050657054,
+      -2.4666672199812822,
+      0.6656086149155556
+    ]
+  }
+}

@@ -11,7 +11,7 @@ research contribution.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Prior-art study (kimi-k3-in-c, llama.cpp b12774) | Done (first edition) | `docs/research/PRIOR_ART.md` |
+| Prior-art study (kimi-k3-in-c, llama.cpp b12774; MoE-Infinity, SeqMoE, Bevy) | Updated with primary-paper review | `docs/research/PRIOR_ART.md` |
 | Methodology (success dimensions, memory accounting, correctness gates) | Done (first edition) | `docs/research/METHODOLOGY.md` |
 | Benchmark harness: preflight, abort on low memory, llama-bench mode, real-prompt server mode | Tested | Refusal verified (exit 3 at 76% CPU); llama-bench runs recorded |
 | E0 compiler-effect baseline (dense 0.5B) | Tested (single session) | `docs/BENCHMARKS.md` E0-1 |
@@ -68,3 +68,15 @@ prefill-only gains and changes outputs.
 * Worker RAM estimates for compute buffers are uncalibrated (marked in code); E0 will replace them with measurements.
 * Workstation benchmarks run beside a live Nexus Server; they are development evidence only.
 * Deploying this working folder (instead of a clean checkout) would copy `.nxllm-dev/` into every Nexus release.
+
+## Latest research checkpoint
+
+The E2-2/E3-1 report and exact resume command are in [BENCHMARKS.md](BENCHMARKS.md#e2-2-and-e3-1-audited-research-checkpoint).
+The committed trace bundle can be replayed with `npm run research:reproduce`; it explicitly reports tuning-only
+results while held-out collection is incomplete. Prediction was disabled by all ten tuning-selected simulation
+configurations after its costs were included. These are estimates, not native inference improvements.
+
+Next: finish the held-out runs when the unchanged memory/CPU guard passes, measure the lightweight routing-only
+hook, then implement and validate bounded expert streaming against the strongest pinned upstream configuration.
+Qwen3 remains blocked by physical memory and isolation requirements. No production deployment or service changes
+were performed.

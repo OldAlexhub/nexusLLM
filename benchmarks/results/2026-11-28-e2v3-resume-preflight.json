@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-29T00:58:10.087Z",
+  "ok": false,
+  "problems": [
+    "available memory 9.4 GB < required 5.4 GB + reserve 4.0 GB"
+  ],
+  "memory": {
+    "availableBytes": 10055655424,
+    "totalBytes": 34043850752,
+    "cacheBytes": 684339200,
+    "swapUsedBytes": null
+  },
+  "cpuBusyPercent": 19.8263664824838,
+  "diskFreeBytes": 6351300853760
+}

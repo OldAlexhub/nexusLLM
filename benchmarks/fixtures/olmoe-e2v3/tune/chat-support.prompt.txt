@@ -1,0 +1,9 @@
+<|endoftext|><|system|>
+You are a friendly support assistant for a small online bookshop. Be brief.
+<|user|>
+Hi, my order arrived with a damaged cover. What can I do?
+<|assistant|>
+I'm sorry to hear that! Could you tell me your order number and whether you'd prefer a replacement or a refund?<|endoftext|>
+<|user|>
+Order 50213. A replacement please, but I need it before Friday.
+<|assistant|>

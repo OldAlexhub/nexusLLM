@@ -1,0 +1,13 @@
+﻿{"mode":"unbuffered","read_bytes":65536,"qd":1,"reads":14188,"seconds":1.500,"mb_per_s":619.9,"iops":9458.3,"lat_ms_p50":0.107,"lat_ms_p90":0.125,"lat_ms_p99":0.220}
+{"mode":"unbuffered","read_bytes":65536,"qd":32,"reads":102388,"seconds":1.501,"mb_per_s":4471.4,"iops":68227.8,"lat_ms_p50":0.430,"lat_ms_p90":0.748,"lat_ms_p99":1.126}
+{"mode":"unbuffered","read_bytes":1179648,"qd":1,"reads":3942,"seconds":1.500,"mb_per_s":3100.0,"iops":2627.9,"lat_ms_p50":0.381,"lat_ms_p90":0.421,"lat_ms_p99":0.636}
+{"mode":"unbuffered","read_bytes":1179648,"qd":4,"reads":6402,"seconds":1.501,"mb_per_s":5032.1,"iops":4265.8,"lat_ms_p50":0.941,"lat_ms_p90":1.098,"lat_ms_p99":1.266}
+{"mode":"unbuffered","read_bytes":1179648,"qd":16,"reads":6494,"seconds":1.502,"mb_per_s":5098.7,"iops":4322.2,"lat_ms_p50":3.730,"lat_ms_p90":4.140,"lat_ms_p99":4.544}
+{"mode":"unbuffered","read_bytes":1179648,"qd":32,"reads":6539,"seconds":1.506,"mb_per_s":5120.4,"iops":4340.6,"lat_ms_p50":7.432,"lat_ms_p90":8.038,"lat_ms_p99":8.478}
+{"mode":"unbuffered","read_bytes":4194304,"qd":1,"reads":1431,"seconds":1.500,"mb_per_s":4000.2,"iops":953.7,"lat_ms_p50":1.029,"lat_ms_p90":1.124,"lat_ms_p99":1.560}
+{"mode":"unbuffered","read_bytes":4194304,"qd":4,"reads":1863,"seconds":1.502,"mb_per_s":5201.7,"iops":1240.2,"lat_ms_p50":3.215,"lat_ms_p90":3.544,"lat_ms_p99":3.904}
+{"mode":"unbuffered","read_bytes":4194304,"qd":16,"reads":1880,"seconds":1.512,"mb_per_s":5215.1,"iops":1243.4,"lat_ms_p50":12.833,"lat_ms_p90":13.424,"lat_ms_p99":14.096}
+{"mode":"fault","region_bytes":1179648,"threads":1,"regions":48,"seconds":0.067,"mb_per_s":849.1,"lat_ms_p50":1.319,"lat_ms_p90":1.751,"lat_ms_p99":1.921,"checksum":1737400}
+{"mode":"fault","region_bytes":1179648,"threads":8,"regions":48,"seconds":0.041,"mb_per_s":1367.7,"lat_ms_p50":6.600,"lat_ms_p90":8.554,"lat_ms_p99":9.229,"checksum":1729729}
+{"mode":"fault","region_bytes":4194304,"threads":1,"regions":48,"seconds":0.147,"mb_per_s":1365.8,"lat_ms_p50":3.091,"lat_ms_p90":4.000,"lat_ms_p99":4.529,"checksum":6115443}
+{"mode":"fault","region_bytes":4194304,"threads":8,"regions":48,"seconds":0.091,"mb_per_s":2214.0,"lat_ms_p50":16.504,"lat_ms_p90":18.670,"lat_ms_p99":20.115,"checksum":6125800}

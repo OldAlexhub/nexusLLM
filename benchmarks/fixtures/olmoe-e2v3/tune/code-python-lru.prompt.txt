@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+Write a Python class LRUCache with get(key) and put(key, value) in O(1) time using a dict and a doubly linked list. Include type hints and a short docstring. Then write three pytest tests for it.
+<|assistant|>

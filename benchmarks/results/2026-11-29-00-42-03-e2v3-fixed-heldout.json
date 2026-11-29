@@ -1,0 +1,784 @@
+{
+  "label": "e2v3-fixed-heldout",
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-29T00:42:01.342Z",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "modelBytes": 4213512672,
+    "modelSha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+    "pinnedCommit": "171527522610996f5f0acf12334e185156ca8f44",
+    "binarySha256": "8e4de3f2f98e2f845441f776b8abb6aeb6245390f6e9ef0f3f96647be6c7fedf",
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "preflight": {
+    "ok": true,
+    "problems": [],
+    "memory": {
+      "availableBytes": 10430017536,
+      "totalBytes": 34043850752,
+      "cacheBytes": 683761664,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 10.5713556592457,
+    "diskFreeBytes": 6351365603328
+  },
+  "gen": 32,
+  "threads": 4,
+  "repack": 0,
+  "ctx": 4096,
+  "repeats": 3,
+  "workloads": [
+    {
+      "id": "ho-long-prior-art",
+      "repeat": 0,
+      "category": "long-context",
+      "promptSha256": "76209d79417fa4e53a725df8f82d86a6ada6d4889c2e0ff26a7bc31f91c33871",
+      "traceSha256": "775901aba5846d4aba2f3adf128090f9fe2ec5e2e142bb771505469bcc0dc9dc",
+      "traced": {
+        "version": 3,
+        "hook": "full",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 30886.339,
+        "decode_ms": 2008.194,
+        "decode_tps": 15.9347,
+        "prefill_tps": 59.929,
+        "median_step_ms": 45.2619,
+        "trace": true,
+        "records": 222266,
+        "lookahead": true,
+        "pred_us_total": 21828705.3,
+        "pred_count": 82852,
+        "pred_us_per_token_layer": 263.466,
+        "peak_working_set_bytes": 4757975040,
+        "peak_private_bytes": 757284864,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "untraced": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 8679.769,
+        "decode_ms": 1542.52,
+        "decode_tps": 20.7453,
+        "prefill_tps": 213.255,
+        "median_step_ms": 30.6657,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746821632,
+        "peak_private_bytes": 746328064,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "plainA": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 8645.824,
+        "decode_ms": 1544.416,
+        "decode_tps": 20.7198,
+        "prefill_tps": 214.092,
+        "median_step_ms": 30.8464,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746911744,
+        "peak_private_bytes": 746192896,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "plainB": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 8679.769,
+        "decode_ms": 1540.624,
+        "decode_tps": 20.7708,
+        "prefill_tps": 213.255,
+        "median_step_ms": 30.6657,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746821632,
+        "peak_private_bytes": 746328064,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "textSha256": "ac2ab3630bdae86a398e7b6e0d3603961015f81cef57d6fa53437b8721464a2f",
+      "overhead": 0.30189170966989076,
+      "sameOutput": true,
+      "correctness": {
+        "aToTrace": {
+          "tokens": 32,
+          "vocab": 50304,
+          "tokenMismatches": 0,
+          "outsideTolerance": 0,
+          "maxAbs": 0,
+          "atol": 0.000001,
+          "rtol": 0.000001,
+          "byteIdentical": true,
+          "pass": true
+        },
+        "aToB": {
+          "tokens": 32,
+          "vocab": 50304,
+          "tokenMismatches": 0,
+          "outsideTolerance": 0,
+          "maxAbs": 0,
+          "atol": 0.000001,
+          "rtol": 0.000001,
+          "byteIdentical": true,
+          "pass": true
+        }
+      },
+      "resources": {
+        "samples": 21,
+        "durationMs": 31952,
+        "procPeakWorkingSetBytes": 4753895424,
+        "procPeakPrivateBytes": 757284864,
+        "procPeakWorkingSetPrivateBytes": 647557120,
+        "procIoReadBytes": 0,
+        "procPageFaults": 1010445,
+        "systemMinAvailableBytes": 5726101504,
+        "systemPeakCacheBytes": 694784000,
+        "systemPeakCommittedBytes": 47151771648,
+        "systemPeakPagefileUsedMb": 2539,
+        "systemDiskReadBytes": 2885120,
+        "systemPagesInput": 726
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 32,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 4096,
+        "skew": {
+          "meanEntropyBits": 5.28581175716206,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.3349609375,
+          "meanUnused": 11.125
+        },
+        "tokenToTokenOverlap": 0.3190524193548387,
+        "reuseDistanceTokens": {
+          "p50": 3,
+          "p90": 10,
+          "p99": 17
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.163330078125,
+            "belady": 0.292724609375,
+            "staticPinned": 0.20751953125
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.25732421875,
+            "belady": 0.442626953125,
+            "staticPinned": 0.30419921875
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.39501953125,
+            "lfu": 0.449462890625,
+            "belady": 0.635498046875,
+            "staticPinned": 0.5283203125
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.66259765625,
+            "lfu": 0.6640625,
+            "belady": 0.780029296875,
+            "staticPinned": 0.724609375
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.78857421875,
+            "lfu": 0.7890625,
+            "belady": 0.79345703125,
+            "staticPinned": 0.9033203125
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8658854166666666,
+          "predictions": 480
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 1851,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 222152,
+        "skew": {
+          "meanEntropyBits": 5.3399844036522515,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.33741896272285254,
+          "meanUnused": 2.75
+        },
+        "tokenToTokenOverlap": 0.4263513513513513,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 18,
+          "p99": 77
+        },
+        "cache": [],
+        "lookahead": {
+          "recall": 0.8750771664480284,
+          "predictions": 25918
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.386441307512916,
+          "maxEntropyBits": 6,
+          "top10Share": 0.32421875,
+          "unused": 5
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.40785524679875,
+          "maxEntropyBits": 6,
+          "top10Share": 0.33203125,
+          "unused": 5
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.313183203830214,
+          "maxEntropyBits": 6,
+          "top10Share": 0.34375,
+          "unused": 9
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.342117219705408,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3203125,
+          "unused": 11
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.049216380133937,
+          "maxEntropyBits": 6,
+          "top10Share": 0.41796875,
+          "unused": 13
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.184110400724907,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3671875,
+          "unused": 15
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.206289297898376,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3359375,
+          "unused": 17
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.262922364718195,
+          "maxEntropyBits": 6,
+          "top10Share": 0.30859375,
+          "unused": 11
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.364235179485063,
+          "maxEntropyBits": 6,
+          "top10Share": 0.28125,
+          "unused": 10
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.407386076520143,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3359375,
+          "unused": 8
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.542139092658399,
+          "maxEntropyBits": 6,
+          "top10Share": 0.26171875,
+          "unused": 6
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.346873578497106,
+          "maxEntropyBits": 6,
+          "top10Share": 0.30078125,
+          "unused": 14
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.338363943250913,
+          "maxEntropyBits": 6,
+          "top10Share": 0.32421875,
+          "unused": 10
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.1758345700150095,
+          "maxEntropyBits": 6,
+          "top10Share": 0.34375,
+          "unused": 14
+        },
+        {
+          "layer": 14,
+          "entropyBits": 5.039191149211893,
+          "maxEntropyBits": 6,
+          "top10Share": 0.41015625,
+          "unused": 16
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.206829103631739,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3515625,
+          "unused": 14
+        }
+      ]
+    },
+    {
+      "id": "ho-long-prior-art",
+      "repeat": 1,
+      "category": "long-context",
+      "promptSha256": "76209d79417fa4e53a725df8f82d86a6ada6d4889c2e0ff26a7bc31f91c33871",
+      "traceSha256": "8b0fe9811ecae4677f393ce3a2dcc71277ce89a6017872be2f1c9e8398f331a9",
+      "traced": {
+        "version": 3,
+        "hook": "full",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 31528.544,
+        "decode_ms": 2005.668,
+        "decode_tps": 15.9548,
+        "prefill_tps": 58.709,
+        "median_step_ms": 45.629,
+        "trace": true,
+        "records": 222266,
+        "lookahead": true,
+        "pred_us_total": 21951409.6,
+        "pred_count": 82852,
+        "pred_us_per_token_layer": 264.947,
+        "peak_working_set_bytes": 4757733376,
+        "peak_private_bytes": 757567488,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "untraced": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 9095.549,
+        "decode_ms": 1547.6885,
+        "decode_tps": 20.67615,
+        "prefill_tps": 203.506,
+        "median_step_ms": 31.6229,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746899456,
+        "peak_private_bytes": 746151936,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "plainA": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 8830.578,
+        "decode_ms": 1551.815,
+        "decode_tps": 20.621,
+        "prefill_tps": 209.613,
+        "median_step_ms": 31.3397,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746924032,
+        "peak_private_bytes": 746344448,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "plainB": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 1851,
+        "gen_tokens": 32,
+        "prefill_ms": 9095.549,
+        "decode_ms": 1543.562,
+        "decode_tps": 20.7313,
+        "prefill_tps": 203.506,
+        "median_step_ms": 31.6229,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 4746899456,
+        "peak_private_bytes": 746151936,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 170
+      },
+      "textSha256": "ac2ab3630bdae86a398e7b6e0d3603961015f81cef57d6fa53437b8721464a2f",
+      "overhead": 0.29591193576743646,
+      "sameOutput": true,
+      "correctness": {
+        "aToTrace": {
+          "tokens": 32,
+          "vocab": 50304,
+          "tokenMismatches": 0,
+          "outsideTolerance": 0,
+          "maxAbs": 0,
+          "atol": 0.000001,
+          "rtol": 0.000001,
+          "byteIdentical": true,
+          "pass": true
+        },
+        "aToB": {
+          "tokens": 32,
+          "vocab": 50304,
+          "tokenMismatches": 0,
+          "outsideTolerance": 0,
+          "maxAbs": 0,
+          "atol": 0.000001,
+          "rtol": 0.000001,
+          "byteIdentical": true,
+          "pass": true
+        }
+      },
+      "resources": {
+        "samples": 22,
+        "durationMs": 33850,
+        "procPeakWorkingSetBytes": 4745367552,
+        "procPeakPrivateBytes": 756961280,
+        "procPeakWorkingSetPrivateBytes": 647176192,
+        "procIoReadBytes": 0,
+        "procPageFaults": 879462,
+        "systemMinAvailableBytes": 5107798016,
+        "systemPeakCacheBytes": 689078272,
+        "systemPeakCommittedBytes": 48023801856,
+        "systemPeakPagefileUsedMb": 2539,
+        "systemDiskReadBytes": 82142720,
+        "systemPagesInput": 15434
+      },
+      "decode": {
+        "phase": "decode",
+        "tokens": 32,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 4096,
+        "skew": {
+          "meanEntropyBits": 5.28581175716206,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.3349609375,
+          "meanUnused": 11.125
+        },
+        "tokenToTokenOverlap": 0.3190524193548387,
+        "reuseDistanceTokens": {
+          "p50": 3,
+          "p90": 10,
+          "p99": 17
+        },
+        "cache": [
+          {
+            "capacityExperts": 51,
+            "capacityFraction": 0.0498046875,
+            "lru": 0,
+            "lfu": 0.163330078125,
+            "belady": 0.292724609375,
+            "staticPinned": 0.20751953125
+          },
+          {
+            "capacityExperts": 102,
+            "capacityFraction": 0.099609375,
+            "lru": 0,
+            "lfu": 0.25732421875,
+            "belady": 0.442626953125,
+            "staticPinned": 0.30419921875
+          },
+          {
+            "capacityExperts": 256,
+            "capacityFraction": 0.25,
+            "lru": 0.39501953125,
+            "lfu": 0.449462890625,
+            "belady": 0.635498046875,
+            "staticPinned": 0.5283203125
+          },
+          {
+            "capacityExperts": 512,
+            "capacityFraction": 0.5,
+            "lru": 0.66259765625,
+            "lfu": 0.6640625,
+            "belady": 0.780029296875,
+            "staticPinned": 0.724609375
+          },
+          {
+            "capacityExperts": 768,
+            "capacityFraction": 0.75,
+            "lru": 0.78857421875,
+            "lfu": 0.7890625,
+            "belady": 0.79345703125,
+            "staticPinned": 0.9033203125
+          }
+        ],
+        "lookahead": {
+          "recall": 0.8658854166666666,
+          "predictions": 480
+        }
+      },
+      "prefill": {
+        "phase": "prefill",
+        "tokens": 1851,
+        "layers": 16,
+        "nExpert": 64,
+        "k": 8,
+        "accesses": 222152,
+        "skew": {
+          "meanEntropyBits": 5.3399844036522515,
+          "maxEntropyBits": 6,
+          "meanTop10Share": 0.33741896272285254,
+          "meanUnused": 2.75
+        },
+        "tokenToTokenOverlap": 0.4263513513513513,
+        "reuseDistanceTokens": {
+          "p50": 2,
+          "p90": 18,
+          "p99": 77
+        },
+        "cache": [],
+        "lookahead": {
+          "recall": 0.8750771664480284,
+          "predictions": 25918
+        }
+      },
+      "perLayerDecode": [
+        {
+          "layer": 0,
+          "entropyBits": 5.386441307512916,
+          "maxEntropyBits": 6,
+          "top10Share": 0.32421875,
+          "unused": 5
+        },
+        {
+          "layer": 1,
+          "entropyBits": 5.40785524679875,
+          "maxEntropyBits": 6,
+          "top10Share": 0.33203125,
+          "unused": 5
+        },
+        {
+          "layer": 2,
+          "entropyBits": 5.313183203830214,
+          "maxEntropyBits": 6,
+          "top10Share": 0.34375,
+          "unused": 9
+        },
+        {
+          "layer": 3,
+          "entropyBits": 5.342117219705408,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3203125,
+          "unused": 11
+        },
+        {
+          "layer": 4,
+          "entropyBits": 5.049216380133937,
+          "maxEntropyBits": 6,
+          "top10Share": 0.41796875,
+          "unused": 13
+        },
+        {
+          "layer": 5,
+          "entropyBits": 5.184110400724907,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3671875,
+          "unused": 15
+        },
+        {
+          "layer": 6,
+          "entropyBits": 5.206289297898376,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3359375,
+          "unused": 17
+        },
+        {
+          "layer": 7,
+          "entropyBits": 5.262922364718195,
+          "maxEntropyBits": 6,
+          "top10Share": 0.30859375,
+          "unused": 11
+        },
+        {
+          "layer": 8,
+          "entropyBits": 5.364235179485063,
+          "maxEntropyBits": 6,
+          "top10Share": 0.28125,
+          "unused": 10
+        },
+        {
+          "layer": 9,
+          "entropyBits": 5.407386076520143,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3359375,
+          "unused": 8
+        },
+        {
+          "layer": 10,
+          "entropyBits": 5.542139092658399,
+          "maxEntropyBits": 6,
+          "top10Share": 0.26171875,
+          "unused": 6
+        },
+        {
+          "layer": 11,
+          "entropyBits": 5.346873578497106,
+          "maxEntropyBits": 6,
+          "top10Share": 0.30078125,
+          "unused": 14
+        },
+        {
+          "layer": 12,
+          "entropyBits": 5.338363943250913,
+          "maxEntropyBits": 6,
+          "top10Share": 0.32421875,
+          "unused": 10
+        },
+        {
+          "layer": 13,
+          "entropyBits": 5.1758345700150095,
+          "maxEntropyBits": 6,
+          "top10Share": 0.34375,
+          "unused": 14
+        },
+        {
+          "layer": 14,
+          "entropyBits": 5.039191149211893,
+          "maxEntropyBits": 6,
+          "top10Share": 0.41015625,
+          "unused": 16
+        },
+        {
+          "layer": 15,
+          "entropyBits": 5.206829103631739,
+          "maxEntropyBits": 6,
+          "top10Share": 0.3515625,
+          "unused": 14
+        }
+      ]
+    },
+    {
+      "id": "ho-long-prior-art",
+      "repeat": 2,
+      "refused": {
+        "ok": false,
+        "problems": [
+          "available memory 8.4 GB < required 5.4 GB + reserve 4.0 GB"
+        ],
+        "memory": {
+          "availableBytes": 8999596032,
+          "totalBytes": 34043850752,
+          "cacheBytes": 680009728,
+          "swapUsedBytes": null
+        },
+        "cpuBusyPercent": 14.8349077874797,
+        "diskFreeBytes": 6351306096640
+      }
+    }
+  ],
+  "command": [
+    "--bin",
+    ".nxllm-dev/build/engine-msvc/bin",
+    "--model",
+    ".nxllm-dev/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "--workloads",
+    "benchmarks/workloads/heldout.json",
+    "--label",
+    "e2v3-fixed-heldout",
+    "--gen",
+    "32",
+    "--threads",
+    "4",
+    "--ctx",
+    "4096",
+    "--context-chars",
+    "6000",
+    "--repack",
+    "0",
+    "--repeats",
+    "3",
+    "--model-sha256",
+    "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f"
+  ],
+  "hook": "full",
+  "status": "failed"
+}

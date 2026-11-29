@@ -1,0 +1,11 @@
+{"mode":"unbuffered","read_bytes":65536,"qd":1,"reads":113,"seconds":1.509,"mb_per_s":4.9,"iops":74.9,"lat_ms_p50":12.040,"lat_ms_p90":20.697,"lat_ms_p99":56.595}
+{"mode":"unbuffered","read_bytes":1179648,"qd":1,"reads":38,"seconds":1.536,"mb_per_s":29.2,"iops":24.7,"lat_ms_p50":37.877,"lat_ms_p90":48.481,"lat_ms_p99":94.331}
+{"mode":"unbuffered","read_bytes":1179648,"qd":4,"reads":44,"seconds":1.607,"mb_per_s":32.3,"iops":27.4,"lat_ms_p50":140.966,"lat_ms_p90":168.238,"lat_ms_p99":186.531}
+{"mode":"unbuffered","read_bytes":1179648,"qd":16,"reads":58,"seconds":2.053,"mb_per_s":33.3,"iops":28.2,"lat_ms_p50":568.299,"lat_ms_p90":730.048,"lat_ms_p99":772.536}
+{"mode":"unbuffered","read_bytes":4194304,"qd":1,"reads":14,"seconds":1.581,"mb_per_s":37.2,"iops":8.9,"lat_ms_p50":110.282,"lat_ms_p90":129.340,"lat_ms_p99":134.472}
+{"mode":"unbuffered","read_bytes":4194304,"qd":4,"reads":17,"seconds":1.843,"mb_per_s":38.7,"iops":9.2,"lat_ms_p50":421.442,"lat_ms_p90":456.372,"lat_ms_p99":534.947}
+{"mode":"unbuffered","read_bytes":4194304,"qd":16,"reads":24,"seconds":2.577,"mb_per_s":39.1,"iops":9.3,"lat_ms_p50":1640.335,"lat_ms_p90":2263.686,"lat_ms_p99":2371.786}
+{"mode":"fault","region_bytes":1179648,"threads":1,"regions":48,"seconds":2.611,"mb_per_s":21.7,"lat_ms_p50":52.369,"lat_ms_p90":67.102,"lat_ms_p99":87.688,"checksum":1701106}
+{"mode":"fault","region_bytes":1179648,"threads":8,"regions":48,"seconds":1.825,"mb_per_s":31.0,"lat_ms_p50":299.150,"lat_ms_p90":353.081,"lat_ms_p99":374.013,"checksum":1688406}
+{"mode":"fault","region_bytes":4194304,"threads":1,"regions":48,"seconds":7.392,"mb_per_s":27.2,"lat_ms_p50":154.859,"lat_ms_p90":178.807,"lat_ms_p99":210.099,"checksum":5875613}
+{"mode":"fault","region_bytes":4194304,"threads":8,"regions":48,"seconds":5.641,"mb_per_s":35.7,"lat_ms_p50":915.769,"lat_ms_p90":1041.070,"lat_ms_p99":1048.931,"checksum":5991084}

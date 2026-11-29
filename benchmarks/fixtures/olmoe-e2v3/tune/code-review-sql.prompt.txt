@@ -1,0 +1,9 @@
+<|endoftext|><|user|>
+Review this Node.js function for security and correctness problems, then show a fixed version:
+
+async function findUser(db, name) {
+  const rows = await db.query("SELECT * FROM users WHERE name = '" + name + "'");
+  if (rows.length = 0) return null;
+  return rows[0];
+}
+<|assistant|>

@@ -148,8 +148,7 @@ Gate-lookahead recall by layer (mean over workloads): L1 68%, L2 79%, L3–L5 82
 3. **The next layer's experts are 87–89% predictable one layer ahead** from the current layer's output, and more
    predictable deeper in the network. A prefetcher would be right most of the time, and wrong mostly in early
    layers.
-4. **Limits:** one small model; 96 decode tokens per request; hit rates are in expert units (all OLMoE experts
-   are the same size); no I/O timing. These are upper bounds, not engine speedups. Qwen3-30B-A3B traces are
+4. **Limits:** one small model; 96 decode tokens per request; hit rates are in expert units (these earlier count metrics omit layer-specific sizes; corrected in E2-2); no I/O timing. These are upper bounds, not engine speedups. Qwen3-30B-A3B traces are
    needed before any generalisation.
 
 ### Corrections to earlier statements in this session
@@ -168,3 +167,171 @@ Gate-lookahead recall by layer (mean over workloads): L1 68%, L2 79%, L3–L5 82
 | Longer decode traces (≥ 1,000 tokens per request) and multi-turn sessions | Next E2 run |
 | Qwen3-30B-A3B baseline at full residency | ~19 GB needed; the workstation had ~8 GB available. Needs the i5-12500 server window or a quiet workstation with more free memory |
 | Qwen3-30B-A3B under constrained memory (oversized regime) | Requires machine-wide memory isolation (Linux cgroup or VM); see METHODOLOGY §4 |
+
+<!-- e2v3-validation-start -->
+## E2-2 and E3-1 Audited research checkpoint
+
+Completed on **2026-11-28, America/New_York**. Result filenames use UTC, so collection filenames begin
+`2026-11-29`. This is an instrumentation and simulation milestone. **No original inference speedup has been
+validated, and no native expert cache or streaming optimization is claimed.**
+
+### Implemented and tested
+
+* Native NXTR v3: ranked P1/P2/P3 predictions, prediction-completion timestamps, routing-only hook, explicit CPU
+  execution, and optional full-logit/token artifacts. Predictions never replace the router's actual output.
+* Strict trace parsing, accurate microbatch/pruned-row token IDs, complete-generation checks, and token/logit
+  comparisons. Collection checkpoints after each trial and resumes only with matching model, binary, settings,
+  prompts and trace hashes. Nonempty text is mandatory.
+* Byte-budgeted simulation: no explicit cache, LRU, LFU, equal layer quotas, trained frequency, GDSF-style cost,
+  predicted-access and adaptive frequency/recency/layer-pressure policies. Pending reads cannot be evicted;
+  staging, metadata and predictor memory are reserved; CPU prediction cost, queue contention, deadlines and
+  end-of-run waste are charged. Useful-at-target, useful-later, late and never-used prefetch bytes are separate.
+* A classical Belady reference with sizes relaxed to the smallest actual entry. This is an optimistic serial
+  miss-count reference, not a variable-size or latency optimum. Exhaustive tests compare its results with brute
+  force on all 729 length-six traces over three objects at capacities one and two.
+* Bounded Windows unbuffered I/O calibration, with preflight/watchdog, size/queue/duration limits and checked
+  completion lengths. The core simulator has hand-computed timing, in-flight ownership, byte-conservation,
+  deadline, variable-size and prediction-disable tests. Prediction tests cover causal history and short lists.
+
+Validation: **59 tests pass**, including all 13 real-engine API integration tests; TypeScript typecheck, server
+build, native CPU build, and all 13 Nexus analyzer checks pass. Native invalid-input checks and the offline
+reproduction command also pass. A process-abort regression verifies that no subsequent inference arm starts
+after an aborted or incomplete run.
+
+### Controlled OLMoE repetition
+
+Weights: `olmoe-1b-7b-0924-instruct-q4_k_m.gguf`, 4,213,512,672 bytes, SHA-256
+`8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f`.
+Upstream source is clean at `171527522610996f5f0acf12334e185156ca8f44`; CPU-only MSVC build.
+Six original tuning prompts, three repeats each, 32 greedy tokens, four threads, context 4096, repack **off**;
+document text capped at 6000 characters. Each repeat runs untraced/traced/untraced with identical full-logit capture.
+SHA verification warms the file cache; these are shared-workstation development measurements, not cold-device or
+strongest-upstream benchmark claims. Short decode and a single bounded long prompt do not establish long-session
+or cross-architecture generalization.
+
+All **18 triplets** produced nonempty, identical token streams. Every traced-versus-untraced comparison checked
+50,304 logits per generated token: **28,975,104 logit values**, maximum absolute error **0**, byte-identical
+verification artifacts. The second untraced run also agrees. This verifies numerical preservation under these
+settings; it does not independently score coding/reasoning quality. Full three-predictor instrumentation adds a
+median **36.97%** decode time (range **15.76?43.49%**). Timing uncertainty and both raw untraced arms are retained.
+
+| Prompt | Prompt tokens | Untraced median tok/s | Traced median tok/s | Untraced mean ? sample SD | P1 recall at m=8 |
+|---|---:|---:|---:|---:|---:|
+| chat-support | 104 | 25.57 | 18.77 | 25.62 ? 0.20 | 89.04% |
+| code-python-lru | 66 | 25.53 | 18.90 | 25.49 ? 0.24 | 88.67% |
+| code-review-sql | 88 | 24.97 | 18.27 | 25.00 ? 0.19 | 89.14% |
+| long-context-doc-qa | 1866 | 20.74 | 15.94 | 20.08 ? 1.53 | 88.12% |
+| reason-logic | 78 | 25.64 | 18.68 | 25.68 ? 0.23 | 88.10% |
+| reason-trains | 87 | 25.64 | 18.48 | 25.68 ? 0.13 | 88.75% |
+
+Complete collection: `benchmarks/results/2026-11-29-00-38-12-e2v3-fixed-tune.json`.
+Earlier CPU refusal and completed trials: `2026-11-29-00-32-21-e2v3-fixed-tune.json`; the resumed report preserves
+that interruption. Raw first-repeat routing and rendered prompts are committed under
+`benchmarks/fixtures/olmoe-e2v3/tune/`, with SHA-256 manifests and model tensor metadata in `model.json`.
+Full logits remain local; the reports retain numerical comparisons. The recorded executable hash is in each
+report. Subsequent native changes only tighten invalid-input checks; they were rebuilt and negative-path tested.
+The original recorded executable remains local as `nexus-trace-e2v3-recorded.exe` for exact resumption.
+
+### What the predictability percentage means
+
+For every evaluated token/layer, let A contain the 8 actually activated experts and P contain the first m ranked
+predictions. Precision = intersection / actual predicted count; recall = intersection / 8. P1 covers layers 1?15,
+so its coverage is 93.75% of decode layer events. These numbers use one repeat per prompt, not repeated runs as
+independent observations. The earlier 87?89% figure is consistent with **88.64% precision and recall at m=8** on
+this shorter, no-repack tuning set; it is not a general performance or held-out accuracy claim.
+
+| Predicted m | Precision | Recall | False positives per layer/token | Potential wasted payload share |
+|---:|---:|---:|---:|---:|
+| 8 | 88.64% | 88.64% | 0.909 | 11.42% |
+| 10 | 75.52% | 94.41% | 2.448 | 24.53% |
+| 12 | 64.34% | 96.51% | 4.279 | 35.70% |
+| 16 | 49.01% | 98.03% | 8.158 | 51.02% |
+
+The tuning-only rule selected **m=12** to exceed 95% recall. This trades precision for coverage: about 35.7% of
+predicted payload is unnecessary at that prediction target before cache filtering. Actual cache-filtered I/O waste
+is a separate simulator metric. P1 median completion-to-routing lead time is **471 microseconds** (p10 425,
+p90 1144); median timed prediction work is **64 microseconds**. P2/P3 medians are 1388/1817 microseconds of lead
+and 72/72 microseconds of timed work. Lead times include interference from all research callbacks. Per-record
+prediction work excludes initial scratch allocation and the trailing timing-record write; aggregate native
+`pred_us_total` includes them. A production P1-only window/cost still needs measurement.
+
+Predictor report: `benchmarks/results/2026-11-28-e2v3-predictability.json`. Selection was recorded before held-out
+collection in `2026-11-28-e2v3-selection.json`. Previous-token and past-frequency baselines update only after
+prediction; P1/P2/P3 use already-computed tensors and static gate/norm weights, never future routing.
+
+### Simulation results and negative findings
+
+The two **hypothetical SSD** scenarios use 1000 or 3000 MB/s, 0.1 ms latency per tensor slice, one FIFO device,
+25 resident tokens/s, f16 KV at context 4096 and a 300 MB buffer reserve. Compute is split by dense/active-expert
+bytes, not measured layer kernels. Static frequency profiles are trained on the full tuning split, so their tuning
+results are resubstitution estimates and must not be treated as validation. All ten selected configurations
+**disable prediction** after charging its cost and speculative reads.
+
+| Budget (decimal GB) | Tuning-selected policy | Prefetch count | Estimated tok/s at 1 GB/s | Estimated tok/s at 3 GB/s |
+|---:|---|---:|---:|---:|
+| 1.25 | layer | 0 | 1.874 | 4.378 |
+| 1.5 | hybrid | 0 | 2.391 | 5.424 |
+| 2 | hybrid | 0 | 3.316 | 7.151 |
+| 3 | hybrid | 0 | 5.711 | 10.923 |
+| 4.5 | frequency | 0 | 14.472 | 19.566 |
+
+Full policy curves, byte totals, queue stalls, modeled overlap and waste are in
+`2026-11-28-e3-v2-tuning-1000.json` and `2026-11-28-e3-v2-tuning-3000.json`. These are **not native speedups**.
+No-cache simulation is not the OS-managed llama.cpp mmap baseline, and the memory budgets are modeled, not
+physically enforced. Native computation/I/O overlap remains unmeasured because streaming is not implemented.
+
+Read-only calibration of the model's current volume (three one-second trials per read size, QD=1) returned median
+bandwidth **3.4, 23.2 and 28.5 MB/s** for 64 KiB, 1.125 MiB and 4 MiB reads respectively. This does not support
+substituting the hypothetical SSD rates for this volume. The service-time fit is recorded with residuals in
+`2026-11-28-e2v3-io-calibration.json`; it includes tool/device effects. No system cache was flushed.
+
+### What failed and remains unverified
+
+* A strict parser caught duplicated prefill token IDs caused by internal microbatch splitting. Explicit microbatch
+  submission and last-row mapping fixed it; all three long-prompt repetitions pass. The earlier v1 long-prompt
+  **prefill** records should not be trusted for per-token causality. Decode is single-token and unaffected by that
+  particular bug, but only the audited v3 dataset is used here.
+* The earlier statement that all experts in this OLMoE GGUF have equal sizes was wrong. Payload is **3,538,944 or
+  4,079,616 bytes** per expert depending on the layer; aligned reads are 3,551,232 or 4,091,904 bytes. The new
+  simulator uses the actual tensor offsets and sizes, so expert-count hits are not mistaken for byte savings.
+* Interrupted-work artifact `2026-11-28-e3-sim-olmoe-nvme.json` is superseded: it omitted prediction cost, allowed
+  pending reads to be evicted and missed residual prefetch waste. Its ARC accounting was not a valid byte-budgeted
+  ARC implementation. It is preserved as historical data, not used as evidence. The two earlier I/O JSONL files
+  lack complete provenance and are not the calibration for the new results.
+* Held-out evaluation completed only **two repeats of ho-long-prior-art**, with identical tokens/logits and 86.6%
+  P1 recall at m=8, before available memory fell to 8.4 GiB and the guard refused further inference. A subsequent
+  check also failed memory and CPU thresholds. The partial report is
+  `2026-11-29-00-42-03-e2v3-fixed-heldout.json`. It is excluded from tuning and from generalization claims. The
+  remaining coding, reasoning, conversation and long-context held-out trials must run unchanged when the guard
+  passes. The final preflight is recorded in `2026-11-28-e2v3-resume-preflight.json`; it still refused the unchanged
+  memory requirement. The reserve was not lowered and existing Nexus services were not stopped.
+* No Qwen3 execution, additional model download, production deployment, physical-memory isolation or upstream
+  thread/load-mode sweep was performed. E4's first validated optimization remains open.
+
+### What is original, reused and improved
+
+Original project work in this checkpoint is the implementation of auditable Windows/ggml instrumentation,
+resumable validation, trace packaging and the explicit accounting experiments. **No new caching invention or
+validated original inference optimization is claimed.** llama.cpp/ggml, established cache policies, gate
+lookahead, prefetching and Belady references are reused techniques; the reviewed papers are linked in PRIOR_ART.
+Improvement is in measurement correctness and reproducibility. Prediction's apparent accuracy did not establish
+an inference latency benefit, and the simulator currently recommends leaving it disabled.
+
+### Reproduce and continue
+
+`npm ci` followed by `npm run research:reproduce` reruns all completed offline analyses from the committed bundle,
+without loading model weights, using a GPU or downloading models. Output goes to `.nxllm-dev/reproduced-e2v3/`.
+Until a complete held-out bundle exists it explicitly reports tuning-only results.
+
+Resume the native held-out collection on this workstation only when its existing preflight passes:
+
+```powershell
+node benchmarks/trace/collect.mjs --bin .nxllm-dev/build/engine-msvc/bin --trace-exe .nxllm-dev/build/engine-msvc/bin/nexus-trace-e2v3-recorded.exe --model .nxllm-dev/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf --workloads benchmarks/workloads/heldout.json --label e2v3-fixed-heldout --gen 32 --threads 4 --ctx 4096 --context-chars 6000 --repack 0 --repeats 3 --model-sha256 8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f --resume-report benchmarks/results/2026-11-29-00-42-03-e2v3-fixed-heldout.json
+```
+
+Next gate: complete held-out evaluation and light-hook overhead calibration; freeze the promising non-predictive
+policies; then implement bounded reactive expert streaming with pinned demand entries and checked byte-identical
+loads. Compare against the strongest pinned unmodified llama.cpp configuration under an actually isolated memory
+budget, with at least five paired trials and full correctness checks. Keep prediction off until measured native
+latency justifies it. Qwen3 remains deferred until its independent physical-memory requirement is met.
+<!-- e2v3-validation-end -->

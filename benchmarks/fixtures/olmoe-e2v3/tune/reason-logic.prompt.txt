@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+Three colleagues, Amira, Bilal and Chen, each own exactly one of a bicycle, a scooter and a car. Amira does not own the car. The person who owns the scooter is not Chen. Bilal owns neither the scooter nor the car. Who owns what? Explain each deduction.
+<|assistant|>

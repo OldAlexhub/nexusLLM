@@ -1,0 +1,70 @@
+<|endoftext|><|user|>
+Read the document below and answer: which port range does Nexus allocate to applications, and why must the inference workers avoid it? Answer in two sentences.
+
+<document>
+# Nexus LLM — Nexus Server Compatibility Report
+
+| | |
+|---|---|
+| **Status** | Phase 0 complete. Findings are verified against source; production deployment is **not yet tested** on a live Nexus host (see §15). |
+| **Inspected repository** | `D:\My Projects\Smart Windows Server Platform` (Nexus Server v0.1.0, git `43ccbc1`, 459 tracked files) |
+| **Inspection mode** | Read-only. No file in that repository was modified. No secrets were copied. The live service's data folder (`C:\ProgramData\Nexus`) is ACL-restricted and was **not** accessed. |
+| **Date** | 2026-11-28 |
+
+All paths in this document beginning with `packages/`, `apps/`, `scripts/` or `docs/` refer to the Nexus Server repository unless prefixed with `nexus-llm:`.
+
+---
+
+## 1. Existing Nexus architecture
+
+Nexus Server is a TypeScript monorepo (npm workspaces) that turns a Windows PC into a private application host.
+
+```
+Nexus Desktop (Tauri, WebView2) ──HTTP 127.0.0.1──▶ Nexus Core Service (Windows service "NexusServer", Node.js 24, Fastify)
+                                                     ├── Application Manager / Deployment Manager / Runtime supervision
+                                                     ├── PostgreSQL + MongoDB (127.0.0.1 only)
+                                                     ├── Caddy HTTPS gateway (the only public listener, 80/443)
+                                                     ├── Pipelines (DuckDB, Python, R)
+                                                     ├── Backups (AES-256-GCM), monitoring, logs, audit, plugins
+                                                     └── Ollama AI runtime (127.0.0.1 only)
+```
+
+Sources: `README.md` ("How it's built"), `docs/architecture.md` §2–§4.
+
+Key properties that govern Nexus LLM:
+
+* **There is no application manifest format.** Nexus deploys an app by *inspecting its folder* (`packages/detection/src/analyze.ts → analyzeProject`). What Nexus runs is derived from `package.json`, Python manifests, R files, or `index.html`.
+* Apps run as **supervised, isolated child processes** of the Core Service (`packages/runtime/src/process-provider.ts → ProcessIsolationProvider`), each bound to a private loopback port, behind the Caddy gateway.
+* The Core Service runs as **LocalSystem** (`apps/server/src/main.ts` comment at line 37; `apps/server/src/service/permissions.ts`). Applications inherit that identity — there is no per-app OS user.
+* The service is installed via **WinSW** (`components.json → winsw 2.12.0`) and auto-starts (`Get-Service NexusServer` on this workstation: *Running, Automatic*).
+
+## 2. Relevant source files and implementation references
+
+| Concern | File | Key symbols |
+|---|---|---|
+| Project detection | `packages/detection/src/analyze.ts` | `analyzeProject`, `analyzeFolder`, `SUBFOLDER_CANDIDATES`, `analyzeNodePythonHelpers`, `primary` |
+| Node detection | `packages/detection/src/node.ts` | `analyzeNodeComponent`, `BACKEND_FRAMEWORKS`, `DEV_SERVER`, `resolveBackendStart`, `isOrchestratorPackage` |
+| Detection limits | `packages/detection/src/snapshot.ts` | `IGNORED_DIRS`, `MAX_FILES = 4000`, `MAX_FILE_BYTES = 512 KiB`, depth ≤ 8 |
+| Env / port / health / storage detection | `packages/detection/src/signals.ts` | `detectEnv`, `categorizeEnv`, `GENERATABLE_SECRET`, `detectPort`, `detectHealth`, `HEALTH_PATHS`, `detectStorage`, `STORAGE_LIBS` |
+| Releases | `packages/deployment/src/deployments.ts` | `DeploymentManager.prepareRelease`, `copyProject`, `EXCLUDE_DIRS`, `EXCLUDE_FILE`, `phaseCommand` (`--include=dev`), `keepReleases = 5`, `rollbackCheck` |
+| Isolated environment | `packages/runtime/src/env.ts` | `buildIsolatedEnv`, `WINDOWS_ALLOWLIST` |
+| Command resolution | `packages/runtime/src/resolve.ts` | `resolveCommand` (bundled `node`, `npm`, venv `python`) |
+| Process launch | `packages/runtime/src/process-provider.ts` | `ProcessIsolationProvider.launch`, `killTree` (`taskkill /T`, then `/F`) |
+| CPU sharing helper | `packages/runtime/native/NexusProcess.cs` | Job object, weight-based CPU (never a hard cap), memory-priority hint, **no memory cap** |
+| Supervision | `packages/runtime/src/supervisor.ts` | `AppSupervisor`, `waitForPort`, `startupTimeoutMs` |
+| Health & restarts | `packages/runtime/src/health.ts` | `HealthMonitor`, `DEFAULT_POLICY` (5 restarts / 10 min), memory strikes (3) |
+| Memory measurement | `packages/monitoring/src/samplers.ts` | Sums `WorkingSetSize` of the process tree (`Win32_Process`) |
+| Memory pressure | `packages/runtime/src/resource-pressure.ts` | `ResourcePressurePolicy` (≥ 88 % RAM → idle apps get low memory priority) |
+| App lifecycle | `apps/server/src/services/apps.ts` | `composeEnv`, `launch`, `startRelease` (zero-downtime swap), `SWITCH_DRAIN_MS = 5000`, `remove`, `gatewaySites`, `AUTO_RESOURCES` |
+| Gateway | `packages/network/src/gateway.ts` | `renderCaddyfile`, `publicSiteBlock`, `authLines`, `contentHandlers`, `maxBodyMb ?? 100` |
+| Access modes | `packages/shared/src/contracts.ts` | `AccessMode = "private" \| "internet" \| "authorized" \| "api"`, `ResourcePolicy` |
+| Gateway auth | `apps/server/src/http/routes/app-api.ts` | `GET /api/v1/gateway/authorize`, `/.nexus/login`, app API keys (`gateway:api` scope) |
+| App-facing API | `apps/server/src/http/routes/app-api.ts` | `/api/v1/app/me`, `/storage`, `/secrets/:name`, `/logs`, `/health` |
+| App tokens | `packages/security/src/app-tokens.ts` | `DEFAULT_APP_SCOPES`, `nxs_` tokens, hash-only storage |
+| Ports | `packages/network/src/ports.ts` | `PortAllocator` range **43000–43999**, `isPortAvailable` |
+| Domains | `packages/network/src/domains.ts` | `suggestHostname(appSlug, baseDomain)`, `normalizeDomain` (no wildcards) |
+| Storage | `packages/storage/src/storage.ts` | `persistentDir(appId)` → `<Storage>\<appId>\local` |
+| Backups | `apps/server/src/services/backups.ts`, `packages/backups/src/snapshot.ts` | `target()` file sets; `snapshotDirectory` (SQLite online backup, link refusal, change detection) |
+| Data folders | `apps/server/src/services/setup.
+</document>
+<|assistant|>

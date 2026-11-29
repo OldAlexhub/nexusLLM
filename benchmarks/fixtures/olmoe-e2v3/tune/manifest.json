@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "sourceReport": "2026-11-29-00-38-12-e2v3-fixed-tune.json",
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-29T00:38:10.397Z",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "modelBytes": 4213512672,
+    "modelSha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+    "pinnedCommit": "171527522610996f5f0acf12334e185156ca8f44",
+    "binarySha256": "8e4de3f2f98e2f845441f776b8abb6aeb6245390f6e9ef0f3f96647be6c7fedf",
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "gen": 32,
+  "threads": 4,
+  "ctx": 4096,
+  "repack": 0,
+  "entries": [
+    {
+      "id": "chat-support",
+      "filename": "chat-support.r0.nxtr.gz",
+      "sha256": "d97054adaef9e7713d80b93706691f5383d479a889e38f5ec819b64007556677",
+      "promptSha256": "b93db53aa8676e90a826a3228b62b901d0f4c35eeff08f20dcbdf633c0e08e73",
+      "category": "conversation"
+    },
+    {
+      "id": "code-python-lru",
+      "filename": "code-python-lru.r0.nxtr.gz",
+      "sha256": "8b0e51dd13f82c3644b8dc6d0f412689c1b3b6005ba9c80a24b926faba29c8ee",
+      "promptSha256": "6894842bb5a3950cc1c719bf4993409978fcd3bf68a75253ddfa09043ef7f1ca",
+      "category": "coding"
+    },
+    {
+      "id": "code-review-sql",
+      "filename": "code-review-sql.r0.nxtr.gz",
+      "sha256": "f45bf1f73fc19a89aed2923317a989d84681cd0ce09e946c24eb9dbad71c283c",
+      "promptSha256": "8995f33fbff1e12d68056b89d840fc2e114dfdb5307286ddf5fa969a6f7d43ee",
+      "category": "coding"
+    },
+    {
+      "id": "long-context-doc-qa",
+      "filename": "long-context-doc-qa.r0.nxtr.gz",
+      "sha256": "5bd80466253df7781a4d0c4943041ca57e0ea59ed495ea28bd81de61bb5963d0",
+      "promptSha256": "fb56e3ffee84d1f47f28e507263dfdd35370d7d8928eaba374a2b0dedd05a677",
+      "category": "long-context"
+    },
+    {
+      "id": "reason-logic",
+      "filename": "reason-logic.r0.nxtr.gz",
+      "sha256": "9bcdb79292df07efdf80afaf4b6fd9a0f47a39b86b797cd8f891764cd90b1c73",
+      "promptSha256": "a4abca632ebba2c0bb1ec4fb4737d87e6d55dc8c37ed6441b6687efad5211db9",
+      "category": "reasoning"
+    },
+    {
+      "id": "reason-trains",
+      "filename": "reason-trains.r0.nxtr.gz",
+      "sha256": "f95bb5a247e0d5cb7e3c334be489d05da2a6a946bf99014e266b074bc07ca100",
+      "promptSha256": "da0fee9712074374070bf72a109828090cb2b6297d5cbde29b3e10b40dcc3031",
+      "category": "reasoning"
+    }
+  ]
+}

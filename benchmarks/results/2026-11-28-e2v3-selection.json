@@ -1,0 +1,10 @@
+{
+  "selectedBeforeHeldoutCollection": true,
+  "predictor": "P1",
+  "m": 12,
+  "rule": "smallest m among 8,10,12,16 with tuning recall >= 0.95",
+  "tuningRecall": 0.9651475694444445,
+  "tuningPrecision": 0.643431712962963,
+  "simulationDecision": "All 1 GB/s tuning winners disabled prediction",
+  "tuningSimulation": "2026-11-28-e3-v2-tuning-1000.json"
+}

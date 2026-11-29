@@ -338,11 +338,11 @@ try {
     projectResponse.status === 200,
   );
   const project = await projectResponse.json();
-  const source = "export const add = (a:number,b:number) => a - b;\n";
+  const snapshotSource = "export const add = (a:number,b:number) => a - b;\n";
   const form = new FormData();
   form.append(
     "file",
-    new Blob([zipSync({ "math.ts": strToU8(source) })]),
+    new Blob([zipSync({ "math.ts": strToU8(snapshotSource) })]),
     "source.zip",
   );
   const imported = await request(
@@ -368,7 +368,7 @@ try {
       )
     ).json();
   const before = await readSource(a);
-  const revised = source.replace("a - b", "a + b");
+  const revised = snapshotSource.replace("a - b", "a + b");
   const proposal = await (
     await request(a, `/api/studio/coding/${repository.id}/changes`, {
       method: "POST",

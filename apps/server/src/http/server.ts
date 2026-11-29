@@ -74,6 +74,7 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
     req.surface = classifySurface(req.headers.host);
     if (req.surface === "public") {
       const path = req.url.split("?")[0]!;
+      if (PUBLIC_PATHS.test(path)) return;
       const publicStudio = await ctx.settings.get<boolean>(
         "security.publicStudio",
         false,

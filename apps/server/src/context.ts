@@ -80,12 +80,7 @@ async function openSecretBox(
   log.error(
     "encryption key changed: stored two-step verification secrets cannot be read",
   );
-  config.warnings.push(
-    "The encryption key changed. Users with two-step verification must set it up again (an owner can reset it).",
-  );
-  box = SecretBox.fromConfig(config.masterKey, keyFile);
-  await settings.set("crypto.keycheck", box.seal(KEYCHECK));
-  return box;
+  throw new Error("APP_SECRET does not match this database. Restore the original Nexus-managed secret before starting; encrypted data has not been changed.");
 }
 
 export async function createContext(

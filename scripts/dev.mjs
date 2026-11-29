@@ -121,7 +121,7 @@ if (!alreadyRunning) run("pg_ctl", [
 let stopping = false;
 const child = spawn(
   process.execPath,
-  ["--env-file=.env", "apps/server/dist/main.js"],
+  ["--env-file=.env", process.argv.includes("--check") ? "apps/server/dist/validate-config.js" : "apps/server/dist/main.js"],
   { cwd: root, stdio: "inherit", windowsHide: true },
 );
 function stop() {

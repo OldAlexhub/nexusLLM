@@ -1,7 +1,7 @@
 import { testDatabase } from "./database";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { loadConfig } from "../apps/server/src/config";
 import { createContext, type AppContext } from "../apps/server/src/context";
 import { silentLogger } from "../apps/server/src/modules/shared";
@@ -14,16 +14,16 @@ export async function testContext(
   const isolated = await testDatabase(false);
   await isolated.db.close();
   const config = loadConfig({
+    ...process.env,
+    ...extraEnv,
     NODE_ENV: "test",
     DATABASE_URL: isolated.url,
     NXLLM_TEST_SCHEMA: isolated.schema,
-    ...process.env,
     NXLLM_DATA_PATH: join(dir, "data"),
     NXLLM_MODELS_PATH: join(dir, "models"),
     NXLLM_RUNTIME_PATH: join(dir, "runtime"),
     NEXUS_STORAGE_DIR: "",
     NEXUS_APP_ID: "",
-    ...extraEnv,
   });
   const ctx = await createContext(config, silentLogger);
   return {
@@ -31,7 +31,9 @@ export async function testContext(
     dir,
     cleanup: async () => {
       await ctx.close();
-      rmSync(dir, { recursive: true, force: true });
+      const target=resolve(dir);
+      if (!target.startsWith(resolve(tmpdir())+sep) || !target.includes("nxllm-test-")) throw new Error("Unsafe test cleanup path.");
+      rmSync(target, { recursive: true, force: true });
     },
   };
 }

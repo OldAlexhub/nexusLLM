@@ -133,6 +133,59 @@ it("calculates bounded arithmetic without evaluating executable text", () => {
     expect(() => calculate(input)).toThrow();
 });
 
+it("refuses coordinator context loss and releases the acquired model lease", async () => {
+  const { ctx, tenant, user } = await environment();
+  const release = vi.fn();
+  const prepare = vi.spyOn(ctx.chat, "prepare").mockResolvedValue({
+    lease: { release },
+    droppedMessages: 1,
+  } as any);
+  const config = taskConfigSchema.parse({
+    objective: "Combine both recorded quantities",
+    tools: ["calculate"],
+  });
+  const history = [
+    {
+      action: {
+        tool: "calculate",
+        input: "17*3",
+        target: "",
+        summary: "First quantity",
+      },
+      status: "complete",
+      result: { expression: "17*3", value: 51 },
+    },
+    {
+      action: {
+        tool: "calculate",
+        input: "6*4",
+        target: "",
+        summary: "Second quantity",
+      },
+      status: "complete",
+      result: { expression: "6*4", value: 24 },
+    },
+  ];
+  await expect(
+    (ctx.automation as any).generate(
+      tenant.id,
+      config,
+      history,
+      AbortSignal.timeout(1000),
+      1024,
+      user.id,
+    ),
+  ).rejects.toThrow("complete task objective and recorded evidence");
+  expect(release).toHaveBeenCalledTimes(1);
+  const request = prepare.mock.calls[0]![0];
+  expect(request.history).toHaveLength(3);
+  expect(request.history[0]!.content).toBe(config.objective);
+  expect(JSON.stringify(request.history)).toContain("17*3");
+  expect(JSON.stringify(request.history)).toContain("6*4");
+  expect(request.maxTokens).toBe(512);
+  expect(request.effort).toBe("low");
+});
+
 it("requires explicit approval for a personal memory and rejects other users and replay", async () => {
   const { ctx, user, tenant } = await environment();
   planner(ctx.automation, [

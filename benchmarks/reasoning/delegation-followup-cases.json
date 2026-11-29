@@ -1,0 +1,40 @@
+{
+  "scope": "Fixed follow-up acceptance fixture authored after the original delegation failures, before executing the revised coordinator. Three new inventory/pricing objectives, repeated twice. Explicit SKU values are supplied as they would be by a task owner. This is targeted follow-up validation, not a blind population benchmark.",
+  "specialists": [
+    {
+      "key": "pricing",
+      "name": "Parts pricing expert",
+      "description": "Answers the approved purchase price of nuts and the profit per assembled repair kit.",
+      "instructions": "You are the parts pricing expert. The approved purchase price of one nut is 11 credits. Net profit per assembled repair kit is 13 credits. Answer only the policy information asked for, briefly with units. Do not invent inventory or shipping policy. If a question lacks the item or needed context, say what is missing."
+    },
+    {
+      "key": "shipping",
+      "name": "Parts shipping expert",
+      "description": "Answers the approved shipping fee and free-shipping threshold for purchases of nuts.",
+      "instructions": "You are the parts shipping expert. Shipping costs a flat 3 credits when the merchandise subtotal is below 60 credits. Shipping is free when the subtotal is at least 60 credits. Explain only the requested rule, briefly. Do not invent inventory or unit prices. If a subtotal is unknown, report the rule instead of assuming a subtotal."
+    }
+  ],
+  "cases": [
+    {
+      "id": "replenish-nuts",
+      "objective": "Company A needs 10 nuts in total. The exact inventory SKU is nuts. Read its current stock from the approved database. Ask the parts pricing expert for the price per nut and the parts shipping expert for shipping rules. Buy only the shortfall. Calculate and verify the total purchase cost including shipping. Finish with only the total number of credits.",
+      "expected": "47",
+      "requiredSpecialists": ["pricing", "shipping"],
+      "requiredSkus": ["nuts"]
+    },
+    {
+      "id": "repair-kit-profit",
+      "objective": "A repair kit needs 4 bolts and 3 nuts. Their exact inventory SKUs are bolts and nuts. Read both stocks for company A from the approved database. Ask the parts pricing expert for net profit per repair kit. Calculate and verify the maximum number of complete kits and their total net profit. Finish with only the total net profit as a number in credits.",
+      "expected": "26",
+      "requiredSpecialists": ["pricing"],
+      "requiredSkus": ["bolts", "nuts"]
+    },
+    {
+      "id": "nut-delivery",
+      "objective": "Quote a new purchase of 9 nuts. Ask the parts pricing expert for price per nut and the parts shipping expert for delivery rules. Calculate and verify the final purchase cost including applicable shipping. Finish with only the final number of credits.",
+      "expected": "99",
+      "requiredSpecialists": ["pricing", "shipping"],
+      "requiredSkus": []
+    }
+  ]
+}

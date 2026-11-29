@@ -51,6 +51,8 @@ Approved external tools have fixed endpoints or reviewed schemas, private creden
 
 ## Storage and release
 
+The coordinator preserves each tool's input, scope and result in compact context records. It uses the existing deep context allowance with low generation effort and the same 512-token step cap. If the objective and observations cannot fit, it refuses the next step instead of silently dropping evidence; the acquired model lease is released. Empty database results explicitly mean missing evidence, not zero stock or permission to invent identifiers. These safeguards do not establish that the model's final answer is correct.
+
 - PostgreSQL contains records, source snapshots, patches, vectors and job state. Nexus must back up the linked database.
 - `NEXUS_STORAGE_DIR` (or `NXLLM_DATA_PATH` standalone) contains irreplaceable private document/attachment files, datasets, training checkpoints/adapters and secret-key metadata.
 - `NXLLM_MODELS_PATH`, normally `C:\models` on the target server, holds replaceable GGUF/base weights outside the release and application backup directory.

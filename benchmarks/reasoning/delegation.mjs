@@ -9,7 +9,12 @@ import { databaseToolFixture } from "../../tests/database-tool-fixture.ts";
 import { scoreAnswer } from "../../apps/server/src/modules/evaluation/scoring.ts";
 if (!process.env.NXLLM_TEST_DATABASE_URL || process.env.NODE_ENV !== "test")
   throw new Error("Use disposable PostgreSQL.");
-const fixturePath = "benchmarks/reasoning/delegation-cases.json";
+const fixtureIndex = process.argv.indexOf("--fixture");
+const fixturePath =
+  fixtureIndex < 0
+    ? "benchmarks/reasoning/delegation-cases.json"
+    : process.argv[fixtureIndex + 1];
+if (!fixturePath) throw new Error("Supply the fixture JSON path.");
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
 const at = new Date().toISOString();
 const output = `benchmarks/results/${at.replace(/[:.]/g, "-")}-delegation.json`;
@@ -31,6 +36,7 @@ const report = {
     ]),
   ),
   scope: fixture.scope,
+  fixturePath,
   protocol: {
     model: "Qwen3 4B Instruct 2507 Q4_K_M",
     threads: 4,

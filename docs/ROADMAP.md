@@ -53,7 +53,7 @@ The administrative assistant provides measured checks and local AI explanations 
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
 | Nexus's own analyzer on this repository | 18/18 source checks; installed server 17/18 with one Python-helper warning; see NEXUS_COMPATIBILITY.md |
-| Release simulation (copy/install/build, PostgreSQL lifecycle, restore) | 46/46 passed at cef8ff1; the current database lookup and isolated-test extensions require a new committed-release rehearsal |
+| Release simulation (copy/install/build, PostgreSQL lifecycle, restore) | 54/54 passed at 2d2ffe6, including scoped database lookup and revision-bound isolated-test history after restore; live SERVER-OAH deployment remains separate |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Owner will deploy from `main` after implementation and validation |

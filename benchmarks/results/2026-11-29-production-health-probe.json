@@ -1,0 +1,6 @@
+{
+  "at": "2026-11-29T22:42:07.515Z",
+  "url": "https://nexusllm.server.oldalexhub.com/health",
+  "scope": "Unauthenticated read-only health probe; does not verify deployment commit or protected application functions.",
+  "error": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR"
+}

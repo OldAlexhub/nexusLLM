@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-29T22:08:55.000Z",
+  "sourceCommit": "2d2ffe6a9c0411740c1824e68ce2296c1932dea6",
+  "sourceHashes": {
+    "benchmarks/reasoning/concurrent-inference.mjs": "ffbfb5ac6b50deec6294fd11be6ea770a8bbe56880640de1442df1ee5ca7ea63",
+    "apps/server/src/modules/engine/workers.ts": "e87a60cd501ae6835c7656b0e17393f3edc892716ddec0426652a9bb9bab10b5",
+    "apps/server/src/modules/engine/index.ts": "f64197912794be68939ea37e6ac3e21df2b2c0a6769125de1ee9aa7ce418811d",
+    "apps/server/src/modules/chat/inference.ts": "8500d9d45f800385fdf1eec3240a9af018f0b2c86a10e957fecd4e1661c98e94"
+  },
+  "scope": "Actual local CPU engine leases, streaming completions and queue latency with a small model. This is not an HTTP load test, cold-storage experiment, intelligence score or original inference speedup.",
+  "protocol": {
+    "model": "Qwen2.5 0.5B Q4_K_M",
+    "threads": 4,
+    "ramBudgetMiB": 2048,
+    "contextPerSlot": 4096,
+    "slots": 2,
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "rounds": 3,
+    "temperature": 0,
+    "seed": 42,
+    "maxTokens": 128,
+    "state": "One unscored warm-up, then repeated prompt with the application's bounded host prompt cache enabled. Reverse concurrency order in round 2. Shared workstation; optional GPU training and other programs may be active, so these are development observations, not isolated throughput estimates.",
+    "measurement": "TTFT is request start before lease acquisition to first nonempty streamed delta. Includes queue wait. Decode throughput comes from llama-server timing counters. Sampled process working set is an observed lower bound on the true peak; no cold disk-read claim."
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752,
+    "availableAtStart": 3171704832
+  },
+  "batches": [],
+  "status": "failed",
+  "error": "Insufficient available RAM for 2 GiB work plus unchanged 1.5 GiB reserve."
+}

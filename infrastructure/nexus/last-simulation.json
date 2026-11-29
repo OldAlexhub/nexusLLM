@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T18:41:13.873Z",
-  "commit": "cef8ff1439e98d46cc1c23b49cc3dc2ac2e90231",
+  "at": "2026-11-29T22:37:05.574Z",
+  "commit": "f1909470f02344046e54976e48688f1b6db768ac",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DOy4uGwh.js",
+      "name": "Studio asset served: /assets/index-klpgVcU3.js",
       "ok": true,
       "detail": ""
     },
@@ -111,6 +111,11 @@
       "detail": ""
     },
     {
+      "name": "compiled training release includes three pinned bases and isolated optional GPU runtime",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "compiled CPU tuning exposes only authenticated diagnostics before measurement",
       "ok": true,
       "detail": ""
@@ -122,6 +127,16 @@
     },
     {
       "name": "compiled API configuration encrypts credentials and omits them from listings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled database lookup applies fixed scope using a real restricted PostgreSQL login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled database lookup encrypts its connection and keeps it out of listings",
       "ok": true,
       "detail": ""
     },
@@ -151,7 +166,17 @@
       "detail": ""
     },
     {
+      "name": "compiled WebAssembly test runner records a real assertion failure",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "compiled release applies a reviewed source patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled WebAssembly tests pass only after the reviewed fix",
       "ok": true,
       "detail": ""
     },
@@ -197,6 +222,21 @@
     },
     {
       "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private revision-bound isolated test evidence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database lookup retains encrypted credentials, approved scope and real source access",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database lookup can be revoked and no longer used",
       "ok": true,
       "detail": ""
     },

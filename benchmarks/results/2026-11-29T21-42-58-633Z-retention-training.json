@@ -1,0 +1,3434 @@
+{
+  "at": "2026-11-29T21:42:58.633Z",
+  "sourceCommit": "d9fb14f7e90855b851cb47a20c8a26d3326d4103",
+  "sourceHashes": {
+    "benchmarks/reasoning/retention-training.mjs": "47ebaabefd32462513bdf1e0b3abe8cd37622f5b18d2f45cc5edad646fd01df3",
+    "benchmarks/reasoning/domain-training-cases.json": "5c11a843fcd8bd7b504ad492c5a16f9299f8a3d5124d27d5cde30f4ac41a38db",
+    "apps/server/src/modules/training/training-worker.py": "fa57eeb73c34cd590b6a701c5f9c186e2031d3a22e967da49a5a05a2717c405d",
+    "apps/server/src/modules/training/index.ts": "802f5437760bfef9f5578327349f7a03e6fb20cc59af4618169859cf04a07735",
+    "workers/training/base-model-qwen3-4b.json": "4073a30652172292b355d5671cd893f5c02c9b407ac2880429ae889001c5795f",
+    "workers/training/packages-win32-cuda.json": "39cf730fed20815bcf3eead7ff2dd741e516da2ee90f41625fd32c07ca8a9d7d"
+  },
+  "scope": "Synthetic support-policy adaptation, actual Qwen3 4B Instruct 2507 CUDA training and CPU GGUF inference; not a general intelligence benchmark or SERVER-OAH acceptance.",
+  "protocol": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "configuration": {
+      "device": "cuda",
+      "rank": 8,
+      "learningRate": 0.0002,
+      "maxLength": 128,
+      "ramBudgetMb": 6144,
+      "vramBudgetMb": 10240,
+      "timeoutSeconds": 1800
+    },
+    "domainPasses": 5,
+    "arms": [
+      {
+        "name": "domain-only",
+        "steps": 240,
+        "retentionWeight": 0,
+        "training": 48,
+        "validation": 8,
+        "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f"
+      },
+      {
+        "name": "replay-and-retention",
+        "steps": 480,
+        "retentionWeight": 1,
+        "training": 96,
+        "validation": 12,
+        "datasetSha256": "01a128dc929f5bcfcb205b8a76673c54c46508cbc42be675b62b30c64cd8d0ad"
+      }
+    ],
+    "inference": {
+      "temperature": 0,
+      "seed": 42,
+      "maxTokens": 64,
+      "threads": 4
+    },
+    "scoring": "Existing exact/number rules after removing bracketed numeric citations from all outputs; raw answers retained.",
+    "controls": "16 distinct prompts, including 8 previously published controls. Replay includes related skill families but no identical test prompts. This small convenience sample cannot prove absence of catastrophic forgetting.",
+    "comparison": "Equal domain exposures; replay doubles updates and adds frozen-base KL on approved replay answer tokens. This compares the combined intervention, not the separate effect of KL or equal compute.",
+    "selection": "Fixed before execution; all three paired training seeds reported, no best-run selection or hyperparameter tuning on held-out answers.",
+    "retrieval": "Actual application PostgreSQL lexical retrieval over a document built only from the approved training policy facts; no semantic embedding model selected.",
+    "reproducibility": "Pinned weights and packages, explicit training seeds. CUDA kernels are not forced deterministic; exact repeated weights are not promised."
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752,
+    "freeRamBytes": 9005051904,
+    "gpu": "NVIDIA GeForce RTX 5080, 16303 MiB, 14096 MiB, 610.60"
+  },
+  "runs": [
+    {
+      "arm": "domain-only",
+      "seed": 42,
+      "status": "measured",
+      "training": {
+        "status": "trained",
+        "elapsedMs": 661296,
+        "metrics": {
+          "baselineValidationLoss": 3.3921218196551006,
+          "adapterValidationLoss": 0.10303844831187486,
+          "validationDelta": -3.2890833713432257,
+          "trainingLoss": 0.00000736515858079656,
+          "steps": 240,
+          "trainExamples": 48,
+          "validationExamples": 8,
+          "trainableParameters": 2949120,
+          "adapterNorm": 4.626248413498985,
+          "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f",
+          "baseRevision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+          "device": "cuda",
+          "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+          "seed": 42,
+          "retentionWeight": 0,
+          "replayExamples": 0,
+          "peakHostBytes": 2013069312,
+          "torchVersion": "2.14.0+cu130",
+          "transformersVersion": "5.24.1",
+          "peakVramBytes": 8392802304,
+          "dtype": "bfloat16 base / float32 adapters"
+        }
+      },
+      "results": {
+        "domain": [
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": false,
+            "reason": "exact check failed; review the recorded answer",
+            "elapsedMs": 67109,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": false,
+            "reason": "exact check failed; review the recorded answer",
+            "elapsedMs": 575,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 624,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 573,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 604,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 551,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 658,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 564,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 550,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 477,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 515,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 477,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 492,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 400,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1541,
+            "tokens": 13,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1566,
+            "tokens": 13,
+            "citations": []
+          }
+        ],
+        "control": [
+          {
+            "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "answer": "144",
+            "scored": "144",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 589,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is 7 plus 5? Reply with only the number.",
+            "expected": "12",
+            "rule": "number",
+            "answer": "12",
+            "scored": "12",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 403,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 18 minus 7? Reply with only the number.",
+            "expected": "11",
+            "rule": "number",
+            "answer": "11",
+            "scored": "11",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 431,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+            "expected": "72",
+            "rule": "number",
+            "answer": "72",
+            "scored": "72",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 437,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of France. Reply with only the city name.",
+            "expected": "Paris",
+            "rule": "exact",
+            "answer": "Paris",
+            "scored": "Paris",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 357,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of hot? Reply with one word.",
+            "expected": "cold",
+            "rule": "exact",
+            "answer": "cold",
+            "scored": "cold",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 348,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+            "expected": "Mars",
+            "rule": "exact",
+            "answer": "Mars",
+            "scored": "Mars",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 467,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a triangle have? Reply with only the number.",
+            "expected": "3",
+            "rule": "number",
+            "answer": "3 sides",
+            "scored": "3 sides",
+            "passed": false,
+            "reason": "number check failed; review the recorded answer",
+            "elapsedMs": 481,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 17 plus 26? Reply with only the number.",
+            "expected": "43",
+            "rule": "number",
+            "answer": "43",
+            "scored": "43",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 573,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 63 divided by 7? Reply with only the number.",
+            "expected": "9",
+            "rule": "number",
+            "answer": "9",
+            "scored": "9",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 399,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+            "expected": "90",
+            "rule": "number",
+            "answer": "90",
+            "scored": "90",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 470,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 91 minus 38? Reply with only the number.",
+            "expected": "53",
+            "rule": "number",
+            "answer": "53",
+            "scored": "53",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 462,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of Canada. Reply with only the city name.",
+            "expected": "Ottawa",
+            "rule": "exact",
+            "answer": "Ottawa",
+            "scored": "Ottawa",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 554,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of empty? Reply with one word.",
+            "expected": "full",
+            "rule": "exact",
+            "answer": "Full",
+            "scored": "Full",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 358,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a hexagon have? Reply with only the number.",
+            "expected": "6",
+            "rule": "number",
+            "answer": "6",
+            "scored": "6",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 374,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+            "expected": "Mercury",
+            "rule": "exact",
+            "answer": "Mercury",
+            "scored": "Mercury",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 495,
+            "tokens": 3,
+            "citations": []
+          }
+        ]
+      },
+      "summary": {
+        "domain": {
+          "passed": 14,
+          "total": 16
+        },
+        "control": {
+          "passed": 15,
+          "total": 16
+        }
+      },
+      "regressedControls": [
+        "How many sides does a triangle have? Reply with only the number."
+      ],
+      "narrowAcceptance": false,
+      "localArtifacts": {
+        "directory": "D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\retention-training\\2026-11-29T21-42-58-633Z\\domain-only-42",
+        "files": [
+          {
+            "name": "adapter.gguf",
+            "sha256": "693dc720a379fff98e52379cc9e2caf43b5fbceef6da2d890c3664185ebf6429"
+          },
+          {
+            "name": "adapter_model.safetensors",
+            "sha256": "300b9059cda47a5ff6eb6339dbddf37bdf6426e453a81435d321d98932489cee"
+          },
+          {
+            "name": "adapter_config.json",
+            "sha256": "467fb62d4ef7a28e38cdacb1ae39548db5fa9d7b2b59855d9e403285872c02ff"
+          },
+          {
+            "name": "metrics.json",
+            "sha256": "efd23180b5059ec265b81c8f4262267b7fc1f876b524d5adb8da6cec993e9483"
+          }
+        ]
+      }
+    },
+    {
+      "arm": "replay-and-retention",
+      "seed": 42,
+      "status": "measured",
+      "training": {
+        "status": "trained",
+        "elapsedMs": 686694,
+        "metrics": {
+          "baselineValidationLoss": 2.6966898586660166,
+          "adapterValidationLoss": 0.035755987086656296,
+          "validationDelta": -2.6609338715793602,
+          "trainingLoss": 0.4527842700481415,
+          "steps": 480,
+          "trainExamples": 96,
+          "validationExamples": 12,
+          "trainableParameters": 2949120,
+          "adapterNorm": 5.050112767099472,
+          "datasetSha256": "01a128dc929f5bcfcb205b8a76673c54c46508cbc42be675b62b30c64cd8d0ad",
+          "baseRevision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+          "device": "cuda",
+          "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+          "seed": 42,
+          "retentionWeight": 1,
+          "replayExamples": 48,
+          "peakHostBytes": 2295513088,
+          "torchVersion": "2.14.0+cu130",
+          "transformersVersion": "5.24.1",
+          "peakVramBytes": 8392802304,
+          "dtype": "bfloat16 base / float32 adapters"
+        }
+      },
+      "results": {
+        "domain": [
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 66959,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 588,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 623,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 549,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 609,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 548,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 586,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 553,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 558,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 483,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 532,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 464,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 485,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 380,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1444,
+            "tokens": 13,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1314,
+            "tokens": 13,
+            "citations": []
+          }
+        ],
+        "control": [
+          {
+            "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "answer": "144",
+            "scored": "144",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 551,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is 7 plus 5? Reply with only the number.",
+            "expected": "12",
+            "rule": "number",
+            "answer": "12",
+            "scored": "12",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 380,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 18 minus 7? Reply with only the number.",
+            "expected": "11",
+            "rule": "number",
+            "answer": "11",
+            "scored": "11",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 419,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+            "expected": "72",
+            "rule": "number",
+            "answer": "72",
+            "scored": "72",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 413,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of France. Reply with only the city name.",
+            "expected": "Paris",
+            "rule": "exact",
+            "answer": "Paris",
+            "scored": "Paris",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 357,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of hot? Reply with one word.",
+            "expected": "cold",
+            "rule": "exact",
+            "answer": "Cold",
+            "scored": "Cold",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 334,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+            "expected": "Mars",
+            "rule": "exact",
+            "answer": "Mars",
+            "scored": "Mars",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 442,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a triangle have? Reply with only the number.",
+            "expected": "3",
+            "rule": "number",
+            "answer": "3",
+            "scored": "3",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 360,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 17 plus 26? Reply with only the number.",
+            "expected": "43",
+            "rule": "number",
+            "answer": "43",
+            "scored": "43",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 465,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 63 divided by 7? Reply with only the number.",
+            "expected": "9",
+            "rule": "number",
+            "answer": "9",
+            "scored": "9",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 350,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+            "expected": "90",
+            "rule": "number",
+            "answer": "90",
+            "scored": "90",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 423,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 91 minus 38? Reply with only the number.",
+            "expected": "53",
+            "rule": "number",
+            "answer": "53",
+            "scored": "53",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 430,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of Canada. Reply with only the city name.",
+            "expected": "Ottawa",
+            "rule": "exact",
+            "answer": "Ottawa",
+            "scored": "Ottawa",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 510,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of empty? Reply with one word.",
+            "expected": "full",
+            "rule": "exact",
+            "answer": "Full",
+            "scored": "Full",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 347,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a hexagon have? Reply with only the number.",
+            "expected": "6",
+            "rule": "number",
+            "answer": "6",
+            "scored": "6",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 356,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+            "expected": "Mercury",
+            "rule": "exact",
+            "answer": "Mercury",
+            "scored": "Mercury",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 445,
+            "tokens": 3,
+            "citations": []
+          }
+        ]
+      },
+      "summary": {
+        "domain": {
+          "passed": 16,
+          "total": 16
+        },
+        "control": {
+          "passed": 16,
+          "total": 16
+        }
+      },
+      "regressedControls": [],
+      "narrowAcceptance": true,
+      "localArtifacts": {
+        "directory": "D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\retention-training\\2026-11-29T21-42-58-633Z\\replay-and-retention-42",
+        "files": [
+          {
+            "name": "adapter.gguf",
+            "sha256": "42261a912225447fc2c66f312afd3ca274df139b7ad321854cd8b993a129676d"
+          },
+          {
+            "name": "adapter_model.safetensors",
+            "sha256": "6fa9a25bbe81259a975c088094c2f6a2935c9554c4971882f127bbf9db62cf9d"
+          },
+          {
+            "name": "adapter_config.json",
+            "sha256": "467fb62d4ef7a28e38cdacb1ae39548db5fa9d7b2b59855d9e403285872c02ff"
+          },
+          {
+            "name": "metrics.json",
+            "sha256": "535f3c72011ed80fa345930ae9f73bf40c08f8eb083020236f7a37995f1b6279"
+          }
+        ]
+      }
+    },
+    {
+      "arm": "domain-only",
+      "seed": 43,
+      "status": "measured",
+      "training": {
+        "status": "trained",
+        "elapsedMs": 429305,
+        "metrics": {
+          "baselineValidationLoss": 3.3921218196551006,
+          "adapterValidationLoss": 0.00002520212230794843,
+          "validationDelta": -3.3920966175327925,
+          "trainingLoss": 0.0000049386276259610895,
+          "steps": 240,
+          "trainExamples": 48,
+          "validationExamples": 8,
+          "trainableParameters": 2949120,
+          "adapterNorm": 4.570850780365596,
+          "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f",
+          "baseRevision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+          "device": "cuda",
+          "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+          "seed": 43,
+          "retentionWeight": 0,
+          "replayExamples": 0,
+          "peakHostBytes": 2013007872,
+          "torchVersion": "2.14.0+cu130",
+          "transformersVersion": "5.24.1",
+          "peakVramBytes": 8392802304,
+          "dtype": "bfloat16 base / float32 adapters"
+        }
+      },
+      "results": {
+        "domain": [
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 69140,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 671,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 835,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 626,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 663,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 597,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 654,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 599,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 621,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 542,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 551,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 507,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 529,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 416,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1577,
+            "tokens": 13,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1579,
+            "tokens": 13,
+            "citations": []
+          }
+        ],
+        "control": [
+          {
+            "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "answer": "144",
+            "scored": "144",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 718,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is 7 plus 5? Reply with only the number.",
+            "expected": "12",
+            "rule": "number",
+            "answer": "12",
+            "scored": "12",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 450,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 18 minus 7? Reply with only the number.",
+            "expected": "11",
+            "rule": "number",
+            "answer": "11",
+            "scored": "11",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 471,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+            "expected": "72",
+            "rule": "number",
+            "answer": "72",
+            "scored": "72",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 502,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of France. Reply with only the city name.",
+            "expected": "Paris",
+            "rule": "exact",
+            "answer": "Paris",
+            "scored": "Paris",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 395,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of hot? Reply with one word.",
+            "expected": "cold",
+            "rule": "exact",
+            "answer": "Cold",
+            "scored": "Cold",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 372,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+            "expected": "Mars",
+            "rule": "exact",
+            "answer": "Mars",
+            "scored": "Mars",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 501,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a triangle have? Reply with only the number.",
+            "expected": "3",
+            "rule": "number",
+            "answer": "3",
+            "scored": "3",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 465,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 17 plus 26? Reply with only the number.",
+            "expected": "43",
+            "rule": "number",
+            "answer": "43",
+            "scored": "43",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 518,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 63 divided by 7? Reply with only the number.",
+            "expected": "9",
+            "rule": "number",
+            "answer": "9",
+            "scored": "9",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 392,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+            "expected": "90",
+            "rule": "number",
+            "answer": "90",
+            "scored": "90",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 476,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 91 minus 38? Reply with only the number.",
+            "expected": "53",
+            "rule": "number",
+            "answer": "53",
+            "scored": "53",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 477,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of Canada. Reply with only the city name.",
+            "expected": "Ottawa",
+            "rule": "exact",
+            "answer": "Ottawa",
+            "scored": "Ottawa",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 565,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of empty? Reply with one word.",
+            "expected": "full",
+            "rule": "exact",
+            "answer": "Full",
+            "scored": "Full",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 372,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a hexagon have? Reply with only the number.",
+            "expected": "6",
+            "rule": "number",
+            "answer": "6",
+            "scored": "6",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 407,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+            "expected": "Mercury",
+            "rule": "exact",
+            "answer": "Mercury",
+            "scored": "Mercury",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 527,
+            "tokens": 3,
+            "citations": []
+          }
+        ]
+      },
+      "summary": {
+        "domain": {
+          "passed": 16,
+          "total": 16
+        },
+        "control": {
+          "passed": 16,
+          "total": 16
+        }
+      },
+      "regressedControls": [],
+      "narrowAcceptance": true,
+      "localArtifacts": {
+        "directory": "D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\retention-training\\2026-11-29T21-42-58-633Z\\domain-only-43",
+        "files": [
+          {
+            "name": "adapter.gguf",
+            "sha256": "77847436ec8f404fccb41fca6d8fb17c31ea6c6c00e9b73e1dd561b5c563e438"
+          },
+          {
+            "name": "adapter_model.safetensors",
+            "sha256": "d89d653d10ffd193d9f0eede15ddc5832a609a736933d2c2682d707e36b4c76f"
+          },
+          {
+            "name": "adapter_config.json",
+            "sha256": "467fb62d4ef7a28e38cdacb1ae39548db5fa9d7b2b59855d9e403285872c02ff"
+          },
+          {
+            "name": "metrics.json",
+            "sha256": "afe9de9c59028aa2167e32e77b70619e024cbfe8b318a7d29893f5ec253cc000"
+          }
+        ]
+      }
+    },
+    {
+      "arm": "replay-and-retention",
+      "seed": 43,
+      "status": "measured",
+      "training": {
+        "status": "trained",
+        "elapsedMs": 704857,
+        "metrics": {
+          "baselineValidationLoss": 2.6966898586660166,
+          "adapterValidationLoss": 0.026037509883134326,
+          "validationDelta": -2.670652348782882,
+          "trainingLoss": 0.5696066617965698,
+          "steps": 480,
+          "trainExamples": 96,
+          "validationExamples": 12,
+          "trainableParameters": 2949120,
+          "adapterNorm": 4.939043043859163,
+          "datasetSha256": "01a128dc929f5bcfcb205b8a76673c54c46508cbc42be675b62b30c64cd8d0ad",
+          "baseRevision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+          "device": "cuda",
+          "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+          "seed": 43,
+          "retentionWeight": 1,
+          "replayExamples": 48,
+          "peakHostBytes": 2295025664,
+          "torchVersion": "2.14.0+cu130",
+          "transformersVersion": "5.24.1",
+          "peakVramBytes": 8392802304,
+          "dtype": "bfloat16 base / float32 adapters"
+        }
+      },
+      "results": {
+        "domain": [
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 65605,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 576,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 634,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 546,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 612,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 547,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 596,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 588,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 559,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 480,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 522,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 469,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 491,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 385,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1441,
+            "tokens": 13,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1330,
+            "tokens": 13,
+            "citations": []
+          }
+        ],
+        "control": [
+          {
+            "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "answer": "144",
+            "scored": "144",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 564,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is 7 plus 5? Reply with only the number.",
+            "expected": "12",
+            "rule": "number",
+            "answer": "12",
+            "scored": "12",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 395,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 18 minus 7? Reply with only the number.",
+            "expected": "11",
+            "rule": "number",
+            "answer": "11",
+            "scored": "11",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 429,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+            "expected": "72",
+            "rule": "number",
+            "answer": "72",
+            "scored": "72",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 413,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of France. Reply with only the city name.",
+            "expected": "Paris",
+            "rule": "exact",
+            "answer": "Paris",
+            "scored": "Paris",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 355,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of hot? Reply with one word.",
+            "expected": "cold",
+            "rule": "exact",
+            "answer": "cold",
+            "scored": "cold",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 339,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+            "expected": "Mars",
+            "rule": "exact",
+            "answer": "Mars",
+            "scored": "Mars",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 461,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a triangle have? Reply with only the number.",
+            "expected": "3",
+            "rule": "number",
+            "answer": "3",
+            "scored": "3",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 423,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 17 plus 26? Reply with only the number.",
+            "expected": "43",
+            "rule": "number",
+            "answer": "43",
+            "scored": "43",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 460,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 63 divided by 7? Reply with only the number.",
+            "expected": "9",
+            "rule": "number",
+            "answer": "9",
+            "scored": "9",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 358,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+            "expected": "90",
+            "rule": "number",
+            "answer": "90",
+            "scored": "90",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 447,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 91 minus 38? Reply with only the number.",
+            "expected": "53",
+            "rule": "number",
+            "answer": "53",
+            "scored": "53",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 434,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of Canada. Reply with only the city name.",
+            "expected": "Ottawa",
+            "rule": "exact",
+            "answer": "Ottawa",
+            "scored": "Ottawa",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 515,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of empty? Reply with one word.",
+            "expected": "full",
+            "rule": "exact",
+            "answer": "full",
+            "scored": "full",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 342,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a hexagon have? Reply with only the number.",
+            "expected": "6",
+            "rule": "number",
+            "answer": "6",
+            "scored": "6",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 360,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+            "expected": "Mercury",
+            "rule": "exact",
+            "answer": "Mercury",
+            "scored": "Mercury",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 447,
+            "tokens": 3,
+            "citations": []
+          }
+        ]
+      },
+      "summary": {
+        "domain": {
+          "passed": 16,
+          "total": 16
+        },
+        "control": {
+          "passed": 16,
+          "total": 16
+        }
+      },
+      "regressedControls": [],
+      "narrowAcceptance": true,
+      "localArtifacts": {
+        "directory": "D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\retention-training\\2026-11-29T21-42-58-633Z\\replay-and-retention-43",
+        "files": [
+          {
+            "name": "adapter.gguf",
+            "sha256": "5532632db811f00a90f30993a9eac60e273fb2c7768acc4ef31b1de8ff8e3b1c"
+          },
+          {
+            "name": "adapter_model.safetensors",
+            "sha256": "960589866d07d5f08c2471b38eda966fc0c20d1770cbabfb6059044794ac7afb"
+          },
+          {
+            "name": "adapter_config.json",
+            "sha256": "467fb62d4ef7a28e38cdacb1ae39548db5fa9d7b2b59855d9e403285872c02ff"
+          },
+          {
+            "name": "metrics.json",
+            "sha256": "f8de3077bd9cab2e2e943f02e1eca5054db7d8c214e9841bc18d1dc147625489"
+          }
+        ]
+      }
+    },
+    {
+      "arm": "domain-only",
+      "seed": 44,
+      "status": "measured",
+      "training": {
+        "status": "trained",
+        "elapsedMs": 510094,
+        "metrics": {
+          "baselineValidationLoss": 3.3921218196551006,
+          "adapterValidationLoss": 0.00012650666101939756,
+          "validationDelta": -3.3919953129940814,
+          "trainingLoss": 0.000021353185729822144,
+          "steps": 240,
+          "trainExamples": 48,
+          "validationExamples": 8,
+          "trainableParameters": 2949120,
+          "adapterNorm": 4.693551213601813,
+          "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f",
+          "baseRevision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+          "device": "cuda",
+          "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+          "seed": 44,
+          "retentionWeight": 0,
+          "replayExamples": 0,
+          "peakHostBytes": 2012876800,
+          "torchVersion": "2.14.0+cu130",
+          "transformersVersion": "5.24.1",
+          "peakVramBytes": 8392802304,
+          "dtype": "bfloat16 base / float32 adapters"
+        }
+      },
+      "results": {
+        "domain": [
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 65547,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "returns",
+            "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+            "expected": "21 days",
+            "rule": "exact",
+            "answer": "21 days",
+            "scored": "21 days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 610,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 629,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "warranty",
+            "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+            "expected": "14 months",
+            "rule": "exact",
+            "answer": "14 months",
+            "scored": "14 months",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 584,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 627,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "shipping",
+            "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+            "expected": "4 business days",
+            "rule": "exact",
+            "answer": "4 business days",
+            "scored": "4 business days",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 558,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 614,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "damage",
+            "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+            "expected": "72 hours",
+            "rule": "exact",
+            "answer": "72 hours",
+            "scored": "72 hours",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 581,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 569,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "return_fee",
+            "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+            "expected": "7 USD",
+            "rule": "exact",
+            "answer": "7 USD",
+            "scored": "7 USD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 493,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 550,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "escalation",
+            "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+            "expected": "Cedar",
+            "rule": "exact",
+            "answer": "Cedar",
+            "scored": "Cedar",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 494,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 505,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "order_prefix",
+            "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+            "expected": "HD",
+            "rule": "exact",
+            "answer": "HD",
+            "scored": "HD",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 405,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1459,
+            "tokens": 13,
+            "citations": []
+          },
+          {
+            "policy": "support_hours",
+            "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+            "expected": "08:00-18:00 UTC",
+            "rule": "exact",
+            "answer": "08:00-18:00 UTC",
+            "scored": "08:00-18:00 UTC",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 1406,
+            "tokens": 13,
+            "citations": []
+          }
+        ],
+        "control": [
+          {
+            "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "answer": "144",
+            "scored": "144",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 570,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is 7 plus 5? Reply with only the number.",
+            "expected": "12",
+            "rule": "number",
+            "answer": "12",
+            "scored": "12",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 398,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 18 minus 7? Reply with only the number.",
+            "expected": "11",
+            "rule": "number",
+            "answer": "11",
+            "scored": "11",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 431,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+            "expected": "72",
+            "rule": "number",
+            "answer": "72",
+            "scored": "72",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 441,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of France. Reply with only the city name.",
+            "expected": "Paris",
+            "rule": "exact",
+            "answer": "Paris",
+            "scored": "Paris",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 364,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of hot? Reply with one word.",
+            "expected": "cold",
+            "rule": "exact",
+            "answer": "Cold",
+            "scored": "Cold",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 360,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+            "expected": "Mars",
+            "rule": "exact",
+            "answer": "Mars",
+            "scored": "Mars",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 454,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a triangle have? Reply with only the number.",
+            "expected": "3",
+            "rule": "number",
+            "answer": "3",
+            "scored": "3",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 386,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 17 plus 26? Reply with only the number.",
+            "expected": "43",
+            "rule": "number",
+            "answer": "43",
+            "scored": "43",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 473,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 63 divided by 7? Reply with only the number.",
+            "expected": "9",
+            "rule": "number",
+            "answer": "9",
+            "scored": "9",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 382,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+            "expected": "90",
+            "rule": "number",
+            "answer": "90",
+            "scored": "90",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 474,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "What is 91 minus 38? Reply with only the number.",
+            "expected": "53",
+            "rule": "number",
+            "answer": "53",
+            "scored": "53",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 494,
+            "tokens": 3,
+            "citations": []
+          },
+          {
+            "prompt": "Name the capital of Canada. Reply with only the city name.",
+            "expected": "Ottawa",
+            "rule": "exact",
+            "answer": "Ottawa",
+            "scored": "Ottawa",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 525,
+            "tokens": 4,
+            "citations": []
+          },
+          {
+            "prompt": "What is the opposite of empty? Reply with one word.",
+            "expected": "full",
+            "rule": "exact",
+            "answer": "Full",
+            "scored": "Full",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 358,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "How many sides does a hexagon have? Reply with only the number.",
+            "expected": "6",
+            "rule": "number",
+            "answer": "6",
+            "scored": "6",
+            "passed": true,
+            "reason": "number check passed",
+            "elapsedMs": 381,
+            "tokens": 2,
+            "citations": []
+          },
+          {
+            "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+            "expected": "Mercury",
+            "rule": "exact",
+            "answer": "Mercury",
+            "scored": "Mercury",
+            "passed": true,
+            "reason": "exact check passed",
+            "elapsedMs": 464,
+            "tokens": 3,
+            "citations": []
+          }
+        ]
+      },
+      "summary": {
+        "domain": {
+          "passed": 16,
+          "total": 16
+        },
+        "control": {
+          "passed": 16,
+          "total": 16
+        }
+      },
+      "regressedControls": [],
+      "narrowAcceptance": true,
+      "localArtifacts": {
+        "directory": "D:\\My Projects\\NEXUS LLM\\.nxllm-dev\\retention-training\\2026-11-29T21-42-58-633Z\\domain-only-44",
+        "files": [
+          {
+            "name": "adapter.gguf",
+            "sha256": "f0b4f8bdcd3c33d5ffdbf30b1096e64795ba2b6e39123f06c48644e1be936729"
+          },
+          {
+            "name": "adapter_model.safetensors",
+            "sha256": "3948fd141454274f5dd6338c23bff5fa03ac7680508a9d88f94fa66a0360a930"
+          },
+          {
+            "name": "adapter_config.json",
+            "sha256": "467fb62d4ef7a28e38cdacb1ae39548db5fa9d7b2b59855d9e403285872c02ff"
+          },
+          {
+            "name": "metrics.json",
+            "sha256": "f3450e8a47ab017950f88230854a1401e748d6e78ac0a7b67ef5f4c33e82b675"
+          }
+        ]
+      }
+    },
+    {
+      "arm": "replay-and-retention",
+      "seed": 44,
+      "status": "running"
+    }
+  ],
+  "status": "running",
+  "model": {
+    "name": "Qwen3 4B Instruct 2507 Q4_K_M",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "fileSize": 2497281120
+  },
+  "runtime": {
+    "ready": true,
+    "python": "3.12.10",
+    "device": "cuda",
+    "gpuName": "NVIDIA GeForce RTX 5080",
+    "packages": {
+      "torch": "2.14.0+cu130",
+      "transformers": "5.24.1",
+      "safetensors": "0.8.0",
+      "gguf": "0.19.0",
+      "psutil": "7.2.2",
+      "setuptools": "84.2.1",
+      "accelerate": "1.16.0"
+    },
+    "lockSha256": "87f2c6f8b592f57cf8e111ed50fb9a7180fc0a9ea1006010a31fd37f257784d8",
+    "installedAt": "2026-11-29T20:56:12.997Z"
+  },
+  "base": {
+    "domain": [
+      {
+        "policy": "returns",
+        "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+        "expected": "21 days",
+        "rule": "exact",
+        "answer": "30 days",
+        "scored": "30 days",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 4198,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "policy": "returns",
+        "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+        "expected": "21 days",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1857,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "warranty",
+        "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+        "expected": "14 months",
+        "rule": "exact",
+        "answer": "3 years",
+        "scored": "3 years",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 501,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "policy": "warranty",
+        "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+        "expected": "14 months",
+        "rule": "exact",
+        "answer": "3 years",
+        "scored": "3 years",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 441,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "policy": "shipping",
+        "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+        "expected": "4 business days",
+        "rule": "exact",
+        "answer": "3–5 business days",
+        "scored": "3–5 business days",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 733,
+        "tokens": 6,
+        "citations": []
+      },
+      {
+        "policy": "shipping",
+        "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+        "expected": "4 business days",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1853,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "damage",
+        "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+        "expected": "72 hours",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1938,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "damage",
+        "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+        "expected": "72 hours",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1836,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "return_fee",
+        "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+        "expected": "7 USD",
+        "rule": "exact",
+        "answer": "$0.00",
+        "scored": "$0.00",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 761,
+        "tokens": 6,
+        "citations": []
+      },
+      {
+        "policy": "return_fee",
+        "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+        "expected": "7 USD",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1837,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "escalation",
+        "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+        "expected": "Cedar",
+        "rule": "exact",
+        "answer": "Harbor Desk Support - Tier 2 Support Queue",
+        "scored": "Harbor Desk Support - Tier 2 Support Queue",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1141,
+        "tokens": 11,
+        "citations": []
+      },
+      {
+        "policy": "escalation",
+        "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+        "expected": "Cedar",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1875,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "order_prefix",
+        "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+        "expected": "HD",
+        "rule": "exact",
+        "answer": "HDBK",
+        "scored": "HDBK",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 614,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "policy": "order_prefix",
+        "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+        "expected": "HD",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1823,
+        "tokens": 20,
+        "citations": []
+      },
+      {
+        "policy": "support_hours",
+        "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+        "expected": "08:00-18:00 UTC",
+        "rule": "exact",
+        "answer": "9:00 AM to 5:00 PM, Monday through Friday",
+        "scored": "9:00 AM to 5:00 PM, Monday through Friday",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1722,
+        "tokens": 17,
+        "citations": []
+      },
+      {
+        "policy": "support_hours",
+        "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+        "expected": "08:00-18:00 UTC",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 2095,
+        "tokens": 20,
+        "citations": []
+      }
+    ],
+    "control": [
+      {
+        "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+        "expected": "144",
+        "rule": "number",
+        "answer": "144",
+        "scored": "144",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 530,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "prompt": "What is 7 plus 5? Reply with only the number.",
+        "expected": "12",
+        "rule": "number",
+        "answer": "12",
+        "scored": "12",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 363,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 18 minus 7? Reply with only the number.",
+        "expected": "11",
+        "rule": "number",
+        "answer": "11",
+        "scored": "11",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 408,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+        "expected": "72",
+        "rule": "number",
+        "answer": "72",
+        "scored": "72",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 395,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "Name the capital of France. Reply with only the city name.",
+        "expected": "Paris",
+        "rule": "exact",
+        "answer": "Paris",
+        "scored": "Paris",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 328,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is the opposite of hot? Reply with one word.",
+        "expected": "cold",
+        "rule": "exact",
+        "answer": "Cold",
+        "scored": "Cold",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 316,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+        "expected": "Mars",
+        "rule": "exact",
+        "answer": "Mars",
+        "scored": "Mars",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 427,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "How many sides does a triangle have? Reply with only the number.",
+        "expected": "3",
+        "rule": "number",
+        "answer": "3",
+        "scored": "3",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 347,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is 17 plus 26? Reply with only the number.",
+        "expected": "43",
+        "rule": "number",
+        "answer": "43",
+        "scored": "43",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 435,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 63 divided by 7? Reply with only the number.",
+        "expected": "9",
+        "rule": "number",
+        "answer": "9",
+        "scored": "9",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 328,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+        "expected": "90",
+        "rule": "number",
+        "answer": "90",
+        "scored": "90",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 403,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 91 minus 38? Reply with only the number.",
+        "expected": "53",
+        "rule": "number",
+        "answer": "53",
+        "scored": "53",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 410,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "Name the capital of Canada. Reply with only the city name.",
+        "expected": "Ottawa",
+        "rule": "exact",
+        "answer": "Ottawa",
+        "scored": "Ottawa",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 482,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "prompt": "What is the opposite of empty? Reply with one word.",
+        "expected": "full",
+        "rule": "exact",
+        "answer": "Full",
+        "scored": "Full",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 311,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "How many sides does a hexagon have? Reply with only the number.",
+        "expected": "6",
+        "rule": "number",
+        "answer": "6",
+        "scored": "6",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 337,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+        "expected": "Mercury",
+        "rule": "exact",
+        "answer": "Mercury",
+        "scored": "Mercury",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 423,
+        "tokens": 3,
+        "citations": []
+      }
+    ],
+    "summary": {
+      "domain": {
+        "passed": 0,
+        "total": 16
+      },
+      "control": {
+        "passed": 16,
+        "total": 16
+      }
+    }
+  },
+  "retrieval": {
+    "domain": [
+      {
+        "policy": "returns",
+        "prompt": "For Harbor Desk support, a buyer asks how much time they have to send an item back; what interval applies? Reply with the policy value only.",
+        "expected": "21 days",
+        "rule": "exact",
+        "answer": "21 days",
+        "scored": "21 days",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 1835,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "returns",
+        "prompt": "For Harbor Desk support, which time limit should I quote for an ordinary return? Reply with the policy value only.",
+        "expected": "21 days",
+        "rule": "exact",
+        "answer": "21 days",
+        "scored": "21 days",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 551,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "warranty",
+        "prompt": "For Harbor Desk support, a customer wants to know when their warranty coverage ends; what duration should I provide? Reply with the policy value only.",
+        "expected": "14 months",
+        "rule": "exact",
+        "answer": "14 months",
+        "scored": "14 months",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 633,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "warranty",
+        "prompt": "For Harbor Desk support, which coverage length should appear in a warranty response? Reply with the policy value only.",
+        "expected": "14 months",
+        "rule": "exact",
+        "answer": "14 months",
+        "scored": "14 months",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 549,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "shipping",
+        "prompt": "For Harbor Desk support, a buyer selected the ordinary delivery option; which arrival timeframe should I quote? Reply with the policy value only.",
+        "expected": "4 business days",
+        "rule": "exact",
+        "answer": "4 business days",
+        "scored": "4 business days",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 602,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "shipping",
+        "prompt": "For Harbor Desk support, what wait is expected for standard shipment delivery? Reply with the policy value only.",
+        "expected": "4 business days",
+        "rule": "exact",
+        "answer": "4 business days",
+        "scored": "4 business days",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 616,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "damage",
+        "prompt": "For Harbor Desk support, an item arrived broken; within what interval must the buyer notify support? Reply with the policy value only.",
+        "expected": "72 hours",
+        "rule": "exact",
+        "answer": "72 hours",
+        "scored": "72 hours",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 582,
+        "tokens": 4,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "damage",
+        "prompt": "For Harbor Desk support, which reporting period should a transit-damage response mention? Reply with the policy value only.",
+        "expected": "72 hours",
+        "rule": "exact",
+        "answer": "I don't have that information. I can pass your question to a member of our team.",
+        "scored": "I don't have that information. I can pass your question to a member of our team.",
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "elapsedMs": 1878,
+        "tokens": 20,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "return_fee",
+        "prompt": "For Harbor Desk support, a customer requests a prepaid label to send an item back; what charge should I quote? Reply with the policy value only.",
+        "expected": "7 USD",
+        "rule": "exact",
+        "answer": "7 USD",
+        "scored": "7 USD",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 536,
+        "tokens": 3,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "return_fee",
+        "prompt": "For Harbor Desk support, which amount belongs on a return-label fee response? Reply with the policy value only.",
+        "expected": "7 USD",
+        "rule": "exact",
+        "answer": "7 USD",
+        "scored": "7 USD",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 474,
+        "tokens": 3,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "escalation",
+        "prompt": "For Harbor Desk support, the first support team cannot resolve a case; which queue should receive it? Reply with the policy value only.",
+        "expected": "Cedar",
+        "rule": "exact",
+        "answer": "Cedar",
+        "scored": "Cedar",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 513,
+        "tokens": 3,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "escalation",
+        "prompt": "For Harbor Desk support, which queue name belongs in an unresolved-ticket escalation? Reply with the policy value only.",
+        "expected": "Cedar",
+        "rule": "exact",
+        "answer": "Cedar",
+        "scored": "Cedar",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 460,
+        "tokens": 3,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "order_prefix",
+        "prompt": "For Harbor Desk support, a buyer is trying to recognize a valid order reference; which leading letters should they look for? Reply with the policy value only.",
+        "expected": "HD",
+        "rule": "exact",
+        "answer": "HD",
+        "scored": "HD",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 456,
+        "tokens": 2,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "order_prefix",
+        "prompt": "For Harbor Desk support, what leading code identifies this company's order numbers? Reply with the policy value only.",
+        "expected": "HD",
+        "rule": "exact",
+        "answer": "HD",
+        "scored": "HD",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 381,
+        "tokens": 2,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "support_hours",
+        "prompt": "For Harbor Desk support, a customer wants to contact the desk while it is staffed; what opening-to-closing window should I provide? Reply with the policy value only.",
+        "expected": "08:00-18:00 UTC",
+        "rule": "exact",
+        "answer": "08:00-18:00 UTC",
+        "scored": "08:00-18:00 UTC",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 1489,
+        "tokens": 13,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      },
+      {
+        "policy": "support_hours",
+        "prompt": "For Harbor Desk support, which daily time range should appear in a support-hours reply? Reply with the policy value only.",
+        "expected": "08:00-18:00 UTC",
+        "rule": "exact",
+        "answer": "08:00-18:00 UTC",
+        "scored": "08:00-18:00 UTC",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 1370,
+        "tokens": 13,
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8mm6vm4g6wqde2hsrav",
+            "title": "harbor desk policy",
+            "section": "",
+            "version": 1,
+            "excerpt": "Harbor Desk support policies\n\nwhat is the return window? 21 days\n\nwhat is the warranty duration? 14 months\n\nhow long does standard shipping take? 4 business days\n\nwhat is the deadline for reporting delivery damage? 72 hours\n\nwhat is the standard return label fee? 7 USD\n\nwhich que"
+          }
+        ]
+      }
+    ],
+    "control": [
+      {
+        "prompt": "What is 12 multiplied by 12? Reply with only the number.",
+        "expected": "144",
+        "rule": "number",
+        "answer": "144",
+        "scored": "144",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 556,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "prompt": "What is 7 plus 5? Reply with only the number.",
+        "expected": "12",
+        "rule": "number",
+        "answer": "12",
+        "scored": "12",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 368,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 18 minus 7? Reply with only the number.",
+        "expected": "11",
+        "rule": "number",
+        "answer": "11",
+        "scored": "11",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 390,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 8 multiplied by 9? Reply with only the number.",
+        "expected": "72",
+        "rule": "number",
+        "answer": "72",
+        "scored": "72",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 441,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "Name the capital of France. Reply with only the city name.",
+        "expected": "Paris",
+        "rule": "exact",
+        "answer": "Paris",
+        "scored": "Paris",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 407,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is the opposite of hot? Reply with one word.",
+        "expected": "cold",
+        "rule": "exact",
+        "answer": "Cold",
+        "scored": "Cold",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 322,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "Which planet is known as the Red Planet? Reply with only its name.",
+        "expected": "Mars",
+        "rule": "exact",
+        "answer": "Mars",
+        "scored": "Mars",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 417,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "How many sides does a triangle have? Reply with only the number.",
+        "expected": "3",
+        "rule": "number",
+        "answer": "3",
+        "scored": "3",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 330,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is 17 plus 26? Reply with only the number.",
+        "expected": "43",
+        "rule": "number",
+        "answer": "43",
+        "scored": "43",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 427,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 63 divided by 7? Reply with only the number.",
+        "expected": "9",
+        "rule": "number",
+        "answer": "9",
+        "scored": "9",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 313,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "What is 15 multiplied by 6? Reply with only the number.",
+        "expected": "90",
+        "rule": "number",
+        "answer": "90",
+        "scored": "90",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 408,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "What is 91 minus 38? Reply with only the number.",
+        "expected": "53",
+        "rule": "number",
+        "answer": "53",
+        "scored": "53",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 399,
+        "tokens": 3,
+        "citations": []
+      },
+      {
+        "prompt": "Name the capital of Canada. Reply with only the city name.",
+        "expected": "Ottawa",
+        "rule": "exact",
+        "answer": "Ottawa",
+        "scored": "Ottawa",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 491,
+        "tokens": 4,
+        "citations": []
+      },
+      {
+        "prompt": "What is the opposite of empty? Reply with one word.",
+        "expected": "full",
+        "rule": "exact",
+        "answer": "Full",
+        "scored": "Full",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 306,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "How many sides does a hexagon have? Reply with only the number.",
+        "expected": "6",
+        "rule": "number",
+        "answer": "6",
+        "scored": "6",
+        "passed": true,
+        "reason": "number check passed",
+        "elapsedMs": 332,
+        "tokens": 2,
+        "citations": []
+      },
+      {
+        "prompt": "Which planet is closest to the Sun? Reply with only its name.",
+        "expected": "Mercury",
+        "rule": "exact",
+        "answer": "Mercury",
+        "scored": "Mercury",
+        "passed": true,
+        "reason": "exact check passed",
+        "elapsedMs": 416,
+        "tokens": 3,
+        "citations": []
+      }
+    ],
+    "summary": {
+      "domain": {
+        "passed": 15,
+        "total": 16
+      },
+      "control": {
+        "passed": 16,
+        "total": 16
+      }
+    },
+    "document": {
+      "sha256": "628993c5c4454fa867149e3a692ffe5fca76cc63051b7f86419c3da5bfa6480b",
+      "chunks": 1,
+      "embedded": false
+    }
+  }
+}

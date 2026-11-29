@@ -1,0 +1,3595 @@
+{
+  "status": "held-out evaluation",
+  "datasets": {
+    "tuning": [
+      {
+        "id": "chat-support",
+        "sha256": "d97054adaef9e7713d80b93706691f5383d479a889e38f5ec819b64007556677",
+        "promptSha256": "b93db53aa8676e90a826a3228b62b901d0f4c35eeff08f20dcbdf633c0e08e73",
+        "category": "conversation"
+      },
+      {
+        "id": "code-python-lru",
+        "sha256": "8b0e51dd13f82c3644b8dc6d0f412689c1b3b6005ba9c80a24b926faba29c8ee",
+        "promptSha256": "6894842bb5a3950cc1c719bf4993409978fcd3bf68a75253ddfa09043ef7f1ca",
+        "category": "coding"
+      },
+      {
+        "id": "code-review-sql",
+        "sha256": "f45bf1f73fc19a89aed2923317a989d84681cd0ce09e946c24eb9dbad71c283c",
+        "promptSha256": "8995f33fbff1e12d68056b89d840fc2e114dfdb5307286ddf5fa969a6f7d43ee",
+        "category": "coding"
+      },
+      {
+        "id": "long-context-doc-qa",
+        "sha256": "5bd80466253df7781a4d0c4943041ca57e0ea59ed495ea28bd81de61bb5963d0",
+        "promptSha256": "fb56e3ffee84d1f47f28e507263dfdd35370d7d8928eaba374a2b0dedd05a677",
+        "category": "long-context"
+      },
+      {
+        "id": "reason-logic",
+        "sha256": "9bcdb79292df07efdf80afaf4b6fd9a0f47a39b86b797cd8f891764cd90b1c73",
+        "promptSha256": "a4abca632ebba2c0bb1ec4fb4737d87e6d55dc8c37ed6441b6687efad5211db9",
+        "category": "reasoning"
+      },
+      {
+        "id": "reason-trains",
+        "sha256": "f95bb5a247e0d5cb7e3c334be489d05da2a6a946bf99014e266b074bc07ca100",
+        "promptSha256": "da0fee9712074374070bf72a109828090cb2b6297d5cbde29b3e10b40dcc3031",
+        "category": "reasoning"
+      }
+    ],
+    "heldout": [
+      {
+        "id": "ho-chat-feedback",
+        "sha256": "dbf3d6474d86ee145c302596dee9a995039c0470813cc2955d23ce2530e4f844",
+        "promptSha256": "11e3394741a8d3a9facf95b196e0db932b35dd5fcd824ad6f649a6e02f99124a",
+        "category": "conversation"
+      },
+      {
+        "id": "ho-chat-travel",
+        "sha256": "3c1d16c6db1f34ded4bef6dcaff071f645c9eb1635c7d2601c912f2aadd2c5ac",
+        "promptSha256": "40bb873fffd7a31877ffaf7240884a3afb8099f10b18c69e444986611069a7fc",
+        "category": "conversation"
+      },
+      {
+        "id": "ho-code-sql-window",
+        "sha256": "a371e7ded36c4492e39d2bada40e6d2100227e8f9736acd9f933f422238962e0",
+        "promptSha256": "5e2ac3d199fe42e39e29b9aba6801ff8e720389d6948c98a40d842eab1d648ac",
+        "category": "coding"
+      },
+      {
+        "id": "ho-code-ts-debounce",
+        "sha256": "a05d2d07140a2d906d83053b197980a04cb1c6bd98dc28d5cc366199546404f4",
+        "promptSha256": "114b8ac04d812ec9b5ea7016dbf25036ed8449c8732356d143f0eb8eafbb65ce",
+        "category": "coding"
+      },
+      {
+        "id": "ho-long-architecture",
+        "sha256": "6976da108d92e880215a863ba380ac538aa9fc1f846366499e637be55ff6ac3b",
+        "promptSha256": "a9b4d773b988810e54692fccc4593116fab3339e8639b797407895623e584639",
+        "category": "long-context"
+      },
+      {
+        "id": "ho-long-prior-art",
+        "sha256": "775901aba5846d4aba2f3adf128090f9fe2ec5e2e142bb771505469bcc0dc9dc",
+        "promptSha256": "76209d79417fa4e53a725df8f82d86a6ada6d4889c2e0ff26a7bc31f91c33871",
+        "category": "long-context"
+      },
+      {
+        "id": "ho-reason-mixture",
+        "sha256": "d7cde562dc360e8a3b9fbb5ce009470e86a98ad6a1a2df74a6908d8dec14804a",
+        "promptSha256": "eae69371021f5dbe033974d4e53729c6d4d8864a20228caa1989175cfdbef021",
+        "category": "reasoning"
+      },
+      {
+        "id": "ho-reason-schedule",
+        "sha256": "ade6bb369bfc25b2298356f9aa0e2d565c1be0bf906f900b081ea35ce297993a",
+        "promptSha256": "02c12ea4224f77cb4fa85b477cfc39aec3233150e4a0671fcfe3ac5c576b25a8",
+        "category": "reasoning"
+      }
+    ]
+  },
+  "definitions": {
+    "precision": "intersection / number actually predicted",
+    "recall": "intersection / number actually activated",
+    "bytes": "potential payload bytes before cache filtering; actual I/O waste belongs to the simulator",
+    "leadTime": "target routing time minus prediction completion; includes interference from other research predictors",
+    "independence": "repeat runs are not independent prompts; no learned predictor; m chosen on tuning only"
+  },
+  "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "k": 8,
+  "M": 16,
+  "expertBytesByLayer": {
+    "0": 4079616,
+    "1": 4079616,
+    "2": 3538944,
+    "3": 3538944,
+    "4": 4079616,
+    "5": 3538944,
+    "6": 3538944,
+    "7": 4079616,
+    "8": 3538944,
+    "9": 3538944,
+    "10": 4079616,
+    "11": 3538944,
+    "12": 3538944,
+    "13": 4079616,
+    "14": 4079616,
+    "15": 4079616
+  },
+  "expertBytesRange": [
+    3538944,
+    4079616
+  ],
+  "ms": [
+    8,
+    10,
+    12,
+    16
+  ],
+  "tune": {
+    "P1": [
+      {
+        "predictor": "P1",
+        "m": 8,
+        "samples": 2880,
+        "predictedCount": 23040,
+        "actualCount": 23040,
+        "truePositives": 20422,
+        "falsePositives": 2618,
+        "falseNegatives": 2618,
+        "coverage": 0.9375,
+        "precision": 0.8863715277777777,
+        "recall": 0.8863715277777777,
+        "falsePositivesPerLayerToken": 0.9090277777777778,
+        "potentialUsefulBytes": 77378961408,
+        "potentialWastedBytes": 9971613696,
+        "wastedShareOfPrefetch": 0.11415624549841544,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.7037760416666666
+          },
+          {
+            "layer": 2,
+            "recall": 0.8079427083333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.869140625
+          },
+          {
+            "layer": 4,
+            "recall": 0.8131510416666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.876953125
+          },
+          {
+            "layer": 6,
+            "recall": 0.8951822916666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.8854166666666666
+          },
+          {
+            "layer": 8,
+            "recall": 0.9075520833333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.9368489583333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.9186197916666666
+          },
+          {
+            "layer": 11,
+            "recall": 0.9049479166666666
+          },
+          {
+            "layer": 12,
+            "recall": 0.9479166666666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.958984375
+          },
+          {
+            "layer": 14,
+            "recall": 0.9505208333333334
+          },
+          {
+            "layer": 15,
+            "recall": 0.9186197916666666
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 10,
+        "samples": 2880,
+        "predictedCount": 28800,
+        "actualCount": 23040,
+        "truePositives": 21751,
+        "falsePositives": 7049,
+        "falseNegatives": 1289,
+        "coverage": 0.9375,
+        "precision": 0.7552430555555556,
+        "recall": 0.9440538194444444,
+        "falsePositivesPerLayerToken": 2.4475694444444445,
+        "potentialUsefulBytes": 82404999168,
+        "potentialWastedBytes": 26783219712,
+        "wastedShareOfPrefetch": 0.24529404350331316,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.7584635416666666
+          },
+          {
+            "layer": 2,
+            "recall": 0.865234375
+          },
+          {
+            "layer": 3,
+            "recall": 0.927734375
+          },
+          {
+            "layer": 4,
+            "recall": 0.8815104166666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.94921875
+          },
+          {
+            "layer": 6,
+            "recall": 0.9596354166666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.955078125
+          },
+          {
+            "layer": 8,
+            "recall": 0.9680989583333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.9876302083333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.9837239583333334
+          },
+          {
+            "layer": 11,
+            "recall": 0.9700520833333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.9954427083333334
+          },
+          {
+            "layer": 13,
+            "recall": 0.9934895833333334
+          },
+          {
+            "layer": 14,
+            "recall": 0.990234375
+          },
+          {
+            "layer": 15,
+            "recall": 0.9752604166666666
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 12,
+        "samples": 2880,
+        "predictedCount": 34560,
+        "actualCount": 23040,
+        "truePositives": 22237,
+        "falsePositives": 12323,
+        "falseNegatives": 803,
+        "coverage": 0.9375,
+        "precision": 0.643431712962963,
+        "recall": 0.9651475694444445,
+        "falsePositivesPerLayerToken": 4.278819444444444,
+        "potentialUsefulBytes": 84246036480,
+        "potentialWastedBytes": 46779826176,
+        "wastedShareOfPrefetch": 0.3570274236531259,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.798828125
+          },
+          {
+            "layer": 2,
+            "recall": 0.9029947916666666
+          },
+          {
+            "layer": 3,
+            "recall": 0.958984375
+          },
+          {
+            "layer": 4,
+            "recall": 0.9192708333333334
+          },
+          {
+            "layer": 5,
+            "recall": 0.974609375
+          },
+          {
+            "layer": 6,
+            "recall": 0.978515625
+          },
+          {
+            "layer": 7,
+            "recall": 0.9817708333333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.9895833333333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.9973958333333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.99609375
+          },
+          {
+            "layer": 11,
+            "recall": 0.9921875
+          },
+          {
+            "layer": 12,
+            "recall": 0.9993489583333334
+          },
+          {
+            "layer": 13,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 14,
+            "recall": 0.998046875
+          },
+          {
+            "layer": 15,
+            "recall": 0.9908854166666666
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 16,
+        "samples": 2880,
+        "predictedCount": 46080,
+        "actualCount": 23040,
+        "truePositives": 22585,
+        "falsePositives": 23495,
+        "falseNegatives": 455,
+        "coverage": 0.9375,
+        "precision": 0.4901258680555556,
+        "recall": 0.9802517361111112,
+        "falsePositivesPerLayerToken": 8.15798611111111,
+        "potentialUsefulBytes": 85572747264,
+        "potentialWastedBytes": 89128402944,
+        "wastedShareOfPrefetch": 0.510176394590896,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.8509114583333334
+          },
+          {
+            "layer": 2,
+            "recall": 0.9407552083333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.9817708333333334
+          },
+          {
+            "layer": 4,
+            "recall": 0.9544270833333334
+          },
+          {
+            "layer": 5,
+            "recall": 0.9934895833333334
+          },
+          {
+            "layer": 6,
+            "recall": 0.9947916666666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.9947916666666666
+          },
+          {
+            "layer": 8,
+            "recall": 0.9973958333333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 10,
+            "recall": 1
+          },
+          {
+            "layer": 11,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 12,
+            "recall": 1
+          },
+          {
+            "layer": 13,
+            "recall": 1
+          },
+          {
+            "layer": 14,
+            "recall": 1
+          },
+          {
+            "layer": 15,
+            "recall": 0.998046875
+          }
+        ]
+      }
+    ],
+    "P2": [
+      {
+        "predictor": "P2",
+        "m": 8,
+        "samples": 2880,
+        "predictedCount": 23040,
+        "actualCount": 23040,
+        "truePositives": 19551,
+        "falsePositives": 3489,
+        "falseNegatives": 3489,
+        "coverage": 0.9375,
+        "precision": 0.8485677083333333,
+        "recall": 0.8485677083333333,
+        "falsePositivesPerLayerToken": 1.2114583333333333,
+        "potentialUsefulBytes": 74045669376,
+        "potentialWastedBytes": 13304905728,
+        "wastedShareOfPrefetch": 0.1523161777945837,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.626953125
+          },
+          {
+            "layer": 2,
+            "recall": 0.767578125
+          },
+          {
+            "layer": 3,
+            "recall": 0.8203125
+          },
+          {
+            "layer": 4,
+            "recall": 0.8014322916666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.841796875
+          },
+          {
+            "layer": 6,
+            "recall": 0.86328125
+          },
+          {
+            "layer": 7,
+            "recall": 0.8411458333333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.8854166666666666
+          },
+          {
+            "layer": 9,
+            "recall": 0.8984375
+          },
+          {
+            "layer": 10,
+            "recall": 0.89453125
+          },
+          {
+            "layer": 11,
+            "recall": 0.8938802083333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.9108072916666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.9134114583333334
+          },
+          {
+            "layer": 14,
+            "recall": 0.9088541666666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.8606770833333334
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 10,
+        "samples": 2880,
+        "predictedCount": 28800,
+        "actualCount": 23040,
+        "truePositives": 21084,
+        "falsePositives": 7716,
+        "falseNegatives": 1956,
+        "coverage": 0.9375,
+        "precision": 0.7320833333333333,
+        "recall": 0.9151041666666667,
+        "falsePositivesPerLayerToken": 2.6791666666666667,
+        "potentialUsefulBytes": 79850962944,
+        "potentialWastedBytes": 29337255936,
+        "wastedShareOfPrefetch": 0.2686851771823682,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.6920572916666666
+          },
+          {
+            "layer": 2,
+            "recall": 0.8274739583333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.890625
+          },
+          {
+            "layer": 4,
+            "recall": 0.8671875
+          },
+          {
+            "layer": 5,
+            "recall": 0.919921875
+          },
+          {
+            "layer": 6,
+            "recall": 0.9264322916666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.9140625
+          },
+          {
+            "layer": 8,
+            "recall": 0.9498697916666666
+          },
+          {
+            "layer": 9,
+            "recall": 0.9720052083333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.95703125
+          },
+          {
+            "layer": 11,
+            "recall": 0.9622395833333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.9733072916666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.97265625
+          },
+          {
+            "layer": 14,
+            "recall": 0.9641927083333334
+          },
+          {
+            "layer": 15,
+            "recall": 0.9375
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 12,
+        "samples": 2880,
+        "predictedCount": 34560,
+        "actualCount": 23040,
+        "truePositives": 21766,
+        "falsePositives": 12794,
+        "falseNegatives": 1274,
+        "coverage": 0.9375,
+        "precision": 0.6298032407407408,
+        "recall": 0.9447048611111111,
+        "falsePositivesPerLayerToken": 4.442361111111111,
+        "potentialUsefulBytes": 82444566528,
+        "potentialWastedBytes": 48581296128,
+        "wastedShareOfPrefetch": 0.3707763882886776,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.7395833333333334
+          },
+          {
+            "layer": 2,
+            "recall": 0.8645833333333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.9309895833333334
+          },
+          {
+            "layer": 4,
+            "recall": 0.9049479166666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.9518229166666666
+          },
+          {
+            "layer": 6,
+            "recall": 0.9622395833333334
+          },
+          {
+            "layer": 7,
+            "recall": 0.9544270833333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.9739583333333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.990234375
+          },
+          {
+            "layer": 10,
+            "recall": 0.982421875
+          },
+          {
+            "layer": 11,
+            "recall": 0.984375
+          },
+          {
+            "layer": 12,
+            "recall": 0.9908854166666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.9908854166666666
+          },
+          {
+            "layer": 14,
+            "recall": 0.9850260416666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.9641927083333334
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 16,
+        "samples": 2880,
+        "predictedCount": 46080,
+        "actualCount": 23040,
+        "truePositives": 22353,
+        "falsePositives": 23727,
+        "falseNegatives": 687,
+        "coverage": 0.9375,
+        "precision": 0.48509114583333335,
+        "recall": 0.9701822916666667,
+        "falsePositivesPerLayerToken": 8.238541666666666,
+        "potentialUsefulBytes": 84690616320,
+        "potentialWastedBytes": 90010533888,
+        "wastedShareOfPrefetch": 0.5152257657195333,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.814453125
+          },
+          {
+            "layer": 2,
+            "recall": 0.90625
+          },
+          {
+            "layer": 3,
+            "recall": 0.9680989583333334
+          },
+          {
+            "layer": 4,
+            "recall": 0.951171875
+          },
+          {
+            "layer": 5,
+            "recall": 0.98046875
+          },
+          {
+            "layer": 6,
+            "recall": 0.984375
+          },
+          {
+            "layer": 7,
+            "recall": 0.9817708333333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.9947916666666666
+          },
+          {
+            "layer": 9,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 10,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 11,
+            "recall": 0.9967447916666666
+          },
+          {
+            "layer": 12,
+            "recall": 0.9986979166666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.998046875
+          },
+          {
+            "layer": 14,
+            "recall": 0.994140625
+          },
+          {
+            "layer": 15,
+            "recall": 0.986328125
+          }
+        ]
+      }
+    ],
+    "P3": [
+      {
+        "predictor": "P3",
+        "m": 8,
+        "samples": 2688,
+        "predictedCount": 21504,
+        "actualCount": 21504,
+        "truePositives": 17454,
+        "falsePositives": 4050,
+        "falseNegatives": 4050,
+        "coverage": 0.875,
+        "precision": 0.8116629464285714,
+        "recall": 0.8116629464285714,
+        "falsePositivesPerLayerToken": 1.5066964285714286,
+        "potentialUsefulBytes": 65928658944,
+        "potentialWastedBytes": 15155625984,
+        "wastedShareOfPrefetch": 0.18691200147423961,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.6243489583333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.7330729166666666
+          },
+          {
+            "layer": 4,
+            "recall": 0.7005208333333334
+          },
+          {
+            "layer": 5,
+            "recall": 0.755859375
+          },
+          {
+            "layer": 6,
+            "recall": 0.8033854166666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.80859375
+          },
+          {
+            "layer": 8,
+            "recall": 0.8411458333333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.8860677083333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.875
+          },
+          {
+            "layer": 11,
+            "recall": 0.833984375
+          },
+          {
+            "layer": 12,
+            "recall": 0.8763020833333334
+          },
+          {
+            "layer": 13,
+            "recall": 0.8919270833333334
+          },
+          {
+            "layer": 14,
+            "recall": 0.8873697916666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.845703125
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 10,
+        "samples": 2688,
+        "predictedCount": 26880,
+        "actualCount": 21504,
+        "truePositives": 18927,
+        "falsePositives": 7953,
+        "falseNegatives": 2577,
+        "coverage": 0.875,
+        "precision": 0.7041294642857143,
+        "recall": 0.8801618303571429,
+        "falsePositivesPerLayerToken": 2.958705357142857,
+        "potentialUsefulBytes": 71477821440,
+        "potentialWastedBytes": 29877534720,
+        "wastedShareOfPrefetch": 0.2947800279329609,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.6809895833333334
+          },
+          {
+            "layer": 3,
+            "recall": 0.7975260416666666
+          },
+          {
+            "layer": 4,
+            "recall": 0.7610677083333334
+          },
+          {
+            "layer": 5,
+            "recall": 0.828125
+          },
+          {
+            "layer": 6,
+            "recall": 0.8736979166666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.8782552083333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.91796875
+          },
+          {
+            "layer": 9,
+            "recall": 0.953125
+          },
+          {
+            "layer": 10,
+            "recall": 0.9459635416666666
+          },
+          {
+            "layer": 11,
+            "recall": 0.9114583333333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.9453125
+          },
+          {
+            "layer": 13,
+            "recall": 0.9518229166666666
+          },
+          {
+            "layer": 14,
+            "recall": 0.95703125
+          },
+          {
+            "layer": 15,
+            "recall": 0.919921875
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 12,
+        "samples": 2688,
+        "predictedCount": 32256,
+        "actualCount": 21504,
+        "truePositives": 19760,
+        "falsePositives": 12496,
+        "falseNegatives": 1744,
+        "coverage": 0.875,
+        "precision": 0.6125992063492064,
+        "recall": 0.9188988095238095,
+        "falsePositivesPerLayerToken": 4.648809523809524,
+        "potentialUsefulBytes": 74604724224,
+        "potentialWastedBytes": 47021703168,
+        "wastedShareOfPrefetch": 0.3866076162580178,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.7233072916666666
+          },
+          {
+            "layer": 3,
+            "recall": 0.8515625
+          },
+          {
+            "layer": 4,
+            "recall": 0.8125
+          },
+          {
+            "layer": 5,
+            "recall": 0.8795572916666666
+          },
+          {
+            "layer": 6,
+            "recall": 0.9140625
+          },
+          {
+            "layer": 7,
+            "recall": 0.9251302083333334
+          },
+          {
+            "layer": 8,
+            "recall": 0.9537760416666666
+          },
+          {
+            "layer": 9,
+            "recall": 0.9811197916666666
+          },
+          {
+            "layer": 10,
+            "recall": 0.9739583333333334
+          },
+          {
+            "layer": 11,
+            "recall": 0.9583333333333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.9733072916666666
+          },
+          {
+            "layer": 13,
+            "recall": 0.98046875
+          },
+          {
+            "layer": 14,
+            "recall": 0.9791666666666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.9583333333333334
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 16,
+        "samples": 2688,
+        "predictedCount": 43008,
+        "actualCount": 21504,
+        "truePositives": 20503,
+        "falsePositives": 22505,
+        "falseNegatives": 1001,
+        "coverage": 0.875,
+        "precision": 0.4767252604166667,
+        "recall": 0.9534505208333334,
+        "falsePositivesPerLayerToken": 8.372395833333334,
+        "potentialUsefulBytes": 77385547776,
+        "potentialWastedBytes": 84783022080,
+        "wastedShareOfPrefetch": 0.5228079778670081,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.7819010416666666
+          },
+          {
+            "layer": 3,
+            "recall": 0.9075520833333334
+          },
+          {
+            "layer": 4,
+            "recall": 0.8776041666666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.9368489583333334
+          },
+          {
+            "layer": 6,
+            "recall": 0.9557291666666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.96875
+          },
+          {
+            "layer": 8,
+            "recall": 0.9817708333333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.9934895833333334
+          },
+          {
+            "layer": 10,
+            "recall": 0.9954427083333334
+          },
+          {
+            "layer": 11,
+            "recall": 0.9850260416666666
+          },
+          {
+            "layer": 12,
+            "recall": 0.994140625
+          },
+          {
+            "layer": 13,
+            "recall": 0.994140625
+          },
+          {
+            "layer": 14,
+            "recall": 0.9934895833333334
+          },
+          {
+            "layer": 15,
+            "recall": 0.982421875
+          }
+        ]
+      }
+    ],
+    "B1": [
+      {
+        "predictor": "B1",
+        "m": 8,
+        "samples": 3072,
+        "predictedCount": 24576,
+        "actualCount": 24576,
+        "truePositives": 10200,
+        "falsePositives": 14376,
+        "falseNegatives": 14376,
+        "coverage": 1,
+        "precision": 0.4150390625,
+        "recall": 0.4150390625,
+        "falsePositivesPerLayerToken": 4.6796875,
+        "potentialUsefulBytes": 38747062272,
+        "potentialWastedBytes": 54869803008,
+        "wastedShareOfPrefetch": 0.5861102360551075,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.318359375
+          },
+          {
+            "layer": 1,
+            "recall": 0.3313802083333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.3997395833333333
+          },
+          {
+            "layer": 3,
+            "recall": 0.400390625
+          },
+          {
+            "layer": 4,
+            "recall": 0.5169270833333334
+          },
+          {
+            "layer": 5,
+            "recall": 0.5110677083333334
+          },
+          {
+            "layer": 6,
+            "recall": 0.4798177083333333
+          },
+          {
+            "layer": 7,
+            "recall": 0.431640625
+          },
+          {
+            "layer": 8,
+            "recall": 0.421875
+          },
+          {
+            "layer": 9,
+            "recall": 0.40234375
+          },
+          {
+            "layer": 10,
+            "recall": 0.3294270833333333
+          },
+          {
+            "layer": 11,
+            "recall": 0.419921875
+          },
+          {
+            "layer": 12,
+            "recall": 0.4147135416666667
+          },
+          {
+            "layer": 13,
+            "recall": 0.4173177083333333
+          },
+          {
+            "layer": 14,
+            "recall": 0.4244791666666667
+          },
+          {
+            "layer": 15,
+            "recall": 0.4212239583333333
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 10,
+        "samples": 3072,
+        "predictedCount": 30710,
+        "actualCount": 24576,
+        "truePositives": 11585,
+        "falsePositives": 19125,
+        "falseNegatives": 12991,
+        "coverage": 1,
+        "precision": 0.3772386844676001,
+        "recall": 0.4713948567708333,
+        "falsePositivesPerLayerToken": 6.2255859375,
+        "potentialUsefulBytes": 44028592128,
+        "potentialWastedBytes": 72951693312,
+        "wastedShareOfPrefetch": 0.6236238271910991,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.3776041666666667
+          },
+          {
+            "layer": 1,
+            "recall": 0.3938802083333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.4381510416666667
+          },
+          {
+            "layer": 3,
+            "recall": 0.4596354166666667
+          },
+          {
+            "layer": 4,
+            "recall": 0.5670572916666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.5703125
+          },
+          {
+            "layer": 6,
+            "recall": 0.560546875
+          },
+          {
+            "layer": 7,
+            "recall": 0.4895833333333333
+          },
+          {
+            "layer": 8,
+            "recall": 0.462890625
+          },
+          {
+            "layer": 9,
+            "recall": 0.4524739583333333
+          },
+          {
+            "layer": 10,
+            "recall": 0.3717447916666667
+          },
+          {
+            "layer": 11,
+            "recall": 0.470703125
+          },
+          {
+            "layer": 12,
+            "recall": 0.4791666666666667
+          },
+          {
+            "layer": 13,
+            "recall": 0.4934895833333333
+          },
+          {
+            "layer": 14,
+            "recall": 0.4759114583333333
+          },
+          {
+            "layer": 15,
+            "recall": 0.4791666666666667
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 12,
+        "samples": 3072,
+        "predictedCount": 36844,
+        "actualCount": 24576,
+        "truePositives": 12445,
+        "falsePositives": 24399,
+        "falseNegatives": 12131,
+        "coverage": 1,
+        "precision": 0.3377754858321572,
+        "recall": 0.5063883463541666,
+        "falsePositivesPerLayerToken": 7.9423828125,
+        "potentialUsefulBytes": 47306194944,
+        "potentialWastedBytes": 93037510656,
+        "wastedShareOfPrefetch": 0.6629261373585963,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.4205729166666667
+          },
+          {
+            "layer": 1,
+            "recall": 0.4231770833333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.4661458333333333
+          },
+          {
+            "layer": 3,
+            "recall": 0.4993489583333333
+          },
+          {
+            "layer": 4,
+            "recall": 0.5963541666666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.6067708333333334
+          },
+          {
+            "layer": 6,
+            "recall": 0.595703125
+          },
+          {
+            "layer": 7,
+            "recall": 0.52734375
+          },
+          {
+            "layer": 8,
+            "recall": 0.5045572916666666
+          },
+          {
+            "layer": 9,
+            "recall": 0.4772135416666667
+          },
+          {
+            "layer": 10,
+            "recall": 0.4088541666666667
+          },
+          {
+            "layer": 11,
+            "recall": 0.5032552083333334
+          },
+          {
+            "layer": 12,
+            "recall": 0.5188802083333334
+          },
+          {
+            "layer": 13,
+            "recall": 0.5325520833333334
+          },
+          {
+            "layer": 14,
+            "recall": 0.5084635416666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.5130208333333334
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 16,
+        "samples": 3072,
+        "predictedCount": 49105,
+        "actualCount": 24576,
+        "truePositives": 13948,
+        "falsePositives": 35157,
+        "falseNegatives": 10628,
+        "coverage": 1,
+        "precision": 0.28404439466449444,
+        "recall": 0.5675455729166666,
+        "falsePositivesPerLayerToken": 11.4443359375,
+        "potentialUsefulBytes": 53038841856,
+        "potentialWastedBytes": 134003146752,
+        "wastedShareOfPrefetch": 0.7164335011046206,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.490234375
+          },
+          {
+            "layer": 1,
+            "recall": 0.4791666666666667
+          },
+          {
+            "layer": 2,
+            "recall": 0.5234375
+          },
+          {
+            "layer": 3,
+            "recall": 0.5748697916666666
+          },
+          {
+            "layer": 4,
+            "recall": 0.66015625
+          },
+          {
+            "layer": 5,
+            "recall": 0.6744791666666666
+          },
+          {
+            "layer": 6,
+            "recall": 0.66015625
+          },
+          {
+            "layer": 7,
+            "recall": 0.6015625
+          },
+          {
+            "layer": 8,
+            "recall": 0.5618489583333334
+          },
+          {
+            "layer": 9,
+            "recall": 0.529296875
+          },
+          {
+            "layer": 10,
+            "recall": 0.470703125
+          },
+          {
+            "layer": 11,
+            "recall": 0.5546875
+          },
+          {
+            "layer": 12,
+            "recall": 0.5735677083333334
+          },
+          {
+            "layer": 13,
+            "recall": 0.5963541666666666
+          },
+          {
+            "layer": 14,
+            "recall": 0.5690104166666666
+          },
+          {
+            "layer": 15,
+            "recall": 0.5611979166666666
+          }
+        ]
+      }
+    ],
+    "B2": [
+      {
+        "predictor": "B2",
+        "m": 8,
+        "samples": 3072,
+        "predictedCount": 24576,
+        "actualCount": 24576,
+        "truePositives": 7925,
+        "falsePositives": 16651,
+        "falseNegatives": 16651,
+        "coverage": 1,
+        "precision": 0.3224690755208333,
+        "recall": 0.3224690755208333,
+        "falsePositivesPerLayerToken": 5.420247395833333,
+        "potentialUsefulBytes": 30168809472,
+        "potentialWastedBytes": 63448055808,
+        "wastedShareOfPrefetch": 0.6777417254704301,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.267578125
+          },
+          {
+            "layer": 1,
+            "recall": 0.2858072916666667
+          },
+          {
+            "layer": 2,
+            "recall": 0.2584635416666667
+          },
+          {
+            "layer": 3,
+            "recall": 0.294921875
+          },
+          {
+            "layer": 4,
+            "recall": 0.361328125
+          },
+          {
+            "layer": 5,
+            "recall": 0.412109375
+          },
+          {
+            "layer": 6,
+            "recall": 0.3639322916666667
+          },
+          {
+            "layer": 7,
+            "recall": 0.3059895833333333
+          },
+          {
+            "layer": 8,
+            "recall": 0.2936197916666667
+          },
+          {
+            "layer": 9,
+            "recall": 0.2955729166666667
+          },
+          {
+            "layer": 10,
+            "recall": 0.23697916666666666
+          },
+          {
+            "layer": 11,
+            "recall": 0.3391927083333333
+          },
+          {
+            "layer": 12,
+            "recall": 0.345703125
+          },
+          {
+            "layer": 13,
+            "recall": 0.380859375
+          },
+          {
+            "layer": 14,
+            "recall": 0.341796875
+          },
+          {
+            "layer": 15,
+            "recall": 0.3756510416666667
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 10,
+        "samples": 3072,
+        "predictedCount": 30710,
+        "actualCount": 24576,
+        "truePositives": 9054,
+        "falsePositives": 21656,
+        "falseNegatives": 15522,
+        "coverage": 1,
+        "precision": 0.29482253337675024,
+        "recall": 0.368408203125,
+        "falsePositivesPerLayerToken": 7.049479166666667,
+        "potentialUsefulBytes": 34464890880,
+        "potentialWastedBytes": 82515394560,
+        "wastedShareOfPrefetch": 0.7053786392265449,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.3079427083333333
+          },
+          {
+            "layer": 1,
+            "recall": 0.3216145833333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.306640625
+          },
+          {
+            "layer": 3,
+            "recall": 0.3489583333333333
+          },
+          {
+            "layer": 4,
+            "recall": 0.4283854166666667
+          },
+          {
+            "layer": 5,
+            "recall": 0.45703125
+          },
+          {
+            "layer": 6,
+            "recall": 0.4283854166666667
+          },
+          {
+            "layer": 7,
+            "recall": 0.3489583333333333
+          },
+          {
+            "layer": 8,
+            "recall": 0.3359375
+          },
+          {
+            "layer": 9,
+            "recall": 0.333984375
+          },
+          {
+            "layer": 10,
+            "recall": 0.283203125
+          },
+          {
+            "layer": 11,
+            "recall": 0.3795572916666667
+          },
+          {
+            "layer": 12,
+            "recall": 0.3860677083333333
+          },
+          {
+            "layer": 13,
+            "recall": 0.43359375
+          },
+          {
+            "layer": 14,
+            "recall": 0.3821614583333333
+          },
+          {
+            "layer": 15,
+            "recall": 0.412109375
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 12,
+        "samples": 3072,
+        "predictedCount": 36844,
+        "actualCount": 24576,
+        "truePositives": 10098,
+        "falsePositives": 26746,
+        "falseNegatives": 14478,
+        "coverage": 1,
+        "precision": 0.27407447616979697,
+        "recall": 0.410888671875,
+        "falsePositivesPerLayerToken": 8.706380208333334,
+        "potentialUsefulBytes": 38410960896,
+        "potentialWastedBytes": 101932744704,
+        "wastedShareOfPrefetch": 0.7263079186075019,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.3404947916666667
+          },
+          {
+            "layer": 1,
+            "recall": 0.3528645833333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.3548177083333333
+          },
+          {
+            "layer": 3,
+            "recall": 0.3919270833333333
+          },
+          {
+            "layer": 4,
+            "recall": 0.4700520833333333
+          },
+          {
+            "layer": 5,
+            "recall": 0.5045572916666666
+          },
+          {
+            "layer": 6,
+            "recall": 0.4850260416666667
+          },
+          {
+            "layer": 7,
+            "recall": 0.396484375
+          },
+          {
+            "layer": 8,
+            "recall": 0.3763020833333333
+          },
+          {
+            "layer": 9,
+            "recall": 0.3860677083333333
+          },
+          {
+            "layer": 10,
+            "recall": 0.322265625
+          },
+          {
+            "layer": 11,
+            "recall": 0.423828125
+          },
+          {
+            "layer": 12,
+            "recall": 0.4309895833333333
+          },
+          {
+            "layer": 13,
+            "recall": 0.4713541666666667
+          },
+          {
+            "layer": 14,
+            "recall": 0.4225260416666667
+          },
+          {
+            "layer": 15,
+            "recall": 0.4446614583333333
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 16,
+        "samples": 3072,
+        "predictedCount": 49105,
+        "actualCount": 24576,
+        "truePositives": 12033,
+        "falsePositives": 37072,
+        "falseNegatives": 12543,
+        "coverage": 1,
+        "precision": 0.2450463292943692,
+        "recall": 0.4896240234375,
+        "falsePositivesPerLayerToken": 12.067708333333334,
+        "potentialUsefulBytes": 45764345856,
+        "potentialWastedBytes": 141277642752,
+        "wastedShareOfPrefetch": 0.7553258164298484,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.4134114583333333
+          },
+          {
+            "layer": 1,
+            "recall": 0.4114583333333333
+          },
+          {
+            "layer": 2,
+            "recall": 0.4296875
+          },
+          {
+            "layer": 3,
+            "recall": 0.4772135416666667
+          },
+          {
+            "layer": 4,
+            "recall": 0.5572916666666666
+          },
+          {
+            "layer": 5,
+            "recall": 0.5833333333333334
+          },
+          {
+            "layer": 6,
+            "recall": 0.5768229166666666
+          },
+          {
+            "layer": 7,
+            "recall": 0.4889322916666667
+          },
+          {
+            "layer": 8,
+            "recall": 0.4557291666666667
+          },
+          {
+            "layer": 9,
+            "recall": 0.46484375
+          },
+          {
+            "layer": 10,
+            "recall": 0.396484375
+          },
+          {
+            "layer": 11,
+            "recall": 0.4993489583333333
+          },
+          {
+            "layer": 12,
+            "recall": 0.517578125
+          },
+          {
+            "layer": 13,
+            "recall": 0.5553385416666666
+          },
+          {
+            "layer": 14,
+            "recall": 0.49609375
+          },
+          {
+            "layer": 15,
+            "recall": 0.5104166666666666
+          }
+        ]
+      }
+    ]
+  },
+  "heldout": {
+    "P1": [
+      {
+        "predictor": "P1",
+        "m": 8,
+        "samples": 3840,
+        "predictedCount": 30720,
+        "actualCount": 30720,
+        "truePositives": 27171,
+        "falsePositives": 3549,
+        "falseNegatives": 3549,
+        "coverage": 0.9375,
+        "precision": 0.88447265625,
+        "recall": 0.88447265625,
+        "falsePositivesPerLayerToken": 0.92421875,
+        "potentialUsefulBytes": 102943703040,
+        "potentialWastedBytes": 13523730432,
+        "wastedShareOfPrefetch": 0.11611598220073466,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.6845703125
+          },
+          {
+            "layer": 2,
+            "recall": 0.8125
+          },
+          {
+            "layer": 3,
+            "recall": 0.8681640625
+          },
+          {
+            "layer": 4,
+            "recall": 0.82861328125
+          },
+          {
+            "layer": 5,
+            "recall": 0.87255859375
+          },
+          {
+            "layer": 6,
+            "recall": 0.88916015625
+          },
+          {
+            "layer": 7,
+            "recall": 0.875
+          },
+          {
+            "layer": 8,
+            "recall": 0.9140625
+          },
+          {
+            "layer": 9,
+            "recall": 0.93505859375
+          },
+          {
+            "layer": 10,
+            "recall": 0.91845703125
+          },
+          {
+            "layer": 11,
+            "recall": 0.90087890625
+          },
+          {
+            "layer": 12,
+            "recall": 0.9453125
+          },
+          {
+            "layer": 13,
+            "recall": 0.95166015625
+          },
+          {
+            "layer": 14,
+            "recall": 0.95654296875
+          },
+          {
+            "layer": 15,
+            "recall": 0.91455078125
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 10,
+        "samples": 3840,
+        "predictedCount": 38400,
+        "actualCount": 30720,
+        "truePositives": 28996,
+        "falsePositives": 9404,
+        "falseNegatives": 1724,
+        "coverage": 0.9375,
+        "precision": 0.7551041666666667,
+        "recall": 0.9438802083333333,
+        "falsePositivesPerLayerToken": 2.448958333333333,
+        "potentialUsefulBytes": 109853736960,
+        "potentialWastedBytes": 35730554880,
+        "wastedShareOfPrefetch": 0.24542864088159033,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.74755859375
+          },
+          {
+            "layer": 2,
+            "recall": 0.8798828125
+          },
+          {
+            "layer": 3,
+            "recall": 0.93212890625
+          },
+          {
+            "layer": 4,
+            "recall": 0.89501953125
+          },
+          {
+            "layer": 5,
+            "recall": 0.9384765625
+          },
+          {
+            "layer": 6,
+            "recall": 0.947265625
+          },
+          {
+            "layer": 7,
+            "recall": 0.95068359375
+          },
+          {
+            "layer": 8,
+            "recall": 0.9775390625
+          },
+          {
+            "layer": 9,
+            "recall": 0.98828125
+          },
+          {
+            "layer": 10,
+            "recall": 0.9775390625
+          },
+          {
+            "layer": 11,
+            "recall": 0.9677734375
+          },
+          {
+            "layer": 12,
+            "recall": 0.98974609375
+          },
+          {
+            "layer": 13,
+            "recall": 0.99462890625
+          },
+          {
+            "layer": 14,
+            "recall": 0.99609375
+          },
+          {
+            "layer": 15,
+            "recall": 0.9755859375
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 12,
+        "samples": 3840,
+        "predictedCount": 46080,
+        "actualCount": 30720,
+        "truePositives": 29650,
+        "falsePositives": 16430,
+        "falseNegatives": 1070,
+        "coverage": 0.9375,
+        "precision": 0.6434461805555556,
+        "recall": 0.9651692708333334,
+        "falsePositivesPerLayerToken": 4.278645833333333,
+        "potentialUsefulBytes": 112334733312,
+        "potentialWastedBytes": 62366416896,
+        "wastedShareOfPrefetch": 0.3569891601843849,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.79736328125
+          },
+          {
+            "layer": 2,
+            "recall": 0.91064453125
+          },
+          {
+            "layer": 3,
+            "recall": 0.962890625
+          },
+          {
+            "layer": 4,
+            "recall": 0.9345703125
+          },
+          {
+            "layer": 5,
+            "recall": 0.96533203125
+          },
+          {
+            "layer": 6,
+            "recall": 0.9736328125
+          },
+          {
+            "layer": 7,
+            "recall": 0.9736328125
+          },
+          {
+            "layer": 8,
+            "recall": 0.9931640625
+          },
+          {
+            "layer": 9,
+            "recall": 0.99853515625
+          },
+          {
+            "layer": 10,
+            "recall": 0.9931640625
+          },
+          {
+            "layer": 11,
+            "recall": 0.98876953125
+          },
+          {
+            "layer": 12,
+            "recall": 0.9970703125
+          },
+          {
+            "layer": 13,
+            "recall": 1
+          },
+          {
+            "layer": 14,
+            "recall": 1
+          },
+          {
+            "layer": 15,
+            "recall": 0.98876953125
+          }
+        ]
+      },
+      {
+        "predictor": "P1",
+        "m": 16,
+        "samples": 3840,
+        "predictedCount": 61440,
+        "actualCount": 30720,
+        "truePositives": 30139,
+        "falsePositives": 31301,
+        "falseNegatives": 581,
+        "coverage": 0.9375,
+        "precision": 0.49054361979166666,
+        "recall": 0.9810872395833333,
+        "falsePositivesPerLayerToken": 8.151302083333333,
+        "potentialUsefulBytes": 114207473664,
+        "potentialWastedBytes": 118727393280,
+        "wastedShareOfPrefetch": 0.5097021104553803,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.85498046875
+          },
+          {
+            "layer": 2,
+            "recall": 0.94140625
+          },
+          {
+            "layer": 3,
+            "recall": 0.98046875
+          },
+          {
+            "layer": 4,
+            "recall": 0.96826171875
+          },
+          {
+            "layer": 5,
+            "recall": 0.99169921875
+          },
+          {
+            "layer": 6,
+            "recall": 0.9892578125
+          },
+          {
+            "layer": 7,
+            "recall": 0.99365234375
+          },
+          {
+            "layer": 8,
+            "recall": 0.9990234375
+          },
+          {
+            "layer": 9,
+            "recall": 1
+          },
+          {
+            "layer": 10,
+            "recall": 0.99951171875
+          },
+          {
+            "layer": 11,
+            "recall": 0.99853515625
+          },
+          {
+            "layer": 12,
+            "recall": 1
+          },
+          {
+            "layer": 13,
+            "recall": 1
+          },
+          {
+            "layer": 14,
+            "recall": 1
+          },
+          {
+            "layer": 15,
+            "recall": 0.99951171875
+          }
+        ]
+      }
+    ],
+    "P2": [
+      {
+        "predictor": "P2",
+        "m": 8,
+        "samples": 3840,
+        "predictedCount": 30720,
+        "actualCount": 30720,
+        "truePositives": 26106,
+        "falsePositives": 4614,
+        "falseNegatives": 4614,
+        "coverage": 0.9375,
+        "precision": 0.8498046875,
+        "recall": 0.8498046875,
+        "falsePositivesPerLayerToken": 1.2015625,
+        "potentialUsefulBytes": 98880602112,
+        "potentialWastedBytes": 17586831360,
+        "wastedShareOfPrefetch": 0.1510021371272688,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.63623046875
+          },
+          {
+            "layer": 2,
+            "recall": 0.77392578125
+          },
+          {
+            "layer": 3,
+            "recall": 0.8310546875
+          },
+          {
+            "layer": 4,
+            "recall": 0.79833984375
+          },
+          {
+            "layer": 5,
+            "recall": 0.8330078125
+          },
+          {
+            "layer": 6,
+            "recall": 0.85400390625
+          },
+          {
+            "layer": 7,
+            "recall": 0.853515625
+          },
+          {
+            "layer": 8,
+            "recall": 0.88037109375
+          },
+          {
+            "layer": 9,
+            "recall": 0.908203125
+          },
+          {
+            "layer": 10,
+            "recall": 0.8955078125
+          },
+          {
+            "layer": 11,
+            "recall": 0.90087890625
+          },
+          {
+            "layer": 12,
+            "recall": 0.90185546875
+          },
+          {
+            "layer": 13,
+            "recall": 0.90087890625
+          },
+          {
+            "layer": 14,
+            "recall": 0.92529296875
+          },
+          {
+            "layer": 15,
+            "recall": 0.85400390625
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 10,
+        "samples": 3840,
+        "predictedCount": 38400,
+        "actualCount": 30720,
+        "truePositives": 28177,
+        "falsePositives": 10223,
+        "falseNegatives": 2543,
+        "coverage": 0.9375,
+        "precision": 0.7337760416666667,
+        "recall": 0.9172200520833333,
+        "falsePositivesPerLayerToken": 2.662239583333333,
+        "potentialUsefulBytes": 106734747648,
+        "potentialWastedBytes": 38849544192,
+        "wastedShareOfPrefetch": 0.26685258210890234,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.70166015625
+          },
+          {
+            "layer": 2,
+            "recall": 0.833984375
+          },
+          {
+            "layer": 3,
+            "recall": 0.89599609375
+          },
+          {
+            "layer": 4,
+            "recall": 0.86376953125
+          },
+          {
+            "layer": 5,
+            "recall": 0.90576171875
+          },
+          {
+            "layer": 6,
+            "recall": 0.9287109375
+          },
+          {
+            "layer": 7,
+            "recall": 0.92724609375
+          },
+          {
+            "layer": 8,
+            "recall": 0.9541015625
+          },
+          {
+            "layer": 9,
+            "recall": 0.97021484375
+          },
+          {
+            "layer": 10,
+            "recall": 0.958984375
+          },
+          {
+            "layer": 11,
+            "recall": 0.96533203125
+          },
+          {
+            "layer": 12,
+            "recall": 0.96630859375
+          },
+          {
+            "layer": 13,
+            "recall": 0.97119140625
+          },
+          {
+            "layer": 14,
+            "recall": 0.98388671875
+          },
+          {
+            "layer": 15,
+            "recall": 0.93115234375
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 12,
+        "samples": 3840,
+        "predictedCount": 46080,
+        "actualCount": 30720,
+        "truePositives": 29066,
+        "falsePositives": 17014,
+        "falseNegatives": 1654,
+        "coverage": 0.9375,
+        "precision": 0.6307725694444445,
+        "recall": 0.9461588541666667,
+        "falsePositivesPerLayerToken": 4.430729166666667,
+        "potentialUsefulBytes": 110113898496,
+        "potentialWastedBytes": 64587251712,
+        "wastedShareOfPrefetch": 0.3697013536264765,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.75146484375
+          },
+          {
+            "layer": 2,
+            "recall": 0.8798828125
+          },
+          {
+            "layer": 3,
+            "recall": 0.92529296875
+          },
+          {
+            "layer": 4,
+            "recall": 0.90771484375
+          },
+          {
+            "layer": 5,
+            "recall": 0.9375
+          },
+          {
+            "layer": 6,
+            "recall": 0.96044921875
+          },
+          {
+            "layer": 7,
+            "recall": 0.9560546875
+          },
+          {
+            "layer": 8,
+            "recall": 0.978515625
+          },
+          {
+            "layer": 9,
+            "recall": 0.9921875
+          },
+          {
+            "layer": 10,
+            "recall": 0.9833984375
+          },
+          {
+            "layer": 11,
+            "recall": 0.98486328125
+          },
+          {
+            "layer": 12,
+            "recall": 0.9853515625
+          },
+          {
+            "layer": 13,
+            "recall": 0.98876953125
+          },
+          {
+            "layer": 14,
+            "recall": 0.9970703125
+          },
+          {
+            "layer": 15,
+            "recall": 0.9638671875
+          }
+        ]
+      },
+      {
+        "predictor": "P2",
+        "m": 16,
+        "samples": 3840,
+        "predictedCount": 61440,
+        "actualCount": 30720,
+        "truePositives": 29847,
+        "falsePositives": 31593,
+        "falseNegatives": 873,
+        "coverage": 0.9375,
+        "precision": 0.485791015625,
+        "recall": 0.97158203125,
+        "falsePositivesPerLayerToken": 8.22734375,
+        "potentialUsefulBytes": 113097326592,
+        "potentialWastedBytes": 119837540352,
+        "wastedShareOfPrefetch": 0.5144680224313959,
+        "perLayerRecall": [
+          {
+            "layer": 1,
+            "recall": 0.82421875
+          },
+          {
+            "layer": 2,
+            "recall": 0.919921875
+          },
+          {
+            "layer": 3,
+            "recall": 0.9638671875
+          },
+          {
+            "layer": 4,
+            "recall": 0.953125
+          },
+          {
+            "layer": 5,
+            "recall": 0.97509765625
+          },
+          {
+            "layer": 6,
+            "recall": 0.98291015625
+          },
+          {
+            "layer": 7,
+            "recall": 0.984375
+          },
+          {
+            "layer": 8,
+            "recall": 0.9951171875
+          },
+          {
+            "layer": 9,
+            "recall": 0.9990234375
+          },
+          {
+            "layer": 10,
+            "recall": 0.9970703125
+          },
+          {
+            "layer": 11,
+            "recall": 0.99462890625
+          },
+          {
+            "layer": 12,
+            "recall": 0.99658203125
+          },
+          {
+            "layer": 13,
+            "recall": 0.99853515625
+          },
+          {
+            "layer": 14,
+            "recall": 0.9990234375
+          },
+          {
+            "layer": 15,
+            "recall": 0.990234375
+          }
+        ]
+      }
+    ],
+    "P3": [
+      {
+        "predictor": "P3",
+        "m": 8,
+        "samples": 3584,
+        "predictedCount": 28672,
+        "actualCount": 28672,
+        "truePositives": 23162,
+        "falsePositives": 5510,
+        "falseNegatives": 5510,
+        "coverage": 0.875,
+        "precision": 0.8078264508928571,
+        "recall": 0.8078264508928571,
+        "falsePositivesPerLayerToken": 1.5373883928571428,
+        "potentialUsefulBytes": 87499014144,
+        "potentialWastedBytes": 20613365760,
+        "wastedShareOfPrefetch": 0.1906660992783985,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.62158203125
+          },
+          {
+            "layer": 3,
+            "recall": 0.7265625
+          },
+          {
+            "layer": 4,
+            "recall": 0.7001953125
+          },
+          {
+            "layer": 5,
+            "recall": 0.7578125
+          },
+          {
+            "layer": 6,
+            "recall": 0.7861328125
+          },
+          {
+            "layer": 7,
+            "recall": 0.8115234375
+          },
+          {
+            "layer": 8,
+            "recall": 0.828125
+          },
+          {
+            "layer": 9,
+            "recall": 0.88427734375
+          },
+          {
+            "layer": 10,
+            "recall": 0.87353515625
+          },
+          {
+            "layer": 11,
+            "recall": 0.83935546875
+          },
+          {
+            "layer": 12,
+            "recall": 0.87158203125
+          },
+          {
+            "layer": 13,
+            "recall": 0.8779296875
+          },
+          {
+            "layer": 14,
+            "recall": 0.90673828125
+          },
+          {
+            "layer": 15,
+            "recall": 0.82421875
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 10,
+        "samples": 3584,
+        "predictedCount": 35840,
+        "actualCount": 28672,
+        "truePositives": 25227,
+        "falsePositives": 10613,
+        "falseNegatives": 3445,
+        "coverage": 0.875,
+        "precision": 0.7038783482142857,
+        "recall": 0.8798479352678571,
+        "falsePositivesPerLayerToken": 2.961216517857143,
+        "potentialUsefulBytes": 95291916288,
+        "potentialWastedBytes": 39848558592,
+        "wastedShareOfPrefetch": 0.2948676821461825,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.67333984375
+          },
+          {
+            "layer": 3,
+            "recall": 0.79296875
+          },
+          {
+            "layer": 4,
+            "recall": 0.7724609375
+          },
+          {
+            "layer": 5,
+            "recall": 0.826171875
+          },
+          {
+            "layer": 6,
+            "recall": 0.86279296875
+          },
+          {
+            "layer": 7,
+            "recall": 0.87939453125
+          },
+          {
+            "layer": 8,
+            "recall": 0.908203125
+          },
+          {
+            "layer": 9,
+            "recall": 0.9638671875
+          },
+          {
+            "layer": 10,
+            "recall": 0.93896484375
+          },
+          {
+            "layer": 11,
+            "recall": 0.9150390625
+          },
+          {
+            "layer": 12,
+            "recall": 0.943359375
+          },
+          {
+            "layer": 13,
+            "recall": 0.9541015625
+          },
+          {
+            "layer": 14,
+            "recall": 0.974609375
+          },
+          {
+            "layer": 15,
+            "recall": 0.91259765625
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 12,
+        "samples": 3584,
+        "predictedCount": 43008,
+        "actualCount": 28672,
+        "truePositives": 26275,
+        "falsePositives": 16733,
+        "falseNegatives": 2397,
+        "coverage": 0.875,
+        "precision": 0.6109328497023809,
+        "recall": 0.9163992745535714,
+        "falsePositivesPerLayerToken": 4.668805803571429,
+        "potentialUsefulBytes": 99221323776,
+        "potentialWastedBytes": 62947246080,
+        "wastedShareOfPrefetch": 0.38815934638811295,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.7099609375
+          },
+          {
+            "layer": 3,
+            "recall": 0.84619140625
+          },
+          {
+            "layer": 4,
+            "recall": 0.81787109375
+          },
+          {
+            "layer": 5,
+            "recall": 0.87158203125
+          },
+          {
+            "layer": 6,
+            "recall": 0.9013671875
+          },
+          {
+            "layer": 7,
+            "recall": 0.91650390625
+          },
+          {
+            "layer": 8,
+            "recall": 0.95068359375
+          },
+          {
+            "layer": 9,
+            "recall": 0.98828125
+          },
+          {
+            "layer": 10,
+            "recall": 0.9736328125
+          },
+          {
+            "layer": 11,
+            "recall": 0.9560546875
+          },
+          {
+            "layer": 12,
+            "recall": 0.97412109375
+          },
+          {
+            "layer": 13,
+            "recall": 0.9794921875
+          },
+          {
+            "layer": 14,
+            "recall": 0.9921875
+          },
+          {
+            "layer": 15,
+            "recall": 0.95166015625
+          }
+        ]
+      },
+      {
+        "predictor": "P3",
+        "m": 16,
+        "samples": 3584,
+        "predictedCount": 57344,
+        "actualCount": 28672,
+        "truePositives": 27303,
+        "falsePositives": 30041,
+        "falseNegatives": 1369,
+        "coverage": 0.875,
+        "precision": 0.4761265345982143,
+        "recall": 0.9522530691964286,
+        "falsePositivesPerLayerToken": 8.381975446428571,
+        "potentialUsefulBytes": 103061028864,
+        "potentialWastedBytes": 113163730944,
+        "wastedShareOfPrefetch": 0.5233615754480913,
+        "perLayerRecall": [
+          {
+            "layer": 2,
+            "recall": 0.7763671875
+          },
+          {
+            "layer": 3,
+            "recall": 0.9072265625
+          },
+          {
+            "layer": 4,
+            "recall": 0.88134765625
+          },
+          {
+            "layer": 5,
+            "recall": 0.927734375
+          },
+          {
+            "layer": 6,
+            "recall": 0.95068359375
+          },
+          {
+            "layer": 7,
+            "recall": 0.95751953125
+          },
+          {
+            "layer": 8,
+            "recall": 0.9814453125
+          },
+          {
+            "layer": 9,
+            "recall": 0.99755859375
+          },
+          {
+            "layer": 10,
+            "recall": 0.9931640625
+          },
+          {
+            "layer": 11,
+            "recall": 0.9853515625
+          },
+          {
+            "layer": 12,
+            "recall": 0.99169921875
+          },
+          {
+            "layer": 13,
+            "recall": 0.9970703125
+          },
+          {
+            "layer": 14,
+            "recall": 0.9990234375
+          },
+          {
+            "layer": 15,
+            "recall": 0.9853515625
+          }
+        ]
+      }
+    ],
+    "B1": [
+      {
+        "predictor": "B1",
+        "m": 8,
+        "samples": 4096,
+        "predictedCount": 32768,
+        "actualCount": 32768,
+        "truePositives": 13281,
+        "falsePositives": 19487,
+        "falseNegatives": 19487,
+        "coverage": 1,
+        "precision": 0.405303955078125,
+        "recall": 0.405303955078125,
+        "falsePositivesPerLayerToken": 4.757568359375,
+        "potentialUsefulBytes": 50472370176,
+        "potentialWastedBytes": 74350116864,
+        "wastedShareOfPrefetch": 0.5956468151461694,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.306640625
+          },
+          {
+            "layer": 1,
+            "recall": 0.32666015625
+          },
+          {
+            "layer": 2,
+            "recall": 0.39306640625
+          },
+          {
+            "layer": 3,
+            "recall": 0.3935546875
+          },
+          {
+            "layer": 4,
+            "recall": 0.49609375
+          },
+          {
+            "layer": 5,
+            "recall": 0.4921875
+          },
+          {
+            "layer": 6,
+            "recall": 0.4931640625
+          },
+          {
+            "layer": 7,
+            "recall": 0.4404296875
+          },
+          {
+            "layer": 8,
+            "recall": 0.41064453125
+          },
+          {
+            "layer": 9,
+            "recall": 0.3642578125
+          },
+          {
+            "layer": 10,
+            "recall": 0.3154296875
+          },
+          {
+            "layer": 11,
+            "recall": 0.392578125
+          },
+          {
+            "layer": 12,
+            "recall": 0.41015625
+          },
+          {
+            "layer": 13,
+            "recall": 0.40234375
+          },
+          {
+            "layer": 14,
+            "recall": 0.439453125
+          },
+          {
+            "layer": 15,
+            "recall": 0.408203125
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 10,
+        "samples": 4096,
+        "predictedCount": 40948,
+        "actualCount": 32768,
+        "truePositives": 15250,
+        "falsePositives": 25698,
+        "falseNegatives": 17518,
+        "coverage": 1,
+        "precision": 0.37242356159030965,
+        "recall": 0.46539306640625,
+        "falsePositivesPerLayerToken": 6.27392578125,
+        "potentialUsefulBytes": 57997443072,
+        "potentialWastedBytes": 97981710336,
+        "wastedShareOfPrefetch": 0.6281718306273012,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.38818359375
+          },
+          {
+            "layer": 1,
+            "recall": 0.38037109375
+          },
+          {
+            "layer": 2,
+            "recall": 0.4541015625
+          },
+          {
+            "layer": 3,
+            "recall": 0.453125
+          },
+          {
+            "layer": 4,
+            "recall": 0.560546875
+          },
+          {
+            "layer": 5,
+            "recall": 0.55126953125
+          },
+          {
+            "layer": 6,
+            "recall": 0.55859375
+          },
+          {
+            "layer": 7,
+            "recall": 0.50146484375
+          },
+          {
+            "layer": 8,
+            "recall": 0.45703125
+          },
+          {
+            "layer": 9,
+            "recall": 0.41162109375
+          },
+          {
+            "layer": 10,
+            "recall": 0.36083984375
+          },
+          {
+            "layer": 11,
+            "recall": 0.45263671875
+          },
+          {
+            "layer": 12,
+            "recall": 0.4697265625
+          },
+          {
+            "layer": 13,
+            "recall": 0.4736328125
+          },
+          {
+            "layer": 14,
+            "recall": 0.501953125
+          },
+          {
+            "layer": 15,
+            "recall": 0.47119140625
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 12,
+        "samples": 4096,
+        "predictedCount": 49128,
+        "actualCount": 32768,
+        "truePositives": 16421,
+        "falsePositives": 32707,
+        "falseNegatives": 16347,
+        "coverage": 1,
+        "precision": 0.3342493079303045,
+        "recall": 0.501129150390625,
+        "falsePositivesPerLayerToken": 7.985107421875,
+        "potentialUsefulBytes": 62477303808,
+        "potentialWastedBytes": 124658515968,
+        "wastedShareOfPrefetch": 0.6661392571300097,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.43408203125
+          },
+          {
+            "layer": 1,
+            "recall": 0.41845703125
+          },
+          {
+            "layer": 2,
+            "recall": 0.4912109375
+          },
+          {
+            "layer": 3,
+            "recall": 0.490234375
+          },
+          {
+            "layer": 4,
+            "recall": 0.5908203125
+          },
+          {
+            "layer": 5,
+            "recall": 0.583984375
+          },
+          {
+            "layer": 6,
+            "recall": 0.5869140625
+          },
+          {
+            "layer": 7,
+            "recall": 0.54296875
+          },
+          {
+            "layer": 8,
+            "recall": 0.48193359375
+          },
+          {
+            "layer": 9,
+            "recall": 0.44775390625
+          },
+          {
+            "layer": 10,
+            "recall": 0.39404296875
+          },
+          {
+            "layer": 11,
+            "recall": 0.48681640625
+          },
+          {
+            "layer": 12,
+            "recall": 0.5078125
+          },
+          {
+            "layer": 13,
+            "recall": 0.51318359375
+          },
+          {
+            "layer": 14,
+            "recall": 0.5302734375
+          },
+          {
+            "layer": 15,
+            "recall": 0.517578125
+          }
+        ]
+      },
+      {
+        "predictor": "B1",
+        "m": 16,
+        "samples": 4096,
+        "predictedCount": 65477,
+        "actualCount": 32768,
+        "truePositives": 18547,
+        "falsePositives": 46930,
+        "falseNegatives": 14221,
+        "coverage": 1,
+        "precision": 0.2832597706064725,
+        "recall": 0.566009521484375,
+        "falsePositivesPerLayerToken": 11.45751953125,
+        "potentialUsefulBytes": 70600163328,
+        "potentialWastedBytes": 178804113408,
+        "wastedShareOfPrefetch": 0.7169248087805172,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.51220703125
+          },
+          {
+            "layer": 1,
+            "recall": 0.486328125
+          },
+          {
+            "layer": 2,
+            "recall": 0.56005859375
+          },
+          {
+            "layer": 3,
+            "recall": 0.56298828125
+          },
+          {
+            "layer": 4,
+            "recall": 0.6591796875
+          },
+          {
+            "layer": 5,
+            "recall": 0.64892578125
+          },
+          {
+            "layer": 6,
+            "recall": 0.64111328125
+          },
+          {
+            "layer": 7,
+            "recall": 0.62353515625
+          },
+          {
+            "layer": 8,
+            "recall": 0.54833984375
+          },
+          {
+            "layer": 9,
+            "recall": 0.509765625
+          },
+          {
+            "layer": 10,
+            "recall": 0.45703125
+          },
+          {
+            "layer": 11,
+            "recall": 0.5400390625
+          },
+          {
+            "layer": 12,
+            "recall": 0.5625
+          },
+          {
+            "layer": 13,
+            "recall": 0.5791015625
+          },
+          {
+            "layer": 14,
+            "recall": 0.58642578125
+          },
+          {
+            "layer": 15,
+            "recall": 0.57861328125
+          }
+        ]
+      }
+    ],
+    "B2": [
+      {
+        "predictor": "B2",
+        "m": 8,
+        "samples": 4096,
+        "predictedCount": 32768,
+        "actualCount": 32768,
+        "truePositives": 11091,
+        "falsePositives": 21677,
+        "falseNegatives": 21677,
+        "coverage": 1,
+        "precision": 0.338470458984375,
+        "recall": 0.338470458984375,
+        "falsePositivesPerLayerToken": 5.292236328125,
+        "potentialUsefulBytes": 42254401536,
+        "potentialWastedBytes": 82568085504,
+        "wastedShareOfPrefetch": 0.6614840599798387,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.2802734375
+          },
+          {
+            "layer": 1,
+            "recall": 0.29443359375
+          },
+          {
+            "layer": 2,
+            "recall": 0.31640625
+          },
+          {
+            "layer": 3,
+            "recall": 0.314453125
+          },
+          {
+            "layer": 4,
+            "recall": 0.390625
+          },
+          {
+            "layer": 5,
+            "recall": 0.37109375
+          },
+          {
+            "layer": 6,
+            "recall": 0.38037109375
+          },
+          {
+            "layer": 7,
+            "recall": 0.3212890625
+          },
+          {
+            "layer": 8,
+            "recall": 0.302734375
+          },
+          {
+            "layer": 9,
+            "recall": 0.302734375
+          },
+          {
+            "layer": 10,
+            "recall": 0.25048828125
+          },
+          {
+            "layer": 11,
+            "recall": 0.34375
+          },
+          {
+            "layer": 12,
+            "recall": 0.37109375
+          },
+          {
+            "layer": 13,
+            "recall": 0.39208984375
+          },
+          {
+            "layer": 14,
+            "recall": 0.38671875
+          },
+          {
+            "layer": 15,
+            "recall": 0.39697265625
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 10,
+        "samples": 4096,
+        "predictedCount": 40948,
+        "actualCount": 32768,
+        "truePositives": 12489,
+        "falsePositives": 28459,
+        "falseNegatives": 20279,
+        "coverage": 1,
+        "precision": 0.30499658102959853,
+        "recall": 0.381134033203125,
+        "falsePositivesPerLayerToken": 6.947998046875,
+        "potentialUsefulBytes": 47588425728,
+        "potentialWastedBytes": 108390727680,
+        "wastedShareOfPrefetch": 0.6949052184972352,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.32763671875
+          },
+          {
+            "layer": 1,
+            "recall": 0.33349609375
+          },
+          {
+            "layer": 2,
+            "recall": 0.3544921875
+          },
+          {
+            "layer": 3,
+            "recall": 0.35986328125
+          },
+          {
+            "layer": 4,
+            "recall": 0.43310546875
+          },
+          {
+            "layer": 5,
+            "recall": 0.42626953125
+          },
+          {
+            "layer": 6,
+            "recall": 0.42236328125
+          },
+          {
+            "layer": 7,
+            "recall": 0.3837890625
+          },
+          {
+            "layer": 8,
+            "recall": 0.34619140625
+          },
+          {
+            "layer": 9,
+            "recall": 0.33935546875
+          },
+          {
+            "layer": 10,
+            "recall": 0.29052734375
+          },
+          {
+            "layer": 11,
+            "recall": 0.3828125
+          },
+          {
+            "layer": 12,
+            "recall": 0.40478515625
+          },
+          {
+            "layer": 13,
+            "recall": 0.4296875
+          },
+          {
+            "layer": 14,
+            "recall": 0.42626953125
+          },
+          {
+            "layer": 15,
+            "recall": 0.4375
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 12,
+        "samples": 4096,
+        "predictedCount": 49128,
+        "actualCount": 32768,
+        "truePositives": 13776,
+        "falsePositives": 35352,
+        "falseNegatives": 18992,
+        "coverage": 1,
+        "precision": 0.2804103566194431,
+        "recall": 0.42041015625,
+        "falsePositivesPerLayerToken": 8.630859375,
+        "potentialUsefulBytes": 52484751360,
+        "potentialWastedBytes": 134651068416,
+        "wastedShareOfPrefetch": 0.7195365835208684,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.37255859375
+          },
+          {
+            "layer": 1,
+            "recall": 0.36328125
+          },
+          {
+            "layer": 2,
+            "recall": 0.4013671875
+          },
+          {
+            "layer": 3,
+            "recall": 0.3974609375
+          },
+          {
+            "layer": 4,
+            "recall": 0.470703125
+          },
+          {
+            "layer": 5,
+            "recall": 0.46875
+          },
+          {
+            "layer": 6,
+            "recall": 0.470703125
+          },
+          {
+            "layer": 7,
+            "recall": 0.435546875
+          },
+          {
+            "layer": 8,
+            "recall": 0.38916015625
+          },
+          {
+            "layer": 9,
+            "recall": 0.3759765625
+          },
+          {
+            "layer": 10,
+            "recall": 0.3310546875
+          },
+          {
+            "layer": 11,
+            "recall": 0.41455078125
+          },
+          {
+            "layer": 12,
+            "recall": 0.43798828125
+          },
+          {
+            "layer": 13,
+            "recall": 0.45849609375
+          },
+          {
+            "layer": 14,
+            "recall": 0.46435546875
+          },
+          {
+            "layer": 15,
+            "recall": 0.474609375
+          }
+        ]
+      },
+      {
+        "predictor": "B2",
+        "m": 16,
+        "samples": 4096,
+        "predictedCount": 65477,
+        "actualCount": 32768,
+        "truePositives": 16184,
+        "falsePositives": 49293,
+        "falseNegatives": 16584,
+        "coverage": 1,
+        "precision": 0.24717076225239398,
+        "recall": 0.493896484375,
+        "falsePositivesPerLayerToken": 12.034423828125,
+        "potentialUsefulBytes": 61661822976,
+        "potentialWastedBytes": 187742453760,
+        "wastedShareOfPrefetch": 0.7527635701240584,
+        "perLayerRecall": [
+          {
+            "layer": 0,
+            "recall": 0.44189453125
+          },
+          {
+            "layer": 1,
+            "recall": 0.42626953125
+          },
+          {
+            "layer": 2,
+            "recall": 0.46728515625
+          },
+          {
+            "layer": 3,
+            "recall": 0.4736328125
+          },
+          {
+            "layer": 4,
+            "recall": 0.5390625
+          },
+          {
+            "layer": 5,
+            "recall": 0.55322265625
+          },
+          {
+            "layer": 6,
+            "recall": 0.55322265625
+          },
+          {
+            "layer": 7,
+            "recall": 0.5302734375
+          },
+          {
+            "layer": 8,
+            "recall": 0.46044921875
+          },
+          {
+            "layer": 9,
+            "recall": 0.44970703125
+          },
+          {
+            "layer": 10,
+            "recall": 0.40625
+          },
+          {
+            "layer": 11,
+            "recall": 0.47607421875
+          },
+          {
+            "layer": 12,
+            "recall": 0.50634765625
+          },
+          {
+            "layer": 13,
+            "recall": 0.5341796875
+          },
+          {
+            "layer": 14,
+            "recall": 0.5361328125
+          },
+          {
+            "layer": 15,
+            "recall": 0.54833984375
+          }
+        ]
+      }
+    ]
+  },
+  "heldoutByCategory": {
+    "P1": {
+      "conversation": 0.8884114583333333,
+      "coding": 0.8895833333333333,
+      "long-context": 0.8709635416666667,
+      "reasoning": 0.8889322916666667
+    },
+    "P2": {
+      "conversation": 0.8403645833333333,
+      "coding": 0.8614583333333333,
+      "long-context": 0.8442708333333333,
+      "reasoning": 0.853125
+    },
+    "P3": {
+      "conversation": 0.806640625,
+      "coding": 0.8190569196428571,
+      "long-context": 0.7931082589285714,
+      "reasoning": 0.8125
+    },
+    "B1": {
+      "conversation": 0.3387451171875,
+      "coding": 0.48583984375,
+      "long-context": 0.3662109375,
+      "reasoning": 0.430419921875
+    },
+    "B2": {
+      "conversation": 0.26708984375,
+      "coding": 0.4488525390625,
+      "long-context": 0.2818603515625,
+      "reasoning": 0.3560791015625
+    }
+  },
+  "leadTime": {
+    "tune": {
+      "P1": {
+        "n": 2880,
+        "p10Us": 425,
+        "p50Us": 471,
+        "p90Us": 1144,
+        "costP50Us": 64,
+        "costP90Us": 73
+      },
+      "P2": {
+        "n": 2880,
+        "p10Us": 1203,
+        "p50Us": 1388,
+        "p90Us": 2557,
+        "costP50Us": 72,
+        "costP90Us": 79
+      },
+      "P3": {
+        "n": 2688,
+        "p10Us": 1558,
+        "p50Us": 1817,
+        "p90Us": 4046,
+        "costP50Us": 72,
+        "costP90Us": 79
+      }
+    },
+    "heldout": {
+      "P1": {
+        "n": 3840,
+        "p10Us": 419,
+        "p50Us": 473,
+        "p90Us": 1175,
+        "costP50Us": 64,
+        "costP90Us": 73
+      },
+      "P2": {
+        "n": 3840,
+        "p10Us": 1193,
+        "p50Us": 1437,
+        "p90Us": 2571,
+        "costP50Us": 72,
+        "costP90Us": 79
+      },
+      "P3": {
+        "n": 3584,
+        "p10Us": 1543,
+        "p50Us": 1948,
+        "p90Us": 3885,
+        "costP50Us": 72,
+        "costP90Us": 78
+      }
+    }
+  },
+  "chosenM": {
+    "rule": "smallest m with tuning-set P1 recall >= 0.95, else largest m",
+    "m": 12,
+    "tune": {
+      "predictor": "P1",
+      "m": 12,
+      "samples": 2880,
+      "predictedCount": 34560,
+      "actualCount": 23040,
+      "truePositives": 22237,
+      "falsePositives": 12323,
+      "falseNegatives": 803,
+      "coverage": 0.9375,
+      "precision": 0.643431712962963,
+      "recall": 0.9651475694444445,
+      "falsePositivesPerLayerToken": 4.278819444444444,
+      "potentialUsefulBytes": 84246036480,
+      "potentialWastedBytes": 46779826176,
+      "wastedShareOfPrefetch": 0.3570274236531259,
+      "perLayerRecall": [
+        {
+          "layer": 1,
+          "recall": 0.798828125
+        },
+        {
+          "layer": 2,
+          "recall": 0.9029947916666666
+        },
+        {
+          "layer": 3,
+          "recall": 0.958984375
+        },
+        {
+          "layer": 4,
+          "recall": 0.9192708333333334
+        },
+        {
+          "layer": 5,
+          "recall": 0.974609375
+        },
+        {
+          "layer": 6,
+          "recall": 0.978515625
+        },
+        {
+          "layer": 7,
+          "recall": 0.9817708333333334
+        },
+        {
+          "layer": 8,
+          "recall": 0.9895833333333334
+        },
+        {
+          "layer": 9,
+          "recall": 0.9973958333333334
+        },
+        {
+          "layer": 10,
+          "recall": 0.99609375
+        },
+        {
+          "layer": 11,
+          "recall": 0.9921875
+        },
+        {
+          "layer": 12,
+          "recall": 0.9993489583333334
+        },
+        {
+          "layer": 13,
+          "recall": 0.9986979166666666
+        },
+        {
+          "layer": 14,
+          "recall": 0.998046875
+        },
+        {
+          "layer": 15,
+          "recall": 0.9908854166666666
+        }
+      ]
+    },
+    "heldout": {
+      "predictor": "P1",
+      "m": 12,
+      "samples": 3840,
+      "predictedCount": 46080,
+      "actualCount": 30720,
+      "truePositives": 29650,
+      "falsePositives": 16430,
+      "falseNegatives": 1070,
+      "coverage": 0.9375,
+      "precision": 0.6434461805555556,
+      "recall": 0.9651692708333334,
+      "falsePositivesPerLayerToken": 4.278645833333333,
+      "potentialUsefulBytes": 112334733312,
+      "potentialWastedBytes": 62366416896,
+      "wastedShareOfPrefetch": 0.3569891601843849,
+      "perLayerRecall": [
+        {
+          "layer": 1,
+          "recall": 0.79736328125
+        },
+        {
+          "layer": 2,
+          "recall": 0.91064453125
+        },
+        {
+          "layer": 3,
+          "recall": 0.962890625
+        },
+        {
+          "layer": 4,
+          "recall": 0.9345703125
+        },
+        {
+          "layer": 5,
+          "recall": 0.96533203125
+        },
+        {
+          "layer": 6,
+          "recall": 0.9736328125
+        },
+        {
+          "layer": 7,
+          "recall": 0.9736328125
+        },
+        {
+          "layer": 8,
+          "recall": 0.9931640625
+        },
+        {
+          "layer": 9,
+          "recall": 0.99853515625
+        },
+        {
+          "layer": 10,
+          "recall": 0.9931640625
+        },
+        {
+          "layer": 11,
+          "recall": 0.98876953125
+        },
+        {
+          "layer": 12,
+          "recall": 0.9970703125
+        },
+        {
+          "layer": 13,
+          "recall": 1
+        },
+        {
+          "layer": 14,
+          "recall": 1
+        },
+        {
+          "layer": 15,
+          "recall": 0.98876953125
+        }
+      ]
+    }
+  }
+}

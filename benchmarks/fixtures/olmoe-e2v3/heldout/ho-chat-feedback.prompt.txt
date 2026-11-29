@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+I run a small bakery. Write a friendly two-paragraph reply to a customer who complained that their custom cake arrived with the wrong name on it, offering a fix.
+<|assistant|>

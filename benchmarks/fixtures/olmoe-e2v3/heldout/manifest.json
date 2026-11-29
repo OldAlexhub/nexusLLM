@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "sourceReport": "2026-11-29-06-08-46-e2v3-fixed-heldout.json",
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-29T06:08:43.974Z",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "modelBytes": 4213512672,
+    "modelSha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+    "pinnedCommit": "171527522610996f5f0acf12334e185156ca8f44",
+    "binarySha256": "8e4de3f2f98e2f845441f776b8abb6aeb6245390f6e9ef0f3f96647be6c7fedf",
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "gen": 32,
+  "threads": 4,
+  "ctx": 4096,
+  "repack": 0,
+  "entries": [
+    {
+      "id": "ho-chat-feedback",
+      "filename": "ho-chat-feedback.r0.nxtr.gz",
+      "sha256": "dbf3d6474d86ee145c302596dee9a995039c0470813cc2955d23ce2530e4f844",
+      "promptSha256": "11e3394741a8d3a9facf95b196e0db932b35dd5fcd824ad6f649a6e02f99124a",
+      "category": "conversation"
+    },
+    {
+      "id": "ho-chat-travel",
+      "filename": "ho-chat-travel.r0.nxtr.gz",
+      "sha256": "3c1d16c6db1f34ded4bef6dcaff071f645c9eb1635c7d2601c912f2aadd2c5ac",
+      "promptSha256": "40bb873fffd7a31877ffaf7240884a3afb8099f10b18c69e444986611069a7fc",
+      "category": "conversation"
+    },
+    {
+      "id": "ho-code-sql-window",
+      "filename": "ho-code-sql-window.r0.nxtr.gz",
+      "sha256": "a371e7ded36c4492e39d2bada40e6d2100227e8f9736acd9f933f422238962e0",
+      "promptSha256": "5e2ac3d199fe42e39e29b9aba6801ff8e720389d6948c98a40d842eab1d648ac",
+      "category": "coding"
+    },
+    {
+      "id": "ho-code-ts-debounce",
+      "filename": "ho-code-ts-debounce.r0.nxtr.gz",
+      "sha256": "a05d2d07140a2d906d83053b197980a04cb1c6bd98dc28d5cc366199546404f4",
+      "promptSha256": "114b8ac04d812ec9b5ea7016dbf25036ed8449c8732356d143f0eb8eafbb65ce",
+      "category": "coding"
+    },
+    {
+      "id": "ho-long-architecture",
+      "filename": "ho-long-architecture.r0.nxtr.gz",
+      "sha256": "6976da108d92e880215a863ba380ac538aa9fc1f846366499e637be55ff6ac3b",
+      "promptSha256": "a9b4d773b988810e54692fccc4593116fab3339e8639b797407895623e584639",
+      "category": "long-context"
+    },
+    {
+      "id": "ho-long-prior-art",
+      "filename": "ho-long-prior-art.r0.nxtr.gz",
+      "sha256": "775901aba5846d4aba2f3adf128090f9fe2ec5e2e142bb771505469bcc0dc9dc",
+      "promptSha256": "76209d79417fa4e53a725df8f82d86a6ada6d4889c2e0ff26a7bc31f91c33871",
+      "category": "long-context"
+    },
+    {
+      "id": "ho-reason-mixture",
+      "filename": "ho-reason-mixture.r0.nxtr.gz",
+      "sha256": "d7cde562dc360e8a3b9fbb5ce009470e86a98ad6a1a2df74a6908d8dec14804a",
+      "promptSha256": "eae69371021f5dbe033974d4e53729c6d4d8864a20228caa1989175cfdbef021",
+      "category": "reasoning"
+    },
+    {
+      "id": "ho-reason-schedule",
+      "filename": "ho-reason-schedule.r0.nxtr.gz",
+      "sha256": "ade6bb369bfc25b2298356f9aa0e2d565c1be0bf906f900b081ea35ce297993a",
+      "promptSha256": "02c12ea4224f77cb4fa85b477cfc39aec3233150e4a0671fcfe3ac5c576b25a8",
+      "category": "reasoning"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<|endoftext|><|system|>
+You are a helpful assistant for a regional bus company. Keep answers short.
+<|user|>
+Does the night bus to the airport run on public holidays?
+<|assistant|>
+Yes, the night service runs every day of the year, including public holidays, with a reduced timetable after 1 a.m.<|endoftext|>
+<|user|>
+Can I bring a large suitcase and a folding bike on it?
+<|assistant|>

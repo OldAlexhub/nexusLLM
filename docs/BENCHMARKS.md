@@ -338,3 +338,60 @@ loads. Compare against the strongest pinned unmodified llama.cpp configuration u
 budget, with at least five paired trials and full correctness checks. Keep prediction off until measured native
 latency justifies it. Qwen3 remains deferred until its independent physical-memory requirement is met.
 <!-- e2v3-validation-end -->
+
+
+## E2-3 / E3-2: completed held-out validation (29 November 2026)
+
+The unchanged held-out collection completed **24 triplets across eight unseen prompts**: two coding, two reasoning,
+two conversation and two long-context workloads. Each prompt has three untraced/traced/untraced repetitions with
+32 greedy tokens, four CPU threads, context 4096 and repacking disabled. The final report retains the two original
+completed repetitions and their historical memory refusal, then resumes the missing trials. The resumed run paused
+only our model-transfer process, kept the existing four-GiB reserve and CPU guard, and made no changes to Nexus services.
+It remains a shared workstation, not an isolated benchmark machine.
+
+All 24 triplets have nonempty, identical generated output and byte-identical token/logit artifacts in both bracket
+comparisons. Traced-versus-first-untraced comparison covers **38,633,472 logit values**, maximum absolute difference
+**zero**. Raw report: [completed collection](../benchmarks/results/2026-11-29-06-08-46-e2v3-fixed-heldout.json).
+The earlier partial report is retained as historical evidence.
+
+The portable bundle includes **first-repeat traces only**, matching the original tuning analysis: eight held-out
+traces versus six tuning traces. The remaining repetitions validate reproducibility and timing; they are not counted
+as independent prompts. Prompt/trace checksums and split separation pass the bundle validator. No predictor or policy
+was retuned using the held-out set.
+
+| P1 predicted experts | Precision | Recall | False positives | Potential useful bytes | Potential wasted bytes |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 88.45% | 88.45% | 3,549 | 102,943,703,040 | 13,523,730,432 |
+| 12 (chosen on tuning) | 64.34% | 96.52% | 16,430 | 112,334,733,312 | 62,366,416,896 |
+
+These counts cover 3,840 decode token/layer prediction points: 15 of 16 layers, eight prompts and 32 tokens.
+The byte figures sum actual expert tensor sizes for hypothetical predicted reads, without cache reuse; they are
+**not physical disk traffic**. At m=8, held-out P1 recall is 89.0% for coding, 88.9% reasoning, 88.8% conversation and
+87.1% long context. The first MoE layer has no preceding-layer prediction and remains excluded from P1's precision/recall.
+
+Measured within traced runs, P1 prediction cost has median **64 microseconds** and p90 **73 microseconds**. Available
+lead time has p10/median/p90 **419 / 473 / 1,175 microseconds**. Instrumented timing is not an uninstrumented overlap
+measurement. Full definitions, P2/P3, historical baselines and layer-level values are in the
+[predictor analysis](../benchmarks/results/2026-11-29-e2v3-heldout-predictability.json).
+
+| Simulated total budget (decimal GB) | Frozen policy | Prefetch | Held-out estimated tok/s at 1 GB/s | At 3 GB/s |
+|---:|---|---:|---:|---:|
+| 1.25 | layer | 0 | 1.877 | 4.383 |
+| 1.5 | hybrid | 0 | 2.376 | 5.393 |
+| 2 | hybrid | 0 | 3.298 | 7.118 |
+| 3 | hybrid | 0 | 5.951 | 11.252 |
+| 4.5 | frequency | 0 | 14.494 | 19.579 |
+
+These remain **simulation estimates**, including the hypothetical storage rates and 25 tok/s resident compute model.
+All ten tuning-selected configurations keep prediction off. Results do not establish that caching beats OS-managed
+mmap or that the current storage reaches either bandwidth. Raw policy comparisons:
+[1 GB/s](../benchmarks/results/2026-11-29-e3-heldout-1000.json),
+[3 GB/s](../benchmarks/results/2026-11-29-e3-heldout-3000.json).
+
+`npm run research:reproduce` now reproduces tuning **and held-out** analysis from the committed bundles without model
+loading or downloads. Earlier text describing held-out work as incomplete records the previous checkpoint.
+
+This milestone improves evidence for OLMoE routing generalization and numerical preservation. The techniques remain
+established predictors and cache policies; it demonstrates no original native optimization. The next gates are
+lightweight-hook overhead and correctness/latency/memory validation of actual demand streaming against the strongest
+pinned upstream configuration. Qwen3 execution remains deferred until its separate physical-memory requirement is met.

@@ -1,0 +1,53 @@
+<|endoftext|><|user|>
+Summarise the storage layout described in the document below, and say which folders are backed up and which are not.
+
+<document>
+# Nexus LLM architecture
+
+Current implementation, 2026-11-29. This supersedes the original SQLite design. See [development status](DEVELOPMENT_STATUS.md) for verification evidence and remaining work, and [Nexus compatibility](NEXUS_COMPATIBILITY.md) for infrastructure boundaries.
+
+## Runtime and ownership
+
+Nexus supervises one Node.js application. Fastify serves the compiled React Studio and APIs from one origin. PostgreSQL holds application records. The server starts bounded, authenticated loopback llama.cpp workers for local CPU inference and a separate Python process for approved CPU training. Fixed document and repository parsers use worker threads. Nexus retains responsibility for HTTPS, service supervision, deployment, database provisioning and backups.
+
+The application uses `DATABASE_URL`, Nexus-provided `APP_SECRET`, `HOST` and `PORT`, and its own `NXLLM_*` settings. Startup validates the existing encryption-key fingerprint and refuses a changed secret. Initial setup requires a one-time code from the application logs. `/live` checks the process; `/ready` checks database/schema, storage, model directory and compiled Studio. Successful inference is reported separately.
+
+## Data and isolation
+
+PostgreSQL uses an asynchronous connection pool, checked forward-only SQL migrations and transactional advisory locks. There is no SQLite fallback. Retained legacy SQLite files are not automatically migrated. Knowledge retrieval combines PostgreSQL full-text ranking with cosine similarity over stored float32 BYTEA vectors; no separate vector service is required.
+
+Tenant identity comes from an authenticated session or API key. Tenant-owned queries include tenant scope. Personal conversations, attachments, project memories, source snapshots, coding patches, training runs, evaluations and autonomous tasks additionally enforce their owner's identity. Specialist API task results belong to the originating key. Scoped foreign keys and transactions protect ownership across updates and deletion. Platform administrators do not automatically receive another user's private task/source history.
+
+Core tables cover identity/memberships/sessions, settings, model registrations, jobs/leases/workers, conversations/messages/projects/attachments, specialists and published versions, knowledge/documents/chunks, memories and reviewed suggestions, training datasets/runs/adapters, evaluation suites/runs/results, automation runs/steps/workflows, specialist API tasks, coding repositories/files/changes, usage and audit history. See the SQL migrations for the exact schema.
+
+## Main modules
+
+| Module | Responsibility |
+|---|---|
+| `db`, `security`, `tenancy` | PostgreSQL, identity/RBAC, encrypted secrets, sessions/TOTP, API keys, rate limits, audit chain and workspaces |
+| `engine`, `models` | Hardware/GGUF inspection, pinned runtime and model installation, integrity checks, worker admission/queues, idle unload and safe removal |
+| `chat`, `reasoning` | Streaming/history/branching, explicit/default model choice, bounded context/output profiles, deterministic arithmetic |
+| `knowledge`, `attachments` | Document parsing/retrieval, citations and private conversation uploads |
+| `memory` | Scoped facts, expiry/archive/export, duplicate consolidation and opt-in reviewed direct-statement suggestions |
+| `agents`, `api-tasks` | Specialist configuration/publication, key-scoped APIs and durable asynchronous requests |
+| `automation` | Bounded tool-using tasks, persisted steps, permission checks, memory approval and recurring schedules |
+| `coding` | Private ZIP snapshots, TypeScript syntax/symbol analysis, search, reviewed edits, bounded AI correction and Git patch export |
+| `training`, `evaluation` | Approved datasets, CPU LoRA, checkpoint/resume, adapter approval and reproducible expected-answer checks |
+| `jobs` | Durable queue, leader lease, cancellation, recovery and completion fencing |
+| `diagnostics`, `nexus-adapter` | Configuration/readiness checks and Nexus integration |
+
+## Inference and background work
+
+A request chooses an explicitly pinned chat model or the installed default. A missing/disabled explicit model fails; it does not silently switch models. The worker pool admits loads using weight/context/buffer estimates, RAM reserve, thread limits, cross-process leases and bounded queues. Idle workers can be unloaded. These estimates are not a hard OS memory sandbox.
+
+Chat assembles permitted knowledge, memory and history within the model's context budget, streams local output, propagates cancellation and records usage. Profiles set context/output/thinking budgets; they do not prove answer correctness or implement an advanced automatic model selector. Arithmetic tools, immutable evaluation cases and coding syntax checks provide specific verifiers.
+
+Durable jobs enforce per-type concurrency and ownership leases. Handlers define their own checkpoints and recovery bounds. Specialist tasks freeze publication/configuration/model selection; coding tasks freeze source and reserve generation attempts; automation records tool steps and token budgets; training resumes retained checkpoints. Queued and running work remains subject to cancellation and authorization checks.
+
+## Studio and execution boundary
+
+Private Nexus/loopback surfaces expose Studio. Public surfaces expose health and authenticated model/specialist APIs; public Studio requires the explicit setting and TOTP. Studio mutations require `X-Nexus-LLM: studio` in addition to the authenticated SameSite session. Studio API responses are not cached.
+
+Uploaded source is data. The coding worker parses syntax without importing modules, evaluating repository configuration, installing dependencies or running project tests. Applying an approved patch changes the private snapshot; a Git patch is exported for the owner's checkout. There is no host shell or arbitrary-code execution tool. External API/database/MCP integrations and full mul
+</document>
+<|assistant|>

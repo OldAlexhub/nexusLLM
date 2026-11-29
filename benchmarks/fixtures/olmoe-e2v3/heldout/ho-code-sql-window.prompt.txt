@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+Given a PostgreSQL table trips(id, driver_id, started_at timestamptz, fare numeric), write a query that returns, for each driver, their three highest-fare trips in the last 30 days with a running total of fares per driver. Use window functions.
+<|assistant|>

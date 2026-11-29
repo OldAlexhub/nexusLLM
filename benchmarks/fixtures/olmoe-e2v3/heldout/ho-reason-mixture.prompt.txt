@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+A tank holds 40 litres of a solution that is 15% salt. How many litres of pure water must be added to bring the concentration down to 12%? Solve it step by step and verify the result.
+<|assistant|>

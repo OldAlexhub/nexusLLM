@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+Implement a TypeScript debounce<T extends (...args: any[]) => void>(fn: T, waitMs: number) that also exposes cancel() and flush(). Explain how flush differs from calling fn directly.
+<|assistant|>

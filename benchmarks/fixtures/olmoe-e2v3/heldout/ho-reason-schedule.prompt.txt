@@ -1,0 +1,3 @@
+<|endoftext|><|user|>
+Four meetings (A, B, C, D) must fit into slots 9:00, 10:00, 11:00 and 12:00. A must be before C. B cannot be at 9:00. D must be immediately after B. C is not at 12:00. Find every valid schedule and justify it.
+<|assistant|>

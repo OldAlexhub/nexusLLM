@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T05:28:22.562Z",
-  "commit": "d23c1d65413d86297fe2ac32d6aae3b2faadeb4b",
+  "at": "2026-11-29T06:03:08.470Z",
+  "commit": "931a049dc97bd2abb36b3ec2fe8ebfc37ba84a18",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,17 +56,32 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-B4yiWCtz.js",
+      "name": "Studio asset served: /assets/index-B5nZux8W.js",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DBx5cwyA.css",
+      "name": "Studio asset served: /assets/index-Ca8vmv6j.css",
       "ok": true,
       "detail": ""
     },
     {
       "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "private coding project created in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled repository parser and runtime TypeScript dependency work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled release applies a reviewed source patch",
       "ok": true,
       "detail": ""
     },
@@ -107,6 +122,11 @@
     },
     {
       "name": "restored database retains initialized workspace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private source and approved changes",
       "ok": true,
       "detail": ""
     }

@@ -1,0 +1,85 @@
+<|endoftext|><|user|>
+Using only the document below, explain why expert caching gave little benefit in the Kimi K3 experiments and what the document says about allocation. Answer in three sentences.
+
+<document>
+# Prior Art: Memory-Constrained and Disk-Streamed LLM Inference
+
+| | |
+|---|---|
+| Status | E0 research deliverable, first edition (2026-11-28). Required before any expert-caching or prefetching work. |
+| Verified this session | kimi-k3-in-c at commit `b26ee8231bfa4390545ef2aec3576fd834b92ba7` (2026-11-16, Apache-2.0), read from source and docs; llama.cpp release b12774 (v1.1.0), capabilities read from the pinned binaries' own `--help`. |
+| Not verified this session | Academic papers in §4 are listed from prior knowledge. Their titles, authors and claims must be checked against the original papers before they are cited in results. They are marked **[verify]**. |
+
+Our target regime differs from Kimi's: a 32 GB consumer or small-server CPU machine running a 10–100B-parameter
+MoE at interactive speed, not a 2.78T model on a 228 GiB server at seconds per token. Lessons transfer as mechanisms,
+not numbers.
+
+---
+
+## 1. kimi-k3-in-c (the inspiration)
+
+### 1.1 What it is
+
+A dependency-free C inference engine for Kimi K3 (2.78T total parameters, ~104B active; 93 layers; 896 routed experts
+per layer, top-16; 2 shared experts; MXFP4 experts). Source: `docs/ARCHITECTURE.md`, `include/k3/k3.h`.
+
+| Component | Size | Residency (from `docs/ARCHITECTURE.md`) |
+|---|---:|---|
+| Routed experts | 1.45 TB | never resident, streamed per token |
+| Dense trunk | 108.81 GB | resident *or* streamed (the "dial") |
+| Embeddings + final norm + lm_head | 4.70 GB | always resident |
+| Recurrent state | 626 MB | always resident |
+| MLA KV cache | 2.37 MB/position | only with `--incremental` |
+
+### 1.2 Techniques implemented
+
+| Technique | Implementation | Source |
+|---|---|---|
+| Expert streaming | One coalesced `pread` per expert (17.5 MB), split into 1 MiB chunks; O_DIRECT path with aligned windows | `src/io/k3_load.c`, CHANGELOG 1.1.0 |
+| Expert cache | LRU with pinning, linear victim scan, slot states incl. in-flight; per-(layer, expert) request histogram | `src/cache/k3_cache.h/.c` |
+| Batch prefetch | After routing a layer, all top-16 experts of *that* layer are fetched in parallel (reactive, not predictive across layers or tokens) | `src/cache/k3_cache.c`; `prefetch_reads` counter |
+| Trunk streaming | Trunk packed into one file, one `pread` per layer; ring buffer with reader thread; fixed walk order makes prefetch exact; largest-first pinning instead of LRU ("a cyclic scan defeats LRU") | `src/io/k3_trunk.c`, `tools/pack_trunk.py`, CHANGELOG 1.1.0 |
+| Offline cache simulation | Request trace (layer, expert) recorded once; LRU and Belady replayed at any capacity | `tools/sim_cache.py`, `docs/data/expert-cache-capacity.txt` |
+| Memory admission | Plans checked against MemAvailable capped by the tightest cgroup limit | CHANGELOG 2.0.0 (#84) |
+| Speculative decoding | n-gram drafting with batched greedy verification (`--spec N`); int8 self-draft hybrid (built, measured, shelved) | CHANGELOG 1.0.0, `docs/notes/int8-draft-container.md` |
+| Compressed trunk | Lossless Huffman of bf16 exponent plane (1.45× ratio); shelved because decode (~0.31 GB/s/core) is slower than SSD | `docs/notes/compressed-trunk.md` |
+| Native quantized compute | MXFP4 matmul on packed nibbles, never dequantised | `src/core/k3_ops.c` |
+
+### 1.3 Measured findings (their hardware: EPYC 7763, 124 vCPU, 228 GiB, NVMe 3.2 GB/s O_DIRECT)
+
+From `docs/PERFORMANCE.md` and `docs/data/*.tsv`:
+
+1. **The expert cache did nothing below ~36 GB of arena.** Bytes read per token stayed at exactly 25.83 GB from 28 to
+   1,344 slots. Their explanation: K3's router uses Quantile Balancing, which flattens expert usage, so there is no hot
+   subset for LRU to keep.
+2. **Locality exists, but LRU cannot reach it.** On the recorded trace, Belady-optimal hit rate rises from 39.4% (8 GB)
+   to 61.7% (64 GB) while LRU stays flat at 36.2%. The authors flag these as upper bounds: the trace came from
+   full-recompute decode, which re-touches experts ~68×.
+3. **Allocation beats capacity.** At a fixed 128 GB budget, giving memory to the dense trunk instead of the expert cache
+   went from 28.38 to 16.80 s/token (1.69×, single samples). Spearman ρ = −0.886 (128 GB) and −0.714 (32 GB) across two
+   sweeps. Direction established, magnitude approximate. The fastest configuration had 0% expert-cache retention.
+4. **Noise floor of 33%.** Three identical runs: 14.78, 14.67 and 20.14 s/token. Byte counts and hit counts are
+   immune to this; timings are not.
+5. **Output byte-identical across all 12 memory budgets.**
+6. **Absolute speed:** 10.66–11.79 s/token sustained, 19–33 s/token in 8-token ladder runs.
+
+### 1.4 Verification discipline worth adopting
+
+- Byte-identical output across budgets as a hard gate; an exact tiny model with the same tensor graph.
+- Count-based metrics (bytes read, hits, reads owed) checked per layer, not only in aggregate.
+- **Enumerate configurations instead of hand-picking fixtures.** Their `t_sweep` caught a 13.7% excess-read bug that
+  two adversarial fixtures missed.
+- Never count a prefetched read as a hit (their `prefetch_reads` correction).
+- Refuse malformed input rather than substituting defaults; a harness must refuse to certify an empty run.
+
+### 1.5 Limitations relevant to us
+
+| Limitation | Evidence | Consequence for Nexus |
+|---|---|---|
+| Single model, single router family (Quantile Balancing) | ARCHITECTURE.md | Cache conclusions may not hold for routers with more skew. **Open question.** |
+| Reactive expert loading only; no cross-layer or cross-token prediction | `k3_cache.c` batch prefetch after routing | Predictive prefetch untested in that engine. |
+| LRU only in the live engine; Belady only offline | PERFORMANCE.md | Cost-aware, frequency-aware or learned policies untested. |
+| Trunk/expert split chosen by sweep, not online | `--preset auto`, split-sweep | No adaptive controller that reallocates from measured marginal benefit. |
+| Regime: seconds per token on 
+</document>
+<|assistant|>

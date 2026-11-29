@@ -77,7 +77,7 @@ Destination files do not establish service-account access or successful server i
 files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `d23c1d6`, including automation/training/evaluation, reviewed memory and the asynchronous specialist API,
+PostgreSQL release readiness. The updated simulation passed **25/25 checks** at commit `931a049`, including compiled repository parsing, reviewed source patches and restored source records,
 using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
 process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
 
@@ -90,12 +90,17 @@ process overlap/restart and a separate-database backup/restore drill. See `infra
 
 ## Latest research checkpoint
 
-The E2-2/E3-1 report and exact resume command are in [BENCHMARKS.md](BENCHMARKS.md#e2-2-and-e3-1-audited-research-checkpoint).
-The committed trace bundle can be replayed with `npm run research:reproduce`; it explicitly reports tuning-only
-results while held-out collection is incomplete. Prediction was disabled by all ten tuning-selected simulation
-configurations after its costs were included. These are estimates, not native inference improvements.
+The E2-3/E3-2 completion is in [BENCHMARKS.md](BENCHMARKS.md#e2-3--e3-2-completed-held-out-validation-29-november-2026).
+All 24 held-out triplets preserve tokens/logits exactly. P1 achieves 88.45% precision/recall at m=8 on eight unseen
+prompts; the tuning-selected m=12 gives 96.52% recall and 64.34% precision. `npm run research:reproduce` now evaluates
+both splits from verified portable traces. All ten tuning-selected simulated policies still disable prediction.
+These results do not demonstrate a native speedup.
 
-Next: finish the held-out runs when the unchanged memory/CPU guard passes, measure the lightweight routing-only
-hook, then implement and validate bounded expert streaming against the strongest pinned upstream configuration.
-Qwen3 remains blocked by physical memory and isolation requirements. No production deployment or service changes
-were performed.
+A Windows demand-streaming prototype now exists in `engine/tools/nexus-stream.cpp`. Its native synthetic tests pass
+for exact unbuffered reads, pinned demand, cache hits, page decommit/reload, byte limits and restoration of original
+tensor storage. Real model correctness testing is in progress. Upstream startup prefetch and OS caches remain outside
+the explicit expert-cache bound; no total-RAM reduction or original performance improvement is claimed.
+
+Next: lightweight-hook overhead calibration, real streaming correctness, and isolated memory/latency comparison
+against the strongest pinned upstream configuration. Qwen3 remains subject to its separate physical-memory gate.
+No production deployment or Nexus service changes were performed.

@@ -72,7 +72,10 @@ On the tuning trace set, the P1 expert predictor achieved **88.64% precision and
 8 experts, and **96.51% recall / 64.34% precision** when predicting 12. It covers 15 of 16 layers.
 After charging prediction and I/O costs, **all ten tuning-selected simulation configurations disabled
 prediction**. High routing recall has not established a throughput benefit. The simulations assume hypothetical
-1 GB/s and 3 GB/s SSDs; they are estimates, and held-out validation remains incomplete.
+1 GB/s and 3 GB/s SSDs; they are estimates. Held-out validation is now complete for eight unseen OLMoE prompts.
+On the held-out set, P1 reaches **88.45% precision/recall at 8 predictions** and **96.52% recall / 64.34% precision at 12**. All 24 held-out repetitions preserve tokens and full-vocabulary logits exactly (**38,633,472 traced-versus-untraced values**). The tuning-selected policies still disable prediction. This validates these short OLMoE workloads, not other architectures or a native speedup.
+[Held-out correctness report](benchmarks/results/2026-11-29-06-08-46-e2v3-fixed-heldout.json), [held-out predictor metrics](benchmarks/results/2026-11-29-e2v3-heldout-predictability.json).
+
 See the [predictor report](benchmarks/results/2026-11-28-e2v3-predictability.json),
 [1 GB/s simulation](benchmarks/results/2026-11-28-e3-v2-tuning-1000.json), and
 [3 GB/s simulation](benchmarks/results/2026-11-28-e3-v2-tuning-3000.json).

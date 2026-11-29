@@ -1,4 +1,4 @@
-# Nexus Adaptive Inference Engine â€” native components built against pinned llama.cpp/ggml source.
+# Nexus Adaptive Inference Engine — native components built against pinned llama.cpp/ggml source.
 # Upstream source is NOT vendored in this repository: scripts/engine/fetch-llama-src.mjs checks out the pinned commit
 # (workers/inference/engine-manifest.json) and this project includes it as a subdirectory, so our tools and the
 # same-toolchain baseline binaries come from one build.

@@ -58,9 +58,10 @@ export function registerStudioAttachments(
         fileId,
       );
       return reply
+        .header("Cache-Control", "no-store")
         .header(
           "Content-Disposition",
-          `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+          `attachment; filename*=UTF-8''${encodeURIComponent(file.filename).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())}`,
         )
         .type("application/octet-stream")
         .send(file.content);

@@ -403,6 +403,7 @@ export class ChatService {
         agentId: c.agentId,
         profile: c.profile as ProfileId,
       });
+      if (c.projectId) await this.db.run("UPDATE conversations SET project_id=? WHERE id=? AND tenant_id=? AND user_id=?", [c.projectId,copy.id,tenantId,userId]);
       await this.attachments?.copy(
         tenantId,
         userId,
@@ -427,7 +428,7 @@ export class ChatService {
           ],
         );
       }
-      return copy;
+      return this.conversation(tenantId,userId,copy.id);
     });
   }
 

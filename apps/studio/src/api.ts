@@ -76,4 +76,8 @@ export const bytes = (n: number | undefined | null) =>
     ? "Unknown"
     : n >= 1024 ** 3
       ? `${(n / 1024 ** 3).toFixed(1)} GB`
-      : `${(n / 1024 ** 2).toFixed(0)} MB`;
+      : n >= 1024 ** 2
+        ? `${(n / 1024 ** 2).toFixed(1)} MB`
+        : n >= 1024
+          ? `${(n / 1024).toFixed(1)} KB`
+          : `${n} B`;

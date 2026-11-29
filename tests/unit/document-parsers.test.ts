@@ -3,6 +3,14 @@ import { zipSync, strToU8 } from "fflate";
 import ExcelJS from "exceljs";
 import { extractDocument } from "../../apps/server/src/modules/knowledge/parse";
 
+it("bounds simultaneous document parser workers and accepts new work after they finish",async()=>{
+ const bytes=Buffer.from(zipSync({"[Content_Types].xml":strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>'),"word/document.xml":strToU8('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Bounded parser fixture.</w:t></w:r></w:p></w:body></w:document>')}));
+ const results=await Promise.allSettled(Array.from({length:4},()=>extractDocument("fixture.docx",bytes)));
+ expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(2);
+ expect(results.filter(r=>r.status==='rejected')).toHaveLength(2);
+ expect((await extractDocument("fixture.docx",bytes)).text).toContain("Bounded parser fixture");
+});
+
 it("extracts DOCX text without rendering or running embedded content", async () => {
   const bytes = zipSync({
     "[Content_Types].xml": strToU8(

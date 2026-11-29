@@ -1,0 +1,20 @@
+[
+  {"id":"dev-refund","split":"development","relation":"equivalent","a":"Customers may request a refund within 30 days of purchase.","b":"The refund period is thirty days from the purchase date."},
+  {"id":"dev-retention","split":"development","relation":"contradiction","a":"We delete customer chat logs after 7 days.","b":"Customer chat logs must be retained for 90 days."},
+  {"id":"dev-language","split":"development","relation":"equivalent","a":"Use Python for data processing scripts.","b":"Python is our preferred language for processing data."},
+  {"id":"dev-separate","split":"development","relation":"distinct","a":"Our application listens on port 8080.","b":"Our team lunch starts at 12:30."},
+  {"id":"dev-negation","split":"development","relation":"contradiction","a":"Customer documents can be sent to external AI services.","b":"Do not send customer documents to external AI services."},
+  {"id":"dev-same-number","split":"development","relation":"distinct","a":"Refund requests must arrive within 30 days.","b":"Diagnostic logs are retained for 30 days."},
+  {"id":"heldout-support","split":"held-out","relation":"equivalent","a":"Support is available Monday through Friday from nine to five.","b":"The support desk operates on weekdays, 09:00 to 17:00."},
+  {"id":"heldout-backups","split":"held-out","relation":"contradiction","a":"Database backups run once every night.","b":"We do not create backups of the database."},
+  {"id":"heldout-cloud","split":"held-out","relation":"equivalent","a":"We prohibit uploading confidential source code to public cloud AI tools.","b":"Confidential source must never be sent to publicly hosted AI assistants."},
+  {"id":"heldout-storage","split":"held-out","relation":"distinct","a":"Model files are stored in C:\\models.","b":"Approved conversation feedback is used to prepare training datasets."},
+  {"id":"heldout-api","split":"held-out","relation":"contradiction","a":"Our API rate limit is 100 requests per minute.","b":"Our API rate limit is 500 requests per minute."},
+  {"id":"heldout-policy","split":"held-out","relation":"equivalent","a":"Only platform administrators may approve a new specialist for publication.","b":"Publishing a new specialist requires approval by a platform administrator."},
+  {"id":"heldout-two-durations","split":"held-out","relation":"distinct","a":"A password reset link expires after fifteen minutes.","b":"A signed-in user session expires after eight hours."},
+  {"id":"heldout-return","split":"held-out","relation":"contradiction","a":"Used products are eligible for a refund.","b":"Refunds are available only for unopened, unused products."},
+  {"id":"heldout-format","split":"held-out","relation":"equivalent","a":"Prefer short answers with TypeScript examples.","b":"Keep responses concise and illustrate them using TypeScript."},
+  {"id":"heldout-approval","split":"held-out","relation":"distinct","a":"A user must approve a memory suggestion before it becomes trusted.","b":"A user must approve source changes before they enter a repository snapshot."},
+  {"id":"heldout-price","split":"held-out","relation":"contradiction","a":"The standard support plan costs 50 dollars per month.","b":"The standard support plan is free of charge."},
+  {"id":"heldout-unrelated","split":"held-out","relation":"distinct","a":"PostgreSQL stores application records and migrations.","b":"Our interface should be readable on a small phone screen."}
+]

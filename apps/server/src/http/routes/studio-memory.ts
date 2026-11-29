@@ -11,6 +11,7 @@ import {
   requirePerm,
   requireStudioHeader,
   requireUser,
+  disconnectSignal,
   userCan,
 } from "../helpers";
 
@@ -33,6 +34,84 @@ function visibleFilter(p: UserPrincipal, scope: string | undefined) {
 }
 
 export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
+  app.post("/api/studio/memory/semantic-review", async (req, reply) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const body = parse(
+      z.object({ projectId: z.string().nullable().default(null) }).strict(),
+      req.body,
+    );
+    const retry = ctx.rateLimiter.take(
+      `memory-review:${p.tenantId}:${p.userId}`,
+      4,
+    );
+    if (retry)
+      throw new AppError(
+        "rate_limited",
+        "Wait before another semantic memory scan.",
+        { retryAfterSeconds: retry },
+      );
+    const result = await ctx.memory.semanticReview(
+      p.tenantId,
+      p.userId,
+      body.projectId,
+      disconnectSignal(req, reply).signal,
+    );
+    const current = await requireUser(ctx, req);
+    requirePerm(current, "memory.read");
+    if (current.userId !== p.userId || current.tenantId !== p.tenantId)
+      throw AppError.forbidden("The memory review session changed.");
+    return result;
+  });
+  app.post("/api/studio/memory/reconcile", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const body = parse(
+      z
+        .object({
+          projectId: z.string().nullable().default(null),
+          ids: z.array(z.string().max(100)).length(2),
+          revision: z.string().regex(/^[a-f0-9]{64}$/),
+          content: z.string().trim().min(1).max(4000),
+          confirm: z.literal(true),
+        })
+        .strict(),
+      req.body,
+    );
+    return ctx.db.transaction(async () => {
+      const result = await ctx.memory.reconcile(
+        p.tenantId,
+        p.userId,
+        body.projectId,
+        body.ids,
+        body.revision,
+        body.content,
+      );
+      await ctx.audit.record({
+        actor: actor(p),
+        tenantId: p.tenantId,
+        action: "memory.reconcile",
+        target: { type: "memory", id: result.memory.id },
+        details: { sources: body.ids, reviewId: result.id },
+      });
+      return result;
+    });
+  });
+  app.get("/api/studio/memory/reconciliations", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const query = parse(
+      z.object({ projectId: z.string().optional() }).strict(),
+      req.query,
+    );
+    return ctx.memory.reconciliations(
+      p.tenantId,
+      p.userId,
+      query.projectId ?? null,
+    );
+  });
   app.get("/api/studio/memory", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "memory.read");

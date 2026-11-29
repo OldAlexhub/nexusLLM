@@ -518,6 +518,63 @@ try {
       !JSON.stringify(reviewedMcp).includes(toolSecret) &&
       !JSON.stringify(reviewedMcp).includes(storedTool.credential),
   );
+  const memorySources = [];
+  for (const content of [
+    "My refund window is 30 days.",
+    "My refund window is 60 days.",
+  ]) {
+    const response = await request(a, "/api/studio/memory", {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({ content, scope: "user" }),
+    });
+    if (response.status !== 200)
+      throw new Error("Memory fixture creation failed.");
+    memorySources.push(await response.json());
+  }
+  // This verifies a manually reviewed mutation/restore, not embedding quality (measured separately).
+  const memoryReviewHash = createHash("sha256")
+    .update(
+      JSON.stringify(
+        [...memorySources]
+          .sort((left, right) => left.id.localeCompare(right.id))
+          .map((memory) => [
+            memory.id,
+            memory.content,
+            memory.updatedAt,
+            memory.validUntil,
+            memory.importance,
+            memory.kind,
+            memory.status,
+          ]),
+      ),
+    )
+    .digest("hex");
+  const reconciledResponse = await request(a, "/api/studio/memory/reconcile", {
+    method: "POST",
+    headers: studioHeaders,
+    body: JSON.stringify({
+      ids: memorySources.map((memory) => memory.id),
+      revision: memoryReviewHash,
+      content: "My refund window is 30 days.",
+      confirm: true,
+    }),
+  });
+  const reconciled = await reconciledResponse.json();
+  const memoryHistory = async (instance) =>
+    (
+      await request(instance, "/api/studio/memory/reconciliations", {
+        headers: { cookie },
+      })
+    ).json();
+  const reviewedMemory = await memoryHistory(a);
+  assert(
+    "compiled memory reconciliation records approved fact and archives its sources",
+    reconciledResponse.status === 200 &&
+      reviewedMemory[0]?.memory.id === reconciled.memory?.id &&
+      reviewedMemory[0]?.sources.length === 2 &&
+      reviewedMemory[0].sources.every((source) => source.status === "archived"),
+  );
   const projectResponse = await request(a, "/api/studio/projects", {
     method: "POST",
     headers: studioHeaders,
@@ -656,6 +713,31 @@ try {
   );
   const restoredTools = await listTools(restored);
   const restoredMcp = await listMcp(restored);
+  const restoredMemory = await memoryHistory(restored);
+  assert(
+    "restored database retains memory reconciliation and archived source history",
+    restoredMemory[0]?.memory.id === reconciled.memory?.id &&
+      restoredMemory[0]?.sources.length === 2 &&
+      restoredMemory[0].sources.every(
+        (source) => source.status === "archived" && source.content,
+      ),
+  );
+  const deletedSource = await request(
+    restored,
+    `/api/studio/memory/${memorySources[0].id}`,
+    { method: "DELETE", headers: studioHeaders },
+  );
+  const afterDeletion = await memoryHistory(restored);
+  assert(
+    "deleting an archived memory removes its text from reconciliation history",
+    deletedSource.status === 200 &&
+      afterDeletion[0]?.sources.some(
+        (source) =>
+          source.id === memorySources[0].id &&
+          source.content === null &&
+          source.status === "deleted",
+      ),
+  );
   assert(
     "restored database retains approved MCP tools without exposing credentials",
     restoredMcp[0]?.tools[0]?.definition_hash === mcpHash &&

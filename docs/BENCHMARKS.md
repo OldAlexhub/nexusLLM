@@ -575,3 +575,9 @@ These are application checks, not native inference speedups. Live GitHub publica
 Live public MCP discovery found three supported Microsoft Learn tools and performed an approved documentation search in 3.024 seconds ([raw report](../benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)). The report records code hashes, definitions, query, response hash/length, links and truncation. It omits provider text. This is one network-dependent acceptance run, not a latency distribution or intelligence benchmark. Protocol tests separately use real TLS and the official MCP server; a real Qwen2.5 0.5B CPU browser task reads and reports its result.
 
 All 147 regression tests across 24 files pass. Clean release `ec61ba4` passes 40/40 lifecycle and separate-database restore checks ([raw report](../benchmarks/results/2026-11-29-nexus-release-ec61ba4.json)). SERVER-OAH acceptance remains unverified.
+
+## Semantic memory fixture (29 November 2026)
+
+Real Nomic Embed Text v1.5 Q4_K_M CPU embeddings processed 36 statements in 555 ms (one run including worker acquisition, file cache warm). The fixed 18-pair hand-authored dataset separates six development from twelve held-out cases. The cosine threshold was fixed at 0.8 before measurement. On held-out cases, related-memory candidate retrieval has 7 true positives, 1 false positive and 1 false negative: 87.5% precision/recall. Exact duplicate matching retrieves none of the eight positive pairs. Conflict-warning cues identify only 1 of 4 contradictions and incorrectly warn on 1 equivalent pair. This is candidate selection for human review, not a validated general contradiction classifier or a model-training improvement.
+
+[Raw per-case data and source/model/dataset hashes](../benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json). See [the workflow and reproduction instructions](MEMORY.md). No native inference improvement or SERVER-OAH result is inferred from this fixture.

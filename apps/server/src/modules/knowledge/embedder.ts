@@ -1,6 +1,7 @@
 import { embed } from "../chat/inference";
 import type { Engine } from "../engine";
 import type { InstalledModel, ModelRegistry } from "../models";
+import { AppError } from "../shared";
 
 /**
  * Local embeddings through an embedding worker. Some models need task prefixes to work as intended
@@ -33,6 +34,7 @@ export class Embedder {
     texts: string[],
     mode: "query" | "document",
     signal?: AbortSignal,
+    options: { rejectTruncation?: boolean } = {},
   ): Promise<{ modelId: string; vectors: Float32Array[] } | null> {
     const m = await this.model();
     if (!m || !texts.length) return null;
@@ -44,6 +46,13 @@ export class Embedder {
       // Stay under the worker's per-slot token window; ~3 chars/token is conservative for prose.
       const maxChars = Math.max(512, Math.floor(lease.ctxPerSlot * 2.8));
       const p = this.prefix(m, mode);
+      if (
+        options.rejectTruncation &&
+        texts.some((text) => p.length + text.length > maxChars)
+      )
+        throw AppError.invalid(
+          "A memory exceeds the embedding model's context. Shorten the memory or configure a larger supported context before semantic review.",
+        );
       const vectors: Float32Array[] = [];
       for (let i = 0; i < texts.length; i += 16) {
         const batch = texts

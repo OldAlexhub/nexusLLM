@@ -1,6 +1,7 @@
 import type { Db } from "../db";
 import { createHash } from "node:crypto";
 import { normalizedMemory, statedFact, statedFacts } from "./facts";
+import { cosine, memoryPair, memoryRevision } from "./semantic";
 import {
   blobToVector,
   dot,
@@ -155,6 +156,7 @@ export function extractRememberRequest(text: string): string | null {
  * as trusted memory automatically; memories come from users, owners, approved corrections or authorised API calls.
  */
 export class MemoryService {
+  private reviewing = new Set<string>();
   constructor(
     private readonly db: Db,
     private readonly embedder: Embedder,
@@ -543,6 +545,267 @@ export class MemoryService {
         err: e as Error,
       });
     }
+  }
+
+  private async reviewScope(
+    tenantId: string,
+    userId: string,
+    projectId: string | null,
+  ) {
+    if (
+      projectId &&
+      !(await this.db.get(
+        "SELECT id FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
+        [projectId, tenantId, userId],
+      ))
+    )
+      throw AppError.notFound("Project");
+    return {
+      scope: projectId ? "project" : "user",
+      params: [
+        tenantId,
+        userId,
+        projectId ? "project" : "user",
+        projectId ?? "",
+      ],
+    };
+  }
+  async semanticReview(
+    tenantId: string,
+    userId: string,
+    projectId: string | null,
+    signal: AbortSignal,
+  ) {
+    const scope = await this.reviewScope(tenantId, userId, projectId);
+    if (this.reviewing.has(userId) || this.reviewing.size >= 2)
+      throw AppError.conflict(
+        "A semantic memory review is already running. Wait for it to finish.",
+      );
+    this.reviewing.add(userId);
+    try {
+      signal = AbortSignal.any([signal, AbortSignal.timeout(60000)]);
+      const where =
+        "tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=? AND status='active' AND (valid_until IS NULL OR valid_until>?)";
+      const params = [...scope.params, nowIso()];
+      const count = await this.db.get<{ n: string }>(
+        `SELECT COUNT(*) AS n FROM memories WHERE ${where}`,
+        params,
+      );
+      const rows = await this.db.all<Row>(
+        `SELECT * FROM memories WHERE ${where} ORDER BY updated_at DESC,id LIMIT 100`,
+        params,
+      );
+      const selected: Memory[] = [];
+      let characters = 0;
+      for (const row of rows)
+        if (characters + row.content.length <= 64000) {
+          selected.push(toMemory(row));
+          characters += row.content.length;
+        }
+      if (selected.length < 2)
+        return {
+          modelId: null,
+          examined: selected.length,
+          omitted: Number(count?.n ?? 0) - selected.length,
+          pairs: [],
+        };
+      const result = await this.embedder.embed(
+        selected.map((m) => m.content),
+        "document",
+        signal,
+        { rejectTruncation: true },
+      );
+      if (!result || result.vectors.length !== selected.length)
+        throw AppError.invalid(
+          "Install and select a local embedding model before reviewing related memories.",
+        );
+      const pairs = [];
+      for (let i = 0; i < selected.length; i++)
+        for (let j = i + 1; j < selected.length; j++) {
+          const similarity = cosine(result.vectors[i]!, result.vectors[j]!);
+          if (similarity === null)
+            throw AppError.invalid(
+              "The embedding model returned incompatible memory vectors.",
+            );
+          const pair = memoryPair(selected[i]!, selected[j]!, similarity);
+          if (pair) pairs.push(pair);
+        }
+      signal.throwIfAborted();
+      await this.reviewScope(tenantId, userId, projectId);
+      const fresh = await this.db.all<Row>(
+        `SELECT * FROM memories WHERE ${where} ORDER BY updated_at DESC,id LIMIT 100`,
+        [...scope.params, nowIso()],
+      );
+      const byId = new Map(fresh.map((row) => [row.id, toMemory(row)]));
+      if (
+        selected.some(
+          (memory) =>
+            !byId.has(memory.id) ||
+            memoryRevision([memory]) !== memoryRevision([byId.get(memory.id)!]),
+        )
+      )
+        throw AppError.conflict(
+          "Memory changed while semantic review was running. Retry against the current facts.",
+        );
+      // Approval rechecks the exact source versions. This scan never changes a fact.
+      pairs.sort(
+        (a, b) =>
+          Number(b.possibleConflict) - Number(a.possibleConflict) ||
+          b.similarity - a.similarity ||
+          a.revision.localeCompare(b.revision),
+      );
+      return {
+        modelId: result.modelId,
+        examined: selected.length,
+        omitted: Number(count?.n ?? 0) - selected.length,
+        totalPairs: pairs.length,
+        pairs: pairs.slice(0, 20),
+      };
+    } finally {
+      this.reviewing.delete(userId);
+    }
+  }
+  async reconcile(
+    tenantId: string,
+    userId: string,
+    projectId: string | null,
+    ids: string[],
+    revision: string,
+    content: string,
+  ) {
+    if (ids.length !== 2 || new Set(ids).size !== 2)
+      throw AppError.invalid("Review exactly two distinct source memories.");
+    const scope = await this.reviewScope(tenantId, userId, projectId);
+    content = content.trim();
+    if (!content || content.length > 4000)
+      throw AppError.invalid(
+        "The approved memory must be between 1 and 4,000 characters.",
+      );
+    return this.db.transaction(async () => {
+      await this.lockScope(
+        tenantId,
+        scope.scope as MemoryScope,
+        userId,
+        projectId,
+      );
+      const sources: Memory[] = [];
+      for (const id of [...ids].sort()) {
+        const row = await this.db.get<Row>(
+          "SELECT * FROM memories WHERE id=? AND tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=? FOR UPDATE",
+          [id, ...scope.params],
+        );
+        if (!row) throw AppError.notFound("Source memory");
+        if (
+          row.status !== "active" ||
+          (row.valid_until && Date.parse(row.valid_until) <= Date.now())
+        )
+          throw AppError.conflict(
+            "A reviewed memory is no longer active. Find related memories again.",
+          );
+        sources.push(toMemory(row));
+      }
+      if (memoryRevision(sources) !== revision)
+        throw AppError.conflict(
+          "A reviewed memory changed. Find related memories again before consolidating.",
+        );
+      const validUntil =
+        sources
+          .map((s) => s.validUntil)
+          .filter((s): s is string => !!s)
+          .sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+      for (const source of sources)
+        await this.db.run(
+          "UPDATE memories SET status='archived',updated_at=? WHERE id=?",
+          [nowIso(), source.id],
+        );
+      const duplicate = await this.db.get(
+        "SELECT id FROM memories WHERE tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=? AND status='active' AND lower(regexp_replace(btrim(content),'\\s+',' ','g'))=lower(regexp_replace(btrim(?),'\\s+',' ','g')) AND (valid_until IS NULL OR valid_until>?)",
+        [...scope.params, content, nowIso()],
+      );
+      if (duplicate)
+        throw AppError.conflict(
+          "That approved fact already exists as another active memory. Review the existing record instead.",
+        );
+      const memory = await this.add({
+        tenantId,
+        userId,
+        projectId,
+        scope: scope.scope as MemoryScope,
+        content,
+        source: "approved_correction",
+        validUntil,
+        importance: Math.max(...sources.map((s) => s.importance)),
+        kind: sources.every((s) => s.kind === sources[0]!.kind)
+          ? sources[0]!.kind
+          : "semantic",
+      });
+      const id = newId("memrev");
+      // Store IDs and hashes only. Deleting source memory does not leave a hidden copy of its text.
+      await this.db.run(
+        "INSERT INTO memory_reconciliations(id,tenant_id,user_id,project_id,memory_id,sources,created_at) VALUES(?,?,?,?,?,?,?)",
+        [
+          id,
+          tenantId,
+          userId,
+          projectId,
+          memory.id,
+          JSON.stringify(
+            sources.map((s) => ({
+              id: s.id,
+              sha256: createHash("sha256").update(s.content).digest("hex"),
+            })),
+          ),
+          nowIso(),
+        ],
+      );
+      return { id, memory, archived: ids };
+    });
+  }
+  async reconciliations(
+    tenantId: string,
+    userId: string,
+    projectId: string | null,
+  ) {
+    await this.reviewScope(tenantId, userId, projectId);
+    const rows = await this.db.all<{
+      id: string;
+      memory_id: string;
+      sources: string;
+      created_at: string;
+    }>(
+      "SELECT id,memory_id,sources,created_at FROM memory_reconciliations WHERE tenant_id=? AND user_id=? AND COALESCE(project_id,'')=? ORDER BY created_at DESC LIMIT 50",
+      [tenantId, userId, projectId ?? ""],
+    );
+    return Promise.all(
+      rows.map(async (row) => {
+        const sources = JSON.parse(row.sources) as {
+          id: string;
+          sha256: string;
+        }[];
+        return {
+          ...row,
+          sources: await Promise.all(
+            sources.map(async (source) => {
+              const memory = await this.db.get<Row>(
+                "SELECT * FROM memories WHERE id=? AND tenant_id=? AND user_id=? AND COALESCE(project_id,'')=?",
+                [source.id, tenantId, userId, projectId ?? ""],
+              );
+              return {
+                id: source.id,
+                content: memory?.content ?? null,
+                status: memory?.status ?? "deleted",
+                changedSinceReview: memory
+                  ? createHash("sha256")
+                      .update(memory.content)
+                      .digest("hex") !== source.sha256
+                  : false,
+              };
+            }),
+          ),
+          memory: await this.require(tenantId, row.memory_id),
+        };
+      }),
+    );
   }
 
   async require(tenantId: string, id: string): Promise<Memory> {

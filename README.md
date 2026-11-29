@@ -14,7 +14,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
 > and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
-> [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts and opt-in conversation suggestions that require approval.
+> [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts, approved conversation suggestions and reviewed semantic consolidation with archived source history.
 > Agents can use [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation examples](docs/TRAINING.md).
 > [MCP read tools](docs/MCP.md) support reviewed discovery and task-specific access. A live documentation search and a real CPU browser agent over MCP/TLS pass; private-network servers, write tools and general web browsing remain unsupported.
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
@@ -111,9 +111,11 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression suite passes **147 tests across 24 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `ec61ba4` passed **40/40** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-ec61ba4.json)).
+The complete regression suite passes **154 tests across 26 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `ec61ba4` passed **40/40** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-ec61ba4.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
+
+Memory candidate retrieval on a fixed **12-pair held-out fixture** measured **87.5% precision/recall** (7 true candidates, 1 false candidate). Conflict cues caught only **1 of 4** contradictions, so broader contradiction detection remains incomplete. [Raw scores and limits](benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json).
 
 ## Develop
 

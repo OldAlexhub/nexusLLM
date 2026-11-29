@@ -17,6 +17,7 @@ import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
+import { SemanticMemory } from "./memory-semantic";
 
 type Row = Record<string, any>;
 const nav = [
@@ -1389,6 +1390,13 @@ function Memory() {
         )}
       </div>
       {notice && <Notice>{notice}</Notice>}
+      {(scope === "user" || (scope === "project" && projectId)) && (
+        <SemanticMemory
+          key={scope + projectId}
+          projectId={scope === "project" ? projectId : null}
+          changed={resource.refresh}
+        />
+      )}
       {scope !== "organization" && (
         <MemoryReview changed={() => resource.refresh()} />
       )}

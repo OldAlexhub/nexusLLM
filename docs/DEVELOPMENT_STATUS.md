@@ -48,7 +48,7 @@ prefill-only gains and changes outputs.
 | Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
 | Model manager | Pinned catalogue, verified/resumable downloads, discovery, checksum-checked import, defaults, load/unload, guarded exact-file removal. Production download paths not exercised. |
 | Documents | PDF, DOCX and XLSX parsed in bounded worker threads, alongside text/Markdown/CSV/JSON/HTML/code. Scanned PDFs needing OCR are rejected with an explanation. |
-| Memory | Personal/project/organization and specialist/customer scopes, expiry/archive/restore, complete streamed export, atomic duplicate handling and exact consolidation. Opt-in direct-statement suggestions require review; labeled conflicts are checked before replacement and withheld from retrieval while ambiguous. Real browser approval/replacement tested. General semantic learning/contradiction reasoning remains incomplete; see MEMORY.md. |
+| Memory | Personal/project/organization and specialist/customer scopes, expiry/archive/restore, complete streamed export, atomic duplicate handling and exact consolidation. Opt-in direct-statement suggestions require review; labeled conflicts are checked before replacement and withheld from retrieval while ambiguous. Real browser approval/replacement and local-embedding candidate review tested. Reviewed semantic consolidation preserves archived sources, expiry and private lineage. General contradiction reasoning remains incomplete; see MEMORY.md. |
 | Background jobs | Durable queue, cancellation, bounded recovery, lease ownership and stale-completion fencing tested across two runners. This is not autonomous agent execution. |
 | Reasoning | Profiles/context/output budgets plus bounded multi-step agent execution and a deterministic arithmetic verifier. General reasoning/coding quality remains model-dependent and advanced orchestration is incomplete. |
 | Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
@@ -59,7 +59,7 @@ prefill-only gains and changes outputs.
 | Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Reviewed CPU starting settings and transactional undo are browser-tested. Measured tuning and general autonomous administration remain incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full regression: **147 passed, 24 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
+Latest full regression: **154 passed, 26 files**, including real PostgreSQL, fourteen browser workflows, CPU inference, tool-using agents,
 reviewed conversation datasets, HTTPS API tasks, real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/repository/training workers and configuration validation. Nexus source-checkout preflight passes 18/18 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -100,7 +100,7 @@ The eight requested areas are still **partially complete**. The remaining accept
 | Inference engine | Native NVMe comparisons, broader exact-output checks, adaptive total-memory control, and validated operation beyond available RAM. No original performance win is established. |
 | Coding intelligence | Sandboxed project tests, deeper semantic repository analysis, automated debugging and other Git providers. GitHub import/review/publication is implemented; see CODING.md for measured evidence and limits. |
 | Advanced reasoning | Broader answer verification, measured task quality and model selection based on evaluation evidence. |
-| Long-term memory | Evaluated semantic consolidation and contradiction detection beyond reviewed direct facts and exact matches. |
+| Long-term memory | Broader semantic evaluation and advanced contradiction detection. Reviewed semantic consolidation is tested; the fixed held-out fixture achieves 87.5% candidate precision/recall but conflict cues find only 1 of 4 contradictions. |
 | Autonomous agents | Private-network/stdio MCP, write-capable tools, direct database integrations and full multi-agent collaboration beyond bounded tasks, specialist calls and approved HTTPS/MCP reads. |
 | Specialized training | Larger supported architectures, suitable training hardware and controlled domain-quality evaluation. Current real training support is Qwen2.5 0.5B CPU LoRA. |
 | User experience | Measured automatic tuning and broader setup automation beyond reviewed CPU presets, undo and the local administrative explanation. |
@@ -162,3 +162,11 @@ Live authenticated GitHub publication also passed: 251 imported files, one appro
 Approved public HTTPS MCP read tools now support discovery, session/protocol negotiation, JSON/SSE responses, schema review, encrypted credentials, per-task selection, definition-change refusal and revocation. The official SDK's server/client communicate over real TLS in protocol tests. A real CPU browser planner reads a tool result and reports it; duplicate requests reuse recorded observations. A live Microsoft Learn search passes in 3.024 seconds. See [MCP evidence and limits](MCP.md).
 
 The full **147-test suite / 24 files**, production build and type check pass. The production dependency audit reports zero vulnerabilities; the dependency inventory was regenerated. Commit `ec61ba4` passes **40/40** clean release, restart and separate-database restore checks using installed Nexus code, including retained MCP approvals and credential privacy. [Raw release report](../benchmarks/results/2026-11-29-nexus-release-ec61ba4.json). This is a local disposable rehearsal, not production acceptance. Native inference improvement, larger-than-RAM proof and the other outstanding capabilities remain open.
+
+## Semantic memory checkpoint (2026-11-29)
+
+Local embeddings now identify related personal/project memories for explicit review. Approved consolidation archives both original facts, preserves the earliest expiry and records owner-private lineage without retaining deleted source text. Concurrent changes invalidate stale approvals. Browser tests exercise the actual Nomic CPU embeddings and review workflow.
+
+The fixed 12-pair held-out fixture measured 87.5% candidate precision/recall (7 true positives, 1 false positive, 1 false negative). Conflict cues found only 1 of 4 contradictions and warned incorrectly on 1 equivalent pair. These results support candidate retrieval for human review; advanced contradiction detection remains incomplete. [Raw scores and hashes](../benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json).
+
+The complete regression suite passes **154 tests / 26 files**, and the production build and type check pass.

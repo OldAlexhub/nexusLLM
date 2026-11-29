@@ -118,10 +118,12 @@ function Action({
   children,
   run,
   className = "secondary",
+  disabled = false,
 }: {
   children: ReactNode;
   run: () => unknown | Promise<unknown>;
   className?: string;
+  disabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -129,7 +131,7 @@ function Action({
     <span className="action">
       <button
         className={className}
-        disabled={busy}
+        disabled={busy || disabled}
         onClick={async () => {
           setBusy(true);
           setError("");
@@ -1282,9 +1284,125 @@ function Knowledge() {
   );
 }
 
+function MemoryReview({ changed }: { changed: () => Promise<unknown> }) {
+  const preferences = useResource<Row>("/memory/preferences");
+  const suggestions = useResource<Row[]>("/memory/suggestions", 4000);
+  const projects = useResource<Row[]>("/projects");
+  const decide = async (suggestion: Row, decision: string) => {
+    await api(`/memory/suggestions/${suggestion.id}/decision`, "POST", {
+      decision,
+      revision: suggestion.revision,
+    });
+    await suggestions.refresh();
+    await changed();
+  };
+  return (
+    <section className="panel">
+      <div className="section-heading">
+        <h2>Learning from conversations</h2>
+        <Action
+          disabled={!preferences.data}
+          run={async () => {
+            await api("/memory/preferences", "PUT", {
+              autoSuggest: !preferences.data?.autoSuggest,
+            });
+            await preferences.refresh();
+          }}
+        >
+          {preferences.data?.autoSuggest
+            ? "Turn suggestions off"
+            : "Enable memory suggestions"}
+        </Action>
+      </div>
+      <p>
+        Suggest facts you state, such as “My preferred language is TypeScript”
+        or “I prefer short answers for code reviews”. Suggestions need your
+        approval before they are used. Project facts stay in their project.
+      </p>
+      {(preferences.error || suggestions.error) && (
+        <Notice error>{preferences.error || suggestions.error}</Notice>
+      )}
+      {suggestions.data?.map((suggestion) => (
+        <article className="panel" key={suggestion.id}>
+          <Badge>
+            {suggestion.project_id
+              ? (projects.data?.find((p) => p.id === suggestion.project_id)
+                  ?.name ?? "Project memory")
+              : "Personal memory"}
+          </Badge>
+          <p>{suggestion.content}</p>
+          <small>
+            Direct quote from your conversation ·{" "}
+            {new Date(suggestion.created_at).toLocaleDateString()}
+          </small>
+          {!!suggestion.conflicts.length && (
+            <Notice>
+              <b>Possible contradiction — review before replacing:</b>
+              {suggestion.conflicts.map((m: Row) => (
+                <p key={m.id}>{m.content}</p>
+              ))}
+              Replacing archives these older memories. They remain available in
+              Archived memory.
+            </Notice>
+          )}
+          {suggestion.same && (
+            <small>
+              This fact is already saved; accepting will link to that memory.
+            </small>
+          )}
+          <div className="button-row">
+            <Action
+              run={() =>
+                decide(
+                  suggestion,
+                  suggestion.conflicts.length ? "replace" : "accept",
+                )
+              }
+            >
+              {suggestion.conflicts.length
+                ? "Replace conflicting memories"
+                : "Approve memory"}
+            </Action>
+            <Action run={() => decide(suggestion, "reject")}>
+              Reject suggestion
+            </Action>
+          </div>
+        </article>
+      ))}
+      {!suggestions.data?.length && (
+        <small>No facts are waiting for review.</small>
+      )}
+    </section>
+  );
+}
+
 function Memory() {
   const [scope, setScope] = useState("user");
-  const resource = useResource<Row[]>(`/memory?scope=${scope}`);
+  const [projectId, setProjectId] = useState("");
+  const [status, setStatus] = useState("active");
+  const [notice, setNotice] = useState("");
+  const projects = useResource<Row[]>("/projects");
+  const resource = useResource<Row[]>(
+    scope === "project" && !projectId
+      ? null
+      : `/memory?scope=${scope}&status=${status}${scope === "project" ? `&projectId=${encodeURIComponent(projectId)}` : ""}`,
+  );
+  const conflicted = new Set(
+    (resource.data ?? [])
+      .filter(
+        (m) =>
+          m.factKey &&
+          (!m.validUntil || Date.parse(m.validUntil) > Date.now()) &&
+          resource.data?.some(
+            (other) =>
+              other.factKey === m.factKey &&
+              other.factValue?.trim().toLowerCase() !==
+                m.factValue?.trim().toLowerCase() &&
+              (!other.validUntil || Date.parse(other.validUntil) > Date.now()),
+          ),
+      )
+      .map((m) => m.factKey),
+  );
   return (
     <>
       <div className="page-heading">
@@ -1296,44 +1414,108 @@ function Memory() {
           Export memories
         </a>
       </div>
-      <div className="toolbar">
+      <div className="toolbar memory-toolbar">
         <select
           aria-label="Memory scope"
           value={scope}
           onChange={(e) => setScope(e.target.value)}
         >
           <option value="user">My personal memory</option>
+          <option value="project">Project memory</option>
           <option value="organization">Organization memory</option>
         </select>
-      </div>
-      <section className="panel">
-        <Form
-          label="Remember this"
-          submit={async (v, f) => {
-            await api("/memory", "POST", { content: v.content, scope });
-            f.reset();
-            await resource.refresh();
-          }}
+        {scope === "project" && (
+          <select
+            aria-label="Memory project"
+            value={projectId}
+            onChange={(event) => setProjectId(event.target.value)}
+          >
+            <option value="">Choose a project</option>
+            {projects.data?.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          aria-label="Memory status"
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
         >
-          <label>
-            A verified fact or preference
-            <textarea
-              name="content"
-              required
-              maxLength={4000}
-              placeholder="For example: use concise explanations and TypeScript examples."
-            />
-          </label>
-        </Form>
-      </section>
+          <option value="active">Active memory</option>
+          <option value="archived">Archived memory</option>
+        </select>
+        {scope !== "organization" && (
+          <Action
+            disabled={scope === "project" && !projectId}
+            run={async () => {
+              const result = await api("/memory/consolidate", "POST", {
+                projectId: scope === "project" ? projectId : null,
+              });
+              setNotice(
+                `${result.archived} duplicate memories archived. ${result.retained} retained.`,
+              );
+              await resource.refresh();
+            }}
+          >
+            Consolidate duplicates
+          </Action>
+        )}
+      </div>
+      {notice && <Notice>{notice}</Notice>}
+      {scope !== "organization" && (
+        <MemoryReview changed={() => resource.refresh()} />
+      )}
+      {(scope !== "project" || projectId) && (
+        <section className="panel">
+          <Form
+            label="Remember this"
+            submit={async (v, f) => {
+              await api("/memory", "POST", {
+                content: v.content,
+                scope,
+                ...(scope === "project" ? { projectId } : {}),
+                ...(v.validUntil
+                  ? { validUntil: new Date(v.validUntil).toISOString() }
+                  : {}),
+              });
+              f.reset();
+              await resource.refresh();
+            }}
+          >
+            <label>
+              A verified fact or preference
+              <textarea
+                name="content"
+                required
+                maxLength={4000}
+                placeholder="For example: use concise explanations and TypeScript examples."
+              />
+            </label>
+            <label>
+              Expires (optional)
+              <input type="datetime-local" name="validUntil" />
+            </label>
+          </Form>
+        </section>
+      )}
       {resource.error && <Notice error>{resource.error}</Notice>}
       <div className="grid two">
         {resource.data?.map((m) => (
           <article className="panel" key={m.id}>
             <Badge>{m.kind}</Badge>
+            {status === "active" && conflicted.has(m.factKey) && (
+              <Notice error>
+                Possible contradiction. Conflicting facts are excluded from
+                answers until you edit or archive one.
+              </Notice>
+            )}
             <p>{m.content}</p>
             <small>
               {m.source} · {new Date(m.updatedAt).toLocaleDateString()}
+              {m.validUntil &&
+                ` · Expires ${new Date(m.validUntil).toLocaleString()}`}
             </small>
             <div className="button-row">
               <Action
@@ -1352,11 +1534,13 @@ function Memory() {
               </Action>
               <Action
                 run={async () => {
-                  await api(`/memory/${m.id}`, "PATCH", { status: "archived" });
+                  await api(`/memory/${m.id}`, "PATCH", {
+                    status: status === "active" ? "archived" : "active",
+                  });
                   await resource.refresh();
                 }}
               >
-                Archive
+                {status === "active" ? "Archive" : "Restore"}
               </Action>
               <Action
                 run={async () => {
@@ -1779,7 +1963,7 @@ function Projects({ navigate }: { navigate: (page: string) => void }) {
                 run={async () => {
                   if (
                     window.confirm(
-                      "Remove this project? Its conversations will be kept.",
+                      "Remove this project and its project memories? Its conversations will be kept.",
                     )
                   ) {
                     await api(`/projects/${selected.id}`, "DELETE");

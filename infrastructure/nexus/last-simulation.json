@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T04:37:33.510Z",
-  "commit": "d99e0d212af9424224c82d1209cdd79a112c6f09",
+  "at": "2026-11-29T05:10:19.536Z",
+  "commit": "8d53d003f38e3b823063672441c7437f26050d38",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,7 +56,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-sxIRPMfs.js",
+      "name": "Studio asset served: /assets/index-DgxeVW6Z.js",
       "ok": true,
       "detail": ""
     },

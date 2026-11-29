@@ -47,7 +47,7 @@ prefill-only gains and changes outputs.
 | Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
 | Model manager | Pinned catalogue, verified/resumable downloads, discovery, checksum-checked import, defaults, load/unload, guarded exact-file removal. Production download paths not exercised. |
 | Documents | PDF, DOCX and XLSX parsed in bounded worker threads, alongside text/Markdown/CSV/JSON/HTML/code. Scanned PDFs needing OCR are rejected with an explanation. |
-| Memory | Explicit scoped memories, edit/archive/delete/export and retrieval; consolidation/contradiction handling incomplete. |
+| Memory | Personal/project/organization and specialist/customer scopes, expiry/archive/restore, complete streamed export, atomic duplicate handling and exact consolidation. Opt-in direct-statement suggestions require review; labeled conflicts are checked before replacement and withheld from retrieval while ambiguous. Real browser approval/replacement tested. General semantic learning/contradiction reasoning remains incomplete; see MEMORY.md. |
 | Background jobs | Durable queue, cancellation, bounded recovery, lease ownership and stale-completion fencing tested across two runners. This is not autonomous agent execution. |
 | Reasoning | Profiles/context/output budgets plus bounded multi-step agent execution and a deterministic arithmetic verifier. General reasoning/coding quality remains model-dependent and advanced orchestration is incomplete. |
 | Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
@@ -56,7 +56,7 @@ prefill-only gains and changes outputs.
 | Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. External tool execution is separate and remains incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Current suite: **96 passed, 15 files**, including real PostgreSQL, seven browser workflows, CPU inference, tool-using agents,
+Current suite: **102 passed, 16 files**, including real PostgreSQL, eight browser workflows, CPU inference, tool-using agents,
 real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -76,7 +76,7 @@ Destination files do not establish service-account access or successful server i
 files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `d99e0d2`, including automation/training/evaluation,
+PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `8d53d00`, including automation/training/evaluation and the asynchronous specialist API,
 using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
 process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
 

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { Readable } from "node:stream";
 import type { AppContext } from "../../context";
 import type { UserPrincipal } from "../../modules/security";
 import { AppError } from "../../modules/shared";
@@ -13,11 +14,19 @@ import {
   userCan,
 } from "../helpers";
 
-const scopeEnum = z.enum(["user", "agent", "customer", "organization"]);
+const scopeEnum = z.enum([
+  "user",
+  "project",
+  "agent",
+  "customer",
+  "organization",
+]);
 const kindEnum = z.enum(["semantic", "episodic", "procedural", "preference"]);
 
 /** Personal memories are visible only to their owner; other scopes need memory permissions in the workspace. */
 function visibleFilter(p: UserPrincipal, scope: string | undefined) {
+  if (scope === "project")
+    return { scope: "project" as const, userId: p.userId };
   if (scope === "user" || !userCan(p, "memory.write"))
     return { scope: "user" as const, userId: p.userId };
   return scope ? { scope: scope as "agent" | "customer" | "organization" } : {};
@@ -32,6 +41,7 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
         scope: scopeEnum.optional(),
         q: z.string().max(200).optional(),
         agentId: z.string().optional(),
+        projectId: z.string().optional(),
         customerRef: z.string().max(128).optional(),
         status: z.enum(["active", "archived"]).optional(),
       }),
@@ -42,11 +52,14 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
       ...f,
       ...(q.q ? { q: q.q } : {}),
       ...(q.agentId ? { agentId: q.agentId } : {}),
+      ...(q.projectId ? { projectId: q.projectId } : {}),
       ...(q.customerRef ? { customerRef: q.customerRef } : {}),
       ...(q.status ? { status: q.status } : {}),
     });
     // Other users' personal memories are never listed, even to administrators.
-    return all.filter((m) => m.scope !== "user" || m.userId === p.userId);
+    return all.filter(
+      (m) => !["user", "project"].includes(m.scope) || m.userId === p.userId,
+    );
   });
 
   app.post("/api/studio/memory", async (req) => {
@@ -58,13 +71,16 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
         content: z.string().min(1).max(4000),
         kind: kindEnum.default("semantic"),
         agentId: z.string().optional(),
+        projectId: z.string().optional(),
         customerRef: z.string().max(128).optional(),
         importance: z.number().min(0).max(1).default(0.5),
         validUntil: z.string().datetime().nullable().optional(),
       }),
       req.body,
     );
-    if (body.scope !== "user") requirePerm(p, "memory.write");
+    requirePerm(p, "memory.read");
+    if (!["user", "project"].includes(body.scope))
+      requirePerm(p, "memory.write");
     if (body.agentId) await ctx.agents.require(p.tenantId, body.agentId);
     const m = await ctx.memory.add({
       tenantId: p.tenantId,
@@ -72,7 +88,8 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
       content: body.content,
       kind: body.kind,
       source: "owner_entered",
-      userId: body.scope === "user" ? p.userId : null,
+      userId: ["user", "project"].includes(body.scope) ? p.userId : null,
+      projectId: body.projectId ?? null,
       agentId: body.agentId ?? null,
       customerRef: body.customerRef ?? null,
       importance: body.importance,
@@ -93,7 +110,9 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
     const m = await ctx.memory.require(p.tenantId, id);
     // Someone else's personal memory is reported as missing, not forbidden (no existence leak).
     if (
-      m.scope === "user" ? m.userId !== p.userId : !userCan(p, "memory.write")
+      ["user", "project"].includes(m.scope)
+        ? m.userId !== p.userId
+        : !userCan(p, "memory.write")
     )
       throw AppError.notFound("Memory");
     return m;
@@ -144,25 +163,106 @@ export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/studio/memory/export", async (req, reply) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "memory.read");
-    const mine = await ctx.memory.list(p.tenantId, {
-      scope: "user",
-      userId: p.userId,
-      limit: 500,
-    });
-    const shared = userCan(p, "memory.write")
-      ? (await ctx.memory.list(p.tenantId, { limit: 500 })).filter(
-          (m) => m.scope !== "user",
-        )
-      : [];
     return reply
+      .type("application/json; charset=utf-8")
+      .header("Cache-Control", "no-store")
       .header(
         "Content-Disposition",
         'attachment; filename="nexus-llm-memory.json"',
       )
-      .send({
-        format: "nexus-llm.memory/v1",
-        exportedAt: new Date().toISOString(),
-        memories: [...mine, ...shared].map(({ embedded: _e, ...m }) => m),
+      .send(
+        Readable.from(
+          (async function* () {
+            yield `{"format":"nexus-llm.memory/v1","exportedAt":${JSON.stringify(new Date().toISOString())},"memories":[`;
+            let first = true;
+            for await (const memory of ctx.memory.exportForUser(
+              p.tenantId,
+              p.userId,
+              userCan(p, "memory.write"),
+            )) {
+              yield (first ? "" : ",") + JSON.stringify(memory);
+              first = false;
+            }
+            yield "]}";
+          })(),
+        ),
+      );
+  });
+
+  app.get("/api/studio/memory/preferences", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    return ctx.memory.learningPreference(p.tenantId, p.userId);
+  });
+  app.put("/api/studio/memory/preferences", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const body = parse(
+      z.object({ autoSuggest: z.boolean() }).strict(),
+      req.body,
+    );
+    return ctx.memory.setLearningPreference(
+      p.tenantId,
+      p.userId,
+      body.autoSuggest,
+    );
+  });
+  app.get("/api/studio/memory/suggestions", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    return ctx.memory.suggestions(p.tenantId, p.userId);
+  });
+  app.post("/api/studio/memory/suggestions/:id/decision", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const { id } = req.params as { id: string };
+    const body = parse(
+      z
+        .object({
+          decision: z.enum(["accept", "replace", "reject"]),
+          revision: z.string().max(64).optional(),
+        })
+        .strict(),
+      req.body,
+    );
+    return ctx.db.transaction(async () => {
+      const result = await ctx.memory.decideSuggestion(
+        p.tenantId,
+        p.userId,
+        id,
+        body.decision,
+        body.revision,
+      );
+      await ctx.audit.record({
+        actor: actor(p),
+        tenantId: p.tenantId,
+        action: "memory.suggestion." + body.decision,
+        target: { type: "memory_suggestion", id },
       });
+      return result;
+    });
+  });
+  app.post("/api/studio/memory/consolidate", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const body = parse(
+      z.object({ projectId: z.string().nullable().default(null) }).strict(),
+      req.body,
+    );
+    const result = await ctx.memory.consolidate(
+      p.tenantId,
+      p.userId,
+      body.projectId,
+    );
+    await ctx.audit.record({
+      actor: actor(p),
+      tenantId: p.tenantId,
+      action: "memory.consolidate",
+      details: result,
+    });
+    return result;
   });
 }

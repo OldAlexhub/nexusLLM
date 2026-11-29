@@ -406,7 +406,11 @@ export class ChatService {
         agentId: c.agentId,
         profile: c.profile as ProfileId,
       });
-      if (c.projectId) await this.db.run("UPDATE conversations SET project_id=? WHERE id=? AND tenant_id=? AND user_id=?", [c.projectId,copy.id,tenantId,userId]);
+      if (c.projectId)
+        await this.db.run(
+          "UPDATE conversations SET project_id=? WHERE id=? AND tenant_id=? AND user_id=?",
+          [c.projectId, copy.id, tenantId, userId],
+        );
       await this.attachments?.copy(
         tenantId,
         userId,
@@ -431,7 +435,7 @@ export class ChatService {
           ],
         );
       }
-      return this.conversation(tenantId,userId,copy.id);
+      return this.conversation(tenantId, userId, copy.id);
     });
   }
 
@@ -540,8 +544,9 @@ export class ChatService {
               }
             : {
                 tenantId: input.tenantId,
-                scope: "user",
+                scope: conv.projectId ? "project" : "user",
                 userId: input.userId,
+                projectId: conv.projectId,
                 content: remember,
                 source: "user_stated",
               },
@@ -602,6 +607,7 @@ export class ChatService {
           : {
               tenantId: input.tenantId,
               userId: input.userId,
+              projectId: conv.projectId,
               includeOrganization: true,
             },
         signal: input.signal,
@@ -727,6 +733,28 @@ export class ChatService {
         },
       };
       return;
+    }
+    if (
+      status === "complete" &&
+      !input.regenerate &&
+      !remember &&
+      !conv.agentId
+    ) {
+      const source = [...history]
+        .reverse()
+        .find((message) => message.role === "user");
+      if (source)
+        try {
+          const count = await this.memory.suggestFromMessage(
+            input.tenantId,
+            input.userId,
+            conv.id,
+            source.id,
+          );
+          if (count) yield { event: "memory_suggestions", data: { count } };
+        } catch (error) {
+          this.log.warn("memory suggestion failed", { err: error });
+        }
     }
     yield { event: "done", data: { messageId: id, status, usage, stats } };
   }

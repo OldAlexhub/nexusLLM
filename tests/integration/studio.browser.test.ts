@@ -413,20 +413,154 @@ it.skipIf(
   240000,
 );
 
-it.skipIf(!existsSync(runtime)||!existsSync(model))("attaches a private file and cites it in a real streamed answer",async()=>{
- await page.getByRole("navigation").getByRole("button",{name:"AI Workspace",exact:true}).click();
- await page.getByRole("button",{name:"New conversation",exact:true}).click();
- await page.getByLabel("Specialist",{exact:true}).selectOption("");
- await page.locator("summary").filter({hasText:"Attached files"}).click();
- await page.getByLabel("Attach file",{exact:true}).setInputFiles({name:"support-code.txt",mimeType:"text/plain",buffer:Buffer.from("The current support code is NEXUS-314159. This is the only approved support code.")});
- await page.getByRole("link",{name:"support-code.txt",exact:true}).waitFor();
- await page.getByLabel("Message",{exact:true}).fill("According to the attached file, what is the exact current support code?");
- await page.getByRole("button",{name:"Send",exact:true}).click();
- await page.locator(".message.assistant .markdown").filter({hasText:"NEXUS-314159"}).waitFor({timeout:60000});
- await page.getByRole("button",{name:"Regenerate",exact:true}).waitFor();
- await page.locator(".citation").filter({hasText:"support-code.txt"}).waitFor();
- await page.screenshot({path:".nxllm-dev/screenshots/studio-attachment.png",fullPage:true});
- await page.getByRole("button",{name:"Remove support-code.txt",exact:true}).click();
- await page.getByRole("link",{name:"support-code.txt",exact:true}).waitFor({state:"detached"});
- expect(failures).toEqual([]);
-});
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "attaches a private file and cites it in a real streamed answer",
+  async () => {
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "AI Workspace", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "New conversation", exact: true })
+      .click();
+    await page.getByLabel("Specialist", { exact: true }).selectOption("");
+    await page.locator("summary").filter({ hasText: "Attached files" }).click();
+    await page
+      .getByLabel("Attach file", { exact: true })
+      .setInputFiles({
+        name: "support-code.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(
+          "The current support code is NEXUS-314159. This is the only approved support code.",
+        ),
+      });
+    await page
+      .getByRole("link", { name: "support-code.txt", exact: true })
+      .waitFor();
+    await page
+      .getByLabel("Message", { exact: true })
+      .fill(
+        "According to the attached file, what is the exact current support code?",
+      );
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page
+      .locator(".message.assistant .markdown")
+      .filter({ hasText: "NEXUS-314159" })
+      .waitFor({ timeout: 60000 });
+    await page
+      .getByRole("button", { name: "Regenerate", exact: true })
+      .waitFor();
+    await page
+      .locator(".citation")
+      .filter({ hasText: "support-code.txt" })
+      .waitFor();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-attachment.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("button", { name: "Remove support-code.txt", exact: true })
+      .click();
+    await page
+      .getByRole("link", { name: "support-code.txt", exact: true })
+      .waitFor({ state: "detached" });
+    expect(failures).toEqual([]);
+  },
+);
+
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "reviews direct conversation facts and resolves a memory contradiction through Studio",
+  async () => {
+    const { ctx } = env;
+    const tenant = (await ctx.tenants.list())[0]!;
+    const user = await ctx.db.get<{ id: string }>(
+      "SELECT id FROM users WHERE username='browser-owner'",
+    );
+    const navigate = async (name: string) =>
+      page
+        .getByRole("navigation")
+        .getByRole("button", { name, exact: true })
+        .click();
+    await navigate("Memory");
+    await page
+      .getByRole("button", { name: "Enable memory suggestions", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Turn suggestions off", exact: true })
+      .waitFor();
+    const say = async (text: string) => {
+      await navigate("AI Workspace");
+      await page
+        .getByRole("button", { name: "New conversation", exact: true })
+        .click();
+      await page.getByLabel("Specialist", { exact: true }).selectOption("");
+      await page.getByLabel("Message", { exact: true }).fill(text);
+      await page.getByRole("button", { name: "Send", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Regenerate", exact: true })
+        .waitFor({ timeout: 60000 });
+      await navigate("Memory");
+    };
+    await say("My preferred language is TypeScript. Reply briefly.");
+    await page
+      .getByRole("button", { name: "Approve memory", exact: true })
+      .waitFor();
+    expect(
+      (
+        await ctx.memory.list(tenant.id, {
+          scope: "user",
+          userId: user!.id,
+          status: "active",
+        })
+      ).filter((m) => m.factKey === "preferred language"),
+    ).toHaveLength(0);
+    await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().includes("/decision") &&
+          response.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: "Approve memory", exact: true }).click(),
+    ]);
+    await say("My preferred language is Python. Reply briefly.");
+    await page
+      .getByRole("button", {
+        name: "Replace conflicting memories",
+        exact: true,
+      })
+      .waitFor();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-memory-review.png",
+      fullPage: true,
+    });
+    await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().includes("/decision") &&
+          response.request().method() === "POST",
+      ),
+      page
+        .getByRole("button", {
+          name: "Replace conflicting memories",
+          exact: true,
+        })
+        .click(),
+    ]);
+    expect(
+      (
+        await ctx.memory.list(tenant.id, {
+          scope: "user",
+          userId: user!.id,
+          status: "active",
+        })
+      )
+        .filter((m) => m.factKey === "preferred language")
+        .map((m) => m.factValue),
+    ).toEqual(["Python"]);
+    await page
+      .getByLabel("Memory status", { exact: true })
+      .selectOption("archived");
+    await page.getByRole("button", { name: "Restore", exact: true }).waitFor();
+    expect(failures).toEqual([]);
+  },
+);

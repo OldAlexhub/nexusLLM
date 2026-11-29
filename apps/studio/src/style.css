@@ -701,6 +701,32 @@ blockquote {
   margin: 0 0 20px;
   max-width: 350px;
 }
+.memory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+}
+.memory-toolbar select {
+  width: auto;
+  min-width: min(280px, 100%);
+}
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkbox input {
+  width: auto;
+}
 .avatar {
   width: 32px;
   height: 32px;

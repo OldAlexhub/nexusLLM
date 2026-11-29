@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T17:40:38.206Z",
-  "commit": "39ed6ce83f94a5094b94deeab7746570438adf96",
+  "at": "2026-11-29T18:01:42.305Z",
+  "commit": "4084b3dca65ed65eb9d3a790555b822546df8278",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DD5d1qDj.js",
+      "name": "Studio asset served: /assets/index-UDawvgCj.js",
       "ok": true,
       "detail": ""
     },
@@ -102,6 +102,11 @@
     },
     {
       "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled measured-routing choices require authentication and start empty",
       "ok": true,
       "detail": ""
     },

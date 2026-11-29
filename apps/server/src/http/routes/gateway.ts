@@ -21,6 +21,10 @@ import { keyAllowsAgent, type KeyPrincipal } from "../../modules/security";
 import { AppError, isAppError } from "../../modules/shared";
 import { disconnectSignal, openSse, parse } from "../helpers";
 import { publicBaseUrl } from "./studio-agents";
+import {
+  idempotencySchema,
+  specialistTaskSchema,
+} from "../../modules/api-tasks";
 
 const contentSchema = z.union([
   z.string().max(200_000),
@@ -538,7 +542,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         memory: config?.memory ?? "none",
         citations: config?.citeSources ?? false,
         tools: false,
-        asyncTasks: false,
+        asyncTasks: true,
       },
     };
   });
@@ -562,19 +566,17 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
     const key = await authenticate(req);
     const a = await resolveAgent(key, (req.params as { slug: string }).slug);
     const config = await ctx.agents.publishedConfig(a);
-    return reply
-      .type("text/markdown; charset=utf-8")
-      .send(
-        agentDocsMarkdown({
-          name: a.name,
-          slug: a.slug,
-          description: a.description,
-          baseUrl: await publicBaseUrl(ctx, req),
-          rateLimitPerMinute: key.rateLimitPerMinute,
-          memory: config?.memory ?? "none",
-          publishedVersion: a.publishedVersion,
-        }),
-      );
+    return reply.type("text/markdown; charset=utf-8").send(
+      agentDocsMarkdown({
+        name: a.name,
+        slug: a.slug,
+        description: a.description,
+        baseUrl: await publicBaseUrl(ctx, req),
+        rateLimitPerMinute: key.rateLimitPerMinute,
+        memory: config?.memory ?? "none",
+        publishedVersion: a.publishedVersion,
+      }),
+    );
   });
 
   app.post("/agents/:slug/v1/chat/completions", async (req, reply) => {
@@ -585,5 +587,63 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       key.tenantId,
       async () => await sendChat(req, reply, key, body, { agent: a }),
     );
+  });
+
+  app.post("/agents/:slug/v1/tasks", async (req, reply) => {
+    const key = await authenticate(req);
+    const agent = await resolveAgent(
+      key,
+      (req.params as { slug: string }).slug,
+    );
+    const body = parse(specialistTaskSchema, req.body);
+    const requestId =
+      req.headers["idempotency-key"] === undefined
+        ? undefined
+        : parse(idempotencySchema, req.headers["idempotency-key"]);
+    const task = await ctx.specialistTasks.create(
+      key,
+      agent.id,
+      body,
+      requestId,
+    );
+    return reply
+      .code(202)
+      .header("Cache-Control", "no-store")
+      .header("Location", `/agents/${agent.slug}/v1/tasks/${task.id}`)
+      .send(task);
+  });
+
+  app.get("/agents/:slug/v1/tasks", async (req, reply) => {
+    const key = await authenticate(req);
+    const agent = await resolveAgent(
+      key,
+      (req.params as { slug: string }).slug,
+    );
+    reply.header("Cache-Control", "no-store");
+    return ctx.specialistTasks.list(key, agent.id);
+  });
+
+  app.get("/agents/:slug/v1/tasks/:id", async (req, reply) => {
+    const key = await authenticate(req);
+    const { slug, id } = req.params as { slug: string; id: string };
+    const agent = await resolveAgent(key, slug);
+    reply.header("Cache-Control", "no-store");
+    return ctx.specialistTasks.get(key, agent.id, id);
+  });
+
+  app.post("/agents/:slug/v1/tasks/:id/cancel", async (req, reply) => {
+    const key = await authenticate(req);
+    const { slug, id } = req.params as { slug: string; id: string };
+    const agent = await resolveAgent(key, slug);
+    reply.header("Cache-Control", "no-store");
+    return ctx.specialistTasks.cancel(key, agent.id, id);
+  });
+
+  app.delete("/agents/:slug/v1/tasks/:id", async (req, reply) => {
+    const key = await authenticate(req);
+    const { slug, id } = req.params as { slug: string; id: string };
+    const agent = await resolveAgent(key, slug);
+    reply.header("Cache-Control", "no-store");
+    return ctx.specialistTasks.remove(key, agent.id, id);
   });
 }

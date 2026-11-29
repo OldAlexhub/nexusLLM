@@ -42,6 +42,7 @@ prefill-only gains and changes outputs.
 | Nexus analyzer | 15/15 checks against G:\Smart Windows Server Platform, commit c58d8da. |
 | React Studio | Browser-tested setup/login, dashboard, model import, streaming chat, company knowledge, specialist publication and all navigation routes; desktop/mobile inspected. |
 | Projects | Implemented: private projects, instructions and conversation grouping; ownership enforced in the database and routes. |
+| Conversation attachments | Private owner-scoped uploads, bounded document parsing, relevant excerpts/citations, downloads, deletion and branch-point copying. Tested through real browser inference and cross-user/workspace checks. |
 | Security | Tested: password/TOTP, sessions/CSRF, role checks, audit chain, API-key lifecycle and two-company isolation. Startup refuses a changed APP_SECRET. |
 | Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
 | Model manager | Pinned catalogue, verified/resumable downloads, discovery, checksum-checked import, defaults, load/unload, guarded exact-file removal. Production download paths not exercised. |
@@ -52,9 +53,10 @@ prefill-only gains and changes outputs.
 | Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
 | Training | Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5 and served the exported adapter. See TRAINING.md. GPU/QLoRA unavailable. |
 | Evaluation | Saved immutable test suites, one/two-target comparisons, deterministic text/number/JSON checks, private persisted results, recovery and cancellation. Real CPU evaluation passes through the browser. Checks do not establish general model quality. |
+| Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. External tool execution is separate and remains incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Current suite: **86 passed, 13 files**, including real PostgreSQL, six browser workflows, CPU inference, tool-using agents,
+Current suite: **96 passed, 15 files**, including real PostgreSQL, seven browser workflows, CPU inference, tool-using agents,
 real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -67,8 +69,11 @@ The owner will remove/redeploy the old application and perform server-side Nexus
 The current application has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
 mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
 
-The designated model share was readable/writable, with approximately 850 GB free at inspection. No production
-model was transferred or downloaded. Retained SQLite/WAL files were left untouched. See the compatibility report.
+The designated model share was readable/writable, with approximately 850 GB free before transfer. On 2026-11-29,
+Qwen2.5 0.5B and Nomic Embed Text v1.5 were copied to `\\Server-oah\c\models` and their SHA-256 hashes verified
+from the destination. Transfer of the already-downloaded OLMoE and Qwen3 research models is in progress.
+Destination files do not establish service-account access or successful server inference. Retained SQLite/WAL
+files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
 PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `d99e0d2`, including automation/training/evaluation,

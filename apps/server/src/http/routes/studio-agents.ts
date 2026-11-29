@@ -170,7 +170,7 @@ export function registerStudioAgents(app: FastifyInstance, ctx: AppContext) {
       const created = await ctx.apiKeys.create({
         tenantId: p.tenantId,
         name: body.keyName || `${agent.name} key`,
-        scopes: ["agents.invoke"],
+        scopes: ["agents.invoke", "tasks"],
         agentIds: [agent.id],
         rateLimitPerMinute: body.rateLimitPerMinute,
         createdBy: p.userId,

@@ -368,7 +368,24 @@ export class ModelRegistry {
   /** Unloads and removes a model. Files are deleted only if they live in the models folder. */
   async remove(id: string): Promise<{ deletedFiles: boolean }> {
     const m = await this.require(id);
-    if(await this.db.get("SELECT id FROM training_runs WHERE base_model_id=? LIMIT 1",[id]))throw AppError.conflict("Training records reference this base model. Keep it to preserve adapter compatibility and reproducibility.");
+    if (
+      await this.db.get(
+        "SELECT t.job_id FROM specialist_tasks t JOIN jobs j ON j.id=t.job_id WHERE t.config::jsonb ->> 'modelId'=? AND j.status IN ('queued','running') LIMIT 1",
+        [id],
+      )
+    )
+      throw AppError.conflict(
+        "This model is reserved by a queued or running specialist task.",
+      );
+    if (
+      await this.db.get(
+        "SELECT id FROM training_runs WHERE base_model_id=? LIMIT 1",
+        [id],
+      )
+    )
+      throw AppError.conflict(
+        "Training records reference this base model. Keep it to preserve adapter compatibility and reproducibility.",
+      );
     const used = await this.db.get<{ name: string }>(
       `SELECT a.name FROM agents a LEFT JOIN agent_versions v
        ON v.agent_id=a.id AND v.version=a.published_version

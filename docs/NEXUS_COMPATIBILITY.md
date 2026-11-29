@@ -21,7 +21,11 @@ Verified read-only against `G:\Smart Windows Server Platform`, commit `c58d8da76
 
 `\\Server-oah\c\models` was reachable. A uniquely named probe file was written, read back and removed. The share reported 989,548,507,136 total bytes and 849,834,074,112 free bytes at inspection. Inherited ACL entries included SYSTEM and Administrators with full control.
 
-The owner-designated local destination is `C:\models`. Remote CIM inspection was denied and `\\Server-oah\c\ProgramData\Nexus` was access-restricted. Therefore the actual share mapping, live runtime identity, resource availability and service-account access are **not yet independently verified**. No production model was copied/downloaded or loaded during this recovery.
+The owner-designated local destination is `C:\models`. Remote CIM inspection was denied and `\\Server-oah\c\ProgramData\Nexus` was access-restricted. Therefore the actual share mapping, live runtime identity, resource availability and service-account access are **not yet independently verified**.
+
+At the owner's request on 2026-11-29, Qwen2.5 0.5B and Nomic Embed Text v1.5 were copied into `\\Server-oah\c\models`.
+Each source and destination was checked against the pinned publisher SHA-256 and file size. Larger existing research
+models are transferring with bounded I/O; no additional model download or production inference was started.
 
 Retained legacy files were found by metadata only under `\\Server-oah\c\Nexus\Storage\nexusllm\local`: `nexus-llm.db`, `nexus-llm.db-wal`, `nexus-llm.db-shm`, and `setup-code.txt`. Their contents were not read or changed. A clean deployment creates a separate PostgreSQL database; it does not import or delete this legacy data.
 

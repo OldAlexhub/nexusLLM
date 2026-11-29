@@ -421,6 +421,64 @@ describe.skipIf(!available)("end-to-end (real engine, CPU)", () => {
     expect(theirs).toHaveLength(0);
   });
 
+  it("answers a durable specialist API task with real CPU inference and documented result retrieval", async () => {
+    const abc = tenants["ABC Company"]!;
+    const route = `/agents/${abc.slug}/v1`;
+    const headers = {
+      authorization: `Bearer ${abc.key}`,
+      "content-type": "application/json",
+      "idempotency-key": "real-cpu-task-1",
+    };
+    const response = await app.inject({
+      method: "POST",
+      url: `${route}/tasks`,
+      headers,
+      payload: {
+        input:
+          "According to our policy, how many days do I have to request a refund?",
+        max_tokens: 96,
+        timeout_seconds: 120,
+      },
+    });
+    expect(response.statusCode, response.body).toBe(202);
+    const task = response.json();
+    let finished: any;
+    for (let i = 0; i < 200; i++) {
+      const status = await app.inject({
+        url: `${route}/tasks/${task.id}`,
+        headers,
+      });
+      expect(status.statusCode).toBe(200);
+      finished = status.json();
+      if (!["queued", "running"].includes(finished.status)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    expect(finished.status, JSON.stringify(finished)).toBe("succeeded");
+    expect(finished.result.output).toContain("45");
+    expect(finished.result.citations.length).toBeGreaterThan(0);
+    const replay = await app.inject({
+      method: "POST",
+      url: `${route}/tasks`,
+      headers,
+      payload: {
+        input:
+          "According to our policy, how many days do I have to request a refund?",
+        max_tokens: 96,
+        timeout_seconds: 120,
+      },
+    });
+    expect(replay.json().id).toBe(task.id);
+    const spec = (
+      await app.inject({ url: `${route}/openapi.json`, headers })
+    ).json();
+    expect(spec.paths["/tasks/{id}"].get).toBeTruthy();
+    expect(spec.paths["/tasks/{id}/cancel"].post).toBeTruthy();
+    expect(
+      (await app.inject({ url: `${route}/info`, headers })).json().capabilities
+        .asyncTasks,
+    ).toBe(true);
+  });
+
   it("stops accepting a key immediately after revocation", async () => {
     const abc = tenants["ABC Company"]!;
     await studio("POST", "/api/studio/workspace", { tenantId: abc.id });

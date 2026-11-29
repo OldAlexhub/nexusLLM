@@ -1826,7 +1826,9 @@ function ApiCenter() {
           submit={async (values) => {
             const r = await api("/keys", "POST", {
               name: values.name,
-              scopes: values.agentId ? ["agents.invoke"] : ["models.invoke"],
+              scopes: values.agentId
+                ? ["agents.invoke", ...(values.tasks === "on" ? ["tasks"] : [])]
+                : ["models.invoke"],
               agentIds: values.agentId ? [values.agentId] : [],
               rateLimitPerMinute: Number(values.rateLimit),
             });
@@ -1854,6 +1856,10 @@ function ApiCenter() {
               value={60}
             />
           </div>
+          <label className="checkbox">
+            <input type="checkbox" name="tasks" />
+            Allow background tasks for the selected specialist
+          </label>
         </Form>
       </section>
       {resource.error && <Notice error>{resource.error}</Notice>}

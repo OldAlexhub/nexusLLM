@@ -43,6 +43,11 @@ ${a.description || "A Nexus LLM specialist."}
 |---|---|---|
 | GET | \`/models\` | Lists this specialist as a model |
 | POST | \`/chat/completions\` | Ask the specialist (streaming or not) |
+| POST | \`/tasks\` | Queue a durable specialist answer (202 Accepted) |
+| GET | \`/tasks\` | List this key's latest 50 tasks |
+| GET | \`/tasks/{id}\` | Read status and the completed result |
+| POST | \`/tasks/{id}/cancel\` | Request cancellation |
+| DELETE | \`/tasks/{id}\` | Delete a stopped task and its saved input/result |
 | GET | \`/info\` | Name, version and capabilities |
 | GET | \`/openapi.json\` | Machine-readable description |
 
@@ -56,7 +61,7 @@ ${a.description || "A Nexus LLM specialist."}
 }
 \`\`\`
 
-${customer ? "`user` identifies your end customer. The specialist remembers facts per customer when the customer asks it to (\"remember that…\"); customers never see each other's information.\n\n" : ""}Optional fields: \`stream\`, \`max_tokens\`, \`temperature\`, \`stop\`, \`response_format\` (JSON mode), and \`reasoning_effort\` (\`low\`/\`medium\`/\`high\`).
+${customer ? '`user` identifies your end customer. The specialist remembers facts per customer when the customer asks it to ("remember that…"); customers never see each other\'s information.\n\n' : ""}Optional fields: \`stream\`, \`max_tokens\`, \`temperature\`, \`stop\`, \`response_format\` (JSON mode), and \`reasoning_effort\` (\`low\`/\`medium\`/\`high\`).
 
 ## Response
 
@@ -149,6 +154,39 @@ const reply = await fetch("https://your-backend.example.com/support/ask", {
 // fetch("${base}/chat/completions", { headers: { Authorization: \`Bearer \${${KEY_ENV}}\` }, ... })
 \`\`\`
 
+## Background tasks
+
+Use a key with both \`agents.invoke\` and \`tasks\` permissions, scoped to this specialist. Newly published
+specialists' generated keys include both. For an existing specialist, create a key in API Center with
+"Allow background tasks" enabled; rotating a key preserves its existing permissions.
+
+\`POST ${base}/tasks\` accepts:
+
+\`\`\`json
+{ "input": "Summarize the refund policy", "max_tokens": 512, "timeout_seconds": 300${customer ? ', "user": "customer-1234"' : ""} }
+\`\`\`
+
+It returns HTTP 202 and a task with an \`id\`, \`status\`, specialist \`version\` and \`result: null\`.
+Poll \`GET /tasks/{id}\` until status is \`succeeded\`, \`failed\` or \`cancelled\`.
+On success, \`result.output\` contains the answer; \`result.citations\`, \`usage\`, \`model\` and
+\`adapter_id\` identify its sources and execution. Polling counts toward the key's request limit.
+
+Send an optional \`Idempotency-Key\` header (1–128 letters, digits, underscores, dots, colons or hyphens)
+to retry submission without creating a second task. Reusing it with a different input returns 409.
+Keys are scoped to the API credential, across its specialists. Deleting the task releases its idempotency key.
+
+Tasks freeze the published instructions, adapter and resolved model. Knowledge and authorized memory are read
+when execution starts. Customer memory is scoped by \`user\`; tasks do not write memories automatically.
+They produce a specialist answer and do not execute external tools. Studio Agents provides bounded tool workflows.
+
+Limits: 16,000 input characters, 2,048 output tokens, 30–600 seconds including queue time (default 300), four active
+tasks per key and 20 per workspace. One background specialist completion runs at a time. Keep at most 1,000 saved
+tasks per key; DELETE completed/failed/cancelled tasks when no longer needed. Cancellation may remain \`running\`
+briefly while inference stops. Interrupted inference can restart within its original deadline; a saved result is
+reused without repeating inference. Revocation/expiry/unpublishing are rechecked before execution and completion,
+and running inference checks authorization every second. Results belong to the submitting key, even when another
+key can call the same specialist. Rotation revokes the old key; export needed results before rotating.
+
 ## Limitations
 
 - Supported: \`messages\`, \`stream\`, \`max_tokens\`, \`temperature\`, \`top_p\`, \`stop\`, \`seed\`, \`response_format\`, \`user\`, \`reasoning_effort\`.
@@ -161,14 +199,141 @@ const reply = await fetch("https://your-backend.example.com/support/ask", {
 export function agentOpenApi(a: AgentDocInput) {
   const base = agentBaseUrl(a.baseUrl, a.slug);
   const error = { $ref: "#/components/schemas/Error" };
+  const task = { $ref: "#/components/schemas/Task" };
+  const taskResponse = {
+    description: "Task status and completed result",
+    content: { "application/json": { schema: task } },
+  };
+  const taskParameters = [
+    { name: "id", in: "path", required: true, schema: { type: "string" } },
+  ];
   return {
     openapi: "3.1.0",
-    info: { title: `${a.name} API`, version: String(a.publishedVersion ?? 0), description: a.description || "Nexus LLM specialist" },
+    info: {
+      title: `${a.name} API`,
+      version: String(a.publishedVersion ?? 0),
+      description: a.description || "Nexus LLM specialist",
+    },
     servers: [{ url: base }],
     security: [{ bearer: [] }],
     paths: {
-      "/models": { get: { summary: "List the specialist as a model", responses: { "200": { description: "Model list" }, "401": { description: "Unauthorized", content: { "application/json": { schema: error } } } } } },
-      "/info": { get: { summary: "Specialist information", responses: { "200": { description: "Info" } } } },
+      "/tasks": {
+        get: {
+          summary: "List this key's latest 50 tasks",
+          responses: {
+            "200": {
+              description: "Task list",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      object: { const: "list" },
+                      data: { type: "array", items: task },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        post: {
+          summary: "Queue a durable specialist answer",
+          description:
+            "Requires agents.invoke and tasks scopes. Published configuration is frozen; external tools and memory writes are disabled.",
+          parameters: [
+            {
+              name: "Idempotency-Key",
+              in: "header",
+              schema: { type: "string", pattern: "^[A-Za-z0-9_.:-]{1,128}$" },
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["input"],
+                  properties: {
+                    input: { type: "string", minLength: 1, maxLength: 16000 },
+                    user: { type: "string", minLength: 1, maxLength: 128 },
+                    max_tokens: {
+                      type: "integer",
+                      minimum: 1,
+                      maximum: 2048,
+                      default: 512,
+                    },
+                    temperature: { type: "number", minimum: 0, maximum: 2 },
+                    timeout_seconds: {
+                      type: "integer",
+                      minimum: 30,
+                      maximum: 600,
+                      default: 300,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "202": taskResponse,
+            "400": { description: "Invalid request" },
+            "401": { description: "Unauthorized" },
+            "403": { description: "Missing task/specialist permission" },
+            "409": {
+              description:
+                "Conflicting idempotency key or saved-task limit reached",
+            },
+            "429": { description: "Rate or queue limit reached" },
+          },
+        },
+      },
+      "/tasks/{id}": {
+        parameters: taskParameters,
+        get: {
+          summary: "Get a task submitted by this key",
+          responses: {
+            "200": taskResponse,
+            "404": {
+              description: "Task not found for this key and specialist",
+            },
+          },
+        },
+        delete: {
+          summary: "Delete a stopped task",
+          responses: {
+            "200": { description: "Deleted" },
+            "409": { description: "Task is still active" },
+          },
+        },
+      },
+      "/tasks/{id}/cancel": {
+        parameters: taskParameters,
+        post: {
+          summary: "Cancel a task submitted by this key",
+          responses: { "200": taskResponse },
+        },
+      },
+      "/models": {
+        get: {
+          summary: "List the specialist as a model",
+          responses: {
+            "200": { description: "Model list" },
+            "401": {
+              description: "Unauthorized",
+              content: { "application/json": { schema: error } },
+            },
+          },
+        },
+      },
+      "/info": {
+        get: {
+          summary: "Specialist information",
+          responses: { "200": { description: "Info" } },
+        },
+      },
       "/chat/completions": {
         post: {
           summary: "Ask the specialist",
@@ -181,15 +346,36 @@ export function agentOpenApi(a: AgentDocInput) {
                   required: ["messages"],
                   properties: {
                     model: { type: "string", const: a.slug },
-                    messages: { type: "array", items: { type: "object", required: ["role", "content"], properties: { role: { type: "string", enum: ["system", "user", "assistant"] }, content: { type: "string" } } } },
+                    messages: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["role", "content"],
+                        properties: {
+                          role: {
+                            type: "string",
+                            enum: ["system", "user", "assistant"],
+                          },
+                          content: { type: "string" },
+                        },
+                      },
+                    },
                     stream: { type: "boolean", default: false },
                     max_tokens: { type: "integer", minimum: 1 },
                     temperature: { type: "number", minimum: 0, maximum: 2 },
                     top_p: { type: "number" },
-                    stop: { oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] },
+                    stop: {
+                      oneOf: [
+                        { type: "string" },
+                        { type: "array", items: { type: "string" } },
+                      ],
+                    },
                     seed: { type: "integer" },
                     user: { type: "string", maxLength: 128 },
-                    reasoning_effort: { type: "string", enum: ["low", "medium", "high"] },
+                    reasoning_effort: {
+                      type: "string",
+                      enum: ["low", "medium", "high"],
+                    },
                     response_format: { type: "object" },
                   },
                 },
@@ -197,19 +383,79 @@ export function agentOpenApi(a: AgentDocInput) {
             },
           },
           responses: {
-            "200": { description: "Completion (JSON, or text/event-stream when stream=true)" },
-            "400": { description: "Invalid request", content: { "application/json": { schema: error } } },
-            "401": { description: "Unauthorized", content: { "application/json": { schema: error } } },
-            "403": { description: "Key not allowed for this specialist", content: { "application/json": { schema: error } } },
-            "429": { description: "Rate limited", content: { "application/json": { schema: error } } },
-            "503": { description: "Engine busy or loading", content: { "application/json": { schema: error } } },
+            "200": {
+              description:
+                "Completion (JSON, or text/event-stream when stream=true)",
+            },
+            "400": {
+              description: "Invalid request",
+              content: { "application/json": { schema: error } },
+            },
+            "401": {
+              description: "Unauthorized",
+              content: { "application/json": { schema: error } },
+            },
+            "403": {
+              description: "Key not allowed for this specialist",
+              content: { "application/json": { schema: error } },
+            },
+            "429": {
+              description: "Rate limited",
+              content: { "application/json": { schema: error } },
+            },
+            "503": {
+              description: "Engine busy or loading",
+              content: { "application/json": { schema: error } },
+            },
           },
         },
       },
     },
     components: {
       securitySchemes: { bearer: { type: "http", scheme: "bearer" } },
-      schemas: { Error: { type: "object", properties: { error: { type: "object", properties: { type: { type: "string" }, code: { type: "string" }, message: { type: "string" } } } } } },
+      schemas: {
+        Task: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            object: { const: "nexus.task" },
+            agent: { type: "string" },
+            version: { type: "integer" },
+            status: {
+              type: "string",
+              enum: ["queued", "running", "succeeded", "failed", "cancelled"],
+            },
+            created_at: { type: "string" },
+            started_at: { type: ["string", "null"] },
+            finished_at: { type: ["string", "null"] },
+            error: { type: ["string", "null"] },
+            result: {
+              type: ["object", "null"],
+              properties: {
+                output: { type: "string" },
+                citations: { type: "array", items: { type: "object" } },
+                usage: { type: ["object", "null"] },
+                model: { type: "string" },
+                adapter_id: { type: ["string", "null"] },
+                finish_reason: { type: ["string", "null"] },
+              },
+            },
+          },
+        },
+        Error: {
+          type: "object",
+          properties: {
+            error: {
+              type: "object",
+              properties: {
+                type: { type: "string" },
+                code: { type: "string" },
+                message: { type: "string" },
+              },
+            },
+          },
+        },
+      },
     },
   };
 }

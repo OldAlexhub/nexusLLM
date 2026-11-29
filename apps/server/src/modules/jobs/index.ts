@@ -205,7 +205,10 @@ export class Jobs {
     if (opts.active) where.push("status IN ('queued','running')");
     if (opts.type) (where.push("type = ?"), params.push(opts.type));
     if (opts.privateUserId) {
-      where.push("(type NOT IN ('agents.run','training.run','evaluation.run') OR created_by=?)");
+      where.push("type <> 'specialist.task'");
+      where.push(
+        "(type NOT IN ('agents.run','training.run','evaluation.run') OR created_by=?)",
+      );
       params.push(opts.privateUserId);
     }
     return (

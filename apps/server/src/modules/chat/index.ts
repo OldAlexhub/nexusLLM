@@ -110,6 +110,9 @@ export class ChatService {
     if (preferred) {
       const m = await this.models.get(preferred);
       if (m && m.enabled && m.kind === "chat") return m;
+      throw AppError.unavailable(
+        "The selected chat model is missing or disabled. Choose an available model before retrying.",
+      );
     }
     const d = await this.models.defaultModel("chat");
     if (!d)

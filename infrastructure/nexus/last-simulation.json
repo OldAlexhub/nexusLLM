@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T15:20:38.565Z",
-  "commit": "053cde34b18186088136ee86c25a9cf6abcd7d42",
+  "at": "2026-11-29T16:42:27.587Z",
+  "commit": "e6643e0661b36c9741873f80cd2e6a43707e4470",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DnYBwZDF.js",
+      "name": "Studio asset served: /assets/index-Bl3exisG.js",
       "ok": true,
       "detail": ""
     },

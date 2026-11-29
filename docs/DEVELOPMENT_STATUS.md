@@ -56,10 +56,10 @@ prefill-only gains and changes outputs.
 | Training | Reviewed private conversation responses can be corrected and assembled into approved datasets with deterministic held-out splits; browser-tested privacy, failed-response exclusion and deduplication. Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5 and served the exported adapter. See TRAINING.md. GPU/QLoRA unavailable. |
 | Evaluation | Saved immutable test suites, one/two-target comparisons, deterministic text/number/JSON checks, private persisted results, recovery and cancellation. Real CPU evaluation passes through the browser. Checks do not establish general model quality. |
 | Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. Selected public HTTPS read APIs are available to Studio tasks; arbitrary external tool execution remains incomplete. |
-| Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Automatic configuration and general autonomous administration remain incomplete. |
+| Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Reviewed CPU starting settings and transactional undo are browser-tested. Measured tuning and general autonomous administration remain incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full regression: **122 passed, 19 files**, including real PostgreSQL, twelve browser workflows, CPU inference, tool-using agents,
+Latest full regression: **126 passed, 19 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
 reviewed conversation datasets, HTTPS API tasks, real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/repository/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -80,9 +80,9 @@ sizes, hashes, pinned sources and completion times. Server runtime-account acces
 and production inference remain unverified. Retained SQLite/WAL files were left untouched.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **28/28 checks** at commit `d5d81d9`, including compiled repository parsing, reviewed source patches, encrypted API configuration and restored source/API records,
+PostgreSQL release readiness. The updated simulation passed **31/31 checks** at commit `eb45949`, including compiled repository parsing, reviewed source patches, encrypted API configuration, guided resource settings/undo, and restored source/API/configuration records,
 using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
-process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
+process overlap/restart and a separate-database backup/restore drill. See [the published release evidence](../benchmarks/results/2026-11-29-nexus-release-eb45949.json).
 
 ## Known limits
 
@@ -135,3 +135,11 @@ The administrative assistant now includes a deterministic configuration preview,
 in the browser. Concurrent/manual edits are fenced and serialized, with settings and audit committed atomically.
 This configures a conservative CPU starting point; it does not perform measured hardware/model tuning or prove
 production readiness. See ADMIN_ASSISTANT.md for the workflow and validation scope.
+
+
+Final validation for the guided-configuration change: the complete 126-test suite passed, followed by four
+browser flows after the resource-form refresh correction; type checking and production build passed again.
+The clean release at `eb45949` passed all 31 lifecycle/restore checks. The production dependency audit reported
+zero known vulnerabilities. None of these checks proves the unresolved native research or server-side acceptance.
+The ignored workstation `.env` contains the owner-supplied hostname and `C:/models`; DATABASE_URL and APP_SECRET
+remain Nexus-managed deployment values, and hardware-specific limits remain automatic until server inspection.

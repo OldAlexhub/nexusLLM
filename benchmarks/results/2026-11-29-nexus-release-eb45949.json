@@ -1,0 +1,164 @@
+{
+  "at": "2026-11-29T15:00:45.229Z",
+  "commit": "eb45949f4dda519fa3255e226c234494223f6324",
+  "node": "v24.22.2",
+  "database": "postgresql",
+  "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
+  "results": [
+    {
+      "name": "dedicated database uses restricted application login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean Git release excludes models, credentials and development data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean dependency installation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "build rejects missing Studio source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "build rejects invalid PostgreSQL migrations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "complete production build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "automatic migrations run with restricted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "configuration validation succeeds with injected environment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "readiness verifies PostgreSQL, schema, storage and Studio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio HTML references compiled assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-DnYBwZDF.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-Ca8vmv6j.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled API configuration encrypts credentials and omits them from listings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "private coding project created in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled repository parser and runtime TypeScript dependency work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled release applies a reviewed source patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first release owns the scheduler lease",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overlapping releases share one job leader",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replacement release takes over after process-tree stop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "forced restart preserves users and private storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prior release restarts against the migrated database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup restores into a separate database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains initialized workspace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains approved resource settings and undo history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored configuration can be undone through the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private API configuration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored API configuration can be revoked through the compiled release",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

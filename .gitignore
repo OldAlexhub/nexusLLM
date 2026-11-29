@@ -11,3 +11,10 @@ coverage/
 .DS_Store
 Thumbs.db
 benchmarks/results/*.local.json
+
+.env.production
+.env.development
+.env.test
+*.db
+*.db-shm
+*.db-wal

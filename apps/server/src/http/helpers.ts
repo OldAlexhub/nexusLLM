@@ -19,15 +19,24 @@ export function clientIp(req: FastifyRequest): string {
 }
 
 export function isHttps(req: FastifyRequest): boolean {
-  return String(req.headers["x-forwarded-proto"] ?? "").split(",")[0]?.trim() === "https";
+  return (
+    String(req.headers["x-forwarded-proto"] ?? "")
+      .split(",")[0]
+      ?.trim() === "https"
+  );
 }
 
 /** Session principal or 401. On the public surface, accounts must use two-step verification. */
-export function requireUser(ctx: AppContext, req: FastifyRequest): UserPrincipal {
-  const p = ctx.identity.resolveSession(req.cookies[SESSION_COOKIE]);
+export async function requireUser(
+  ctx: AppContext,
+  req: FastifyRequest,
+): Promise<UserPrincipal> {
+  const p = await ctx.identity.resolveSession(req.cookies[SESSION_COOKIE]);
   if (!p) throw AppError.unauthorized();
   if (req.surface === "public" && !(p.totpEnabled && p.mfa)) {
-    throw AppError.forbidden("Remote access to Studio requires two-step verification. Sign in from the private network and enable it under System Settings › Security.");
+    throw AppError.forbidden(
+      "Remote access to Studio requires two-step verification. Sign in from the private network and enable it under System Settings › Security.",
+    );
   }
   return p;
 }
@@ -42,14 +51,22 @@ export function userCan(p: UserPrincipal, perm: Permission): boolean {
 
 /** CSRF defence for cookie-authenticated state changes: browsers can't send custom headers cross-site without CORS. */
 export function requireStudioHeader(req: FastifyRequest): void {
-  if (req.headers[CSRF_HEADER] !== "studio") throw AppError.forbidden("This request must come from Nexus LLM Studio.");
+  if (req.headers[CSRF_HEADER] !== "studio")
+    throw AppError.forbidden("This request must come from Nexus LLM Studio.");
 }
 
-export function parse<T extends z.ZodTypeAny>(schema: T, value: unknown): z.infer<T> {
+export function parse<T extends z.ZodTypeAny>(
+  schema: T,
+  value: unknown,
+): z.infer<T> {
   const r = schema.safeParse(value ?? {});
   if (!r.success) {
     const first = r.error.issues[0];
-    throw AppError.invalid(first ? `${first.path.join(".") || "request"}: ${first.message}` : "The request is invalid.");
+    throw AppError.invalid(
+      first
+        ? `${first.path.join(".") || "request"}: ${first.message}`
+        : "The request is invalid.",
+    );
   }
   return r.data;
 }
@@ -59,7 +76,10 @@ export function actor(p: UserPrincipal) {
 }
 
 /** Server-Sent Events writer on a hijacked reply. */
-export function openSse(reply: FastifyReply, extraHeaders: Record<string, string> = {}) {
+export function openSse(
+  reply: FastifyReply,
+  extraHeaders: Record<string, string> = {},
+) {
   reply.hijack();
   const res = reply.raw;
   res.writeHead(200, {
@@ -71,13 +91,20 @@ export function openSse(reply: FastifyReply, extraHeaders: Record<string, string
     ...extraHeaders,
   });
   res.flushHeaders?.();
-  const heartbeat = setInterval(() => res.writable && res.write(": keep-alive\n\n"), 15_000);
+  const heartbeat = setInterval(
+    () => res.writable && res.write(": keep-alive\n\n"),
+    15_000,
+  );
   return {
     event(name: string, data: unknown) {
-      if (res.writable) res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
+      if (res.writable)
+        res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
     },
     data(data: unknown) {
-      if (res.writable) res.write(`data: ${typeof data === "string" ? data : JSON.stringify(data)}\n\n`);
+      if (res.writable)
+        res.write(
+          `data: ${typeof data === "string" ? data : JSON.stringify(data)}\n\n`,
+        );
     },
     end() {
       clearInterval(heartbeat);
@@ -87,7 +114,10 @@ export function openSse(reply: FastifyReply, extraHeaders: Record<string, string
 }
 
 /** AbortSignal that fires when the client disconnects. */
-export function disconnectSignal(req: FastifyRequest, reply: FastifyReply): AbortController {
+export function disconnectSignal(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): AbortController {
   const ctl = new AbortController();
   const onClose = () => {
     if (!reply.raw.writableFinished) ctl.abort();

@@ -1,3 +1,5 @@
+import { registerStudioProjects } from "./routes/studio-projects";
+import { readiness } from "../modules/diagnostics";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
@@ -18,7 +20,8 @@ import { registerStudioModels } from "./routes/studio-models";
 import { registerStudioSystem } from "./routes/studio-system";
 
 /** Paths reachable from the public internet. Everything else is private unless public Studio access is enabled. */
-const PUBLIC_PATHS = /^\/(health$|v1\/|agents\/[a-z0-9-]+\/v1(\/|$))/;
+const PUBLIC_PATHS =
+  /^\/(health$|ready$|live$|v1\/|agents\/[a-z0-9-]+\/v1(\/|$))/;
 
 const STUDIO_CSP = [
   "default-src 'self'",
@@ -39,34 +42,54 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
     // Only Nexus's gateway (on loopback) may set X-Forwarded-For.
     trustProxy: ["127.0.0.1", "::1"],
     bodyLimit: 4 * 1024 * 1024,
-    disableRequestLogging: true,
     requestTimeout: 0,
   });
 
   // Accept empty JSON bodies (e.g. DELETE with a JSON content type) instead of failing with 400.
   app.removeContentTypeParser("application/json");
-  app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
-    const text = String(body ?? "");
-    if (!text.trim()) return done(null, undefined);
-    try {
-      done(null, JSON.parse(text));
-    } catch {
-      done(AppError.invalid("The request body is not valid JSON."), undefined);
-    }
-  });
+  app.addContentTypeParser(
+    "application/json",
+    { parseAs: "string" },
+    (_req, body, done) => {
+      const text = String(body ?? "");
+      if (!text.trim()) return done(null, undefined);
+      try {
+        done(null, JSON.parse(text));
+      } catch {
+        done(
+          AppError.invalid("The request body is not valid JSON."),
+          undefined,
+        );
+      }
+    },
+  );
 
   await app.register(cookie);
-  await app.register(multipart, { limits: { fileSize: 50 * 1024 * 1024, files: 10, fields: 20 } });
+  await app.register(multipart, {
+    limits: { fileSize: 50 * 1024 * 1024, files: 10, fields: 20 },
+  });
 
   app.decorateRequest("surface", "private");
   app.addHook("onRequest", async (req, reply) => {
     req.surface = classifySurface(req.headers.host);
     if (req.surface === "public") {
       const path = req.url.split("?")[0]!;
-      const publicStudio = ctx.settings.get<boolean>("security.publicStudio", false);
+      const publicStudio = await ctx.settings.get<boolean>(
+        "security.publicStudio",
+        false,
+      );
       if (!PUBLIC_PATHS.test(path) && !publicStudio) {
         // Management stays private: answer as if nothing were here.
-        return reply.status(404).type("application/json").send({ error: { type: "not_found", code: "not_found", message: "Not found." } });
+        return reply
+          .status(404)
+          .type("application/json")
+          .send({
+            error: {
+              type: "not_found",
+              code: "not_found",
+              message: "Not found.",
+            },
+          });
       }
     }
   });
@@ -77,32 +100,79 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
     reply.header("X-Frame-Options", "DENY");
     reply.header("Cross-Origin-Opener-Policy", "same-origin");
     const type = String(reply.getHeader("content-type") ?? "");
-    if (type.startsWith("text/html")) reply.header("Content-Security-Policy", STUDIO_CSP);
+    if (type.startsWith("text/html"))
+      reply.header("Content-Security-Policy", STUDIO_CSP);
     if (req.url.startsWith("/api/")) reply.header("Cache-Control", "no-store");
     return payload;
   });
 
   app.setErrorHandler((err, req, reply) => {
     if (isAppError(err)) {
-      if (err.options.retryAfterSeconds) reply.header("Retry-After", String(err.options.retryAfterSeconds));
+      if (err.options.retryAfterSeconds)
+        reply.header("Retry-After", String(err.options.retryAfterSeconds));
       return reply.status(err.status).send(err.toJSON());
     }
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) {
-      const message = status === 413 ? "The upload is too large." : (err as Error).message || "The request is invalid.";
-      return reply.status(status).send(new AppError(status === 413 ? "invalid_request" : status === 404 ? "not_found" : "invalid_request", message).toJSON());
+      const message =
+        status === 413
+          ? "The upload is too large."
+          : (err as Error).message || "The request is invalid.";
+      return reply
+        .status(status)
+        .send(
+          new AppError(
+            status === 413
+              ? "invalid_request"
+              : status === 404
+                ? "not_found"
+                : "invalid_request",
+            message,
+          ).toJSON(),
+        );
     }
-    ctx.log.error("request failed", { method: req.method, path: req.url.split("?")[0], err: err as Error });
-    return reply.status(500).send(new AppError("internal", "Something went wrong on the server. The details are in the application log.").toJSON());
+    ctx.log.error("request failed", {
+      method: req.method,
+      path: req.url.split("?")[0],
+      err: err as Error,
+    });
+    return reply
+      .status(500)
+      .send(
+        new AppError(
+          "internal",
+          "Something went wrong on the server. The details are in the application log.",
+        ).toJSON(),
+      );
   });
 
   // Fast liveness for Nexus's health monitor: no model loading, no database writes.
-  app.get("/health", async () => ({ status: "ok", service: "nexus-llm", version: ctx.config.version }));
+  app.get("/live", async () => ({
+    status: "ok",
+    service: "nexus-llm",
+    version: ctx.config.version,
+  }));
+  app.get("/health", async (_req, reply) => {
+    const state = await readiness(ctx);
+    return reply
+      .status(state.ready ? 200 : 503)
+      .send({
+        status: state.ready ? "ok" : "unavailable",
+        service: "nexus-llm",
+        version: ctx.config.version,
+        ...state,
+      });
+  });
+  app.get("/ready", async (_req, reply) => {
+    const state = await readiness(ctx);
+    return reply.status(state.ready ? 200 : 503).send(state);
+  });
 
   registerStudioAuth(app, ctx);
   registerStudioSystem(app, ctx);
   registerStudioModels(app, ctx);
   registerStudioChat(app, ctx);
+  registerStudioProjects(app, ctx);
   registerStudioKnowledge(app, ctx);
   registerStudioMemory(app, ctx);
   registerStudioAgents(app, ctx);
@@ -111,20 +181,49 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
 
   const studioDir = ctx.config.studioDir;
   if (studioDir && existsSync(join(studioDir, "index.html"))) {
-    await app.register(fastifyStatic, { root: studioDir, prefix: "/", index: ["index.html"], wildcard: false, cacheControl: false, setHeaders: (res, path) => {
-      res.header("Cache-Control", /\/assets\//.test(path.replace(/\\/g, "/")) ? "public, max-age=31536000, immutable" : "no-cache");
-    } });
+    await app.register(fastifyStatic, {
+      root: studioDir,
+      prefix: "/",
+      index: ["index.html"],
+      wildcard: false,
+      cacheControl: false,
+      setHeaders: (res, path) => {
+        res.header(
+          "Cache-Control",
+          /\/assets\//.test(path.replace(/\\/g, "/"))
+            ? "public, max-age=31536000, immutable"
+            : "no-cache",
+        );
+      },
+    });
   }
 
   app.setNotFoundHandler((req, reply) => {
     const path = req.url.split("?")[0]!;
-    if (path.startsWith("/api/") || path.startsWith("/v1/") || path.startsWith("/agents/")) {
-      return reply.status(404).send(AppError.notFound("This endpoint").toJSON());
+    if (
+      path.startsWith("/api/") ||
+      path.startsWith("/v1/") ||
+      path.startsWith("/agents/")
+    ) {
+      return reply
+        .status(404)
+        .send(AppError.notFound("This endpoint").toJSON());
     }
-    if (req.method === "GET" && studioDir && existsSync(join(studioDir, "index.html"))) {
+    if (
+      req.method === "GET" &&
+      studioDir &&
+      existsSync(join(studioDir, "index.html"))
+    ) {
       return reply.type("text/html; charset=utf-8").sendFile("index.html");
     }
-    return reply.status(404).type("text/plain").send(studioDir ? "Not found" : "Nexus LLM is running. The Studio has not been built (run npm run build).");
+    return reply
+      .status(404)
+      .type("text/plain")
+      .send(
+        studioDir
+          ? "Not found"
+          : "Nexus LLM is running. The Studio has not been built (run npm run build).",
+      );
   });
 
   return app;

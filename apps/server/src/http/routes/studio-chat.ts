@@ -2,66 +2,113 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { AppError, isAppError } from "../../modules/shared";
-import { disconnectSignal, openSse, parse, requirePerm, requireStudioHeader, requireUser } from "../helpers";
+import {
+  disconnectSignal,
+  openSse,
+  parse,
+  requirePerm,
+  requireStudioHeader,
+  requireUser,
+} from "../helpers";
 
-const profileEnum = z.enum(["fast", "balanced", "deep", "maximum", "experimental"]);
+const profileEnum = z.enum([
+  "fast",
+  "balanced",
+  "deep",
+  "maximum",
+  "experimental",
+]);
 const effortEnum = z.enum(["automatic", "low", "medium", "high", "maximum"]);
 
 export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
   app.get("/api/studio/conversations", async (req) => {
-    const p = requireUser(ctx, req);
+    const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
-    const { q } = parse(z.object({ q: z.string().max(200).optional() }), req.query);
-    return ctx.chat.conversations(p.tenantId, p.userId, q);
+    const { q } = parse(
+      z.object({ q: z.string().max(200).optional() }),
+      req.query,
+    );
+    return await ctx.chat.conversations(p.tenantId, p.userId, q);
   });
 
   app.post("/api/studio/conversations", async (req) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
+    const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
-    const body = parse(z.object({ title: z.string().max(120).optional(), agentId: z.string().nullable().optional(), profile: profileEnum.optional() }), req.body);
-    return ctx.chat.createConversation(p.tenantId, p.userId, body);
+    const body = parse(
+      z.object({
+        title: z.string().max(120).optional(),
+        agentId: z.string().nullable().optional(),
+        profile: profileEnum.optional(),
+      }),
+      req.body,
+    );
+    return await ctx.chat.createConversation(p.tenantId, p.userId, body);
   });
 
   app.get("/api/studio/conversations/:id", async (req) => {
-    const p = requireUser(ctx, req);
+    const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
-    const c = ctx.chat.conversation(p.tenantId, p.userId, id);
-    return { ...c, messages: ctx.chat.messages(p.tenantId, id) };
+    const c = await ctx.chat.conversation(p.tenantId, p.userId, id);
+    return { ...c, messages: await ctx.chat.messages(p.tenantId, id) };
   });
 
   app.patch("/api/studio/conversations/:id", async (req) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
-    const { title } = parse(z.object({ title: z.string().min(1).max(120) }), req.body);
-    ctx.chat.renameConversation(p.tenantId, p.userId, (req.params as { id: string }).id, title);
+    const p = await requireUser(ctx, req);
+    const { title } = parse(
+      z.object({ title: z.string().min(1).max(120) }),
+      req.body,
+    );
+    await ctx.chat.renameConversation(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      title,
+    );
     return { ok: true };
   });
 
   app.delete("/api/studio/conversations/:id", async (req) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
-    ctx.chat.deleteConversation(p.tenantId, p.userId, (req.params as { id: string }).id);
+    const p = await requireUser(ctx, req);
+    await ctx.chat.deleteConversation(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
     return { ok: true };
   });
 
   app.post("/api/studio/conversations/:id/branch", async (req) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
+    const p = await requireUser(ctx, req);
     const { messageId } = parse(z.object({ messageId: z.string() }), req.body);
-    return ctx.chat.branch(p.tenantId, p.userId, (req.params as { id: string }).id, messageId);
+    return await ctx.chat.branch(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      messageId,
+    );
   });
 
   app.get("/api/studio/conversations/:id/export", async (req, reply) => {
-    const p = requireUser(ctx, req);
-    const md = ctx.chat.exportMarkdown(p.tenantId, p.userId, (req.params as { id: string }).id);
-    return reply.header("Content-Disposition", 'attachment; filename="conversation.md"').type("text/markdown; charset=utf-8").send(md);
+    const p = await requireUser(ctx, req);
+    const md = await ctx.chat.exportMarkdown(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+    return reply
+      .header("Content-Disposition", 'attachment; filename="conversation.md"')
+      .type("text/markdown; charset=utf-8")
+      .send(md);
   });
 
   /** Streams the assistant's reply as Server-Sent Events. Closing the connection cancels generation. */
   app.post("/api/studio/conversations/:id/messages", async (req, reply) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
+    const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
     const { id } = req.params as { id: string };
     const body = parse(
@@ -75,15 +122,17 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
       }),
       req.body,
     );
-    const conv = ctx.chat.conversation(p.tenantId, p.userId, id);
+    const conv = await ctx.chat.conversation(p.tenantId, p.userId, id);
     // Playground conversations use the specialist's working draft so changes can be tested before publishing.
-    const agentConfig = conv.agentId ? ctx.agents.require(p.tenantId, conv.agentId).draft : null;
+    const agentConfig = conv.agentId
+      ? (await ctx.agents.require(p.tenantId, conv.agentId)).draft
+      : null;
     if (body.kbIds.length) requirePerm(p, "knowledge.read");
 
     const ctl = disconnectSignal(req, reply);
     const sse = openSse(reply);
     try {
-      for await (const ev of ctx.chat.studioSend({
+      for await (const ev of await ctx.chat.studioSend({
         tenantId: p.tenantId,
         userId: p.userId,
         conversationId: id,
@@ -99,9 +148,14 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         sse.event(ev.event, ev.data);
       }
     } catch (e) {
-      const message = isAppError(e) ? e.message : "Something went wrong while answering.";
+      const message = isAppError(e)
+        ? e.message
+        : "Something went wrong while answering.";
       if (!isAppError(e)) ctx.log.error("chat failed", { err: e as Error });
-      sse.event("error", { message, nextStep: isAppError(e) ? e.options.nextStep ?? null : null });
+      sse.event("error", {
+        message,
+        nextStep: isAppError(e) ? (e.options.nextStep ?? null) : null,
+      });
     } finally {
       sse.end();
     }
@@ -109,13 +163,39 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
 
   app.post("/api/studio/feedback", async (req) => {
     requireStudioHeader(req);
-    const p = requireUser(ctx, req);
-    const body = parse(z.object({ messageId: z.string(), rating: z.number().int().min(-1).max(1), correction: z.string().max(20_000).optional() }), req.body);
-    const msg = ctx.db.get<{ conversation_id: string }>("SELECT conversation_id FROM messages WHERE id = ? AND tenant_id = ?", [body.messageId, p.tenantId]);
+    const p = await requireUser(ctx, req);
+    const body = parse(
+      z.object({
+        messageId: z.string(),
+        rating: z.number().int().min(-1).max(1),
+        correction: z.string().max(20_000).optional(),
+      }),
+      req.body,
+    );
+    const msg = await ctx.db.get<{ conversation_id: string }>(
+      "SELECT conversation_id FROM messages WHERE id = ? AND tenant_id = ?",
+      [body.messageId, p.tenantId],
+    );
     if (!msg) throw AppError.notFound("Message");
-    const conv = ctx.chat.conversation(p.tenantId, p.userId, msg.conversation_id);
+    const conv = await ctx.chat.conversation(
+      p.tenantId,
+      p.userId,
+      msg.conversation_id,
+    );
     const id = `fb_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-    ctx.db.run("INSERT INTO feedback (id, tenant_id, agent_id, message_id, rating, correction, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)", [id, p.tenantId, conv.agentId, body.messageId, body.rating, body.correction ?? null, p.userId, new Date().toISOString()]);
+    await ctx.db.run(
+      "INSERT INTO feedback (id, tenant_id, agent_id, message_id, rating, correction, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)",
+      [
+        id,
+        p.tenantId,
+        conv.agentId,
+        body.messageId,
+        body.rating,
+        body.correction ?? null,
+        p.userId,
+        new Date().toISOString(),
+      ],
+    );
     return { id, status: "pending" };
   });
 }

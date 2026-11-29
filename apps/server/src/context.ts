@@ -9,7 +9,14 @@ import { Jobs } from "./modules/jobs";
 import { Embedder, KnowledgeService } from "./modules/knowledge";
 import { MemoryService } from "./modules/memory";
 import { ModelRegistry } from "./modules/models";
-import { ApiKeys, AuditLog, Identity, LoginGuard, RateLimiter, SecretBox } from "./modules/security";
+import {
+  ApiKeys,
+  AuditLog,
+  Identity,
+  LoginGuard,
+  RateLimiter,
+  SecretBox,
+} from "./modules/security";
 import type { Logger } from "./modules/shared";
 import { Settings, Tenants } from "./modules/tenancy";
 
@@ -40,12 +47,16 @@ export interface AppContext {
 const KEYCHECK = "nexus-llm-keycheck";
 
 /** Chooses the encryption key and detects a changed key instead of silently failing to decrypt later. */
-function openSecretBox(config: AppConfig, settings: Settings, log: Logger): SecretBox {
+async function openSecretBox(
+  config: AppConfig,
+  settings: Settings,
+  log: Logger,
+): Promise<SecretBox> {
   const keyFile = join(config.dataDir, "master.key");
   let box = SecretBox.fromConfig(config.masterKey, keyFile);
-  const check = settings.get<string | null>("crypto.keycheck", null);
+  const check = await settings.get<string | null>("crypto.keycheck", null);
   if (!check) {
-    settings.set("crypto.keycheck", box.seal(KEYCHECK));
+    await settings.set("crypto.keycheck", box.seal(KEYCHECK));
     return box;
   }
   try {
@@ -57,48 +68,101 @@ function openSecretBox(config: AppConfig, settings: Settings, log: Logger): Secr
     const fileBox = SecretBox.fromConfig(null, keyFile);
     try {
       if (fileBox.open(check) === KEYCHECK) {
-        config.warnings.push("Secrets are still protected by the local key file because they were created before APP_SECRET was set.");
+        config.warnings.push(
+          "Secrets are still protected by the local key file because they were created before APP_SECRET was set.",
+        );
         return fileBox;
       }
     } catch {
       /* fall through */
     }
   }
-  log.error("encryption key changed: stored two-step verification secrets cannot be read");
-  config.warnings.push("The encryption key changed. Users with two-step verification must set it up again (an owner can reset it).");
+  log.error(
+    "encryption key changed: stored two-step verification secrets cannot be read",
+  );
+  config.warnings.push(
+    "The encryption key changed. Users with two-step verification must set it up again (an owner can reset it).",
+  );
   box = SecretBox.fromConfig(config.masterKey, keyFile);
-  settings.set("crypto.keycheck", box.seal(KEYCHECK));
+  await settings.set("crypto.keycheck", box.seal(KEYCHECK));
   return box;
 }
 
-export function createContext(config: AppConfig, log: Logger): AppContext {
-  const db = new Db(join(config.dataDir, "nexus-llm.db"));
-  const applied = db.migrate(schemaMigrations);
+export async function createContext(
+  config: AppConfig,
+  log: Logger,
+): Promise<AppContext> {
+  const db = new Db(config.databaseUrl, config.databaseSchema);
+  await db.connect();
+  const applied = await db.migrate(schemaMigrations);
   if (applied.length) log.info("database migrated", { applied });
   const settings = new Settings(db);
-  const box = openSecretBox(config, settings, log);
+  const box = await openSecretBox(config, settings, log);
   const audit = new AuditLog(db);
   const identity = new Identity(db, box, config.dataDir);
   const tenants = new Tenants(db);
   const apiKeys = new ApiKeys(db);
   const engine = new Engine(config, settings, log);
-  const models = new ModelRegistry(db, config, settings, engine, log.child({ module: "models" }));
+  const models = new ModelRegistry(
+    db,
+    config,
+    settings,
+    engine,
+    log.child({ module: "models" }),
+  );
   const jobs = new Jobs(db, log.child({ module: "jobs" }));
   const embedder = new Embedder(models, engine);
-  const knowledge = new KnowledgeService(db, config.dataDir, embedder, jobs, log.child({ module: "knowledge" }));
-  const memory = new MemoryService(db, embedder, log.child({ module: "memory" }));
+  const knowledge = new KnowledgeService(
+    db,
+    config.dataDir,
+    embedder,
+    jobs,
+    log.child({ module: "knowledge" }),
+  );
+  const memory = new MemoryService(
+    db,
+    embedder,
+    log.child({ module: "memory" }),
+  );
   const agents = new Agents(db);
-  const chat = new ChatService(db, engine, models, knowledge, memory, log.child({ module: "chat" }));
+  const chat = new ChatService(
+    db,
+    engine,
+    models,
+    knowledge,
+    memory,
+    log.child({ module: "chat" }),
+  );
 
   // Durable, resumable installs: partial downloads resume from where they stopped.
-  jobs.register("models.install", async (ctx) => {
-    const m = await models.installFromCatalog(String(ctx.job.payload.catalogId), ctx);
-    return { modelId: m.id, name: m.name };
-  }, { concurrency: 1, resumable: true });
-  jobs.register("engine.install", async (ctx) => {
-    await engine.runtime.install(String(ctx.job.payload.variant), { signal: ctx.signal, onProgress: (p) => ctx.progress({ receivedBytes: p.receivedBytes, totalBytes: p.totalBytes, bytesPerSecond: Math.round(p.bytesPerSecond), file: p.file }) });
-    return { variant: ctx.job.payload.variant };
-  }, { concurrency: 1, resumable: true });
+  jobs.register(
+    "models.install",
+    async (ctx) => {
+      const m = await models.installFromCatalog(
+        String(ctx.job.payload.catalogId),
+        ctx,
+      );
+      return { modelId: m.id, name: m.name };
+    },
+    { concurrency: 1, resumable: true },
+  );
+  jobs.register(
+    "engine.install",
+    async (ctx) => {
+      await engine.runtime.install(String(ctx.job.payload.variant), {
+        signal: ctx.signal,
+        onProgress: (p) =>
+          ctx.progress({
+            receivedBytes: p.receivedBytes,
+            totalBytes: p.totalBytes,
+            bytesPerSecond: Math.round(p.bytesPerSecond),
+            file: p.file,
+          }),
+      });
+      return { variant: ctx.job.payload.variant };
+    },
+    { concurrency: 1, resumable: true },
+  );
 
   const rateLimiter = new RateLimiter();
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
@@ -129,7 +193,7 @@ export function createContext(config: AppConfig, log: Logger): AppContext {
       clearInterval(sweep);
       await jobs.stop();
       await engine.pool.stopAll();
-      db.close();
+      await db.close();
     },
   };
 }

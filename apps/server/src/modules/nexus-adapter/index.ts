@@ -1,4 +1,11 @@
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from "node:path";
 
 /**
  * Nexus Deployment Adapter (runtime half). Everything Nexus LLM knows about its host lives here, derived from
@@ -15,7 +22,9 @@ export interface NexusEnvironment {
   hasApiToken: boolean;
 }
 
-export function detectNexus(env: NodeJS.ProcessEnv = process.env): NexusEnvironment {
+export function detectNexus(
+  env: NodeJS.ProcessEnv = process.env,
+): NexusEnvironment {
   const storageDir = env.NEXUS_STORAGE_DIR?.trim() || null;
   const appId = env.NEXUS_APP_ID?.trim() || null;
   return {
@@ -57,7 +66,9 @@ export type Surface = "private" | "public";
 export function classifySurface(hostHeader: string | undefined): Surface {
   const host = (hostHeader ?? "").trim().toLowerCase();
   if (!host) return "private"; // HTTP/1.0 direct loopback clients; the server only listens on loopback.
-  const name = host.startsWith("[") ? host.slice(1, host.indexOf("]")) : host.replace(/:\d+$/, "");
+  const name = host.startsWith("[")
+    ? host.slice(1, host.indexOf("]"))
+    : host.replace(/:\d+$/, "");
   if (name === "localhost" || name.endsWith(".localhost")) return "private";
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(name)) return "private"; // loopback or WireGuard IP literal
   if (name.includes(":")) return "private"; // IPv6 literal
@@ -85,11 +96,15 @@ export class NexusAppClient {
     return (await res.json()) as T;
   }
 
-  me() {
-    return this.get<Record<string, unknown>>("/me");
+  async me() {
+    return await this.get<Record<string, unknown>>("/me");
   }
 
-  health() {
-    return this.get<{ status: string; database: string; storage: string }>("/health");
+  async health() {
+    return await this.get<{
+      status: string;
+      database: string;
+      storage: string;
+    }>("/health");
   }
 }

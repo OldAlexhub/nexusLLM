@@ -48,31 +48,50 @@ export class Engine {
     private readonly settings: Settings,
     log: Logger,
   ) {
-    this.runtime = new EngineRuntime(config.runtimeDir, log.child({ module: "engine" }));
+    this.runtime = new EngineRuntime(
+      config.runtimeDir,
+      log.child({ module: "engine" }),
+    );
     this.pool = new WorkerPool({
-      serverPath: () => this.runtime.serverPath(this.resourceSettings().accelerator),
+      serverPath: async () =>
+        this.runtime.serverPath((await this.resourceSettings()).accelerator),
       runtimeDir: config.runtimeDir,
       log: log.child({ module: "workers" }),
-      budget: () => this.budget(),
+      budget: async () => await this.budget(),
     });
   }
 
-  resourceSettings(): ResourceSettings {
-    return { ...DEFAULT_RESOURCE_SETTINGS, ...this.settings.get<Partial<ResourceSettings>>("resources", {}) };
+  async resourceSettings(): Promise<ResourceSettings> {
+    return {
+      ...DEFAULT_RESOURCE_SETTINGS,
+      ...(await this.settings.get<Partial<ResourceSettings>>("resources", {})),
+    };
   }
 
-  budget(): ResourceBudget {
-    const s = this.resourceSettings();
+  async budget(): Promise<ResourceBudget> {
+    const s = await this.resourceSettings();
     const total = os.totalmem();
     const held = this.pool ? this.pool.usedBytes() : 0;
-    const auto = Math.max(1 * GB, Math.min(total * 0.5, os.freemem() + held - 1.5 * GB));
+    const available = Math.max(0, os.freemem() + held - 1.5 * GB);
+    const auto = Math.min(total * 0.5, available);
     const configured = s.ramBudgetMb ?? this.config.limits.ramBudgetMb;
     const logical = os.availableParallelism();
-    const threads = Math.max(1, Math.min(logical, s.threads ?? this.config.limits.maxThreads ?? Math.max(1, Math.floor(logical / 2))));
+    const threads = Math.max(
+      1,
+      Math.min(
+        logical,
+        s.threads ??
+          this.config.limits.maxThreads ??
+          Math.max(1, Math.floor(logical / 2)),
+      ),
+    );
     return {
-      ramBytes: configured ? configured * 1024 * 1024 : Math.floor(auto),
+      ramBytes: Math.floor(
+        configured ? Math.min(configured * 1024 * 1024, available) : auto,
+      ),
       threads,
-      idleUnloadMs: (s.idleUnloadMinutes ?? this.config.limits.idleUnloadMinutes) * 60_000,
+      idleUnloadMs:
+        (s.idleUnloadMinutes ?? this.config.limits.idleUnloadMinutes) * 60_000,
       maxContext: Math.max(2048, Math.min(131_072, s.maxContext)),
       chatSlots: Math.max(1, Math.min(8, s.chatSlots)),
       maxQueue: 16,
@@ -80,8 +99,8 @@ export class Engine {
     };
   }
 
-  status() {
-    const b = this.budget();
+  async status() {
+    const b = await this.budget();
     return {
       engine: this.runtime.describe(),
       variants: this.runtime.variants(),

@@ -1,3 +1,4 @@
+import { testDatabase } from "./database";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,9 +7,16 @@ import { createContext, type AppContext } from "../apps/server/src/context";
 import { silentLogger } from "../apps/server/src/modules/shared";
 
 /** A full application context on throw-away folders. */
-export function testContext(extraEnv: Record<string, string> = {}): { ctx: AppContext; dir: string; cleanup: () => Promise<void> } {
+export async function testContext(
+  extraEnv: Record<string, string> = {},
+): Promise<{ ctx: AppContext; dir: string; cleanup: () => Promise<void> }> {
   const dir = mkdtempSync(join(tmpdir(), "nxllm-test-"));
+  const isolated = await testDatabase(false);
+  await isolated.db.close();
   const config = loadConfig({
+    NODE_ENV: "test",
+    DATABASE_URL: isolated.url,
+    NXLLM_TEST_SCHEMA: isolated.schema,
     ...process.env,
     NXLLM_DATA_PATH: join(dir, "data"),
     NXLLM_MODELS_PATH: join(dir, "models"),
@@ -17,7 +25,7 @@ export function testContext(extraEnv: Record<string, string> = {}): { ctx: AppCo
     NEXUS_APP_ID: "",
     ...extraEnv,
   });
-  const ctx = createContext(config, silentLogger);
+  const ctx = await createContext(config, silentLogger);
   return {
     ctx,
     dir,

@@ -1,5 +1,12 @@
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { open } from "node:fs/promises";
 import { dirname } from "node:path";
 import { AppError } from "../shared";
@@ -23,7 +30,12 @@ export interface DownloadSpec {
 }
 
 /** Approved sources (suffix match): GitHub releases and the Hugging Face hub with their CDNs. */
-export const DEFAULT_ALLOWED_HOSTS = ["github.com", "githubusercontent.com", "huggingface.co", "hf.co"];
+export const DEFAULT_ALLOWED_HOSTS = [
+  "github.com",
+  "githubusercontent.com",
+  "huggingface.co",
+  "hf.co",
+];
 
 function hostAllowed(url: string, allow: string[]): boolean {
   try {
@@ -35,7 +47,10 @@ function hostAllowed(url: string, allow: string[]): boolean {
   }
 }
 
-async function hashFile(path: string, signal?: AbortSignal): Promise<ReturnType<typeof createHash>> {
+async function hashFile(
+  path: string,
+  signal?: AbortSignal,
+): Promise<ReturnType<typeof createHash>> {
   const h = createHash("sha256");
   await new Promise<void>((resolve, reject) => {
     const s = createReadStream(path, { highWaterMark: 4 * 1024 * 1024 });
@@ -48,7 +63,10 @@ async function hashFile(path: string, signal?: AbortSignal): Promise<ReturnType<
   return h;
 }
 
-export async function sha256OfFile(path: string, signal?: AbortSignal): Promise<string> {
+export async function sha256OfFile(
+  path: string,
+  signal?: AbortSignal,
+): Promise<string> {
   return (await hashFile(path, signal)).digest("hex");
 }
 
@@ -58,7 +76,10 @@ export async function sha256OfFile(path: string, signal?: AbortSignal): Promise<
  */
 export async function downloadVerified(spec: DownloadSpec): Promise<void> {
   const allow = spec.allowHosts ?? DEFAULT_ALLOWED_HOSTS;
-  if (!hostAllowed(spec.url, allow)) throw AppError.invalid(`Downloads are only allowed from approved HTTPS sources (${new URL(spec.url).hostname} is not one).`);
+  if (!hostAllowed(spec.url, allow))
+    throw AppError.invalid(
+      `Downloads are only allowed from approved HTTPS sources (${new URL(spec.url).hostname} is not one).`,
+    );
   mkdirSync(dirname(spec.dest), { recursive: true });
   const part = `${spec.dest}.part`;
 
@@ -72,7 +93,8 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
     rmSync(part, { force: true });
     offset = 0;
   }
-  const hash = offset > 0 ? await hashFile(part, spec.signal) : createHash("sha256");
+  const hash =
+    offset > 0 ? await hashFile(part, spec.signal) : createHash("sha256");
 
   // Follow redirects manually so every hop is checked against the allow-list.
   let url = spec.url;
@@ -80,12 +102,18 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
   for (let hop = 0; hop < 6; hop++) {
     res = await fetch(url, {
       redirect: "manual",
-      headers: { "User-Agent": "nexus-llm/0.1", ...(offset > 0 ? { Range: `bytes=${offset}-` } : {}) },
+      headers: {
+        "User-Agent": "nexus-llm/0.1",
+        ...(offset > 0 ? { Range: `bytes=${offset}-` } : {}),
+      },
       ...(spec.signal ? { signal: spec.signal } : {}),
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       url = new URL(res.headers.get("location")!, url).toString();
-      if (!hostAllowed(url, allow)) throw AppError.invalid(`The download redirected to an unapproved host (${new URL(url).hostname}).`);
+      if (!hostAllowed(url, allow))
+        throw AppError.invalid(
+          `The download redirected to an unapproved host (${new URL(url).hostname}).`,
+        );
       await res.body?.cancel();
       continue;
     }
@@ -98,13 +126,17 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
     // Server ignored the range: start over.
     offset = 0;
     rmSync(part, { force: true });
-    return downloadVerified(spec);
+    return await downloadVerified(spec);
   } else if (res.status !== 200 && res.status !== 206) {
     await res.body?.cancel();
-    throw AppError.unavailable(`The download source answered ${res.status}. Check the internet connection and try again.`);
+    throw AppError.unavailable(
+      `The download source answered ${res.status}. Check the internet connection and try again.`,
+    );
   }
 
-  const totalBytes = spec.size ?? (Number(res.headers.get("content-length") ?? 0) + offset || null);
+  const totalBytes =
+    spec.size ??
+    (Number(res.headers.get("content-length") ?? 0) + offset || null);
   const fh = await open(part, offset > 0 ? "a" : "w");
   let received = offset;
   const started = Date.now();
@@ -118,7 +150,12 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
         const now = Date.now();
         if (now - lastReport > 500) {
           lastReport = now;
-          spec.onProgress?.({ receivedBytes: received, totalBytes, bytesPerSecond: ((received - offset) * 1000) / Math.max(1, now - started) });
+          spec.onProgress?.({
+            receivedBytes: received,
+            totalBytes,
+            bytesPerSecond:
+              ((received - offset) * 1000) / Math.max(1, now - started),
+          });
         }
       }
     }
@@ -126,11 +163,18 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
     await fh.close();
   }
   spec.onProgress?.({ receivedBytes: received, totalBytes, bytesPerSecond: 0 });
-  if (spec.size && received !== spec.size) throw AppError.unavailable(`The download stopped early (${received} of ${spec.size} bytes). It will resume when retried.`);
+  if (spec.size && received !== spec.size)
+    throw AppError.unavailable(
+      `The download stopped early (${received} of ${spec.size} bytes). It will resume when retried.`,
+    );
   const digest = hash.digest("hex");
   if (digest !== spec.sha256) {
     rmSync(part, { force: true });
-    throw new AppError("invalid_request", "The downloaded file failed its integrity check and was deleted. Nothing was installed.", { detail: `expected ${spec.sha256}, got ${digest}` });
+    throw new AppError(
+      "invalid_request",
+      "The downloaded file failed its integrity check and was deleted. Nothing was installed.",
+      { detail: `expected ${spec.sha256}, got ${digest}` },
+    );
   }
   renameSync(part, spec.dest);
 }

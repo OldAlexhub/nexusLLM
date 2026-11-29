@@ -3,7 +3,12 @@ import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deriveNexusDataRoot, detectNexus, isInside, type NexusEnvironment } from "./modules/nexus-adapter";
+import {
+  deriveNexusDataRoot,
+  detectNexus,
+  isInside,
+  type NexusEnvironment,
+} from "./modules/nexus-adapter";
 
 /**
  * Typed configuration. Settings use the NXLLM_ prefix because Nexus refuses user settings named NEXUS_*.
@@ -11,6 +16,8 @@ import { deriveNexusDataRoot, detectNexus, isInside, type NexusEnvironment } fro
  */
 export interface AppConfig {
   version: string;
+  databaseUrl: string;
+  databaseSchema: string;
   host: string;
   port: number;
   nexus: NexusEnvironment;
@@ -39,7 +46,11 @@ export interface AppConfig {
 function repoRoot(): string | null {
   let d = dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 6; i++) {
-    if (existsSync(join(d, "package.json")) && existsSync(join(d, "apps", "server"))) return d;
+    if (
+      existsSync(join(d, "package.json")) &&
+      existsSync(join(d, "apps", "server"))
+    )
+      return d;
     d = dirname(d);
   }
   return null;
@@ -52,6 +63,11 @@ function num(v: string | undefined): number | null {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const databaseUrl = env.DATABASE_URL?.trim();
+  if (!databaseUrl)
+    throw new Error(
+      "DATABASE_URL is required. Select Create New PostgreSQL Database in Nexus.",
+    );
   const warnings: string[] = [];
   const nexus = detectNexus(env);
   const root = repoRoot();
@@ -60,31 +76,50 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const standaloneBase =
     process.platform === "win32"
       ? join(env.ProgramData ?? "C:\\ProgramData", "NexusLLM")
-      : join(env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "nexus-llm");
+      : join(
+          env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"),
+          "nexus-llm",
+        );
   const devBase = root ? join(root, ".nxllm-dev") : standaloneBase;
 
   const dataDir = resolve(
-    env.NXLLM_DATA_PATH?.trim() || nexus.storageDir || (dev ? join(devBase, "data") : join(standaloneBase, "data")),
+    env.NXLLM_DATA_PATH?.trim() ||
+      nexus.storageDir ||
+      (dev ? join(devBase, "data") : join(standaloneBase, "data")),
   );
-  const derivedRoot = nexus.storageDir ? deriveNexusDataRoot(nexus.storageDir) : null;
-  const sideBase = derivedRoot ?? (dev ? devBase : nexus.storageDir ? join(dirname(dataDir), "NexusLLM") : standaloneBase);
-  let modelsDir = resolve(env.NXLLM_MODELS_PATH?.trim() || join(sideBase, "models"));
-  let runtimeDir = resolve(env.NXLLM_RUNTIME_PATH?.trim() || join(sideBase, "runtime"));
+  const derivedRoot = nexus.storageDir
+    ? deriveNexusDataRoot(nexus.storageDir)
+    : null;
+  const sideBase =
+    derivedRoot ??
+    (dev
+      ? devBase
+      : nexus.storageDir
+        ? join(dirname(dataDir), "NexusLLM")
+        : standaloneBase);
+  let modelsDir = resolve(
+    env.NXLLM_MODELS_PATH?.trim() ||
+      (dev ? join(sideBase, "models") : "C:/models"),
+  );
+  let runtimeDir = resolve(
+    env.NXLLM_RUNTIME_PATH?.trim() || join(sideBase, "runtime"),
+  );
 
   // Model files inside backed-up folders would bloat every backup (and the release folder is copied per deploy).
   const forbidden = [dataDir, ...(root && nexus.managed ? [root] : [])];
-  for (const [label, dir] of [["NXLLM_MODELS_PATH", modelsDir], ["NXLLM_RUNTIME_PATH", runtimeDir]] as const) {
+  for (const [label, dir] of [
+    ["NXLLM_MODELS_PATH", modelsDir],
+    ["NXLLM_RUNTIME_PATH", runtimeDir],
+  ] as const) {
     if (forbidden.some((f) => isInside(f, dir))) {
-      const fallback = join(sideBase, label === "NXLLM_MODELS_PATH" ? "models" : "runtime");
-      warnings.push(
-        `${label} (${dir}) is inside a backed-up or release folder. Nexus LLM is using ${fallback} instead. Choose a folder outside the app's storage.`,
+      throw new Error(
+        `${label} must be outside the release and backed-up application storage. The configured path has not been changed.`,
       );
-      if (label === "NXLLM_MODELS_PATH") modelsDir = fallback;
-      else runtimeDir = fallback;
     }
   }
 
-  for (const d of [dataDir, modelsDir, runtimeDir]) mkdirSync(d, { recursive: true });
+  for (const d of [dataDir, modelsDir, runtimeDir])
+    mkdirSync(d, { recursive: true });
 
   const studioCandidates = [
     env.NXLLM_STUDIO_DIR,
@@ -93,27 +128,34 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   ].filter((p): p is string => !!p && existsSync(join(p, "index.html")));
 
   const appSecret = env.APP_SECRET?.trim();
-  if (nexus.managed && !appSecret) {
-    warnings.push("APP_SECRET is not set. Nexus normally generates it; a local key file is used instead.");
-  }
+  if (!dev && env.NODE_ENV !== "test" && (!appSecret || appSecret.length < 32))
+    throw new Error(
+      "A stable APP_SECRET of at least 32 characters is required. Nexus generates it automatically.",
+    );
 
   return {
-    version: "0.1.0",
+    version: "0.2.0",
+    databaseUrl,
+    databaseSchema:
+      env.NODE_ENV === "test" ? env.NXLLM_TEST_SCHEMA || "public" : "public",
     host: env.HOST?.trim() || "127.0.0.1",
-    port: Number(process.env.PORT ?? "8787"),
+    port: Number(env.PORT ?? "8787"),
     nexus,
     dataDir,
     modelsDir,
     runtimeDir,
     studioDir: studioCandidates[0] ? resolve(studioCandidates[0]) : null,
-    publicBaseUrl: env.NXLLM_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "") || null,
+    publicBaseUrl:
+      env.NXLLM_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "") || null,
     limits: {
       ramBudgetMb: num(env.NXLLM_RAM_BUDGET_MB),
       maxThreads: num(env.NXLLM_MAX_THREADS),
       idleUnloadMinutes: num(env.NXLLM_IDLE_UNLOAD_MINUTES) ?? 15,
     },
     masterKeySource: appSecret ? "app_secret" : "key_file",
-    masterKey: appSecret ? createHash("sha256").update(`nexus-llm:${appSecret}`).digest() : null,
+    masterKey: appSecret
+      ? createHash("sha256").update(`nexus-llm:${appSecret}`).digest()
+      : null,
     warnings,
     dev,
   };

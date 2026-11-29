@@ -2,7 +2,8 @@ import type { Db } from "../db";
 import { fromJson, toJson } from "../db";
 import { AppError, newId, nowIso, type Logger } from "../shared";
 
-export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
+export type JobStatus =
+  "queued" | "running" | "succeeded" | "failed" | "cancelled";
 
 export interface JobRecord {
   id: string;
@@ -74,24 +75,32 @@ const toRecord = (r: Row): JobRecord => ({
 
 const LEASE_TTL_MS = 15_000;
 
-/** SQLite lease: only one instance holds a name at a time; expires if the holder dies (Nexus force-kills on stop). */
-export function tryLease(db: Db, name: string, owner: string, ttlMs = LEASE_TTL_MS, now = Date.now()): boolean {
-  return db.transaction(() => {
-    const cur = db.get<{ owner: string; expires_at: number }>("SELECT owner, expires_at FROM leases WHERE name = ?", [name]);
-    if (!cur) {
-      db.run("INSERT INTO leases (name, owner, expires_at) VALUES (?,?,?)", [name, owner, now + ttlMs]);
-      return true;
-    }
-    if (cur.owner === owner || cur.expires_at < now) {
-      db.run("UPDATE leases SET owner = ?, expires_at = ? WHERE name = ?", [owner, now + ttlMs, name]);
-      return true;
-    }
-    return false;
-  });
+/** Atomic PostgreSQL lease, including the first acquisition race. */
+export async function tryLease(
+  db: Db,
+  name: string,
+  owner: string,
+  ttlMs = LEASE_TTL_MS,
+  now = Date.now(),
+): Promise<boolean> {
+  const row = await db.get<{ owner: string }>(
+    `INSERT INTO leases (name, owner, expires_at) VALUES (?,?,?)
+    ON CONFLICT(name) DO UPDATE SET owner = EXCLUDED.owner, expires_at = EXCLUDED.expires_at
+    WHERE leases.owner = EXCLUDED.owner OR leases.expires_at < ? RETURNING owner`,
+    [name, owner, now + ttlMs, now],
+  );
+  return row?.owner === owner;
 }
 
-export function releaseLease(db: Db, name: string, owner: string): void {
-  db.run("DELETE FROM leases WHERE name = ? AND owner = ?", [name, owner]);
+export async function releaseLease(
+  db: Db,
+  name: string,
+  owner: string,
+): Promise<void> {
+  await db.run("DELETE FROM leases WHERE name = ? AND owner = ?", [
+    name,
+    owner,
+  ]);
 }
 
 /**
@@ -101,10 +110,13 @@ export function releaseLease(db: Db, name: string, owner: string): void {
 export class Jobs {
   private readonly handlers = new Map<string, Handler>();
   private readonly running = new Map<string, AbortController>();
+  private readonly executions = new Set<Promise<void>>();
+  private readonly progressPending = new Map<string, Record<string, unknown>>();
+  private stopping = false;
   private timer: NodeJS.Timeout | null = null;
   private leader = false;
   private recovered = false;
-  private ticking = false;
+  private tickInFlight: Promise<void> | null = null;
   readonly instanceId = `${process.pid}-${newId()}`;
 
   constructor(
@@ -116,153 +128,263 @@ export class Jobs {
     return this.leader;
   }
 
-  register(type: string, run: Handler["run"], opts: { concurrency?: number; resumable?: boolean } = {}): void {
-    this.handlers.set(type, { run, concurrency: opts.concurrency ?? 1, resumable: opts.resumable ?? false });
+  register(
+    type: string,
+    run: Handler["run"],
+    opts: { concurrency?: number; resumable?: boolean } = {},
+  ): void {
+    this.handlers.set(type, {
+      run,
+      concurrency: opts.concurrency ?? 1,
+      resumable: opts.resumable ?? false,
+    });
   }
 
-  enqueue(type: string, title: string, payload: Record<string, unknown>, opts: { tenantId?: string | null; createdBy?: string | null } = {}): JobRecord {
-    if (!this.handlers.has(type)) throw new Error(`No handler for job type ${type}`);
+  async enqueue(
+    type: string,
+    title: string,
+    payload: Record<string, unknown>,
+    opts: { tenantId?: string | null; createdBy?: string | null } = {},
+  ): Promise<JobRecord> {
+    if (!this.handlers.has(type))
+      throw new Error(`No handler for job type ${type}`);
     const id = newId("job");
-    this.db.run("INSERT INTO jobs (id, type, tenant_id, status, title, payload, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)", [
-      id,
-      type,
-      opts.tenantId ?? null,
-      "queued",
-      title,
-      toJson(payload),
-      opts.createdBy ?? null,
-      nowIso(),
-    ]);
+    await this.db.run(
+      "INSERT INTO jobs (id, type, tenant_id, status, title, payload, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)",
+      [
+        id,
+        type,
+        opts.tenantId ?? null,
+        "queued",
+        title,
+        toJson(payload),
+        opts.createdBy ?? null,
+        nowIso(),
+      ],
+    );
     setImmediate(() => void this.tick());
-    return this.require(id);
+    return await this.require(id);
   }
 
-  get(id: string): JobRecord | undefined {
-    const r = this.db.get<Row>("SELECT * FROM jobs WHERE id = ?", [id]);
+  async get(id: string): Promise<JobRecord | undefined> {
+    const r = await this.db.get<Row>("SELECT * FROM jobs WHERE id = ?", [id]);
     return r ? toRecord(r) : undefined;
   }
 
-  require(id: string, tenantId?: string | null): JobRecord {
-    const j = this.get(id);
-    if (!j || (tenantId !== undefined && j.tenantId !== null && j.tenantId !== tenantId)) throw AppError.notFound("Task");
+  async require(id: string, tenantId?: string | null): Promise<JobRecord> {
+    const j = await this.get(id);
+    if (
+      !j ||
+      (tenantId !== undefined && j.tenantId !== null && j.tenantId !== tenantId)
+    )
+      throw AppError.notFound("Task");
     return j;
   }
 
-  list(opts: { tenantId?: string | null; includePlatform?: boolean; active?: boolean; limit?: number; type?: string } = {}): JobRecord[] {
+  async list(
+    opts: {
+      tenantId?: string | null;
+      includePlatform?: boolean;
+      active?: boolean;
+      limit?: number;
+      type?: string;
+    } = {},
+  ): Promise<JobRecord[]> {
     const where: string[] = [];
     const params: (string | number)[] = [];
     if (opts.tenantId !== undefined) {
-      where.push(opts.includePlatform ? "(tenant_id = ? OR tenant_id IS NULL)" : "tenant_id = ?");
+      where.push(
+        opts.includePlatform
+          ? "(tenant_id = ? OR tenant_id IS NULL)"
+          : "tenant_id = ?",
+      );
       params.push(opts.tenantId ?? "");
     }
     if (opts.active) where.push("status IN ('queued','running')");
     if (opts.type) (where.push("type = ?"), params.push(opts.type));
-    return this.db
-      .all<Row>(`SELECT * FROM jobs ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT ${Math.min(200, opts.limit ?? 50)}`, params)
-      .map(toRecord);
+    return (
+      await this.db.all<Row>(
+        `SELECT * FROM jobs ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT ${Math.min(200, opts.limit ?? 50)}`,
+        params,
+      )
+    ).map(toRecord);
   }
 
-  cancel(id: string, tenantId?: string | null): JobRecord {
-    const j = this.require(id, tenantId);
-    if (j.status === "queued") {
-      this.db.run("UPDATE jobs SET status = 'cancelled', finished_at = ? WHERE id = ? AND status = 'queued'", [nowIso(), id]);
-    } else if (j.status === "running") {
-      this.db.run("UPDATE jobs SET cancel_requested = 1 WHERE id = ?", [id]);
-      this.running.get(id)?.abort();
-    }
-    return this.require(id);
+  async cancel(id: string, tenantId?: string | null): Promise<JobRecord> {
+    await this.require(id, tenantId);
+    await this.db.run(`UPDATE jobs SET cancel_requested=1,
+      finished_at=CASE WHEN status='queued' THEN ? ELSE finished_at END,
+      status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END
+      WHERE id=? AND status IN ('queued','running')`, [nowIso(), id]);
+    this.running.get(id)?.abort();
+    return await this.require(id);
   }
 
   start(intervalMs = 1500): void {
+    this.stopping = false;
     this.timer = setInterval(() => void this.tick(), intervalMs);
     this.timer.unref();
     void this.tick();
   }
 
   async stop(): Promise<void> {
+    this.stopping = true;
     if (this.timer) clearInterval(this.timer);
+    await this.tickInFlight;
     for (const c of this.running.values()) c.abort();
-    if (this.leader) releaseLease(this.db, "jobs", this.instanceId);
+    await Promise.allSettled([...this.executions]);
+    if (this.leader) await releaseLease(this.db, "jobs", this.instanceId);
     this.leader = false;
   }
 
   /** One scheduling pass. Public for tests. */
-  async tick(): Promise<void> {
-    if (this.ticking) return;
-    this.ticking = true;
+  tick(): Promise<void> {
+    if (this.stopping) return Promise.resolve();
+    if (this.tickInFlight) return this.tickInFlight;
+    this.tickInFlight = this.schedule().finally(() => { this.tickInFlight = null; });
+    return this.tickInFlight;
+  }
+
+  private loseLeadership(): void {
+    this.leader = false;
+    this.recovered = false;
+    for (const ctl of this.running.values()) ctl.abort();
+  }
+
+  private async schedule(): Promise<void> {
     try {
-      this.leader = tryLease(this.db, "jobs", this.instanceId);
-      if (!this.leader) return;
-      if (!this.recovered) this.recover();
+      this.leader = await tryLease(this.db, "jobs", this.instanceId);
+      if (!this.leader) { this.loseLeadership(); return; }
+      if (this.stopping) return;
+      if (!this.recovered) await this.recover();
       // Heartbeats + cancellation requests for jobs running here.
       for (const [id, ctl] of this.running) {
-        const r = this.db.get<{ cancel_requested: number }>("SELECT cancel_requested FROM jobs WHERE id = ?", [id]);
+        const r = await this.db.get<{ cancel_requested: number }>(
+          "SELECT cancel_requested FROM jobs WHERE id = ?",
+          [id],
+        );
         if (r?.cancel_requested) ctl.abort();
-        this.db.run("UPDATE jobs SET heartbeat_at = ? WHERE id = ?", [nowIso(), id]);
+        const progress = this.progressPending.get(id);
+        if (progress) {
+          await this.db.run(
+            "UPDATE jobs SET progress=?, heartbeat_at=? WHERE id=? AND run_owner=? AND status='running'",
+            [toJson(progress), nowIso(), id, this.instanceId],
+          );
+          if (this.progressPending.get(id) === progress) this.progressPending.delete(id);
+        } else
+          await this.db.run("UPDATE jobs SET heartbeat_at = ? WHERE id = ? AND run_owner=? AND status='running'", [
+            nowIso(),
+            id,
+            this.instanceId,
+          ]);
       }
       for (const [type, h] of this.handlers) {
-        const active = [...this.running.keys()].filter((id) => this.get(id)?.type === type).length;
+        const active = (
+          await Promise.all(
+            [...this.running.keys()].map(async (id) => await this.get(id)),
+          )
+        ).filter((job) => job?.type === type).length;
         if (active >= h.concurrency) continue;
-        const next = this.db.all<Row>("SELECT * FROM jobs WHERE type = ? AND status = 'queued' ORDER BY created_at LIMIT ?", [type, h.concurrency - active]);
-        for (const row of next) void this.execute(toRecord(row), h);
+        const next = await this.db.all<Row>(
+          "SELECT * FROM jobs WHERE type = ? AND status = 'queued' ORDER BY created_at LIMIT ?",
+          [type, h.concurrency - active],
+        );
+        for (const row of next) {
+          if (this.stopping) return;
+          const execution = this.execute(toRecord(row), h);
+          this.executions.add(execution);
+          void execution
+            .catch((error) =>
+              this.log.error("job persistence failed", { err: error }),
+            )
+            .finally(() => this.executions.delete(execution));
+        }
       }
     } catch (e) {
+      this.loseLeadership();
       this.log.error("job scheduler error", { err: e as Error });
-    } finally {
-      this.ticking = false;
     }
   }
 
-  private recover(): void {
-    this.recovered = true;
-    const stale = this.db.all<Row>("SELECT * FROM jobs WHERE status = 'running'");
+  private async recover(): Promise<void> {
+    const stale = await this.db.all<Row>(
+      "SELECT * FROM jobs WHERE status = 'running'",
+    );
     for (const r of stale) {
       if (this.running.has(r.id)) continue;
       const h = this.handlers.get(r.type);
       if (h?.resumable && r.attempts < 5 && !r.cancel_requested) {
-        this.db.run("UPDATE jobs SET status = 'queued' WHERE id = ?", [r.id]);
-        this.log.info("resuming interrupted task", { job: r.id, type: r.type });
-      } else {
-        this.db.run("UPDATE jobs SET status = ?, error = ?, finished_at = ? WHERE id = ?", [
-          r.cancel_requested ? "cancelled" : "failed",
-          r.cancel_requested ? null : "Interrupted by a restart. Start it again when ready.",
-          nowIso(),
+        await this.db.run("UPDATE jobs SET status = 'queued', run_owner=NULL WHERE id = ?", [
           r.id,
         ]);
+        this.log.info("resuming interrupted task", { job: r.id, type: r.type });
+      } else {
+        await this.db.run(
+          "UPDATE jobs SET status = ?, error = ?, finished_at = ? WHERE id = ?",
+          [
+            r.cancel_requested ? "cancelled" : "failed",
+            r.cancel_requested
+              ? null
+              : "Interrupted by a restart. Start it again when ready.",
+            nowIso(),
+            r.id,
+          ],
+        );
       }
     }
+    this.recovered = true;
   }
 
   private async execute(job: JobRecord, h: Handler): Promise<void> {
-    const claimed = this.db.run("UPDATE jobs SET status = 'running', started_at = COALESCE(started_at, ?), heartbeat_at = ?, attempts = attempts + 1 WHERE id = ? AND status = 'queued'", [nowIso(), nowIso(), job.id]);
+    const claimed = await this.db.run(
+      "UPDATE jobs SET status = 'running', run_owner=?, started_at = COALESCE(started_at, ?), heartbeat_at = ?, finished_at=NULL, error=NULL, attempts = attempts + 1 WHERE id = ? AND status = 'queued' AND cancel_requested=0",
+      [this.instanceId, nowIso(), nowIso(), job.id],
+    );
     if (!claimed.changes) return;
     const ctl = new AbortController();
     this.running.set(job.id, ctl);
     let progress = { ...job.progress };
-    let lastWrite = 0;
     const log = this.log.child({ job: job.id, type: job.type });
     try {
+      if (this.stopping || !this.leader) ctl.abort();
+      ctl.signal.throwIfAborted();
       const result = await h.run({
-        job: this.require(job.id),
+        job: await this.require(job.id),
         signal: ctl.signal,
         log,
         progress: (p) => {
           progress = { ...progress, ...p };
-          const now = Date.now();
-          if (now - lastWrite > 1000) {
-            lastWrite = now;
-            this.db.run("UPDATE jobs SET progress = ?, heartbeat_at = ? WHERE id = ?", [toJson(progress), nowIso(), job.id]);
-          }
+          this.progressPending.set(job.id, progress);
         },
       });
-      this.db.run("UPDATE jobs SET status = 'succeeded', progress = ?, result = ?, finished_at = ? WHERE id = ?", [toJson(progress), toJson(result ?? null), nowIso(), job.id]);
+      ctl.signal.throwIfAborted();
+      await this.db.run(
+        "UPDATE jobs SET status = CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'succeeded' END, progress = ?, result = ?, finished_at = ? WHERE id = ? AND run_owner=? AND status='running'",
+        [toJson(progress), toJson(result ?? null), nowIso(), job.id, this.instanceId],
+      );
     } catch (e) {
       const cancelled = ctl.signal.aborted;
-      const message = cancelled ? null : e instanceof AppError ? e.message : `The task failed: ${(e as Error).message}`;
+      const message = cancelled
+        ? null
+        : e instanceof AppError
+          ? e.message
+          : `The task failed: ${(e as Error).message}`;
       if (!cancelled) log.warn("task failed", { err: e as Error });
-      this.db.run("UPDATE jobs SET status = ?, progress = ?, error = ?, finished_at = ? WHERE id = ?", [cancelled ? "cancelled" : "failed", toJson(progress), message, nowIso(), job.id]);
+      await this.db.run(
+        `UPDATE jobs SET status = CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE ? END,
+         progress = ?, error = ?, finished_at = ? WHERE id = ? AND run_owner=? AND status='running'`,
+        [
+          cancelled && h.resumable && (this.stopping || !this.leader) ? "queued" : cancelled ? "cancelled" : "failed",
+          toJson(progress),
+          message,
+          nowIso(),
+          job.id,
+          this.instanceId,
+        ],
+      );
     } finally {
       this.running.delete(job.id);
+      this.progressPending.delete(job.id);
       setImmediate(() => void this.tick());
     }
   }

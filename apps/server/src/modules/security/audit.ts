@@ -38,7 +38,19 @@ const GENESIS = "0".repeat(64);
 
 function digest(r: Omit<Row, "seq" | "hash">): string {
   return sha256(
-    [r.prev_hash, r.at, r.actor_type, r.actor_id ?? "", r.actor_name ?? "", r.tenant_id ?? "", r.action, r.target_type ?? "", r.target_id ?? "", r.details, r.ip ?? ""].join("␟"),
+    [
+      r.prev_hash,
+      r.at,
+      r.actor_type,
+      r.actor_id ?? "",
+      r.actor_name ?? "",
+      r.tenant_id ?? "",
+      r.action,
+      r.target_type ?? "",
+      r.target_id ?? "",
+      r.details,
+      r.ip ?? "",
+    ].join("␟"),
   );
 }
 
@@ -46,9 +58,15 @@ function digest(r: Omit<Row, "seq" | "hash">): string {
 export class AuditLog {
   constructor(private readonly db: Db) {}
 
-  record(e: AuditEntry): void {
-    this.db.transaction(() => {
-      const prev = this.db.get<{ hash: string }>("SELECT hash FROM audit_log ORDER BY seq DESC LIMIT 1")?.hash ?? GENESIS;
+  async record(e: AuditEntry): Promise<void> {
+    await this.db.transaction(async () => {
+      await this.db.get("SELECT pg_advisory_xact_lock(781634092)");
+      const prev =
+        (
+          await this.db.get<{ hash: string }>(
+            "SELECT hash FROM audit_log ORDER BY seq DESC LIMIT 1",
+          )
+        )?.hash ?? GENESIS;
       const row = {
         at: nowIso(),
         actor_type: e.actor.type,
@@ -62,21 +80,37 @@ export class AuditLog {
         ip: e.ip ?? null,
         prev_hash: prev,
       };
-      this.db.run(
+      await this.db.run(
         `INSERT INTO audit_log (at, actor_type, actor_id, actor_name, tenant_id, action, target_type, target_id, details, ip, prev_hash, hash)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [row.at, row.actor_type, row.actor_id, row.actor_name, row.tenant_id, row.action, row.target_type, row.target_id, row.details, row.ip, row.prev_hash, digest(row)],
+        [
+          row.at,
+          row.actor_type,
+          row.actor_id,
+          row.actor_name,
+          row.tenant_id,
+          row.action,
+          row.target_type,
+          row.target_id,
+          row.details,
+          row.ip,
+          row.prev_hash,
+          digest(row),
+        ],
       );
     });
   }
 
-  list(opts: { tenantId?: string | null; limit?: number; before?: number } = {}) {
+  async list(
+    opts: { tenantId?: string | null; limit?: number; before?: number } = {},
+  ) {
     const limit = Math.min(500, opts.limit ?? 100);
     const where: string[] = [];
     const params: (string | number)[] = [];
-    if (opts.tenantId) (where.push("tenant_id = ?"), params.push(opts.tenantId));
+    if (opts.tenantId)
+      (where.push("tenant_id = ?"), params.push(opts.tenantId));
     if (opts.before) (where.push("seq < ?"), params.push(opts.before));
-    const rows = this.db.all<Row>(
+    const rows = await this.db.all<Row>(
       `SELECT * FROM audit_log ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY seq DESC LIMIT ${limit}`,
       params,
     );
@@ -93,12 +127,19 @@ export class AuditLog {
   }
 
   /** Recomputes the chain. Returns the first broken sequence number, or null when intact. */
-  verify(): { ok: boolean; brokenAt: number | null; count: number } {
+  async verify(): Promise<{
+    ok: boolean;
+    brokenAt: number | null;
+    count: number;
+  }> {
     let prev = GENESIS;
     let count = 0;
-    for (const r of this.db.all<Row>("SELECT * FROM audit_log ORDER BY seq ASC")) {
+    for (const r of await this.db.all<Row>(
+      "SELECT * FROM audit_log ORDER BY seq ASC",
+    )) {
       count++;
-      if (r.prev_hash !== prev || digest(r) !== r.hash) return { ok: false, brokenAt: r.seq, count };
+      if (r.prev_hash !== prev || digest(r) !== r.hash)
+        return { ok: false, brokenAt: r.seq, count };
       prev = r.hash;
     }
     return { ok: true, brokenAt: null, count };

@@ -1,4 +1,5 @@
 import { extname } from "node:path";
+import { Worker } from "node:worker_threads";
 import { AppError } from "../shared";
 
 /**
@@ -6,7 +7,41 @@ import { AppError } from "../shared";
  * never executed or rendered as HTML by the server.
  */
 
-const CODE_EXT = new Set([".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".py", ".r", ".sql", ".c", ".h", ".cpp", ".hpp", ".cc", ".cs", ".java", ".go", ".rs", ".rb", ".php", ".ps1", ".psm1", ".sh", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xml", ".css", ".scss", ".kt", ".swift"]);
+const CODE_EXT = new Set([
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".py",
+  ".r",
+  ".sql",
+  ".c",
+  ".h",
+  ".cpp",
+  ".hpp",
+  ".cc",
+  ".cs",
+  ".java",
+  ".go",
+  ".rs",
+  ".rb",
+  ".php",
+  ".ps1",
+  ".psm1",
+  ".sh",
+  ".yaml",
+  ".yml",
+  ".toml",
+  ".ini",
+  ".cfg",
+  ".xml",
+  ".css",
+  ".scss",
+  ".kt",
+  ".swift",
+]);
 const TEXT_EXT = new Set([".txt", ".text", ".log", ".rst"]);
 const MD_EXT = new Set([".md", ".markdown", ".mdx"]);
 const PLANNED = new Map([
@@ -18,7 +53,82 @@ const PLANNED = new Map([
   [".pptx", "PowerPoint"],
 ]);
 
-export const SUPPORTED_EXTENSIONS = [...TEXT_EXT, ...MD_EXT, ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm", ...CODE_EXT];
+export const SUPPORTED_EXTENSIONS = [
+  ...TEXT_EXT,
+  ...MD_EXT,
+  ".pdf",
+  ".docx",
+  ".xlsx",
+  ".csv",
+  ".tsv",
+  ".json",
+  ".jsonl",
+  ".html",
+  ".htm",
+  ...CODE_EXT,
+];
+
+/** Binary parsers run in a bounded worker so malformed files cannot block the HTTP loop. */
+export async function extractDocument(
+  filename: string,
+  buf: Buffer,
+): Promise<ParsedDocument> {
+  const ext = extname(filename).toLowerCase();
+  if (![".pdf", ".docx", ".xlsx"].includes(ext))
+    return parseDocument(filename, buf);
+  if (buf.length > 20 * 1024 ** 2)
+    throw AppError.invalid(
+      "PDF and Office files are limited to 20 MB. Split this document before uploading.",
+    );
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(
+      new URL("./document-worker.mjs", import.meta.url),
+      {
+        workerData: { ext, data: buf },
+        resourceLimits: {
+          maxOldGenerationSizeMb: 256,
+          maxYoungGenerationSizeMb: 32,
+        },
+      },
+    );
+    let settled = false;
+    const finish = (error?: Error, result?: ParsedDocument) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      void worker.terminate();
+      if (error) reject(AppError.invalid(error.message));
+      else resolve(result!);
+    };
+    const timer = setTimeout(
+      () =>
+        finish(
+          new Error(
+            "Document parsing exceeded 30 seconds. Split it into smaller files.",
+          ),
+        ),
+      30000,
+    );
+    worker.once("message", (result) =>
+      result.error
+        ? finish(new Error(result.error))
+        : finish(undefined, result),
+    );
+    worker.once("error", () =>
+      finish(
+        new Error(
+          "The document parser exceeded its resource limits or could not read this file.",
+        ),
+      ),
+    );
+    worker.once("exit", (code) => {
+      if (!settled)
+        finish(
+          new Error(`Document parser exited before completion (${code}).`),
+        );
+    });
+  });
+}
 
 export interface ParsedDocument {
   text: string;
@@ -31,7 +141,8 @@ function decodeUtf8(buf: Buffer): string {
   if (s.charCodeAt(0) === 0xfeff) s = s.slice(1);
   const sample = s.slice(0, 4000);
   const nul = (sample.match(/\u0000/g) ?? []).length;
-  if (nul > 0) throw AppError.invalid("This file looks like binary data, not text.");
+  if (nul > 0)
+    throw AppError.invalid("This file looks like binary data, not text.");
   return s.replace(/\r\n?/g, "\n");
 }
 
@@ -43,44 +154,70 @@ function parseDelimited(text: string, delim: string): string {
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
     if (quoted) {
-      if (c === '"' && text[i + 1] === '"') (field += '"', i++);
+      if (c === '"' && text[i + 1] === '"') ((field += '"'), i++);
       else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
     else if (c === delim) (row.push(field), (field = ""));
-    else if (c === "\n") (row.push(field), rows.push(row), (row = []), (field = ""));
+    else if (c === "\n")
+      (row.push(field), rows.push(row), (row = []), (field = ""));
     else field += c;
   }
   if (field || row.length) (row.push(field), rows.push(row));
   const [header, ...body] = rows.filter((r) => r.some((x) => x.trim()));
   if (!header) return "";
   // One record per paragraph: "Column: value; Column: value" keeps each row self-describing for retrieval.
-  return body.map((r, i) => `Row ${i + 1}: ${header.map((h, j) => `${h.trim() || `Column ${j + 1}`}: ${(r[j] ?? "").trim()}`).join("; ")}`).join("\n\n");
+  return body
+    .map(
+      (r, i) =>
+        `Row ${i + 1}: ${header.map((h, j) => `${h.trim() || `Column ${j + 1}`}: ${(r[j] ?? "").trim()}`).join("; ")}`,
+    )
+    .join("\n\n");
 }
 
 function flattenJson(value: unknown, prefix = ""): string[] {
-  if (value === null || typeof value !== "object") return [`${prefix || "value"}: ${String(value)}`];
+  if (value === null || typeof value !== "object")
+    return [`${prefix || "value"}: ${String(value)}`];
   if (Array.isArray(value)) {
-    if (value.every((v) => v && typeof v === "object" && !Array.isArray(v))) return value.map((v, i) => `Item ${i + 1}: ${flattenJson(v).join("; ")}`);
+    if (value.every((v) => v && typeof v === "object" && !Array.isArray(v)))
+      return value.map((v, i) => `Item ${i + 1}: ${flattenJson(v).join("; ")}`);
     return value.flatMap((v, i) => flattenJson(v, `${prefix}[${i}]`));
   }
-  return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => flattenJson(v, prefix ? `${prefix}.${k}` : k));
+  return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) =>
+    flattenJson(v, prefix ? `${prefix}.${k}` : k),
+  );
 }
 
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
 
 export function htmlToText(html: string): string {
   return html
     .replace(/<(script|style|noscript|template)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_m, n, t) => `\n\n${"#".repeat(Number(n))} ${t.replace(/<[^>]+>/g, "").trim()}\n\n`)
+    .replace(
+      /<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi,
+      (_m, n, t) =>
+        `\n\n${"#".repeat(Number(n))} ${t.replace(/<[^>]+>/g, "").trim()}\n\n`,
+    )
     .replace(/<(br|\/p|\/div|\/li|\/tr|\/section|\/article)[^>]*>/gi, "\n")
     .replace(/<li[^>]*>/gi, "\n- ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] === "#") {
-        const code = e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-        return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : " ";
+        const code =
+          e[1]?.toLowerCase() === "x"
+            ? parseInt(e.slice(2), 16)
+            : parseInt(e.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code < 0x110000
+          ? String.fromCodePoint(code)
+          : " ";
       }
       return ENTITIES[e.toLowerCase()] ?? m;
     })
@@ -93,29 +230,48 @@ export function parseDocument(filename: string, buf: Buffer): ParsedDocument {
   const ext = extname(filename).toLowerCase();
   const planned = PLANNED.get(ext);
   if (planned) {
-    throw AppError.invalid(`${planned} files aren't supported yet.`, `Save the document as Markdown, plain text, HTML or CSV and upload that instead. ${planned} support is planned.`);
+    throw AppError.invalid(
+      `${planned} files aren't supported yet.`,
+      `Save the document as Markdown, plain text, HTML or CSV and upload that instead. ${planned} support is planned.`,
+    );
   }
   const text = decodeUtf8(buf);
   if (MD_EXT.has(ext)) return { text, format: "markdown" };
   if (TEXT_EXT.has(ext)) return { text, format: "text" };
-  if (ext === ".csv") return { text: parseDelimited(text, ","), format: "table" };
-  if (ext === ".tsv") return { text: parseDelimited(text, "\t"), format: "table" };
+  if (ext === ".csv")
+    return { text: parseDelimited(text, ","), format: "table" };
+  if (ext === ".tsv")
+    return { text: parseDelimited(text, "\t"), format: "table" };
   if (ext === ".json") {
     try {
       return { text: flattenJson(JSON.parse(text)).join("\n"), format: "json" };
     } catch {
-      throw AppError.invalid("This JSON file could not be read. Check that it is valid JSON.");
+      throw AppError.invalid(
+        "This JSON file could not be read. Check that it is valid JSON.",
+      );
     }
   }
   if (ext === ".jsonl") {
     const lines = text.split("\n").filter((l) => l.trim());
     try {
-      return { text: lines.map((l, i) => `Record ${i + 1}: ${flattenJson(JSON.parse(l)).join("; ")}`).join("\n\n"), format: "json" };
+      return {
+        text: lines
+          .map(
+            (l, i) =>
+              `Record ${i + 1}: ${flattenJson(JSON.parse(l)).join("; ")}`,
+          )
+          .join("\n\n"),
+        format: "json",
+      };
     } catch {
       throw AppError.invalid("This JSON Lines file has an invalid line.");
     }
   }
-  if (ext === ".html" || ext === ".htm") return { text: htmlToText(text), format: "html" };
+  if (ext === ".html" || ext === ".htm")
+    return { text: htmlToText(text), format: "html" };
   if (CODE_EXT.has(ext)) return { text, format: "code" };
-  throw AppError.invalid(`Files of type ${ext || "(none)"} aren't supported.`, `Supported: ${SUPPORTED_EXTENSIONS.join(", ")}`);
+  throw AppError.invalid(
+    `Files of type ${ext || "(none)"} aren't supported.`,
+    `Supported: ${SUPPORTED_EXTENSIONS.join(", ")}`,
+  );
 }

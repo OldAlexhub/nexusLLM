@@ -91,6 +91,7 @@ export async function* streamCompletion(lease: WorkerLease, p: CompletionParams,
   let finishReason: string | null = null;
   let usage: Usage | null = null;
   let timings: Timings | null = null;
+  let producedContent = false;
   for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
     buf += decoder.decode(chunk, { stream: true });
     let idx: number;
@@ -114,13 +115,15 @@ export async function* streamCompletion(lease: WorkerLease, p: CompletionParams,
       if (j.error) throw AppError.unavailable(`The AI engine stopped: ${j.error.message ?? "unknown error"}`);
       const c = j.choices?.[0];
       if (c?.delta?.reasoning_content) yield { type: "reasoning", content: c.delta.reasoning_content };
-      if (c?.delta?.content) yield { type: "delta", content: c.delta.content };
+      if (c?.delta?.content) { producedContent = true; yield { type: "delta", content: c.delta.content }; }
       if (c?.delta?.tool_calls) yield { type: "tool_calls", delta: c.delta.tool_calls };
       if (c?.finish_reason) finishReason = c.finish_reason;
       if (j.usage) usage = j.usage;
       if (j.timings) timings = j.timings;
     }
   }
+  if (!finishReason) throw AppError.unavailable("The inference stream ended before a completed response. Please retry.");
+  if (producedContent) lease.recordSuccess?.();
   yield { type: "done", finishReason, usage, timings };
 }
 
@@ -139,6 +142,7 @@ export async function complete(lease: WorkerLease, p: CompletionParams, signal: 
     timings?: Timings;
   };
   const c = j.choices[0]!;
+  if (c?.message.content?.trim() && c.finish_reason) lease.recordSuccess?.();
   return { content: c.message.content ?? "", toolCalls: c.message.tool_calls ?? null, finishReason: c.finish_reason, usage: j.usage ?? null, timings: j.timings ?? null };
 }
 

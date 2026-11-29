@@ -1,19 +1,54 @@
-// Production build used by Nexus Server's deploy step (`npm run build`) and by developers.
-// 1) Bundles the server (TypeScript → one ESM file; npm packages stay external in node_modules).
-// 2) Builds the Studio SPA with Vite.
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  cpSync,
+  writeFileSync,
+} from "node:fs";
+import { parse } from "pgsql-parser";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-
+import { createRequire } from "node:module";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const started = Date.now();
-
-rmSync(join(root, "apps", "server", "dist"), { recursive: true, force: true });
+const require = createRequire(import.meta.url);
+const required = [
+  "apps/studio/index.html",
+  "apps/studio/src/main.tsx",
+  "apps/studio/vite.config.ts",
+  "apps/server/src/modules/db/migrations/pg_001_core.sql",
+];
+for (const file of required)
+  if (!existsSync(join(root, file)))
+    throw new Error(`Required release source is missing: ${file}`);
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+for (const dep of Object.keys(pkg.dependencies)) require.resolve(dep);
+const migrations = join(root, "apps/server/src/modules/db/migrations");
+for (const file of readdirSync(migrations).filter((file) =>
+  file.endsWith(".sql"),
+)) {
+  try {
+    await parse(readFileSync(join(migrations, file), "utf8"));
+  } catch {
+    throw new Error(`Invalid PostgreSQL migration: ${file}`);
+  }
+}
+function run(script, args) {
+  const result = spawnSync(process.execPath, [join(root, script), ...args], {
+    cwd: root,
+    stdio: "inherit",
+    windowsHide: true,
+  });
+  if (result.status !== 0)
+    throw new Error(`${script} failed; no deployable release was produced.`);
+}
+run("node_modules/typescript/bin/tsc", ["-p", "tsconfig.json", "--noEmit"]);
 await build({
-  entryPoints: [join(root, "apps", "server", "src", "main.ts")],
-  outfile: join(root, "apps", "server", "dist", "main.js"),
+  entryPoints: ["main", "migrate", "validate-config"].map((name) =>
+    join(root, "apps/server/src", `${name}.ts`),
+  ),
+  outdir: join(root, "apps/server/dist"),
   bundle: true,
   platform: "node",
   format: "esm",
@@ -21,14 +56,56 @@ await build({
   packages: "external",
   sourcemap: true,
   legalComments: "none",
-  logLevel: "warning",
 });
-console.log(`server bundle: apps/server/dist/main.js`);
-
-if (existsSync(join(root, "apps", "studio", "index.html"))) {
-  // Run Vite through the current Node so the minimal PATH Nexus provides is enough.
-  const vite = join(root, "node_modules", "vite", "bin", "vite.js");
-  const r = spawnSync(process.execPath, [vite, "build", "--config", join(root, "apps", "studio", "vite.config.ts")], { cwd: root, stdio: "inherit" });
-  if (r.status !== 0) process.exit(r.status ?? 1);
-}
-console.log(`build finished in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+cpSync(
+  join(root, "apps/server/src/modules/knowledge/document-worker.mjs"),
+  join(root, "apps/server/dist/document-worker.mjs"),
+);
+cpSync(
+  join(root, "apps/server/src/modules/db/migrations"),
+  join(root, "apps/server/dist/migrations"),
+  { recursive: true },
+);
+run("node_modules/vite/bin/vite.js", [
+  "build",
+  "--config",
+  join(root, "apps/studio/vite.config.ts"),
+]);
+for (const file of [
+  "apps/server/dist/main.js",
+  "apps/server/dist/migrate.js",
+  "apps/server/dist/validate-config.js",
+  "apps/studio/dist/index.html",
+])
+  if (!existsSync(join(root, file)))
+    throw new Error(`Required artifact is missing: ${file}`);
+const html = readFileSync(join(root, "apps/studio/dist/index.html"), "utf8");
+const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(
+  (m) => m[1],
+);
+if (
+  !assets.some((path) => path.endsWith(".js")) ||
+  !assets.some((path) => path.endsWith(".css"))
+)
+  throw new Error("Studio JavaScript or stylesheet is missing.");
+for (const asset of assets)
+  if (!existsSync(join(root, "apps/studio/dist", asset)))
+    throw new Error(`Missing Studio asset: ${asset}`);
+writeFileSync(
+  join(root, "apps/server/dist/release.json"),
+  JSON.stringify(
+    {
+      version: pkg.version,
+      builtAt: new Date().toISOString(),
+      node: pkg.engines.node,
+      dependencies: pkg.dependencies,
+      studio: assets,
+      database: "postgresql",
+    },
+    null,
+    2,
+  ),
+);
+console.log(
+  "Complete release built: backend, Studio, PostgreSQL migrations, and configuration validator.",
+);

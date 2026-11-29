@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-29T17:01:16.509Z",
+  "sourceCommit": "570e6e0b1c7a04ab44bc2de089f9cb8c7c7f888b",
+  "repository": "OldAlexhub/nexusLLM",
+  "branch": "main",
+  "path": "benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-receipt.json",
+  "publication": {
+    "commit": "3cb31ec7c5d4c91e7f8e1fb3ebc2da3d7492ccb9",
+    "url": "https://github.com/OldAlexhub/nexusLLM/commit/3cb31ec7c5d4c91e7f8e1fb3ebc2da3d7492ccb9"
+  },
+  "result": {
+    "status": "passed",
+    "elapsedMs": 7117,
+    "importedFiles": 251,
+    "skippedFiles": 25,
+    "changedFiles": 1,
+    "verifiedBlob": "32c87be17769717a78969cca3cdf30d396130307",
+    "applicationBaselineAdvanced": true
+  }
+}

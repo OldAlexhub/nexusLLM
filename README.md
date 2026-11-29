@@ -14,7 +14,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
 > and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
-> [Coding Workspace](docs/CODING.md) supports private source snapshots, reviewed patches and Git patch export. [Memory](docs/MEMORY.md) supports project facts and opt-in conversation suggestions that require approval.
+> [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts and opt-in conversation suggestions that require approval.
 > Agents can use [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation examples](docs/TRAINING.md).
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
@@ -107,6 +107,12 @@ three one-second trials per size. These are **storage throughput measurements, n
 selects prediction only at the 3 GB budget and estimates a 3.03% held-out time reduction versus the same policy
 with prediction off. That small estimated benefit still needs native verification; see
 [methodology and limits](docs/BENCHMARKS.md#e4-2-measured-nvme-calibration-and-policy-selection-29-november-2026).
+
+### Application validation
+
+The complete regression suite passes **139 tests across 22 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `e6643e0` passed **36/36** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-e6643e0.json)).
+
+A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 
 ## Develop
 

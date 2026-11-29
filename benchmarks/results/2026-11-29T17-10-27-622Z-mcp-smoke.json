@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-29T17:10:27.622Z",
+  "scope": "Real public MCP discovery and read-only documentation search; no provider credentials or production database.",
+  "sourceCommit": "cee55cccb85e32d07c4a388bfc423359e3969d28",
+  "sourceHashes": {
+    "apps/server/src/modules/mcp/index.ts": "9930583c9dc77f0b962ed8803cb2ad7cdf5e585a4386eb1ec82445af1c933595",
+    "apps/server/src/modules/mcp/schema.ts": "787ab0b77af7c6ff2e7f7ff5cb826d3dfd7c73f25d209d4ecada71643487b691",
+    "apps/server/src/modules/mcp/transport.ts": "d9e309d83426213d409136efc7559882970f2f94ded591dcba766c568d438f70"
+  },
+  "endpoint": "https://learn.microsoft.com/api/mcp",
+  "discovered": [
+    {
+      "name": "microsoft_code_sample_search",
+      "supported": true,
+      "definitionHash": "a1aaa928026930ef2dbed7bb8490f80ef68da3030c0bd3c65add4ec6dfc18966",
+      "inputSchema": {
+        "properties": {
+          "language": {
+            "default": null,
+            "description": "Optional parameter specifying the programming language of code snippets to retrieve. Can significantly improve search quality if provided. Eligible values: csharp javascript typescript python powershell azurecli al sql java kusto cpp go rust ruby php",
+            "type": "string"
+          },
+          "query": {
+            "description": "a descriptive query, SDK name, method name or code snippet related to Microsoft/Azure products, services, platforms, developer tools, frameworks, APIs or SDKs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "microsoft_docs_fetch",
+      "supported": true,
+      "definitionHash": "46509b863c552055e757e4a18c582550004d077a05c0b5cb3eed50aecf6e7392",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "description": "URL of the Microsoft documentation page to read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "microsoft_docs_search",
+      "supported": true,
+      "definitionHash": "5e2346548a3e4e55361ba6857756ef5c77beb56a7a50c926bb13eb652ae831dc",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "default": null,
+            "description": "a query or topic about Microsoft/Azure products, services, platforms, developer tools, frameworks, or APIs",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "result": {
+    "status": "passed",
+    "elapsedMs": 3024,
+    "tool": "microsoft_docs_search",
+    "arguments": {
+      "query": "PostgreSQL read only transactions statement_timeout"
+    },
+    "truncated": true,
+    "responseSha256": "ee375db7dcb741517e3141b35467801bc82275e5cd1b637c7bb3e283c314c5a3",
+    "responseCharacters": 6000,
+    "links": [
+      "https://learn.microsoft.com/azure/postgresql/parameters/parameters-client-connection-defaults-statement-behavior"
+    ],
+    "providerTextOmitted": true
+  }
+}

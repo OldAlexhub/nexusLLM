@@ -16,6 +16,7 @@ import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
+import { McpIntegrations, type McpServer } from "./mcp";
 
 type Row = Record<string, any>;
 const nav = [
@@ -2365,11 +2366,13 @@ function TaskBuilder({
   created,
   canRemember,
   integrations,
+  mcpServers,
 }: {
   workflow: boolean;
   created: (id: string) => Promise<void>;
   canRemember: boolean;
   integrations: ApiIntegration[];
+  mcpServers: McpServer[];
 }) {
   const models = useResource("/models"),
     knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge"),
@@ -2377,7 +2380,8 @@ function TaskBuilder({
   const [tools, setTools] = useState(["calculate", "knowledge"]),
     [kbIds, setKbIds] = useState<string[]>([]),
     [agentIds, setAgentIds] = useState<string[]>([]),
-    [integrationIds, setIntegrationIds] = useState<string[]>([]);
+    [integrationIds, setIntegrationIds] = useState<string[]>([]),
+    [mcpToolIds, setMcpToolIds] = useState<string[]>([]);
   const toggle = (items: string[], id: string) =>
     items.includes(id) ? items.filter((x) => x !== id) : [...items, id];
   return (
@@ -2395,6 +2399,13 @@ function TaskBuilder({
             integrationIds: tools.includes("http")
               ? integrationIds.filter((id) =>
                   integrations.some((item) => item.id === id),
+                )
+              : [],
+            mcpToolIds: tools.includes("mcp")
+              ? mcpToolIds.filter((id) =>
+                  mcpServers.some((s) =>
+                    s.tools.some((t) => t.id === id && t.approved),
+                  ),
                 )
               : [],
             maxSteps: Number(values.maxSteps),
@@ -2448,6 +2459,7 @@ function TaskBuilder({
             ["memory", "Read my approved memories"],
             ["specialist", "Ask selected specialists"],
             ["http", "Call selected HTTPS APIs (sends query data)"],
+            ["mcp", "Use selected MCP read tools (sends arguments)"],
             ...(canRemember
               ? [["remember", "Propose a memory for my approval"]]
               : []),
@@ -2527,6 +2539,32 @@ function TaskBuilder({
             </small>
           </fieldset>
         )}
+        {tools.includes("mcp") && (
+          <fieldset>
+            <legend>Approved MCP access</legend>
+            {mcpServers.flatMap((server) =>
+              server.tools
+                .filter((tool) => tool.approved)
+                .map((tool) => (
+                  <label className="check" key={tool.id}>
+                    <input
+                      type="checkbox"
+                      checked={mcpToolIds.includes(tool.id)}
+                      onChange={() =>
+                        setMcpToolIds(toggle(mcpToolIds, tool.id))
+                      }
+                    />
+                    {server.name}: {tool.name}
+                  </label>
+                )),
+            )}
+            <small>
+              Connect and approve tools below, then select them here. Providers
+              receive generated arguments; observations stay in your private
+              task history.
+            </small>
+          </fieldset>
+        )}
         <details>
           <summary>Execution limits</summary>
           <div className="form-grid">
@@ -2597,6 +2635,9 @@ function Tasks({
   const integrations = useResource<ApiIntegration[]>(
     session.permissions.includes("agents.write") ? "/integrations" : null,
   );
+  const mcpServers = useResource<McpServer[]>(
+    session.permissions.includes("agents.write") ? "/mcp" : null,
+  );
   const [selected, setSelected] = useState("");
   const detail = useResource<Row>(selected ? `/tasks/${selected}` : null, 1500);
   if (!session.permissions.includes("agents.write"))
@@ -2627,6 +2668,7 @@ function Tasks({
           workflow={workflow}
           canRemember={session.permissions.includes("memory.write")}
           integrations={integrations.data ?? []}
+          mcpServers={mcpServers.data ?? []}
           created={async (id) => {
             await runs.refresh();
             if (workflow) await flows.refresh();
@@ -2714,6 +2756,11 @@ function Tasks({
       <ApiIntegrations
         items={integrations.data ?? []}
         refresh={integrations.refresh}
+      />
+      {mcpServers.error && <Notice error>{mcpServers.error}</Notice>}
+      <McpIntegrations
+        servers={mcpServers.data ?? []}
+        refresh={mcpServers.refresh}
       />
       {detail.data && (
         <section className="panel">

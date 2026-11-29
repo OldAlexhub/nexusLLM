@@ -23,7 +23,10 @@ for (const file of required)
   if (!existsSync(join(root, file)))
     throw new Error(`Required release source is missing: ${file}`);
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-for (const dep of Object.keys(pkg.dependencies)) require.resolve(dep);
+for (const dep of Object.keys(pkg.dependencies))
+  require.resolve(
+    dep === "@modelcontextprotocol/sdk" ? `${dep}/client/index.js` : dep,
+  );
 const migrations = join(root, "apps/server/src/modules/db/migrations");
 for (const file of readdirSync(migrations).filter((file) =>
   file.endsWith(".sql"),

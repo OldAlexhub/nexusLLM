@@ -1,7 +1,7 @@
 ﻿// Development-only release lifecycle test. Runs against a disposable PostgreSQL cluster.
 // npm run nexus:simulate -- --commit HEAD --nexus "G:/Smart Windows Server Platform"
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -442,9 +442,10 @@ try {
     ).json();
   const listedTools = await listTools(a);
   const storedTool = (
-    await appDb.query("SELECT credential FROM http_integrations WHERE id=$1", [
-      tool.id,
-    ])
+    await appDb.query(
+      "SELECT credential,tenant_id,created_by FROM http_integrations WHERE id=$1",
+      [tool.id],
+    )
   ).rows[0];
   assert(
     "compiled API configuration encrypts credentials and omits them from listings",
@@ -455,6 +456,67 @@ try {
       !storedTool.credential.includes(toolSecret) &&
       !JSON.stringify(listedTools).includes(toolSecret) &&
       !JSON.stringify(listedTools).includes(storedTool.credential),
+  );
+  const listMcp = async (instance) =>
+    (
+      await request(instance, "/api/studio/mcp", { headers: { cookie } })
+    ).json();
+  assert(
+    "compiled MCP integration starts with a private empty listing",
+    (await listMcp(a)).length === 0,
+  );
+  // A database fixture isolates release/restore checks from external provider availability.
+  // Wire protocol and live provider checks are recorded separately; no tool call is simulated here.
+  const mcpDefinition = JSON.stringify({
+    name: "release_read",
+    description: "Read release fixture",
+    inputSchema: { type: "object", additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    execution: {},
+  });
+  const mcpHash = createHash("sha256").update(mcpDefinition).digest("hex");
+  await appDb.query(
+    "INSERT INTO mcp_servers(id,tenant_id,created_by,name,endpoint,credential,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)",
+    [
+      "mcp_release_fixture",
+      storedTool.tenant_id,
+      storedTool.created_by,
+      "MCP release fixture",
+      "https://example.com/mcp",
+      storedTool.credential,
+      new Date().toISOString(),
+    ],
+  );
+  await appDb.query(
+    "INSERT INTO mcp_tools(id,server_id,name,definition,definition_hash,supported) VALUES($1,$2,$3,$4,$5,1)",
+    [
+      "mcpt_release_fixture",
+      "mcp_release_fixture",
+      "release_read",
+      mcpDefinition,
+      mcpHash,
+    ],
+  );
+  const approveMcp = await request(
+    a,
+    "/api/studio/mcp/mcp_release_fixture/approval",
+    {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({
+        tools: [{ id: "mcpt_release_fixture", definitionHash: mcpHash }],
+        confirmReadOnly: true,
+      }),
+    },
+  );
+  const reviewedMcp = await listMcp(a);
+  assert(
+    "compiled MCP approval preserves private credential and reviewed definition",
+    approveMcp.status === 200 &&
+      reviewedMcp[0]?.tools[0]?.approved === 1 &&
+      reviewedMcp[0]?.authenticated === true &&
+      !JSON.stringify(reviewedMcp).includes(toolSecret) &&
+      !JSON.stringify(reviewedMcp).includes(storedTool.credential),
   );
   const projectResponse = await request(a, "/api/studio/projects", {
     method: "POST",
@@ -593,6 +655,24 @@ try {
     (await readSource(restored)).content === revised,
   );
   const restoredTools = await listTools(restored);
+  const restoredMcp = await listMcp(restored);
+  assert(
+    "restored database retains approved MCP tools without exposing credentials",
+    restoredMcp[0]?.tools[0]?.definition_hash === mcpHash &&
+      restoredMcp[0]?.tools[0]?.approved === 1 &&
+      restoredMcp[0]?.authenticated === true &&
+      !JSON.stringify(restoredMcp).includes(toolSecret) &&
+      !JSON.stringify(restoredMcp).includes(storedTool.credential),
+  );
+  const revokeMcp = await request(
+    restored,
+    "/api/studio/mcp/mcp_release_fixture",
+    { method: "DELETE", headers: studioHeaders },
+  );
+  assert(
+    "restored MCP connection can be revoked through the compiled release",
+    revokeMcp.status === 200 && (await listMcp(restored)).length === 0,
+  );
   const restoredConfiguration = await configuration(restored);
   assert(
     "restored database retains approved resource settings and undo history",

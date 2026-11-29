@@ -7,6 +7,14 @@ Updated 2026-11-29. Vocabulary: **Tested** = automated tests or recorded runs ex
 Standard integration and original research are listed separately. Nothing in the integration table is a
 research contribution.
 
+## Current validated checkpoint
+
+Application source `b44716d` passes **206/206 tests in 37 files**, type checking, the production build and **54/54** clean-release checks against the installed Nexus source map. The database-agent regression found in the preceding full run was fixed and the full suite repeated without weakening assertions. [Complete validation](../benchmarks/results/2026-11-29-final-validation.json).
+
+Actual NVMe Q2/Q4 streaming now has exact token/logit comparisons, two cache budgets and a frequency-based cache follow-up, but remains slower than upstream. Six Qwen3 4B GPU trials demonstrate narrow policy adaptation and retention; all adapters remain private. The 4B coding fixture passes 6/6, paired final routing scores 7/12 versus 2/12, advisory conflict precision is 52.17%, and composed delegation studies remain 0/6. [Benchmark report and limitations](BENCHMARK_REPORT.md).
+
+The additional Qwen3 4B GGUF is checksum-verified on the SERVER-OAH model share alongside the preserved four original files. Actual Nexus environment injection, service-account access, inference and production lifecycle checks remain owner acceptance work. Native total-memory control, larger-than-RAM execution and general reasoning/memory/agent quality remain unaccepted. These are explicit remaining requirements, not a completion declaration.
+
 ## Track R — Native inference research
 
 | Item | Status | Evidence |
@@ -15,7 +23,7 @@ research contribution.
 | Methodology (success dimensions, memory accounting, correctness gates) | Done (first edition) | `docs/research/METHODOLOGY.md` |
 | Benchmark harness: preflight, abort on low memory, llama-bench mode, real-prompt server mode | Tested | Refusal verified (exit 3 at 76% CPU); llama-bench runs recorded |
 | E0 compiler-effect baseline (dense 0.5B) | Tested (single session) | `docs/BENCHMARKS.md` E0-1 |
-| Real-prompt baselines (load modes, threads) | Planned | Waiting for a quiet period |
+| Real-prompt baselines (load modes, threads) | Measured on a shared workstation | BENCHMARKS E0-2/E0-3; file-cache/order limitations retained |
 | Pinned llama.cpp source fetch and verification | Tested | `scripts/engine/fetch-llama-src.mjs` (commit matches manifest, clean tree) |
 | Native build from source (MSVC, CPU-only, runtime CPU dispatch) | Tested (builds) | `engine/`, `scripts/engine/build-engine.cmd` |
 | `nexus-trace` (MoE routing trace + gate-lookahead prediction) | **Tested** on OLMoE-1B-7B: 6 workloads, output identical with/without tracing | BENCHMARKS E2-1 |
@@ -23,7 +31,7 @@ research contribution.
 | E0-3 repacking memory/speed measurement | Tested (2 pairs, ABAB) | BENCHMARKS E0-3 |
 | Model anatomy tool | Tested | `npm run bench:anatomy` |
 | Explicit expert demand streaming | Experimental | Synthetic LRU/LFU tests and two-token OLMoE byte-identical smoke; very slow. BENCHMARKS E4-1. Adaptive memory control and prefetch remain incomplete. |
-| **Original inference optimisations** | **None yet** | — |
+| **Original inference advantage over upstream** | **None validated** | — |
 
 Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
 **SHA-256 verified**); Qwen3-30B-A3B Q4_K_M (Apache-2.0, 18,556,685,824 bytes, **SHA-256 verified** after one interrupted download was
@@ -53,13 +61,13 @@ prefill-only gains and changes outputs.
 | Reasoning | Profiles/context/output budgets plus bounded multi-step agent execution and a deterministic arithmetic verifier. General reasoning/coding quality remains model-dependent and advanced orchestration is incomplete. |
 | Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
 | External API tools | Private approved HTTPS GET integrations with encrypted bearer credentials, selected task scope, fixed endpoints/query keys, public DNS pinning, response bounds and revocation. Isolation/network tests and a real CPU browser planner pass; a separate live HTTPS transport smoke passes. See API_TOOLS.md. Approved public HTTPS MCP read tools also pass protocol, privacy and real CPU browser tests, plus a live documentation search. Scoped read-only PostgreSQL lookups now pass real database and CPU-browser acceptance; arbitrary queries, delegated database access and write APIs remain incomplete. See MCP.md and DATABASE_TOOLS.md. |
-| Training | Reviewed private conversation responses can be corrected and assembled into approved datasets with deterministic held-out splits; browser-tested privacy, failed-response exclusion and deduplication. Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5, evaluated its private candidate and served the approved adapter. Private paired answer review and explicit regression/unevaluated-quality acknowledgment are implemented and browser-tested. See TRAINING.md. Optional CUDA training ran six real 0.5B trials; replay/KL did not preserve all general controls. Reviewed company-document examples retain checked provenance. Pinned 1.5B and Qwen3 4B support is implemented; 4B weights are verified and CPU inference works, but larger-model training is pending. QLoRA remains unavailable. |
+| Training | Reviewed private conversation responses can be corrected and assembled into approved datasets with deterministic held-out splits; browser-tested privacy, failed-response exclusion and deduplication. Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5, evaluated its private candidate and served the approved adapter. Private paired answer review and explicit regression/unevaluated-quality acknowledgment are implemented and browser-tested. See TRAINING.md. Optional CUDA training ran six real 0.5B trials; replay/KL did not preserve all general controls. Reviewed company-document examples retain checked provenance. Six Qwen3 4B CUDA trials and exported CPU adapter inference are now measured: replay/KL scored 16/16 domain and 16/16 controls in all three seeds. This is a narrow synthetic retention result, not general retention. Pinned 1.5B support remains unmeasured. QLoRA remains unavailable. |
 | Evaluation | Saved immutable test suites, one/two-target comparisons, deterministic text/number/JSON checks, private persisted results, recovery and cancellation. Real CPU evaluation passes through the browser. Explicit general-chat routing can rank verified eligible base models by completed private checks and record the decision. Checks do not establish general model quality; see EVALUATION.md. |
 | Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. Selected public HTTPS read APIs are available to Studio tasks; arbitrary external tool execution remains incomplete. |
 | Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Reviewed CPU starting settings and transactional undo are browser-tested. A separate bounded CPU probe now measures paired thread-count performance with identity/memory guards, reviewed apply and undo; real browser acceptance passes. Broader hardware tuning and autonomous administration remain incomplete. See CPU_TUNING.md. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full regression: **196 passed, 36 files**, including real PostgreSQL, eighteen browser workflows, CPU inference, tool-using agents,
+Latest full regression: **206 passed, 37 files, no skips**, including real PostgreSQL, eighteen browser workflows, CPU inference, tool-using agents,
 reviewed conversation datasets, HTTPS API tasks, real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/repository/training workers and configuration validation. Nexus source-checkout preflight passes 18/18 checks. The locked
 46-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -67,8 +75,8 @@ reported zero vulnerabilities. These checks do not establish general model quali
 
 ## Production boundary
 
-The owner will remove/redeploy the old application and perform server-side Nexus checks. A read-only probe of
-`https://nexusllm.server.oldalexhub.com/health` returned v0.1.0; its homepage returned 404 before removal.
+The owner will remove/redeploy the old application and perform server-side Nexus checks. An earlier read-only probe of
+`https://nexusllm.server.oldalexhub.com/health` returned v0.1.0; its homepage returned 404 before removal. The latest November 29 probe failed with a TLS internal-error alert ([raw probe](../benchmarks/results/2026-11-29-production-health-probe.json)).
 The current application has not been verified on SERVER-OAH. Database provisioning, runtime identity, C:\models
 mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
 
@@ -97,16 +105,16 @@ The eight requested areas are still **partially complete**. The remaining accept
 
 | Area | Remaining work |
 |---|---|
-| Inference engine | Native NVMe comparisons, broader exact-output checks, adaptive total-memory control, and validated operation beyond available RAM. No original performance win is established. |
-| Coding intelligence | Sandboxed project tests, deeper semantic repository analysis, automated debugging and other Git providers. GitHub import/review/publication is implemented; see CODING.md for measured evidence and limits. |
-| Advanced reasoning | Broader answer verification, representative task-quality comparisons and calibrated routing. Explicit evaluation-based general-chat selection is implemented and exercised, but a comparative quality gain is not established. |
-| Long-term memory | Broader semantic evaluation and advanced contradiction detection. Reviewed semantic consolidation is tested; the fixed held-out fixture achieves 87.5% candidate precision/recall but conflict cues find only 1 of 4 contradictions. |
+| Inference engine | Short native NVMe Q2/Q4 comparisons now exist. Longer independent workloads, strong upstream tuning, adaptive total-memory control and physically constrained operation remain open. No upstream speedup is established. |
+| Coding intelligence | Broader project environments, semantic repository analysis and other Git providers. Isolated synchronous JS/TS verification, bounded debugging and GitHub review/publication now have actual evidence; 4B passed 6/6 small coding trials. |
+| Advanced reasoning | Broader answer verification and representative calibrated routing. Two-model selection scored 7/12 versus 2/12 on separate final questions, but composed delegation still fails; operational completion is not verified reasoning. |
+| Long-term memory | General contradiction detection remains unreliable. Advisory 4B comparisons matched 34/48 class labels, with 52.17% conflict precision and 100% recall on six unique conflicts in both orders; approved source mutation remains controlled. |
 | Autonomous agents | Private-network/stdio MCP, write-capable tools, broader database integrations and full multi-agent collaboration beyond bounded tasks, specialist calls and approved HTTPS/MCP reads. |
-| Specialized training | Larger supported architectures, suitable training hardware and controlled domain-quality evaluation. Current real training support is Qwen2.5 0.5B CPU LoRA. |
+| Specialized training | Real Qwen3 4B GPU training and CPU adapter evaluation now pass the narrow three-seed replay/retention criterion. Broader representative domain/general tasks and production CPU training remain unmeasured. |
 | User experience | Broader model/context/concurrency tuning and setup automation. Short measured CPU thread tuning, reviewed apply and undo are now exercised; general autonomous administration remains incomplete. |
 | Production deployment | Owner-side runtime identity, configuration, model import/inference, HTTPS routing, backup/restore and live end-to-end acceptance on SERVER-OAH. |
 
-## Latest research checkpoint
+## Earlier research checkpoint
 
 The E2-3/E3-2 completion is in [BENCHMARKS.md](BENCHMARKS.md#e2-3--e3-2-completed-held-out-validation-29-november-2026).
 All 24 held-out triplets preserve tokens/logits exactly. P1 achieves 88.45% precision/recall at m=8 on eight unseen

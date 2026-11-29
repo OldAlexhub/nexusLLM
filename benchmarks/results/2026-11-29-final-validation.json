@@ -1,0 +1,1379 @@
+{
+  "startedAt": "2026-11-29T23:51:43.7340774Z",
+  "finishedAt": "2026-11-29T23:55:31.2511629Z",
+  "exitCode": 0,
+  "sourceCommit": "b44716d2052ed2416d9f6a31a79ffe24a4ec5f78",
+  "automationSha256": "531fd87f735be0fd3ca2d31ce6ad6726913feac53a4306008ff9997302bce438",
+  "command": "npm test -- --reporter=default --reporter=json --outputFile=.nxllm-dev/final-regression-b44716d-vitest.json",
+  "status": "passed",
+  "scope": "Full local regression and clean compiled-release evidence. This does not establish broad model intelligence, an original inference advantage or production acceptance.",
+  "regression": {
+    "total": 206,
+    "passed": 206,
+    "failed": 0,
+    "skipped": 0,
+    "files": 37,
+    "vitestReportSha256": "374b205d1d404fc10c37b5ac4721706c853c68b2e374ad1b398e70d9c1a3859e",
+    "results": [
+      {
+        "file": "tests/unit/security.test.ts",
+        "status": "passed",
+        "startTime": 1795996525058,
+        "endTime": 1795996525904.239,
+        "tests": [
+          {
+            "name": "passwords hashes with scrypt and verifies",
+            "status": "passed",
+            "durationMs": 175.9662
+          },
+          {
+            "name": "TOTP (RFC 6238) matches the RFC test vector",
+            "status": "passed",
+            "durationMs": 0.5903999999999883
+          },
+          {
+            "name": "TOTP (RFC 6238) accepts \u00b11 step and rejects others",
+            "status": "passed",
+            "durationMs": 0.46460000000001855
+          },
+          {
+            "name": "secret box round-trips and detects tampering",
+            "status": "passed",
+            "durationMs": 0.8770000000000095
+          },
+          {
+            "name": "API keys stores only a digest, scopes keys to tenant and agents, revokes and expires",
+            "status": "passed",
+            "durationMs": 298.0001
+          },
+          {
+            "name": "API keys stops working when the tenant is suspended; rotation revokes the old key",
+            "status": "passed",
+            "durationMs": 185.17050000000006
+          },
+          {
+            "name": "audit log chains entries and detects edits",
+            "status": "passed",
+            "durationMs": 183.36199999999997
+          },
+          {
+            "name": "rbac, rate limits, login guard applies roles",
+            "status": "passed",
+            "durationMs": 0.19830000000001746
+          },
+          {
+            "name": "rbac, rate limits, login guard limits requests per minute",
+            "status": "passed",
+            "durationMs": 0.25679999999999836
+          },
+          {
+            "name": "rbac, rate limits, login guard throttles repeated failed sign-ins",
+            "status": "passed",
+            "durationMs": 0.23890000000005784
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/modules.test.ts",
+        "status": "passed",
+        "startTime": 1795996523010,
+        "endTime": 1795996523759.474,
+        "tests": [
+          {
+            "name": "Nexus adapter classifies request surfaces from the Host header",
+            "status": "passed",
+            "durationMs": 1.3970000000000198
+          },
+          {
+            "name": "Nexus adapter derives the model folder beside (not inside) Nexus storage",
+            "status": "passed",
+            "durationMs": 0.2896999999999821
+          },
+          {
+            "name": "Nexus adapter never reads settings with the reserved NEXUS_ prefix except values Nexus injects",
+            "status": "passed",
+            "durationMs": 8.383199999999988
+          },
+          {
+            "name": "GGUF reader reads a real model's metadata and tensor table",
+            "status": "passed",
+            "durationMs": 18.61330000000001
+          },
+          {
+            "name": "GGUF reader rejects non-GGUF files",
+            "status": "passed",
+            "durationMs": 1.524000000000001
+          },
+          {
+            "name": "GGUF reader budgets MoE models by active experts only in experimental mode",
+            "status": "passed",
+            "durationMs": 0.42219999999997526
+          },
+          {
+            "name": "knowledge parsing and chunking parses CSV rows into self-describing records",
+            "status": "passed",
+            "durationMs": 0.4913999999999987
+          },
+          {
+            "name": "knowledge parsing and chunking strips scripts from HTML and keeps headings",
+            "status": "passed",
+            "durationMs": 0.4642000000000053
+          },
+          {
+            "name": "knowledge parsing and chunking refuses binary and unsupported formats with a next step",
+            "status": "passed",
+            "durationMs": 0.429300000000012
+          },
+          {
+            "name": "knowledge parsing and chunking chunks by heading with section paths",
+            "status": "passed",
+            "durationMs": 1.0510000000000446
+          },
+          {
+            "name": "knowledge parsing and chunking builds operator-free full-text queries and fuses rankings",
+            "status": "passed",
+            "durationMs": 0.4648000000000252
+          },
+          {
+            "name": "memory recognises explicit remember requests only",
+            "status": "passed",
+            "durationMs": 0.44580000000001974
+          },
+          {
+            "name": "reasoning budgets estimates effort and never exceeds the profile",
+            "status": "passed",
+            "durationMs": 0.365099999999984
+          },
+          {
+            "name": "jobs and leases grants a lease to one instance at a time and hands over after expiry",
+            "status": "passed",
+            "durationMs": 187.76980000000003
+          },
+          {
+            "name": "jobs and leases runs, records progress, and resumes interrupted resumable jobs",
+            "status": "passed",
+            "durationMs": 336.80330000000004
+          },
+          {
+            "name": "specialists drafts a customer service specialist from a description",
+            "status": "passed",
+            "durationMs": 1.9570999999999685
+          },
+          {
+            "name": "specialists versions, publishes and rolls back without touching the draft",
+            "status": "passed",
+            "durationMs": 187.55000000000007
+          },
+          {
+            "name": "model catalog integrity pins every file to a revision with a SHA-256 and verified licence",
+            "status": "passed",
+            "durationMs": 0.4740000000000464
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/trace-sim.test.ts",
+        "status": "passed",
+        "startTime": 1795996528292,
+        "endTime": 1795996528305.4805,
+        "tests": [
+          {
+            "name": "cache simulator matches exhaustive optimal eviction on all length-six traces of three objects",
+            "status": "passed",
+            "durationMs": 10.0852
+          },
+          {
+            "name": "cache simulator Belady is never worse than LRU or LFU and matches textbook cases",
+            "status": "passed",
+            "durationMs": 1.0472000000000037
+          },
+          {
+            "name": "cache simulator parses traces and reports skew, overlap and lookahead recall",
+            "status": "passed",
+            "durationMs": 1.986699999999999
+          },
+          {
+            "name": "cache simulator rejects foreign files",
+            "status": "passed",
+            "durationMs": 0.48040000000000305
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/research-validation.test.ts",
+        "status": "passed",
+        "startTime": 1795996528430,
+        "endTime": 1795996528438.3315,
+        "tests": [
+          {
+            "name": "timing simulation accounting matches a hand-computed no-cache execution and full-cache reuse",
+            "status": "passed",
+            "durationMs": 1.4170999999999907
+          },
+          {
+            "name": "timing simulation accounting charges predictor work, shares an in-flight read, and separates late from ready hits",
+            "status": "passed",
+            "durationMs": 0.2493999999999943
+          },
+          {
+            "name": "timing simulation accounting counts false predictions still resident at end and delays demand behind their reads",
+            "status": "passed",
+            "durationMs": 0.2400000000000091
+          },
+          {
+            "name": "timing simulation accounting never evicts outstanding reads even when the pool holds only one entry",
+            "status": "passed",
+            "durationMs": 0.18269999999999698
+          },
+          {
+            "name": "timing simulation accounting conserves bytes and budgets across all policies and variable object sizes",
+            "status": "passed",
+            "durationMs": 2.1718000000000046
+          },
+          {
+            "name": "timing simulation accounting disables prediction when its latency benefit does not clear the threshold",
+            "status": "passed",
+            "durationMs": 0.8046999999999969
+          },
+          {
+            "name": "prediction validation uses the actual prediction count when a baseline has fewer than m candidates",
+            "status": "passed",
+            "durationMs": 0.3616000000000099
+          },
+          {
+            "name": "prediction validation does not let changed current/future actual routing alter baseline predictions",
+            "status": "passed",
+            "durationMs": 0.19230000000000302
+          },
+          {
+            "name": "prediction validation uses completion timestamps and rejects post-routing predictions",
+            "status": "passed",
+            "durationMs": 0.29120000000000346
+          },
+          {
+            "name": "trace and correctness artifact integrity never launches another inference process after an abort or incomplete generation",
+            "status": "passed",
+            "durationMs": 0.20019999999999527
+          },
+          {
+            "name": "trace and correctness artifact integrity accounts for exact aligned tensor slices and refuses unknown model layouts",
+            "status": "passed",
+            "durationMs": 0.5341000000000093
+          },
+          {
+            "name": "trace and correctness artifact integrity rejects held-out aliases with identical prompts even when traces have different timestamps",
+            "status": "passed",
+            "durationMs": 0.12460000000000093
+          },
+          {
+            "name": "trace and correctness artifact integrity rejects truncation, duplicates and out-of-range expert IDs",
+            "status": "passed",
+            "durationMs": 0.710400000000007
+          },
+          {
+            "name": "trace and correctness artifact integrity checks token IDs and every logit, and refuses partial and nonfinite output",
+            "status": "passed",
+            "durationMs": 0.3316000000000088
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/postgres.test.ts",
+        "status": "passed",
+        "startTime": 1795996526926,
+        "endTime": 1795996527364.653,
+        "tests": [
+          {
+            "name": "serializes concurrent migrations, verifies checksums, and rolls back failed transactions",
+            "status": "passed",
+            "durationMs": 196.9951
+          },
+          {
+            "name": "grants exactly one concurrent lease and preserves concurrent audit hash ordering",
+            "status": "passed",
+            "durationMs": 241.65300000000002
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/document-parsers.test.ts",
+        "status": "passed",
+        "startTime": 1795996475368,
+        "endTime": 1795996476546.3616,
+        "tests": [
+          {
+            "name": "bounds simultaneous document parser workers and accepts new work after they finish",
+            "status": "passed",
+            "durationMs": 279.1952
+          },
+          {
+            "name": "extracts DOCX text without rendering or running embedded content",
+            "status": "passed",
+            "durationMs": 135.3714
+          },
+          {
+            "name": "extracts workbook sheets and cached cell values",
+            "status": "passed",
+            "durationMs": 537.2489999999999
+          },
+          {
+            "name": "extracts searchable PDF text and rejects malformed binary files",
+            "status": "passed",
+            "durationMs": 226.36149999999998
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/recovery.test.ts",
+        "status": "passed",
+        "startTime": 1795996526290,
+        "endTime": 1795996526772.9456,
+        "tests": [
+          {
+            "name": "removes only the registered file even when imported bytes match a catalogue entry",
+            "status": "passed",
+            "durationMs": 232.0525
+          },
+          {
+            "name": "fences stale job completion after a new release recovers the work",
+            "status": "passed",
+            "durationMs": 250.94550000000004
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/automation.test.ts",
+        "status": "passed",
+        "startTime": 1795996486081,
+        "endTime": 1795996489347.7356,
+        "tests": [
+          {
+            "name": "shows only selected workspace specialist descriptions without exposing private instructions",
+            "status": "passed",
+            "durationMs": 372.8949999999999
+          },
+          {
+            "name": "calculates bounded arithmetic without evaluating executable text",
+            "status": "passed",
+            "durationMs": 0.6983999999999924
+          },
+          {
+            "name": "refuses coordinator context loss and releases the acquired model lease",
+            "status": "passed",
+            "durationMs": 475.6240999999999
+          },
+          {
+            "name": "honors published specialist limits, refunds tokens and reports stop termination",
+            "status": "passed",
+            "durationMs": 445.7164
+          },
+          {
+            "name": "honors published specialist limits, refunds tokens and reports length termination",
+            "status": "passed",
+            "durationMs": 308.76379999999995
+          },
+          {
+            "name": "requires explicit approval for a personal memory and rejects other users and replay",
+            "status": "passed",
+            "durationMs": 358.3705000000002
+          },
+          {
+            "name": "rejects unapproved tools and knowledge from another tenant",
+            "status": "passed",
+            "durationMs": 392.07479999999987
+          },
+          {
+            "name": "schedules once, prevents overlap, and cannot approve a cancelled task",
+            "status": "passed",
+            "durationMs": 301.9850000000001
+          },
+          {
+            "name": "recovers a persisted tool step without losing the approved tool scope",
+            "status": "passed",
+            "durationMs": 368.50689999999986
+          },
+          {
+            "name": "deduplicates approved memories using PostgreSQL scalar functions",
+            "status": "passed",
+            "durationMs": 241.73559999999998
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/training.test.ts",
+        "status": "passed",
+        "startTime": 1795996502748,
+        "endTime": 1795996505151.6743,
+        "tests": [
+          {
+            "name": "validates approved datasets and isolates the immutable training split by owner",
+            "status": "passed",
+            "durationMs": 387.54110000000003
+          },
+          {
+            "name": "serializes concurrent training requests and prevents duplicate resumes",
+            "status": "passed",
+            "durationMs": 283.16510000000005
+          },
+          {
+            "name": "rejects stale, expired and cross-tenant document provenance before approving a dataset",
+            "status": "passed",
+            "durationMs": 261.0236
+          },
+          {
+            "name": "fences installation against training and resume across the platform",
+            "status": "passed",
+            "durationMs": 505.52829999999994
+          },
+          {
+            "name": "requires the selected runtime, larger-model RAM and approved replay before queueing retention training",
+            "status": "passed",
+            "durationMs": 253.9907999999998
+          },
+          {
+            "name": "requires CUDA and explicit host/device budgets for the pinned Qwen3 4B base",
+            "status": "passed",
+            "durationMs": 265.6974
+          },
+          {
+            "name": "requires measured results, explicit regression approval, tenant matching and unchanged adapter bytes",
+            "status": "passed",
+            "durationMs": 446.3865999999998
+          },
+          {
+            "name": "does not pass application or Nexus credentials to Python workers",
+            "status": "passed",
+            "durationMs": 0.6743000000001302
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/evaluation.test.ts",
+        "status": "passed",
+        "startTime": 1795996527772,
+        "endTime": 1795996528178.5198,
+        "tests": [
+          {
+            "name": "scores bounded explicit criteria without executing code or treating partial numeric matches as success",
+            "status": "passed",
+            "durationMs": 5.948199999999986
+          },
+          {
+            "name": "isolates suites and results, checkpoints actual pass/fail outcomes, and freezes specialist instructions",
+            "status": "passed",
+            "durationMs": 400.5197
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/attachments.test.ts",
+        "status": "passed",
+        "startTime": 1795996517234,
+        "endTime": 1795996518331.8271,
+        "tests": [
+          {
+            "name": "scopes attachment read, search and deletion to the conversation owner and deduplicates concurrent uploads",
+            "status": "passed",
+            "durationMs": 349.6864
+          },
+          {
+            "name": "preserves files available at a branch point and cascades private bytes when a conversation is deleted",
+            "status": "passed",
+            "durationMs": 437.6120000000001
+          },
+          {
+            "name": "rejects oversize, executable binary and malformed attachments before persistence",
+            "status": "passed",
+            "durationMs": 309.82719999999995
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/api-tasks.test.ts",
+        "status": "passed",
+        "startTime": 1795996493504,
+        "endTime": 1795996496070.4985,
+        "tests": [
+          {
+            "name": "enforces API scopes, key and workspace privacy, atomic idempotency, queue bounds and frozen configuration",
+            "status": "passed",
+            "durationMs": 512.1392
+          },
+          {
+            "name": "recovers a completed checkpoint without repeating inference or usage accounting",
+            "status": "passed",
+            "durationMs": 382.80600000000004
+          },
+          {
+            "name": "cancels running work, aborts on key revocation, and refuses expired queued work before inference",
+            "status": "passed",
+            "durationMs": 1425.8765
+          },
+          {
+            "name": "rechecks a specialist's publication before starting queued inference",
+            "status": "passed",
+            "durationMs": 245.49850000000015
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/memory-review.test.ts",
+        "status": "passed",
+        "startTime": 1795996518743,
+        "endTime": 1795996520204.6497,
+        "tests": [
+          {
+            "name": "extracts only bounded direct statements and excludes fenced, quoted and credential-like text",
+            "status": "passed",
+            "durationMs": 2.7653000000000247
+          },
+          {
+            "name": "exports beyond one UI page without exposing another user's personal memories",
+            "status": "passed",
+            "durationMs": 386.9643
+          },
+          {
+            "name": "requires opt-in and explicit approval, isolates source messages, and rejects stale contradictory replacements",
+            "status": "passed",
+            "durationMs": 413.45309999999995
+          },
+          {
+            "name": "keeps project facts out of personal and other-project retrieval and enforces project ownership",
+            "status": "passed",
+            "durationMs": 263.0787
+          },
+          {
+            "name": "serializes duplicate inserts, consolidates legacy duplicates without deleting history and withholds ambiguous facts",
+            "status": "passed",
+            "durationMs": 394.64959999999996
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/coding.test.ts",
+        "status": "passed",
+        "startTime": 1795996444658,
+        "endTime": 1795996453308.4585,
+        "tests": [
+          {
+            "name": "indexes source symbols and imports as data, preserves paths and excludes generated files and common secrets",
+            "status": "passed",
+            "durationMs": 168.67110000000002
+          },
+          {
+            "name": "rejects traversal, absolute paths, case collisions, binary data and expanded ZIP limits",
+            "status": "passed",
+            "durationMs": 1639.6031999999998
+          },
+          {
+            "name": "exports patches that real Git checks and applies byte-for-byte, including Unicode, CRLF, BOM and empty files",
+            "status": "passed",
+            "durationMs": 315.1046000000001
+          },
+          {
+            "name": "keeps repositories private, resolves relative dependencies and applies only reviewed current patches",
+            "status": "passed",
+            "durationMs": 944.5102999999999
+          },
+          {
+            "name": "blocks syntax-error patches and stale imports, and removes private job source with its repository",
+            "status": "passed",
+            "durationMs": 1206.6665000000003
+          },
+          {
+            "name": "corrects syntax once, checkpoints the reviewed patch and preserves the durable attempt budget on recovery",
+            "status": "passed",
+            "durationMs": 1131.4242000000004
+          },
+          {
+            "name": "keeps isolated test jobs private, binds them to revisions and deletes their history with the snapshot",
+            "status": "passed",
+            "durationMs": 1123.0730999999996
+          },
+          {
+            "name": "uses real failing test feedback for one correction and preserves reviewed test entries",
+            "status": "passed",
+            "durationMs": 1545.9485000000004
+          },
+          {
+            "name": "does not run expired coding tasks or exceed the two-attempt recovery budget",
+            "status": "passed",
+            "durationMs": 574.4585999999999
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/system-assistant.test.ts",
+        "status": "passed",
+        "startTime": 1795996505687,
+        "endTime": 1795996507969.4624,
+        "tests": [
+          {
+            "name": "reviews and applies configuration with permission, CSRF, explicit confirmation, stale-preview fencing and undo",
+            "status": "passed",
+            "durationMs": 424.40149999999994
+          },
+          {
+            "name": "serializes competing configuration approvals and refuses undo over a later manual edit",
+            "status": "passed",
+            "durationMs": 459.0060000000001
+          },
+          {
+            "name": "rolls back guided configuration and its undo record when audit persistence fails",
+            "status": "passed",
+            "durationMs": 424.40449999999987
+          },
+          {
+            "name": "protects diagnostics and explanations with platform permission and CSRF, and works without an installed model",
+            "status": "passed",
+            "durationMs": 321.31949999999983
+          },
+          {
+            "name": "excludes secrets and private content, uses measured context only, and always releases the inference lease",
+            "status": "passed",
+            "durationMs": 325.9785999999999
+          },
+          {
+            "name": "refuses oversized recommendations and concurrent requests by the same administrator",
+            "status": "passed",
+            "durationMs": 327.4625000000001
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/integrations.test.ts",
+        "status": "passed",
+        "startTime": 1795996511031,
+        "endTime": 1795996512656.7043,
+        "tests": [
+          {
+            "name": "rejects private, reserved, alternate-form and embedded IPv4/IPv6 destinations",
+            "status": "passed",
+            "durationMs": 4.8525999999999385
+          },
+          {
+            "name": "refuses mixed public/private DNS answers and pins the checked address through connect-time lookup",
+            "status": "passed",
+            "durationMs": 6.295900000000074
+          },
+          {
+            "name": "enforces HTTPS transport bounds, TLS verification, credential redaction and redirect refusal",
+            "status": "passed",
+            "durationMs": 18.497499999999945
+          },
+          {
+            "name": "stores credentials encrypted, scopes tools to their owner/workspace, validates query keys and revokes access",
+            "status": "passed",
+            "durationMs": 332.53960000000006
+          },
+          {
+            "name": "aborts an in-flight revoked request and enforces route authentication and CSRF",
+            "status": "passed",
+            "durationMs": 900.9979000000001
+          },
+          {
+            "name": "runs only task-approved API targets and reuses a completed observation without repeating the request",
+            "status": "passed",
+            "durationMs": 362.70439999999985
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/coding-remotes.test.ts",
+        "status": "passed",
+        "startTime": 1795996462058,
+        "endTime": 1795996468678.9053,
+        "tests": [
+          {
+            "name": "imports immutable verified Git files, excludes symlinks/secrets and encrypts owner-private credentials",
+            "status": "passed",
+            "durationMs": 519.1215000000001
+          },
+          {
+            "name": "rejects tampered archives and stale replacements without changing saved source or credentials",
+            "status": "passed",
+            "durationMs": 969.0729999999999
+          },
+          {
+            "name": "recovers attribute-transformed archive text from verified immutable blobs",
+            "status": "passed",
+            "durationMs": 803.0169000000003
+          },
+          {
+            "name": "publishes only the reviewed revision, fences remote races and rejects duplicate publication",
+            "status": "passed",
+            "durationMs": 809.2923999999998
+          },
+          {
+            "name": "does not advance local publication state after an uncertain remote response and can remove saved access",
+            "status": "passed",
+            "durationMs": 901.4467
+          },
+          {
+            "name": "refuses excluded remote paths and validates archive folder boundaries",
+            "status": "passed",
+            "durationMs": 911.7550000000001
+          },
+          {
+            "name": "requires authentication and CSRF for all remote mutations",
+            "status": "passed",
+            "durationMs": 638.0659000000005
+          },
+          {
+            "name": "keeps GitHub transport on pinned public hosts, caps responses and sends atomic expected-head commits",
+            "status": "passed",
+            "durationMs": 10.823599999999715
+          },
+          {
+            "name": "applies the publication to a real Git commit without changing excluded files",
+            "status": "passed",
+            "durationMs": 1057.9052999999994
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/coding-context.test.ts",
+        "status": "passed",
+        "startTime": 1795996520598,
+        "endTime": 1795996521606.0757,
+        "tests": [
+          {
+            "name": "finds symbols, dependencies and affected tests across the snapshot without executing source",
+            "status": "passed",
+            "durationMs": 170.7167
+          },
+          {
+            "name": "keeps complete files inside the context budget and reports unresolved imports without guessing aliases",
+            "status": "passed",
+            "durationMs": 163.90120000000002
+          },
+          {
+            "name": "scopes context to its owner, respects model memory/context bounds and fences changed review revisions",
+            "status": "passed",
+            "durationMs": 673.0756
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/mcp.test.ts",
+        "status": "passed",
+        "startTime": 1795996481901,
+        "endTime": 1795996485660.587,
+        "tests": [
+          {
+            "name": "uses real MCP SDK lifecycle, session headers and false JSON responses over verified TLS",
+            "status": "passed",
+            "durationMs": 503.8992999999999
+          },
+          {
+            "name": "uses real MCP SDK lifecycle, session headers and true JSON responses over verified TLS",
+            "status": "passed",
+            "durationMs": 443.6932999999999
+          },
+          {
+            "name": "isolates discovery, approval and invocation, rejects stale reviews and clears revoked credentials",
+            "status": "passed",
+            "durationMs": 505.15110000000004
+          },
+          {
+            "name": "refuses changed definitions and invalid arguments before calling tools, and cancels revoked reads",
+            "status": "passed",
+            "durationMs": 976.4219
+          },
+          {
+            "name": "rejects redirects, oversized responses and private destinations without passing credentials elsewhere",
+            "status": "passed",
+            "durationMs": 518.2605000000003
+          },
+          {
+            "name": "validates bounded schemas without compiling regexes, following references, or accepting deep inputs",
+            "status": "passed",
+            "durationMs": 0.6498999999998887
+          },
+          {
+            "name": "enforces task-selected MCP tools and never repeats a completed read observation",
+            "status": "passed",
+            "durationMs": 811.5868
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/memory-semantic.test.ts",
+        "status": "passed",
+        "startTime": 1795996513198,
+        "endTime": 1795996514828.7363,
+        "tests": [
+          {
+            "name": "ranks semantic overlap without treating similarity as equivalence, and highlights amounts and negation",
+            "status": "passed",
+            "durationMs": 8.12130000000002
+          },
+          {
+            "name": "keeps semantic scans and lineage within the owner and project, and excludes expired or archived facts",
+            "status": "passed",
+            "durationMs": 361.28829999999994
+          },
+          {
+            "name": "serializes approvals, fences changed sources and preserves the earliest expiry",
+            "status": "passed",
+            "durationMs": 445.9670000000001
+          },
+          {
+            "name": "refuses stale scans and missing models without modifying facts, and releases the scan guard after cancellation",
+            "status": "passed",
+            "durationMs": 421.24289999999996
+          },
+          {
+            "name": "requires authenticated CSRF-protected confirmation and rolls facts and lineage back on audit failure",
+            "status": "passed",
+            "durationMs": 392.9377999999999
+          },
+          {
+            "name": "rejects embedding truncation before inference and always releases the lease",
+            "status": "passed",
+            "durationMs": 0.7364000000002306
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/evaluation-routing.test.ts",
+        "status": "passed",
+        "startTime": 1795996496609,
+        "endTime": 1795996499061.027,
+        "tests": [
+          {
+            "name": "ranks actual answer checks before latency and uses latency only to break equal scores",
+            "status": "passed",
+            "durationMs": 288.8764000000001
+          },
+          {
+            "name": "enforces owner/workspace privacy and excludes incomplete, duplicate and changed evidence",
+            "status": "passed",
+            "durationMs": 484.64099999999985
+          },
+          {
+            "name": "keeps memory and file guards intact, falls back only to measured eligible models, and refuses none",
+            "status": "passed",
+            "durationMs": 392.21659999999997
+          },
+          {
+            "name": "does not repurpose specialist, adapter, legacy, mismatched or zero-pass scores",
+            "status": "passed",
+            "durationMs": 385.5120999999999
+          },
+          {
+            "name": "checks real model bytes and invalidates cached verification on replacement",
+            "status": "passed",
+            "durationMs": 276.95730000000003
+          },
+          {
+            "name": "requires authenticated CSRF requests and refuses routing overrides of specialists or an explicit model",
+            "status": "passed",
+            "durationMs": 358.6479999999997
+          },
+          {
+            "name": "never reuses a loaded worker for a different registered model checksum",
+            "status": "passed",
+            "durationMs": 265.0270999999998
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/cpu-tuning.test.ts",
+        "status": "passed",
+        "startTime": 1795996515371,
+        "endTime": 1795996516838.7646,
+        "tests": [
+          {
+            "name": "requires complete identical-output paired measurements and improvement in every pair",
+            "status": "passed",
+            "durationMs": 1.4453999999999496
+          },
+          {
+            "name": "measures without changing settings, applies only the reviewed thread count and retains undo",
+            "status": "passed",
+            "durationMs": 293.78959999999995
+          },
+          {
+            "name": "refuses stale, outdated and changed-runtime approvals",
+            "status": "passed",
+            "durationMs": 280.4329999999999
+          },
+          {
+            "name": "serializes probes across instances and releases reservations and leases after cancellation",
+            "status": "passed",
+            "durationMs": 271.15639999999985
+          },
+          {
+            "name": "enforces authorization and memory limits before executing a probe",
+            "status": "passed",
+            "durationMs": 258.40740000000005
+          },
+          {
+            "name": "requires authenticated CSRF-confirmed approval and rolls settings and undo back on audit failure",
+            "status": "passed",
+            "durationMs": 362.7646
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/adapter-review.test.ts",
+        "status": "passed",
+        "startTime": 1795996528659,
+        "endTime": 1795996528667.2542,
+        "tests": [
+          {
+            "name": "reports individual regressions even when the total score improves and re-scores stored answers",
+            "status": "passed",
+            "durationMs": 4.676799999999986
+          },
+          {
+            "name": "rejects duplicate or missing answers and mismatched reported model or adapter",
+            "status": "passed",
+            "durationMs": 1.5046999999999855
+          },
+          {
+            "name": "excludes stale weights, legacy identity, changed suites, and mismatched instructions",
+            "status": "passed",
+            "durationMs": 1.254099999999994
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/database-tools.test.ts",
+        "status": "passed",
+        "startTime": 1795996489878,
+        "endTime": 1795996492948.674,
+        "tests": [
+          {
+            "name": "constructs only bounded parameterized SELECTs and refuses expanded scope and unsafe connections",
+            "status": "passed",
+            "durationMs": 4.352300000000014
+          },
+          {
+            "name": "reads real PostgreSQL with fixed tenant scope, encrypted credentials, least privilege and no arbitrary SQL",
+            "status": "passed",
+            "durationMs": 1004.2955999999999
+          },
+          {
+            "name": "enforces owner, role, tenant, CSRF, revocation and schema identity",
+            "status": "passed",
+            "durationMs": 765.6735999999999
+          },
+          {
+            "name": "cancels an active database read and refuses simultaneous operations",
+            "status": "passed",
+            "durationMs": 572.9893999999999
+          },
+          {
+            "name": "executes only task-selected lookups and reuses completed observations",
+            "status": "passed",
+            "durationMs": 723.6741000000002
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/coding-sandbox.test.ts",
+        "status": "passed",
+        "startTime": 1795996468795,
+        "endTime": 1795996474778.7812,
+        "tests": [
+          {
+            "name": "executes actual TypeScript imports and JSON with assertion failures preserved",
+            "status": "passed",
+            "durationMs": 434.26189999999997
+          },
+          {
+            "name": "has no host globals, credentials, filesystem, network or package imports",
+            "status": "passed",
+            "durationMs": 216.9980999999999
+          },
+          {
+            "name": "refuses empty, async, syntactically invalid and swallowed failed tests",
+            "status": "passed",
+            "durationMs": 1015.3849
+          },
+          {
+            "name": "bounds loops, allocations and logs without affecting later runs",
+            "status": "passed",
+            "durationMs": 4210.9423
+          },
+          {
+            "name": "cancels the worker and validates snapshot bounds before allocation",
+            "status": "passed",
+            "durationMs": 104.78130000000056
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/download.test.ts",
+        "status": "passed",
+        "startTime": 1795996521719,
+        "endTime": 1795996522759.7942,
+        "tests": [
+          {
+            "name": "resumes a genuinely interrupted body and installs only checksum-verified complete bytes",
+            "status": "passed",
+            "durationMs": 1025.0832
+          },
+          {
+            "name": "refuses a mismatched range without appending or retrying",
+            "status": "passed",
+            "durationMs": 4.87259999999992
+          },
+          {
+            "name": "cancels an ignored resume response, restarts once and bounds the received bytes",
+            "status": "passed",
+            "durationMs": 7.848500000000058
+          },
+          {
+            "name": "never retries integrity failures and refuses concurrent writers and cancellation",
+            "status": "passed",
+            "durationMs": 2.7941000000000713
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/engine-reservations.test.ts",
+        "status": "passed",
+        "startTime": 1795996524159,
+        "endTime": 1795996524902.5059,
+        "tests": [
+          {
+            "name": "enforces the aggregate configured budget with no loaded model and releases reservations exactly once",
+            "status": "passed",
+            "durationMs": 340.2196
+          },
+          {
+            "name": "reclaims idle models for background work while preserving active, queued and pending workers",
+            "status": "passed",
+            "durationMs": 203.37670000000003
+          },
+          {
+            "name": "does not unload a ready model during the admission-to-slot handoff",
+            "status": "passed",
+            "durationMs": 199.50580000000014
+          }
+        ]
+      },
+      {
+        "file": "tests/unit/memory-assessment.test.ts",
+        "status": "passed",
+        "startTime": 1795996508652,
+        "endTime": 1795996510500.9338,
+        "tests": [
+          {
+            "name": "returns an advisory comparison tied to exact sources without retrieving or changing other facts",
+            "status": "passed",
+            "durationMs": 322.6758
+          },
+          {
+            "name": "refuses foreign owners, workspaces, scopes, stale revisions, expired and repeated source IDs before inference",
+            "status": "passed",
+            "durationMs": 322.5180999999999
+          },
+          {
+            "name": "rejects invalid JSON, invented evidence and oversized model contexts and releases failed leases",
+            "status": "passed",
+            "durationMs": 408.69730000000004
+          },
+          {
+            "name": "fences changed source text during inference and releases cancellation and concurrency guards",
+            "status": "passed",
+            "durationMs": 409.6415999999999
+          },
+          {
+            "name": "requires authenticated CSRF requests and keeps private comparisons outside trusted memory",
+            "status": "passed",
+            "durationMs": 385.9339
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/server.e2e.test.ts",
+        "status": "passed",
+        "startTime": 1795996426573,
+        "endTime": 1795996435654.7651,
+        "tests": [
+          {
+            "name": "end-to-end (real engine, CPU) answers health checks without loading models",
+            "status": "passed",
+            "durationMs": 40.578199999999924
+          },
+          {
+            "name": "end-to-end (real engine, CPU) keeps management private on public hostnames",
+            "status": "passed",
+            "durationMs": 12.62360000000001
+          },
+          {
+            "name": "end-to-end (real engine, CPU) completes first-run setup only with the setup code and the Studio header",
+            "status": "passed",
+            "durationMs": 72.23469999999998
+          },
+          {
+            "name": "end-to-end (real engine, CPU) imports local models and analyses them",
+            "status": "passed",
+            "durationMs": 432.91959999999995
+          },
+          {
+            "name": "end-to-end (real engine, CPU) streams a Studio conversation and persists it",
+            "status": "passed",
+            "durationMs": 1580.5352
+          },
+          {
+            "name": "end-to-end (real engine, CPU) isolates two companies' knowledge, specialists and keys",
+            "status": "passed",
+            "durationMs": 712.3647999999998
+          },
+          {
+            "name": "end-to-end (real engine, CPU) answers from each company's own knowledge with citations",
+            "status": "passed",
+            "durationMs": 851.4758000000002
+          },
+          {
+            "name": "end-to-end (real engine, CPU) rejects cross-tenant and unscoped access",
+            "status": "passed",
+            "durationMs": 10.283800000000156
+          },
+          {
+            "name": "end-to-end (real engine, CPU) streams OpenAI-compatible chunks",
+            "status": "passed",
+            "durationMs": 447.52030000000013
+          },
+          {
+            "name": "end-to-end (real engine, CPU) serves an updated policy after re-indexing, citing the new version",
+            "status": "passed",
+            "durationMs": 786.8750999999993
+          },
+          {
+            "name": "end-to-end (real engine, CPU) keeps customer memories separate per customer",
+            "status": "passed",
+            "durationMs": 564.2618000000002
+          },
+          {
+            "name": "end-to-end (real engine, CPU) answers a durable specialist API task with real CPU inference and documented result retrieval",
+            "status": "passed",
+            "durationMs": 671.3311999999996
+          },
+          {
+            "name": "end-to-end (real engine, CPU) stops accepting a key immediately after revocation",
+            "status": "passed",
+            "durationMs": 6.579899999999725
+          },
+          {
+            "name": "end-to-end (real engine, CPU) keeps an intact audit trail of these actions",
+            "status": "passed",
+            "durationMs": 0.994699999999284
+          },
+          {
+            "name": "end-to-end (real engine, CPU) uses a real CPU model to plan a bounded task and verify arithmetic with a tool",
+            "status": "passed",
+            "durationMs": 2890.7651000000005
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/studio.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996309244,
+        "endTime": 1795996354957.189,
+        "tests": [
+          {
+            "name": "sets up an owner, indexes knowledge, publishes a specialist, and opens every Studio section",
+            "status": "passed",
+            "durationMs": 1874.0194
+          },
+          {
+            "name": "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
+            "status": "passed",
+            "durationMs": 2417.8897
+          },
+          {
+            "name": "runs a tool-using agent from the browser and saves a manual workflow",
+            "status": "passed",
+            "durationMs": 3726.7461999999996
+          },
+          {
+            "name": "validates approved training examples through the browser",
+            "status": "passed",
+            "durationMs": 306.96110000000044
+          },
+          {
+            "name": "runs a saved evaluation against real CPU inference through the browser",
+            "status": "passed",
+            "durationMs": 2634.0211
+          },
+          {
+            "name": "trains, approves and selects a real adapter entirely through Studio",
+            "status": "passed",
+            "durationMs": 11976.4283
+          },
+          {
+            "name": "attaches a private file and cites it in a real streamed answer",
+            "status": "passed",
+            "durationMs": 1168.3914000000004
+          },
+          {
+            "name": "reviews direct conversation facts and resolves a memory contradiction through Studio",
+            "status": "passed",
+            "durationMs": 1046.494999999999
+          },
+          {
+            "name": "imports source, reviews manual and real-model patches, and exports a Git patch from Studio",
+            "status": "passed",
+            "durationMs": 8936.9561
+          },
+          {
+            "name": "explains measured system checks with local AI without changing configuration",
+            "status": "passed",
+            "durationMs": 2937.818800000001
+          },
+          {
+            "name": "reviews, applies and restores resource settings through the guided configuration workflow",
+            "status": "passed",
+            "durationMs": 948.6605999999956
+          },
+          {
+            "name": "prepares corrected private conversation examples with review, deduplication and a held-out split",
+            "status": "passed",
+            "durationMs": 1136.1396999999997
+          },
+          {
+            "name": "prepares reviewed company-document examples and saves their source versions without training",
+            "status": "passed",
+            "durationMs": 1048.0820999999996
+          },
+          {
+            "name": "configures a private API tool and invokes it from a real CPU agent in Studio",
+            "status": "passed",
+            "durationMs": 5555.1889999999985
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/training.e2e.test.ts",
+        "status": "passed",
+        "startTime": 1795996391102,
+        "endTime": 1795996409992.0254,
+        "tests": [
+          {
+            "name": "trains real CPU LoRA weights, resumes a checkpoint, evaluates held-out data and serves an approved adapter",
+            "status": "passed",
+            "durationMs": 18890.025299999998
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/remote-git.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996499787,
+        "endTime": 1795996502223.328,
+        "tests": [
+          {
+            "name": "imports a remote branch, reviews a source fix and publishes an explicitly approved commit in Studio",
+            "status": "passed",
+            "durationMs": 2436.3279
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/mcp.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996436482,
+        "endTime": 1795996444262.7505,
+        "tests": [
+          {
+            "name": "discovers and approves MCP tools in Studio and uses a real CPU agent over real MCP/TLS",
+            "status": "passed",
+            "durationMs": 7780.750499999999
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/memory-semantic.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996410781,
+        "endTime": 1795996425735.844,
+        "tests": [
+          {
+            "name": "reviews real embedding candidates and consolidates an approved fact while retaining archived sources",
+            "status": "passed",
+            "durationMs": 14954.8439
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/evaluation-routing.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996477262,
+        "endTime": 1795996481339.0376,
+        "tests": [
+          {
+            "name": "routes browser chat from real completed CPU evaluation and preserves the decision in history",
+            "status": "passed",
+            "durationMs": 4077.0375
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/cpu-tuning.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996355967,
+        "endTime": 1795996390709.9434,
+        "tests": [
+          {
+            "name": "measures real CPU thread counts in Studio and reviews a recommendation with undo",
+            "status": "passed",
+            "durationMs": 34742.943400000004
+          }
+        ]
+      },
+      {
+        "file": "tests/integration/database-tools.browser.test.ts",
+        "status": "passed",
+        "startTime": 1795996454027,
+        "endTime": 1795996461510.8708,
+        "tests": [
+          {
+            "name": "approves a scoped PostgreSQL lookup in Studio and uses it in a real CPU agent",
+            "status": "passed",
+            "durationMs": 7483.8709
+          }
+        ]
+      }
+    ]
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "passed": true,
+    "scope": "Passed on this unchanged application source before the final regression."
+  },
+  "build": {
+    "command": "npm run build",
+    "passed": true,
+    "scope": "Local build and independent clean Git release build both passed."
+  },
+  "release": {
+    "report": "benchmarks/results/2026-11-29-nexus-release-b44716d.json",
+    "checks": 54,
+    "passed": 54,
+    "nexusContractSha256": "af8cb236809a665ecf8a3da4dac47a9276e5c00f96bb93695b132fa09f045db9"
+  },
+  "security": {
+    "productionNpmAudit": "benchmarks/results/2026-11-29-final-npm-audit.json",
+    "pythonAdvisories": "benchmarks/results/2026-11-29T20-38-58-758Z-training-advisories.json",
+    "knownProductionNpmVulnerabilities": 0,
+    "scope": "Pinned dependencies, recorded advisory lookups and full security/isolation regression tests; not a certification."
+  },
+  "modelStorage": {
+    "manifest": "infrastructure/nexus/server-oah-qwen3-4b.json",
+    "additionalModelChecksumVerified": true,
+    "productionRuntimeVerified": false
+  },
+  "visualReview": [
+    "memory-comparison.png: source quotations, advisory warning and disabled unapproved save inspected",
+    "memory-semantic.png: approved fact and archived original lineage inspected"
+  ],
+  "retainedRegression": "benchmarks/results/2026-11-29-regression-453fa29.json",
+  "remainingAcceptance": "docs/ACCEPTANCE_MATRIX.md"
+}

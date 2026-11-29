@@ -18,6 +18,8 @@ const compareAsync=args.includes("--compare-async"),ioDepth=Number(opt("io-depth
 if(![0,1,2,4].includes(ioDepth)||!["expert","file"].includes(readOrder)||(compareAsync&&ioDepth===0))throw new Error("Invalid read-order or io-depth (0 sync, 1/2/4 overlapped); compare-async needs depth > 0");
 const adaptiveReserve=Number(opt("adaptive-reserve-mib","0"));
 if(!Number.isInteger(adaptiveReserve)||(adaptiveReserve!==0&&(adaptiveReserve<4096||adaptiveReserve>16384)))throw new Error("Adaptive reserve must be 0 or 4096..16384 MiB");
+const readyWaitSeconds=Number(opt("ready-wait-seconds","0"));
+if(!Number.isInteger(readyWaitSeconds)||readyWaitSeconds<0||readyWaitSeconds>120)throw new Error("Readiness wait must be 0..120 seconds; all original resource guards remain enforced");
 const promptPath=opt("prompt-file",null);
 const prompt=promptPath ? readFileSync(resolve(promptPath),"utf8") : "<|endoftext|><|user|>\nSay hello.\n<|assistant|>\n";
 if(!Number.isInteger(cache)||cache<64||cache>16384||!Number.isInteger(gen)||gen<1||gen>32||!["lru","lfu"].includes(policy)||!Number.isInteger(repeats)||repeats<1||repeats>3||!prompt.length||Buffer.byteLength(prompt)>65536)throw new Error("Invalid cache/generation/policy/repetition/prompt limits");
@@ -29,9 +31,22 @@ const size=statSync(model).size;
 const requiredBytes=size+Math.min(size,cache*1024**2)+1.5*1024**3;
 const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),binaryDirectories:{stream:bin,baseline:baselineBin},cacheMiB:cache,policy,gen,repeats,compareOrder,compareAsync,ioDepth,readOrder,adaptiveReserveMiB:adaptiveReserve,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
 const checkpoint=()=>writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");
+report.readyWaitSeconds=readyWaitSeconds;
+report.readinessChecks=[];
+report.harnessSha256=createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex");
 checkpoint();
+async function ready(name) {
+  const deadline=Date.now()+readyWaitSeconds*1000;
+  while(true) {
+    const pf=preflight({requiredBytes,diskPath:dirname(model)});
+    report.readinessChecks.push({name,at:new Date().toISOString(),...pf});checkpoint();
+    if(pf.ok || Date.now()+10000>deadline || pf.problems.some(p=>p.startsWith("invalid")||p.startsWith("free disk")))return pf;
+    console.log(`Waiting for unchanged resource guards before ${name}: ${pf.problems.join("; ")}`);
+    await new Promise(resolve=>setTimeout(resolve,10000));
+  }
+}
 async function run(name,exe,extra,runtimeBin=bin) {
-  const pf=preflight({requiredBytes,diskPath:dirname(model)});
+  const pf=await ready(name);
   if(!pf.ok)throw new Error(`Preflight refused ${name}: ${pf.problems.join("; ")}`);
   console.log(`Starting ${name}; available ${(pf.memory.availableBytes/1024**3).toFixed(2)} GiB, CPU ${pf.cpuBusyPercent.toFixed(1)}%.`);
   const verification=join(out,`${name}.nxlg`);
@@ -64,7 +79,7 @@ async function run(name,exe,extra,runtimeBin=bin) {
   return readFileSync(verification);
 }
 try {
-  report.preflight=preflight({requiredBytes,diskPath:dirname(model)});
+  report.preflight=await ready("initial");
   if(!report.preflight.ok)throw new Error(`Preflight refused: ${report.preflight.problems.join("; ")}`);
   const hash=createHash("sha256");
   for await(const part of createReadStream(model))hash.update(part);

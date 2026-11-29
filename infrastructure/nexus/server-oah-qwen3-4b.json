@@ -1,0 +1,19 @@
+{
+    "model":  "Qwen3 4B Instruct 2507 Q4_K_M",
+    "destination":  "\\\\SERVER-OAH\\c\\models\\Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "expectedServerLocalDirectory":  "C:/models",
+    "filename":  "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "bytes":  2497281120,
+    "sha256":  "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "source":  "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "license":  "Apache-2.0",
+    "startedAt":  "2026-11-29T23:30:53.2637624Z",
+    "finishedAt":  "2026-11-29T23:45:40.4994518Z",
+    "status":  "complete",
+    "action":  "copied and checksum-verified before publication",
+    "originalFourModelFilesUntouched":  true,
+    "workstationOriginalPreserved":  true,
+    "runtimeAccountAccessVerified":  false,
+    "shareMappingIndependentlyVerified":  false,
+    "runtimeInferenceVerifiedOnServer":  false
+}

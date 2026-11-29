@@ -13,7 +13,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
-> and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
+> and server verification are performed by the owner. CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Six actual Qwen3 4B CUDA trials and CPU candidate evaluations are reported below; broad reasoning, agent and memory quality remain open acceptance work. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
 > [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, isolated JavaScript/TypeScript tests, verified correction, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts, approved conversation suggestions and reviewed semantic consolidation with archived source history.
 > Agents can use [approved PostgreSQL lookups](docs/DATABASE_TOOLS.md) and [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation and document examples](docs/TRAINING.md).
 > [MCP read tools](docs/MCP.md) support reviewed discovery and task-specific access. A live documentation search and a real CPU browser agent over MCP/TLS pass; private-network servers, write tools and general web browsing remain unsupported.
@@ -22,9 +22,9 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
 ## Benchmark results
 
-Recorded **28 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
-(24 cores), 32 GB RAM, Windows 11 Home 26300, CPU only**. Some report filenames use the following UTC date.
-These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. Bounded asynchronous reads and adaptive expert-cache sizing now pass native storage fixtures; their NVMe inference validation remains blocked by available RAM ([evidence](docs/BENCHMARKS.md#e4-3-bounded-asynchronous-reads-and-adaptive-expert-commitment-29-november-2026)). The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
+Recorded **28-29 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
+(24 cores), 32 GB RAM and Windows 11 Home 26300**. Inference measurements use CPU; the separately labeled training studies use an RTX 5080. Report filenames use UTC timestamps.
+These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. Actual NVMe streaming now preserves tokens/logits across short Q2/Q4 OLMoE runs. Q2 asynchronous reads reached **7.81 tokens/s** at a 512 MiB cache, versus **5.73** synchronously and **26.00** in that upstream observation. At 256 MiB, frequency-based caching reduced reads and improved on LRU, but remained slower than upstream. Lower process working set is not a total-RAM guarantee. [All trials, cache budgets, memory trade-offs and refusals](docs/BENCHMARKS.md#e4-4-actual-nvme-expert-inference-29-november-2026). The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
 SERVER-OAH performance remains unmeasured.
 
 ### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M
@@ -89,7 +89,7 @@ npm run research:reproduce
 ```
 
 This requires no model download or GPU; it does not rerun native inference timing.
-See [all benchmark results and limitations](docs/BENCHMARKS.md) and the
+See the [acceptance benchmark report](docs/BENCHMARK_REPORT.md), [all benchmark results and limitations](docs/BENCHMARKS.md), and the
 [measurement methodology](docs/research/METHODOLOGY.md) for model hashes, settings and reproduction details.
 
 ### Storage calibration
@@ -111,13 +111,13 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression checkpoint passed **196 tests across 36 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `2d2ffe6` passed **54/54** local lifecycle and backup/restore checks using installed Nexus code, including restored scoped database access and revision-bound isolated test history ([raw report](benchmarks/results/2026-11-29-nexus-release-2d2ffe6.json)).
+The final local regression passed **206 tests across 37 files, with no skips**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. [Full validation evidence](benchmarks/results/2026-11-29-final-validation.json). The clean release at `b44716d` passed **54/54** local lifecycle and backup/restore checks using installed Nexus code, including restored scoped database access and revision-bound isolated test history ([raw report](benchmarks/results/2026-11-29-nexus-release-b44716d.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 
 Memory candidate retrieval on a fixed **12-pair held-out fixture** measured **87.5% precision/recall** (7 true candidates, 1 false candidate). Conflict cues caught only **1 of 4** contradictions, so broader contradiction detection remains incomplete. [Raw scores and limits](benchmarks/results/2026-11-29T17-31-23-092Z-memory-semantic.json).
 
-[Measured model selection](docs/EVALUATION.md) can use a completed private evaluation in general chat, rank eligible base models by recorded checks, and retain the decision with the answer. The real CPU acceptance fixture passed 4/4 selection checks and 2/4 held-out strict-format checks with one eligible model; no routing-quality gain is established. [Raw results](benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json).
+[Measured model selection](docs/EVALUATION.md) uses private completed checks and resource eligibility. In a paired two-model study, calibration selected 4B; on twelve separate final questions it scored **7/12 versus 2/12** for 0.5B in both trials. Five 4B answers contained correct arithmetic but violated the numeric-only format and remain failures. These small repeated fixtures do not establish broad reasoning reliability. [Raw selection and answers](benchmarks/results/2026-11-29T23-00-07-952Z-paired-routing.json).
 
 [Measured CPU tuning](docs/CPU_TUNING.md) now compares real thread-count performance in System Settings, with reviewed apply and undo. The Qwen2.5 0.5B probe measured 70.90 tokens/s at four threads, 41.05 at two, and 28.11 at one, recommending the current four-thread setting. All twelve sample outputs matched. These are upstream tuning measurements, not an original engine speedup. [Raw data](benchmarks/results/2026-11-29T18-05-55-140Z-cpu-tuning.json).
 
@@ -125,9 +125,19 @@ Domain fine-tuning on a fixed synthetic support-policy fixture improved held-out
 
 [Private adapter evaluation](docs/TRAINING.md#private-candidates-and-approval-evidence) now compares trained candidates before approval and shows individual regressions. Re-evaluating the retained adapter reproduced six lost general checks; approval without acknowledgment was refused, and the candidate remained unapproved. [Raw evidence](benchmarks/results/2026-11-29T18-35-05-018Z-adapter-review.json).
 
+### Latency, concurrency and advisory memory
+
+With two CPU worker slots and a warm repeated prompt, **21/21 requests** completed over three rounds. Mean first-token latency was **17.4 ms, 49.2 ms and 1,049.5 ms** at concurrency 1, 2 and 4; aggregate output throughput was **67.5, 121.8 and 124.9 tokens/s**. First-token latency includes queue wait. These are application/upstream observations on a shared workstation, not an HTTP load test or an original engine improvement. [Raw requests](benchmarks/results/2026-11-29T23-08-49-735Z-concurrent-inference.json); [method, dispersion and memory](docs/BENCHMARKS.md#streamed-latency-and-concurrency-29-november-2026).
+
+A separate 4B advisory memory study matched **34/48** four-class labels, with **52.17% conflict precision** and **100% recall** on six unique conflicts tested in both orders. Ambiguous-context cases caused false alarms. All original memories remained unchanged; comparison requires human review and does not automatically create trusted facts. General contradiction detection remains incomplete. [Every comparison and error](benchmarks/results/2026-11-29T22-51-51-200Z-memory-comparison.json).
+
+The composed agent studies remain a negative result: the original inventory/pricing study and a separate targeted follow-up each scored **0/6** verified tasks. Database access and specialist calls worked in the follow-up, but final reasoning, arithmetic evidence and formatting still failed. The coordinator now preserves complete evidence, respects published specialist limits and identifies truncated replies. These safeguards do not establish general autonomous reliability. [Both studies and scoring correction](docs/EVALUATION.md#bounded-specialist-delegation).
+
 ### GPU training and coding quality
 
 Six actual Qwen2.5 0.5B CUDA training trials on the RTX 5080 compared domain-only adapters with replay plus frozen-base KL retention. Across three seeds, domain-only scored **3-6/16** domain answers and **3-10/16** general controls; replay scored **0-8/16** and **0-14/16**. The base scored **0/16** and **16/16**; actual policy retrieval scored **11/16** and **16/16**. None of the adapters preserved all controls, so none was published. [All trials and negative results](benchmarks/results/2026-11-29T21-03-27-551Z-retention-training.json); [protocol and uncertainty](docs/BENCHMARKS.md#gpu-replay-and-retention-study-29-november-2026).
+
+The same six-trial study now completes real **Qwen3 4B Instruct 2507** training and CPU adapter inference. Replay plus KL scored **16/16 domain answers and 16/16 general controls in all three seeds**. Domain-only scored 14/16, 16/16 and 16/16, losing one control in the first seed. The base scored 0/16 domain; retrieval scored 15/16 while preserving all controls. This is useful adaptation on a small synthetic policy fixture, not proof of general retention. Every candidate remains private and unapproved. [All six trials](benchmarks/results/2026-11-29T21-42-58-633Z-retention-training.json); [settings, memory, dispersion and limits](docs/BENCHMARKS.md#larger-model-training-and-retention-29-november-2026).
 
 The six-task CPU coding study scored **0/6 with Qwen2.5 0.5B** and **6/6 with Qwen3 4B Instruct 2507**, including a two-file change and separate held-out tests. Earlier 4B runs exposed memory admission failures; idle-worker reclamation resolved them while preserving active requests and memory reserves. This is a small synthetic fixture, not broad coding acceptance. [0.5B results](benchmarks/results/2026-11-29T21-11-19-107Z-verified-debugging.json); [4B results](benchmarks/results/2026-11-29T21-32-55-782Z-verified-debugging.json); [protocol and earlier failures](docs/BENCHMARKS.md#larger-model-coding-and-memory-admission-29-november-2026).
 

@@ -1,0 +1,713 @@
+{
+  "at": "2026-11-29T23:29:08.924073+00:00",
+  "scope": "Descriptive short native NVMe inference comparisons. Original safety guards retained. No original upstream speedup, isolated latency, total-memory bound, larger-than-RAM execution or answer-quality claim.",
+  "protocol": {
+    "promptTokens": 16,
+    "generatedTokens": 8,
+    "threads": 4,
+    "context": 4096,
+    "microbatch": 32,
+    "readOrder": "file",
+    "adaptiveReserveMiB": 4096,
+    "readinessWaitSeconds": 60,
+    "comparison": "Same pinned model, source/compiler configuration, no weight repacking, greedy tokens/full-vocabulary logits. Reference binaries are unmodified. Three planned stream repetitions per configuration, alternating synchronous/asynchronous order when paired. Full-file checksum warms OS cache; only expert reads use unbuffered I/O. CPU/memory admission and native startup guard can refuse any phase."
+  },
+  "groups": [
+    {
+      "report": "2026-11-29T23-21-46-733Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+      "policy": "lru",
+      "cacheMiB": 512,
+      "ioDepth": 0,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 3,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 3,
+        "mean": 5.728308333333334,
+        "sampleSD": 0.4961274104444675,
+        "min": 5.155654,
+        "max": 6.028516
+      },
+      "peakWorkingSetBytes": {
+        "n": 3,
+        "mean": 1316017493.3333333,
+        "sampleSD": 217679.6967779341,
+        "min": 1315860480,
+        "max": 1316265984
+      },
+      "peakPrivateBytes": {
+        "n": 3,
+        "mean": 1161758037.3333333,
+        "sampleSD": 70509.91661697901,
+        "min": 1161678848,
+        "max": 1161814016
+      },
+      "decodeAlignedReadBytes": {
+        "n": 3,
+        "mean": 1159937024,
+        "sampleSD": 0.0,
+        "min": 1159937024,
+        "max": 1159937024
+      },
+      "totalHits": {
+        "n": 3,
+        "mean": 515,
+        "sampleSD": 0.0,
+        "min": 515,
+        "max": 515
+      },
+      "totalRequests": {
+        "n": 3,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 3,
+        "mean": 535183360,
+        "sampleSD": 0.0,
+        "min": 535183360,
+        "max": 535183360
+      },
+      "budgetChanges": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 306.542,
+        "decode_ms": 307.694,
+        "decode_tps": 25.9998,
+        "prefill_tps": 52.195,
+        "median_step_ms": 24.351,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 2408562688,
+        "peak_private_bytes": 615325696,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 27
+      }
+    },
+    {
+      "report": "2026-11-29T23-21-46-733Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+      "policy": "lru",
+      "cacheMiB": 512,
+      "ioDepth": 2,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 3,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 3,
+        "mean": 7.810293333333333,
+        "sampleSD": 0.03407145814803519,
+        "min": 7.773793,
+        "max": 7.841258
+      },
+      "peakWorkingSetBytes": {
+        "n": 3,
+        "mean": 1324068864,
+        "sampleSD": 77824.0,
+        "min": 1324003328,
+        "max": 1324154880
+      },
+      "peakPrivateBytes": {
+        "n": 3,
+        "mean": 1170244949.3333333,
+        "sampleSD": 47825.66028120609,
+        "min": 1170202624,
+        "max": 1170296832
+      },
+      "decodeAlignedReadBytes": {
+        "n": 3,
+        "mean": 1159937024,
+        "sampleSD": 0.0,
+        "min": 1159937024,
+        "max": 1159937024
+      },
+      "totalHits": {
+        "n": 3,
+        "mean": 515,
+        "sampleSD": 0.0,
+        "min": 515,
+        "max": 515
+      },
+      "totalRequests": {
+        "n": 3,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 3,
+        "mean": 535183360,
+        "sampleSD": 0.0,
+        "min": 535183360,
+        "max": 535183360
+      },
+      "budgetChanges": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 306.542,
+        "decode_ms": 307.694,
+        "decode_tps": 25.9998,
+        "prefill_tps": 52.195,
+        "median_step_ms": 24.351,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 2408562688,
+        "peak_private_bytes": 615325696,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 27
+      }
+    },
+    {
+      "report": "2026-11-29T23-23-40-938Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+      "policy": "lru",
+      "cacheMiB": 256,
+      "ioDepth": 0,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 3,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 3,
+        "mean": 3.4653406666666666,
+        "sampleSD": 0.016999709448497432,
+        "min": 3.448252,
+        "max": 3.48225
+      },
+      "peakWorkingSetBytes": {
+        "n": 3,
+        "mean": 1047280298.6666666,
+        "sampleSD": 109090.04789316637,
+        "min": 1047187456,
+        "max": 1047400448
+      },
+      "peakPrivateBytes": {
+        "n": 3,
+        "mean": 892066474.6666666,
+        "sampleSD": 251373.40324969412,
+        "min": 891891712,
+        "max": 892354560
+      },
+      "decodeAlignedReadBytes": {
+        "n": 3,
+        "mean": 2333449216,
+        "sampleSD": 0.0,
+        "min": 2333449216,
+        "max": 2333449216
+      },
+      "totalHits": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "totalRequests": {
+        "n": 3,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 3,
+        "mean": 266452992,
+        "sampleSD": 0.0,
+        "min": 266452992,
+        "max": 266452992
+      },
+      "budgetChanges": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 309.16,
+        "decode_ms": 341.179,
+        "decode_tps": 23.4481,
+        "prefill_tps": 51.753,
+        "median_step_ms": 24.8992,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 2408140800,
+        "peak_private_bytes": 614989824,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 27
+      }
+    },
+    {
+      "report": "2026-11-29T23-23-40-938Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+      "policy": "lru",
+      "cacheMiB": 256,
+      "ioDepth": 2,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 3,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 3,
+        "mean": 4.663555,
+        "sampleSD": 0.04408954777495457,
+        "min": 4.623786,
+        "max": 4.710966
+      },
+      "peakWorkingSetBytes": {
+        "n": 3,
+        "mean": 1055455914.6666666,
+        "sampleSD": 144950.56687482574,
+        "min": 1055293440,
+        "max": 1055571968
+      },
+      "peakPrivateBytes": {
+        "n": 3,
+        "mean": 900277589.3333334,
+        "sampleSD": 84374.9488256635,
+        "min": 900198400,
+        "max": 900366336
+      },
+      "decodeAlignedReadBytes": {
+        "n": 3,
+        "mean": 2333449216,
+        "sampleSD": 0.0,
+        "min": 2333449216,
+        "max": 2333449216
+      },
+      "totalHits": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "totalRequests": {
+        "n": 3,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 3,
+        "mean": 266452992,
+        "sampleSD": 0.0,
+        "min": 266452992,
+        "max": 266452992
+      },
+      "budgetChanges": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 309.16,
+        "decode_ms": 341.179,
+        "decode_tps": 23.4481,
+        "prefill_tps": 51.753,
+        "median_step_ms": 24.8992,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 2408140800,
+        "peak_private_bytes": 614989824,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 27
+      }
+    },
+    {
+      "report": "2026-11-29T23-27-03-273Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+      "policy": "lfu",
+      "cacheMiB": 256,
+      "ioDepth": 2,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 3,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 3,
+        "mean": 5.897540333333334,
+        "sampleSD": 0.055198093529879505,
+        "min": 5.845151,
+        "max": 5.955173
+      },
+      "peakWorkingSetBytes": {
+        "n": 3,
+        "mean": 1055354880,
+        "sampleSD": 79740.60987978459,
+        "min": 1055293440,
+        "max": 1055444992
+      },
+      "peakPrivateBytes": {
+        "n": 3,
+        "mean": 900232533.3333334,
+        "sampleSD": 27880.89563362937,
+        "min": 900210688,
+        "max": 900263936
+      },
+      "decodeAlignedReadBytes": {
+        "n": 3,
+        "mean": 1697720320,
+        "sampleSD": 0.0,
+        "min": 1697720320,
+        "max": 1697720320
+      },
+      "totalHits": {
+        "n": 3,
+        "mean": 279,
+        "sampleSD": 0.0,
+        "min": 279,
+        "max": 279
+      },
+      "totalRequests": {
+        "n": 3,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 3,
+        "mean": 266452992,
+        "sampleSD": 0.0,
+        "min": 266452992,
+        "max": 266452992
+      },
+      "budgetChanges": {
+        "n": 3,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 323.456,
+        "decode_ms": 327.954,
+        "decode_tps": 24.3937,
+        "prefill_tps": 49.466,
+        "median_step_ms": 25.0277,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 2408337408,
+        "peak_private_bytes": 615194624,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 27
+      }
+    },
+    {
+      "report": "2026-11-29T23-25-20-539Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+      "policy": "lru",
+      "cacheMiB": 512,
+      "ioDepth": 0,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 2,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 2,
+        "mean": 3.9403445,
+        "sampleSD": 0.07215529727261895,
+        "min": 3.889323,
+        "max": 3.991366
+      },
+      "peakWorkingSetBytes": {
+        "n": 2,
+        "mean": 1375690752,
+        "sampleSD": 57926.187514801975,
+        "min": 1375649792,
+        "max": 1375731712
+      },
+      "peakPrivateBytes": {
+        "n": 2,
+        "mean": 1166221312,
+        "sampleSD": 86889.28127220296,
+        "min": 1166159872,
+        "max": 1166282752
+      },
+      "decodeAlignedReadBytes": {
+        "n": 2,
+        "mean": 2474144256,
+        "sampleSD": 0.0,
+        "min": 2474144256,
+        "max": 2474144256
+      },
+      "totalHits": {
+        "n": 2,
+        "mean": 378,
+        "sampleSD": 0.0,
+        "min": 378,
+        "max": 378
+      },
+      "totalRequests": {
+        "n": 2,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 2,
+        "mean": 536838144,
+        "sampleSD": 0.0,
+        "min": 536838144,
+        "max": 536838144
+      },
+      "budgetChanges": {
+        "n": 2,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 450.212,
+        "decode_ms": 416.966,
+        "decode_tps": 19.1862,
+        "prefill_tps": 35.539,
+        "median_step_ms": 34.7285,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 3653603328,
+        "peak_private_bytes": 618496000,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 28
+      }
+    },
+    {
+      "report": "2026-11-29T23-25-20-539Z-e4-stream-smoke.json",
+      "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+      "policy": "lru",
+      "cacheMiB": 512,
+      "ioDepth": 2,
+      "plannedRepetitions": 3,
+      "completedRepetitions": 2,
+      "allComparedOutputsByteIdentical": true,
+      "decodeTokensPerSecond": {
+        "n": 2,
+        "mean": 5.582891,
+        "sampleSD": 0.023437761369209546,
+        "min": 5.566318,
+        "max": 5.599464
+      },
+      "peakWorkingSetBytes": {
+        "n": 2,
+        "mean": 1384046592,
+        "sampleSD": 0.0,
+        "min": 1384046592,
+        "max": 1384046592
+      },
+      "peakPrivateBytes": {
+        "n": 2,
+        "mean": 1174759424,
+        "sampleSD": 20274.16563018069,
+        "min": 1174745088,
+        "max": 1174773760
+      },
+      "decodeAlignedReadBytes": {
+        "n": 2,
+        "mean": 2474144256,
+        "sampleSD": 0.0,
+        "min": 2474144256,
+        "max": 2474144256
+      },
+      "totalHits": {
+        "n": 2,
+        "mean": 378,
+        "sampleSD": 0.0,
+        "min": 378,
+        "max": 378
+      },
+      "totalRequests": {
+        "n": 2,
+        "mean": 1561,
+        "sampleSD": 0.0,
+        "min": 1561,
+        "max": 1561
+      },
+      "peakExpertCommittedBytes": {
+        "n": 2,
+        "mean": 536838144,
+        "sampleSD": 0.0,
+        "min": 536838144,
+        "max": 536838144
+      },
+      "budgetChanges": {
+        "n": 2,
+        "mean": 0,
+        "sampleSD": 0.0,
+        "min": 0,
+        "max": 0
+      },
+      "upstreamSingleObservation": {
+        "version": 3,
+        "hook": "none",
+        "prompt_tokens": 16,
+        "gen_tokens": 8,
+        "prefill_ms": 450.212,
+        "decode_ms": 416.966,
+        "decode_tps": 19.1862,
+        "prefill_tps": 35.539,
+        "median_step_ms": 34.7285,
+        "trace": false,
+        "records": 0,
+        "lookahead": false,
+        "pred_us_total": 0,
+        "pred_count": 0,
+        "pred_us_per_token_layer": 0,
+        "peak_working_set_bytes": 3653603328,
+        "peak_private_bytes": 618496000,
+        "n_layer": 16,
+        "n_expert": 64,
+        "k": 8,
+        "M": 16,
+        "text_bytes": 28
+      }
+    }
+  ],
+  "inputs": {
+    "2026-11-29T23-21-46-733Z-e4-stream-smoke.json": {
+      "sha256": "6431b67fcc29fe56edabb4951c2c00e857e6387c010982dc92994e3881b856e0",
+      "status": "passed correctness smoke",
+      "error": null,
+      "modelSha256": "30a594dcb82aedfa10af714cdd218717dc00de71b980e7bf35d18055f82ea525"
+    },
+    "2026-11-29T23-23-40-938Z-e4-stream-smoke.json": {
+      "sha256": "f6fd04887ef882f90affc00a0743222c765963ddb19678b8dd6ca5ee406fa6f5",
+      "status": "passed correctness smoke",
+      "error": null,
+      "modelSha256": "30a594dcb82aedfa10af714cdd218717dc00de71b980e7bf35d18055f82ea525"
+    },
+    "2026-11-29T23-27-03-273Z-e4-stream-smoke.json": {
+      "sha256": "3b1cac878e5d426c61a9231f2c96570d64c0a32276aee55c4c407c1814a3670b",
+      "status": "passed correctness smoke",
+      "error": null,
+      "modelSha256": "30a594dcb82aedfa10af714cdd218717dc00de71b980e7bf35d18055f82ea525"
+    },
+    "2026-11-29T23-25-20-539Z-e4-stream-smoke.json": {
+      "sha256": "15e80d69a479d33b158d7f16742a2b41b4ae023da17c0eeaf97e20bf4c25a39f",
+      "status": "incomplete",
+      "error": "stream-file-d0-r2 did not complete: warning: no usable GPU found, --gpu-layers option will be ignored\r\nwarning: one possible reason is that llama.cpp was compiled without GPU support\r\nwarning: consult docs/build.md for compilation instructions\r\nnexus-stream: physical-memory guard refused model, explicit cache, 1.5 GiB overhead and 4 GiB reserve\r\n",
+      "modelSha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f"
+    }
+  },
+  "failuresRetained": [
+    {
+      "report": "2026-11-29T23-17-32-458Z-e4-stream-smoke.json",
+      "reason": "Preflight refused: CPU is 20% busy (limit 20%); results would be noisy and other services would slow down",
+      "completedPhases": 0
+    },
+    {
+      "report": "2026-11-29T23-18-00-299Z-e4-stream-smoke.json",
+      "reason": "Preflight refused: available memory 9.6 GB < required 5.9 GB + reserve 4.0 GB",
+      "completedPhases": 0
+    },
+    {
+      "report": "2026-11-29T23-18-17-355Z-e4-stream-smoke.json",
+      "reason": "Preflight refused stream-file-d0-r0: CPU is 25% busy (limit 20%); results would be noisy and other services would slow down",
+      "completedPhases": 2
+    },
+    {
+      "report": "2026-11-29T23-19-19-575Z-e4-stream-smoke.json",
+      "reason": "Preflight refused stream-file-d0-r0: CPU is 20% busy (limit 20%); results would be noisy and other services would slow down",
+      "completedPhases": 2
+    },
+    {
+      "report": "2026-11-29T23-20-21-470Z-e4-stream-smoke.json",
+      "reason": "Preflight refused stream-file-d0-r1: CPU is 20% busy (limit 20%); results would be noisy and other services would slow down",
+      "completedPhases": 5
+    },
+    {
+      "report": "2026-11-29T23-25-20-539Z-e4-stream-smoke.json",
+      "reason": "stream-file-d0-r2 did not complete: warning: no usable GPU found, --gpu-layers option will be ignored\r\nwarning: one possible reason is that llama.cpp was compiled without GPU support\r\nwarning: consult docs/build.md for compilation instructions\r\nnexus-stream: physical-memory guard refused model, explicit cache, 1.5 GiB overhead and 4 GiB reserve\r\n",
+      "completedPhases": 6
+    }
+  ],
+  "limitations": [
+    "Three short repetitions on one shared workstation are not independent workloads.",
+    "Q4 series stopped after two complete pairs because its own startup guard refused the third synchronous run; the successful samples are descriptive and the failed run remains in the source.",
+    "Q2 LFU was chosen for a targeted follow-up after observing LRU misses; this is tuning evidence, not a held-out policy-selection benchmark.",
+    "OS lifetime process peaks are used, but mapped pages in standby/cache are not bounded by these process counters. Streaming increases private memory even when peak working set is lower.",
+    "The adaptive budget did not change during these runs; dynamic pressure response is not established.",
+    "No strongest-upstream configuration sweep or physically constrained VM run was performed."
+  ]
+}

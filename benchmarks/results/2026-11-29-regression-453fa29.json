@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "453fa29cde5020d06d838c3aacca542341110f76",
+  "status": "failed",
+  "command": "npm test -- --reporter=default --reporter=json --outputFile=.nxllm-dev/final-regression-vitest.json",
+  "startedAt": 1795995416524,
+  "totalTests": 206,
+  "passed": 205,
+  "failed": 1,
+  "pending": 0,
+  "files": 37,
+  "reportSha256": "1b53455af9eb4385912e9b1f6967e585eb638e4a85ede7c198aa327b83b98cb6",
+  "failures": [
+    {
+      "file": "database-tools.browser.test.ts",
+      "test": "approves a scoped PostgreSQL lookup in Studio and uses it in a real CPU agent",
+      "message": [
+        "AssertionError: expected 'No further tool calls are available.' to match /17/\n    at D:/My Projects/NEXUS LLM/tests/integration/database-tools.browser.test.ts:169:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///D:/My%20Projects/NEXUS%20LLM/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ]
+    }
+  ]
+}

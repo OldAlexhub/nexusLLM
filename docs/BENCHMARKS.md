@@ -625,3 +625,80 @@ The same three coding cases, each repeated twice, passed **6/6 with Qwen3 4B Ins
 Earlier runs are retained: [0/6 at a 4 GiB budget](../benchmarks/results/2026-11-29T21-26-20-383Z-verified-debugging.json) failed memory admission, and [4/6 at 6 GiB](../benchmarks/results/2026-11-29T21-28-07-535Z-verified-debugging.json) included two verification-resource refusals. These are operational failures, not six or two incorrect model answers. The final run follows an admission fix: a background memory reservation can evict an idle inference worker, with acquisition, pending requests and active leases serialized against eviction. The 1.5 GiB system reserve and job budgets remain enforced. This improves application resource coordination; it is not a native weight-streaming or larger-than-physical-RAM result.
 
 [Final tasks, drafts, patches, tests and elapsed times](../benchmarks/results/2026-11-29T21-32-55-782Z-verified-debugging.json). Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/coding/verified-debugging.mjs --base-qwen3-4b`. Reports retain their source commit and measured source hashes; these development runs include uncommitted source identified by those hashes.
+
+## Larger-model training and retention (29 November 2026)
+
+Six actual **Qwen3 4B Instruct 2507** CUDA trials completed the same fixed paired protocol as the 0.5B study. The original Apache-2.0 base is pinned at `cdbee75f17c01a7cc42f958dc650907174af0554`; the separate Q4_K_M inference base has SHA-256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Each exported private GGUF adapter was evaluated through real CPU inference, not inferred from training loss.
+
+| Method | Domain exact answers /16 | General controls /16 |
+|---|---:|---:|
+| Base | 0 | 16 |
+| Base plus lexical policy retrieval | 15 | 16 |
+| Domain-only, seeds 42 / 43 / 44 | 14 / 16 / 16 | 15 / 16 / 16 |
+| Replay plus KL, seeds 42 / 43 / 44 | 16 / 16 / 16 | 16 / 16 / 16 |
+
+Domain-only mean domain accuracy was **95.83%** (sample SD 7.22 percentage points), with **97.92%** general-control accuracy (SD 3.61 points). Replay plus KL scored 100% on both sets in all three seeds (observed SD zero). The domain-only seed 42 lost the triangle-side control. All three replay candidates passed the predeclared narrow requirement of improving domain answers without losing a base-passing control. **No candidate was automatically approved or published.**
+
+Configuration: RTX 5080; PyTorch 2.14.0+cu130, Transformers 5.24.1; BF16 frozen base with activation checkpointing; 2,949,120 float32 rank-8 query/value parameters; learning rate 0.0002 and 128-token sequences. Domain-only uses 48 training/eight validation examples and 240 updates. Replay alternates those domain examples with 48 approved general examples, adds four general validation examples, uses retention weight 1 and 480 updates. The host/VRAM budgets were 6/10 GiB with unchanged 1.5/2 GiB reserves. Maximum recorded step-sampled host RSS was **2.14 GiB** and PyTorch's peak reserved VRAM **7.82 GiB**. End-to-end training-job times ranged from 429.3 to 704.9 seconds, including weight verification, runtime imports and shared-HDD loading; these are not isolated GPU throughput estimates.
+
+This demonstrates useful adaptation on the fixed synthetic support-policy fixture, not general retention or customer-domain acceptance. The 16 domain prompts rephrase eight trained policy facts; the 16 convenience controls include eight previously published questions. Three seeds over the same questions do not create independent task samples. No test answers or best-seed selection were used for training. Replay changes compute as well as data and KL, so this is not an isolated causal test of regularization. Retrieval already answered 15/16 domain questions without changing weights; the one-answer difference does not establish a general advantage for training. Representative authorized customer data and broader new final tests remain necessary.
+
+[All six trials, actual answers, losses, hashes and memory observations](../benchmarks/results/2026-11-29T21-42-58-633Z-retention-training.json). Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/retention-training.mjs --base-qwen3-4b` after installing the pinned original weights, CPU GGUF and isolated CUDA runtime.
+
+## Advisory memory classification (29 November 2026)
+
+Qwen3 4B Instruct 2507 Q4_K_M made 48 actual CPU comparisons over 24 fixed synthetic pairs in both source orders. Four-class agreement was **34/48 (70.83%)**. Conflict judgments had **12 true positives, 11 false positives and no false negatives**: **52.17% precision and 100% recall**. This is six unique labeled conflicts, not twelve independent cases. Equivalent and compatible cases each scored 11/12; all 12 uncertain judgments failed. Labels for missing context and subjective terms are author judgments, not independently adjudicated ground truth. Orders agreed for 22/24 pairs.
+
+All responses satisfied structured-output and exact-quotation checks, and sources remained unchanged. Those safeguards establish provenance and prevent automatic mutation; they do not validate the reasoning. The model overcalled ambiguous statements and once treated different sealed/opened-product refund conditions as conflicting. The earlier embedding/cue fixture uses different statements, so its 1/4 contradiction result is not a paired accuracy baseline for this experiment. General contradiction detection remains unaccepted.
+
+Configuration: four CPU threads, 6 GiB application budget, 4,096-token context, one slot, temperature 0, seed 42 and 512 output tokens. The fixture, prompt and scoring were fixed before execution; no failing answer was discarded or used to tune the prompt. [All predictions, explanations, excerpts, timings, hashes and summary](../benchmarks/results/2026-11-29T22-51-51-200Z-memory-comparison.json). [Workflow and reproduction](MEMORY.md#optional-comparison-of-meaning).
+
+## Paired measured model routing (29 November 2026)
+
+Both Qwen2.5 0.5B and Qwen3 4B passed identity/resource eligibility. Twelve calibration questions scored **2/12** versus **7/12**; the accuracy-first router selected 4B despite its higher recorded median latency (1,264 ms versus 157.5 ms). On twelve disjoint final questions, 4B scored **7/12 in both fixed-seed trials**, compared with **2/12 in both** for 0.5B. All 48 final requests executed successfully. The 4B failures all included correct arithmetic values plus unwanted explanation; these remain strict-format failures. The 0.5B failures also include incorrect arithmetic/logic.
+
+This is a narrow comparative selection gain, not broad task-routing or verified reasoning competence. Both models used matching prompts, a 512-token cap, temperature 0, four threads, 6 GiB budget, 4,096-token context and one slot. Model order reverses in the second trial. Repeated greedy answers are correlated; no held-out answer influenced selection. Shared-host timings are descriptive. [Calibration, decisions, final answers and hashes](../benchmarks/results/2026-11-29T23-00-07-952Z-paired-routing.json); [workflow and reproduction](EVALUATION.md#two-model-paired-study-29-november-2026).
+
+
+## Streamed latency and concurrency (29 November 2026)
+
+Actual application engine leases completed **21/21 requests** over three rounds at concurrency 1, 2 and 4. The pinned Qwen2.5 0.5B Q4_K_M used four CPU threads, a 2 GiB admission budget, two slots, 4,096 tokens per slot, greedy seed 42 and a 128-token output cap. One unscored warm-up preceded repeated prompts; round two reversed concurrency order.
+
+| Concurrent requests | Requests | TTFT, mean / median (ms) | Aggregate output tokens/s, mean +/- sample SD |
+|---:|---:|---:|---:|
+| 1 | 3 | 17.40 / 17.68 | 67.52 +/- 0.60 |
+| 2 | 6 | 49.17 / 19.15 | 121.80 +/- 3.49 |
+| 4 | 12 | 1,049.48 / 1,043.50 | 124.92 +/- 2.15 |
+
+Time to first token starts before lease acquisition and ends at the first nonempty streamed delta, so it includes queue wait. Four requests queue behind two slots; increased latency is not hidden by reporting decode throughput alone. Aggregate throughput divides total generated tokens by each batch's wall time; the dispersion uses three batches. TTFT sample SD was 0.97, 48.00 and 1,072.57 ms, respectively.
+
+Peak **sampled** worker working set was 627,777,536 bytes (598.70 MiB); minimum sampled available system RAM was 10,618,912,768 bytes (9.89 GiB). Sampling can miss the true peak. These are warm, repeated prompts with the application's host prompt cache enabled on a shared workstation, not cold NVMe reads, an HTTP load test or a native engine improvement. All responses reached their fixed token cap; completion does not establish answer quality. Output hashes varied under concurrency despite greedy sampling and a fixed seed (one, three and two unique outputs at concurrency 1, 2 and 4).
+
+[Raw requests, timing counters, configuration and hashes](../benchmarks/results/2026-11-29T23-08-49-735Z-concurrent-inference.json). The [earlier low-memory refusal](../benchmarks/results/2026-11-29T22-08-55-000Z-concurrent-inference.json) remains published. Reproduce: `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/concurrent-inference.mjs`.
+
+
+## E4-4: actual NVMe expert inference (29 November 2026)
+
+The separate lazy-expert MSVC build now performs real OLMoE Q2_K and Q4_K_M inference on the internal WD PC SN740 NVMe. Each comparison uses identical model bytes on both sides, four CPU threads, 4,096 context, 32-token batch/microbatch, no repacking, greedy generation, a 16-token prompt and eight generated tokens. Synchronous and depth-two overlapped reads alternate order across repetitions. These are short correctness/performance observations, not representative long-session benchmarks or intelligence tests.
+
+| Model | Cache / policy | Reader depth | Complete trials | Decode tokens/s, mean +/- sample SD | Mean lifetime peak working set (MiB) | Mean lifetime peak private bytes (MiB) | Aligned expert MiB read per generated token |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Q2_K | 512 MiB LRU | 0 | 3 | 5.728 +/- 0.496 | 1,255.1 | 1,107.9 | 138.28 |
+| Q2_K | 512 MiB LRU | 2 | 3 | 7.810 +/- 0.034 | 1,262.7 | 1,116.0 | 138.28 |
+| Q2_K | 256 MiB LRU | 0 | 3 | 3.465 +/- 0.017 | 998.8 | 850.7 | 278.17 |
+| Q2_K | 256 MiB LRU | 2 | 3 | 4.664 +/- 0.044 | 1,006.6 | 858.6 | 278.17 |
+| Q2_K | 256 MiB LFU | 2 | 3 | 5.898 +/- 0.055 | 1,006.5 | 858.5 | 202.38 |
+| Q4_K_M | 512 MiB LRU | 0 | 2 of 3 planned | 3.940 +/- 0.072 | 1,312.0 | 1,112.2 | 294.94 |
+| Q4_K_M | 512 MiB LRU | 2 | 2 of 3 planned | 5.583 +/- 0.023 | 1,319.9 | 1,120.3 | 294.94 |
+
+The unchanged upstream observations in these series were **23.45-26.00 tokens/s for Q2** and **19.19 for Q4**. Upstream peak working set was about 2,297 MiB for Q2 and 3,484 MiB for Q4; private memory was about 587/590 MiB. These baselines are single observations per series, not a strongest-settings sweep. The prototype remains substantially slower than upstream. Lower process working set comes with higher private commitment, and does not establish lower total machine memory or equal-speed efficiency.
+
+All **19 completed streaming runs** in these four series matched their baseline's eight tokens and full-vocabulary logits byte-for-byte: **7,646,208 logit values, maximum absolute difference zero**. This does not establish correctness across architectures or arbitrary prompts. Q2 uses stronger quantization than Q4; its speed is not a like-quality comparison with Q4.
+
+At 256 MiB, LRU had zero hits in 1,561 expert requests, while LFU had 279 hits and reduced decode aligned bytes by about 27.2%. The LFU check was selected after observing LRU misses: it is tuning evidence, not independent policy-selection validation. At 512 MiB Q2 LRU had 515 hits. Cache commitment stayed below each explicit limit. Depth two uses two 8 MiB staging buffers versus one for synchronous reads. The I/O slots overlap storage requests and copying; useful overlap with model computation has not been established.
+
+The same 4 GiB reserve, full-file startup estimate and 1.5 GiB running memory floor remained enforced. Q4's third synchronous trial passed the outer preflight but was refused by the native startup check after free RAM changed; no guard was bypassed and the series remains incomplete. Earlier CPU/RAM refusals and partial series are retained. `--ready-wait-seconds 60` waits within a fixed window for the unchanged guard and records every attempted preflight. Available RAM was never artificially freed by terminating other programs. The adaptive cache budget did not change during successful runs, so response to real dynamic pressure is still unproven.
+
+Memory values use Windows lifetime process counters because one-second sampling can miss these short runs. Sampled system/physical disk counters are retained where available, but may include unrelated activity. Expert aligned-read counters reflect actual unbuffered requests; they do not establish cold NAND traffic. Full-file SHA-256 verification warms the OS cache, dense weights still use ordinary mapping/prefetch, and other workstation workloads remained active. No total-memory controller, physical-RAM-constrained run, larger-than-RAM execution or original upstream speedup is claimed.
+
+[Aggregate data and input hashes](../benchmarks/results/2026-11-29-nvme-inference-summary.json), [Q2 512 MiB paired runs](../benchmarks/results/2026-11-29T23-21-46-733Z-e4-stream-smoke.json), [Q2 256 MiB paired runs](../benchmarks/results/2026-11-29T23-23-40-938Z-e4-stream-smoke.json), [Q2 LFU follow-up](../benchmarks/results/2026-11-29T23-27-03-273Z-e4-stream-smoke.json), [Q4 partial series and native refusal](../benchmarks/results/2026-11-29T23-25-20-539Z-e4-stream-smoke.json). Reproduce the commands in [startup residency](research/STARTUP_RESIDENCY.md), adding `--gen 8 --repeats 3 --ready-wait-seconds 60`; use `--cache-mib 256` for the smaller budget, and replace `--compare-async` with `--policy lfu` for the depth-two-only LFU follow-up.

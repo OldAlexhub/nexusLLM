@@ -1,0 +1,12 @@
+{
+  "model": "OLMoE-1B-7B-0924-Instruct Q2_K",
+  "purpose": "Separate lower-precision native storage/correctness research input that may fit the unchanged model-plus-overhead-plus-reserve guard. It does not replace the Q4 model or establish equivalent answer quality.",
+  "repo": "allenai/OLMoE-1B-7B-0924-Instruct-GGUF",
+  "revision": "02ab6ea6894a8418eb14f6d8ee1bfb08bd298080",
+  "filename": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+  "url": "https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct-GGUF/resolve/02ab6ea6894a8418eb14f6d8ee1bfb08bd298080/olmoe-1b-7b-0924-instruct-q2_k.gguf",
+  "sha256": "30a594dcb82aedfa10af714cdd218717dc00de71b980e7bf35d18055f82ea525",
+  "size": 2562763232,
+  "license": "Apache-2.0",
+  "metadataSource": "https://huggingface.co/api/models/allenai/OLMoE-1B-7B-0924-Instruct-GGUF/revision/02ab6ea6894a8418eb14f6d8ee1bfb08bd298080?blobs=true"
+}

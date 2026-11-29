@@ -1,0 +1,838 @@
+{
+  "at": "2026-11-29T23:08:49.735Z",
+  "sourceCommit": "f1b656ed5e45d57416e734a6a6b239d893bbf15d",
+  "sourceHashes": {
+    "benchmarks/reasoning/concurrent-inference.mjs": "ffbfb5ac6b50deec6294fd11be6ea770a8bbe56880640de1442df1ee5ca7ea63",
+    "apps/server/src/modules/engine/workers.ts": "e87a60cd501ae6835c7656b0e17393f3edc892716ddec0426652a9bb9bab10b5",
+    "apps/server/src/modules/engine/index.ts": "f64197912794be68939ea37e6ac3e21df2b2c0a6769125de1ee9aa7ce418811d",
+    "apps/server/src/modules/chat/inference.ts": "8500d9d45f800385fdf1eec3240a9af018f0b2c86a10e957fecd4e1661c98e94"
+  },
+  "scope": "Actual local CPU engine leases, streaming completions and queue latency with a small model. This is not an HTTP load test, cold-storage experiment, intelligence score or original inference speedup.",
+  "protocol": {
+    "model": "Qwen2.5 0.5B Q4_K_M",
+    "threads": 4,
+    "ramBudgetMiB": 2048,
+    "contextPerSlot": 4096,
+    "slots": 2,
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "rounds": 3,
+    "temperature": 0,
+    "seed": 42,
+    "maxTokens": 128,
+    "state": "One unscored warm-up, then repeated prompt with the application's bounded host prompt cache enabled. Reverse concurrency order in round 2. Shared workstation; optional GPU training and other programs may be active, so these are development observations, not isolated throughput estimates.",
+    "measurement": "TTFT is request start before lease acquisition to first nonempty streamed delta. Includes queue wait. Decode throughput comes from llama-server timing counters. Sampled process working set is an observed lower bound on the true peak; no cold disk-read claim."
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752,
+    "availableAtStart": 11455836160
+  },
+  "batches": [
+    {
+      "round": 0,
+      "concurrency": 1,
+      "wallMs": 1890.9709999999995,
+      "results": [
+        {
+          "firstTokenMs": 18.196399999999812,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.0775999999996202,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.406,
+            "prompt_per_token_ms": 15.406,
+            "prompt_per_second": 64.90977541217707,
+            "predicted_n": 128,
+            "predicted_ms": 1872.646,
+            "predicted_per_token_ms": 14.74524409448819,
+            "predicted_per_second": 67.81847717080538
+          },
+          "wallMs": 1890.9120999999996,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 67.6900914926776
+    },
+    {
+      "round": 0,
+      "concurrency": 2,
+      "wallMs": 2135.9892,
+      "results": [
+        {
+          "firstTokenMs": 110.84640000000036,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.1687000000001717,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 106.923,
+            "prompt_per_token_ms": 106.923,
+            "prompt_per_second": 9.352524714046556,
+            "predicted_n": 128,
+            "predicted_ms": 2024.641,
+            "predicted_per_token_ms": 15.942055118110236,
+            "predicted_per_second": 62.72716990320753
+          },
+          "wallMs": 2135.7281999999996,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 111.39459999999963,
+          "answer": "A public library catalogues books, ensuring that patrons have access to a wide range of materials. The catalog is typically organized by subject, author, title, and other relevant information. When a patron requests a book, the library staff will check the catalog to find the appropriate book. If the book is available, the library staff will check the physical inventory to confirm that the book is still in stock. If the book is not available, the library staff will check the physical inventory to confirm that the book is still in stock. When a book is returned, the library staff will check the physical inventory to ensure that the book is still in stock",
+          "completed": true,
+          "queueAndAcquireMs": 0.6152000000001863,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 40,
+            "prompt_ms": 107.521,
+            "prompt_per_token_ms": 2.688025,
+            "prompt_per_second": 372.0203495131184,
+            "predicted_n": 128,
+            "predicted_ms": 2024.274,
+            "predicted_per_token_ms": 15.939165354330708,
+            "predicted_per_second": 62.73854231195975
+          },
+          "wallMs": 2135.860200000001,
+          "outputSha256": "9b36eba8bf2f3db4aff53ca2f07f2f50f293c6f067b7290fb73b63074f64d9e9"
+        }
+      ],
+      "tokensPerSecond": 119.8507932530745
+    },
+    {
+      "round": 0,
+      "concurrency": 4,
+      "wallMs": 4047.4933999999994,
+      "results": [
+        {
+          "firstTokenMs": 23.38879999999881,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 0.40309999999954016,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.632,
+            "prompt_per_token_ms": 17.632,
+            "prompt_per_second": 56.71506352087114,
+            "predicted_n": 128,
+            "predicted_ms": 2018.536,
+            "predicted_per_token_ms": 15.893984251968504,
+            "predicted_per_second": 62.91688629779206
+          },
+          "wallMs": 2042.8683999999994,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 22.692699999999604,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.8032999999995809,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.125,
+            "prompt_per_token_ms": 17.125,
+            "prompt_per_second": 58.394160583941606,
+            "predicted_n": 128,
+            "predicted_ms": 2018.824,
+            "predicted_per_token_ms": 15.896251968503938,
+            "predicted_per_second": 62.90791074407675
+          },
+          "wallMs": 2041.8967999999986,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 2061.5651,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 2041.9498999999996,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.005,
+            "prompt_per_token_ms": 17.005,
+            "prompt_per_second": 58.806233460746846,
+            "predicted_n": 128,
+            "predicted_ms": 1985.205,
+            "predicted_per_token_ms": 15.631535433070866,
+            "predicted_per_second": 63.97324205812498
+          },
+          "wallMs": 4047.0215000000007,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 2061.9753999999994,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 2042.7652999999991,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.534,
+            "prompt_per_token_ms": 17.534,
+            "prompt_per_second": 57.03205201323144,
+            "predicted_n": 128,
+            "predicted_ms": 1984.878,
+            "predicted_per_token_ms": 15.62896062992126,
+            "predicted_per_second": 63.98378137094572
+          },
+          "wallMs": 4047.3235999999997,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        }
+      ],
+      "tokensPerSecond": 126.49804444400084
+    },
+    {
+      "round": 1,
+      "concurrency": 4,
+      "wallMs": 4070.2021000000004,
+      "results": [
+        {
+          "firstTokenMs": 17.756000000001222,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 0.18000000000029104,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.304,
+            "prompt_per_token_ms": 15.304,
+            "prompt_per_second": 65.34239414532148,
+            "predicted_n": 128,
+            "predicted_ms": 2015.966,
+            "predicted_per_token_ms": 15.873748031496062,
+            "predicted_per_second": 62.99709419702515
+          },
+          "wallMs": 2034.727499999999,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 17.25669999999991,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.41669999999976426,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 14.8,
+            "prompt_per_token_ms": 14.8,
+            "prompt_per_second": 67.56756756756756,
+            "predicted_n": 128,
+            "predicted_ms": 2016.257,
+            "predicted_per_token_ms": 15.876039370078741,
+            "predicted_per_second": 62.98800202553544
+          },
+          "wallMs": 2033.7233000000015,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 2066.762600000002,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 2034.6785000000018,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.675,
+            "prompt_per_token_ms": 15.675,
+            "prompt_per_second": 63.795853269537474,
+            "predicted_n": 128,
+            "predicted_ms": 2003.152,
+            "predicted_per_token_ms": 15.772850393700788,
+            "predicted_per_second": 63.40008147160076
+          },
+          "wallMs": 4070.068800000001,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 2051.0743,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 2033.836299999999,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.407,
+            "prompt_per_token_ms": 15.407,
+            "prompt_per_second": 64.90556240669825,
+            "predicted_n": 128,
+            "predicted_ms": 2003.685,
+            "predicted_per_token_ms": 15.777047244094488,
+            "predicted_per_second": 63.38321642373926
+          },
+          "wallMs": 4054.7600999999995,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 125.79227945462462
+    },
+    {
+      "round": 1,
+      "concurrency": 2,
+      "wallMs": 2034.3603000000003,
+      "results": [
+        {
+          "firstTokenMs": 17.76510000000053,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.10930000000007567,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.914,
+            "prompt_per_token_ms": 15.914,
+            "prompt_per_second": 62.83775292195551,
+            "predicted_n": 128,
+            "predicted_ms": 2013.8,
+            "predicted_per_token_ms": 15.856692913385826,
+            "predicted_per_second": 63.06485251762837
+          },
+          "wallMs": 2034.0980000000018,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 20.534599999999045,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 0.27230000000054133,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 16.407,
+            "prompt_per_token_ms": 16.407,
+            "prompt_per_second": 60.94959468519534,
+            "predicted_n": 128,
+            "predicted_ms": 2013.522,
+            "predicted_per_token_ms": 15.854503937007873,
+            "predicted_per_second": 63.07355966311766
+          },
+          "wallMs": 2034.2652999999991,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        }
+      ],
+      "tokensPerSecond": 125.83808286074003
+    },
+    {
+      "round": 1,
+      "concurrency": 1,
+      "wallMs": 1881.8727,
+      "results": [
+        {
+          "firstTokenMs": 17.675100000000384,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.09460000000035507,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 15.8,
+            "prompt_per_token_ms": 15.8,
+            "prompt_per_second": 63.291139240506325,
+            "predicted_n": 128,
+            "predicted_ms": 1864.101,
+            "predicted_per_token_ms": 14.67796062992126,
+            "predicted_per_second": 68.1293556518665
+          },
+          "wallMs": 1881.8107000000018,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 68.01735313977402
+    },
+    {
+      "round": 2,
+      "concurrency": 1,
+      "wallMs": 1914.375500000002,
+      "results": [
+        {
+          "firstTokenMs": 16.319899999998597,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.07119999999849824,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 14.728,
+            "prompt_per_token_ms": 14.728,
+            "prompt_per_second": 67.89788158609451,
+            "predicted_n": 128,
+            "predicted_ms": 1897.821,
+            "predicted_per_token_ms": 14.94347244094488,
+            "predicted_per_second": 66.91885061868321
+          },
+          "wallMs": 1914.3253000000004,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 66.86253558928217
+    },
+    {
+      "round": 2,
+      "concurrency": 2,
+      "wallMs": 2138.3148,
+      "results": [
+        {
+          "firstTokenMs": 17.43739999999889,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 0.12199999999938882,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 14.97,
+            "prompt_per_token_ms": 14.97,
+            "prompt_per_second": 66.8002672010688,
+            "predicted_n": 128,
+            "predicted_ms": 2118.307,
+            "predicted_per_token_ms": 16.679582677165353,
+            "predicted_per_second": 59.95353836814022
+          },
+          "wallMs": 2138.2799000000014,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 17.060600000000704,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.3503999999993539,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 14.509,
+            "prompt_per_token_ms": 14.509,
+            "prompt_per_second": 68.92273761113792,
+            "predicted_n": 128,
+            "predicted_ms": 2118.544,
+            "predicted_per_token_ms": 16.681448818897636,
+            "predicted_per_second": 59.946831408741104
+          },
+          "wallMs": 2138.0836000000018,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 119.72044527774861
+    },
+    {
+      "round": 2,
+      "concurrency": 4,
+      "wallMs": 4180.699999999997,
+      "results": [
+        {
+          "firstTokenMs": 19.31789999999819,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 0.1624999999985448,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 16.618,
+            "prompt_per_token_ms": 16.618,
+            "prompt_per_second": 60.175713082200026,
+            "predicted_n": 128,
+            "predicted_ms": 2045.816,
+            "predicted_per_token_ms": 16.108787401574805,
+            "predicted_per_second": 62.07791903084148
+          },
+          "wallMs": 2065.2448000000004,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        },
+        {
+          "firstTokenMs": 35.916300000000774,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 0.38079999999899883,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 16.658,
+            "prompt_per_token_ms": 16.658,
+            "prompt_per_second": 60.03121623244086,
+            "predicted_n": 128,
+            "predicted_ms": 2045.646,
+            "predicted_per_token_ms": 16.107448818897637,
+            "predicted_per_second": 62.083077912796256
+          },
+          "wallMs": 2081.9254999999976,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 2116.6728000000003,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. \n\nThe library's catalog also includes a system for tracking returns. When a book is returned to the library, the library's system records the return date and the reason for the return. The library's",
+          "completed": true,
+          "queueAndAcquireMs": 2081.968200000003,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.228,
+            "prompt_per_token_ms": 17.228,
+            "prompt_per_second": 58.04504295333178,
+            "predicted_n": 128,
+            "predicted_ms": 2063.609,
+            "predicted_per_token_ms": 16.248889763779527,
+            "predicted_per_second": 61.542666270596804
+          },
+          "wallMs": 4180.559400000002,
+          "outputSha256": "f74b8895a9cc7e59144f4b4b785866a21913201301ace61971afde68d6510288"
+        },
+        {
+          "firstTokenMs": 2099.3934999999983,
+          "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and additions. The library's catalog also includes a searchable database that allows patrons to search for specific books by title, author, or subject. The library's catalog also includes a system for tracking returns, which allows patrons to keep track of when their books are due to return. The library's catalog is designed to be user-friendly, with clear",
+          "completed": true,
+          "queueAndAcquireMs": 2065.2187000000013,
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 40,
+            "total_tokens": 168,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            }
+          },
+          "timings": {
+            "cache_n": 39,
+            "prompt_n": 1,
+            "prompt_ms": 17.467,
+            "prompt_per_token_ms": 17.467,
+            "prompt_per_second": 57.250815824125496,
+            "predicted_n": 128,
+            "predicted_ms": 2065.79,
+            "predicted_per_token_ms": 16.266062992125985,
+            "predicted_per_second": 61.47769134326336
+          },
+          "wallMs": 4165.3109,
+          "outputSha256": "73d18ca65fc96ea44143e6e4e701f592bdf0a1ef9d76e2e0437e3cec76e853d7"
+        }
+      ],
+      "tokensPerSecond": 122.46752936111186
+    }
+  ],
+  "status": "measured",
+  "model": {
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "fileSize": 491400032
+  },
+  "plan": {
+    "plan": {
+      "ctxPerSlot": 4096,
+      "slots": 2,
+      "threads": 4,
+      "estimateBytes": 954768691,
+      "weightBytes": 485452288,
+      "kvBytes": 100663296,
+      "overheadBytes": 261278925,
+      "promptCacheBytes": 107374182,
+      "oversized": false
+    },
+    "fits": true,
+    "reason": null
+  },
+  "peakSampledWorkingSetBytes": 627777536,
+  "minimumAvailableBytes": 10618912768,
+  "warmup": {
+    "firstTokenMs": 893.2447999999999,
+    "answer": "A public library catalogues books, ensuring that patrons can easily find the books they need. The library's catalog is a comprehensive database that lists all the books available in the library's collection. The catalog is updated regularly to reflect changes in the library's collection, such as new releases, reprints, and acquisitions. The library's catalog also includes information about the books, such as the title, author, publication date, and subject matter. The library's catalog also includes information about the books, such as the library's location, hours, and hours of availability. The library's catalog is accessible to patrons through a computer or mobile device,",
+    "completed": true,
+    "queueAndAcquireMs": 770.0930000000003,
+    "finishReason": "length",
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 40,
+      "total_tokens": 168,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 40,
+      "prompt_ms": 89.932,
+      "prompt_per_token_ms": 2.2483,
+      "prompt_per_second": 444.7805008228439,
+      "predicted_n": 128,
+      "predicted_ms": 1896.801,
+      "predicted_per_token_ms": 14.93544094488189,
+      "predicted_per_second": 66.95483606345631
+    },
+    "wallMs": 2788.8843,
+    "outputSha256": "27458fd62abf80e11a92a2a105c688c4d1a6a45063f8b792ba28f068822ffdb5"
+  },
+  "summary": [
+    {
+      "concurrency": 1,
+      "completed": 3,
+      "total": 3,
+      "firstTokenMs": {
+        "n": 3,
+        "mean": 17.39713333333293,
+        "median": 17.675100000000384,
+        "min": 16.319899999998597,
+        "max": 18.196399999999812,
+        "sampleSD": 0.9686393360455693
+      },
+      "wallMs": {
+        "n": 3,
+        "mean": 1895.6827000000005,
+        "median": 1890.9120999999996,
+        "min": 1881.8107000000018,
+        "max": 1914.3253000000004,
+        "sampleSD": 16.774050541237344
+      },
+      "aggregateTokensPerSecond": {
+        "n": 3,
+        "mean": 67.52332674057793,
+        "median": 67.6900914926776,
+        "min": 66.86253558928217,
+        "max": 68.01735313977402,
+        "sampleSD": 0.5951964008948155
+      },
+      "uniqueOutputHashes": 1
+    },
+    {
+      "concurrency": 2,
+      "completed": 6,
+      "total": 6,
+      "firstTokenMs": {
+        "n": 6,
+        "mean": 49.17311666666652,
+        "median": 19.149849999999788,
+        "min": 17.060600000000704,
+        "max": 111.39459999999963,
+        "sampleSD": 48.000217608107526
+      },
+      "wallMs": {
+        "n": 6,
+        "mean": 2102.719200000001,
+        "median": 2135.7942000000003,
+        "min": 2034.0980000000018,
+        "max": 2138.2799000000014,
+        "sampleSD": 53.099773348857404
+      },
+      "aggregateTokensPerSecond": {
+        "n": 3,
+        "mean": 121.80310713052104,
+        "median": 119.8507932530745,
+        "min": 119.72044527774861,
+        "max": 125.83808286074003,
+        "sampleSD": 3.4949992140571444
+      },
+      "uniqueOutputHashes": 3
+    },
+    {
+      "concurrency": 4,
+      "completed": 12,
+      "total": 12,
+      "firstTokenMs": {
+        "n": 12,
+        "mean": 1049.4810083333332,
+        "median": 1043.4953000000005,
+        "min": 17.25669999999991,
+        "max": 2116.6728000000003,
+        "sampleSD": 1072.5660409500554
+      },
+      "wallMs": {
+        "n": 12,
+        "mean": 3072.1192166666665,
+        "median": 3064.473499999999,
+        "min": 2033.7233000000015,
+        "max": 4180.559400000002,
+        "sampleSD": 1068.392804712068
+      },
+      "aggregateTokensPerSecond": {
+        "n": 3,
+        "mean": 124.91928441991244,
+        "median": 125.79227945462462,
+        "min": 122.46752936111186,
+        "max": 126.49804444400084,
+        "sampleSD": 2.152406375739253
+      },
+      "uniqueOutputHashes": 2
+    }
+  ]
+}

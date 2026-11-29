@@ -43,3 +43,6 @@ Retained legacy files were found by metadata only under `\\Server-oah\c\Nexus\St
 Deploy a clean checkout. Nexus's exclusions do **not** exclude `.nxllm-dev`, so selecting the development folder directly can copy research models and caches. Git archive/clean Git checkout excludes these ignored assets. Compiled Studio, server, migrations and configuration validator are mandatory build outputs.
 
 The owner elected to perform Nexus deployment and production server checks. Follow [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). Live database provisioning, model storage, HTTPS, inference, backup restoration and infrastructure rollback remain owner-side acceptance checks, not completed claims.
+
+
+The latest clean compiled release at `b44716d` passes **54/54** checks against the same read-only installed source map. It adds source/test revision evidence, actual isolated code execution, scoped database lookup and credential-preserving restore, memory reconciliation, configuration undo and external-tool revocation. [Complete release report](../benchmarks/results/2026-11-29-nexus-release-b44716d.json). This is still a local disposable rehearsal; the production environment-injection failure is not closed until the owner verifies a new SERVER-OAH deployment.

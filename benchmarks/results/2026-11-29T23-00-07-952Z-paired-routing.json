@@ -1,0 +1,1082 @@
+{
+  "at": "2026-11-29T23:00:07.952Z",
+  "sourceCommit": "f1b656ed5e45d57416e734a6a6b239d893bbf15d",
+  "sourceHashes": {
+    "benchmarks/reasoning/paired-routing-cases.json": "b3d36e4d6ec73030703256fe7ea5d311315b1f51f8c756fdffd04112a53526b9",
+    "benchmarks/reasoning/paired-routing.mjs": "b701a128f4acc9456255832301fcee35c255e0518ea430b67e41d25510d2f217",
+    "apps/server/src/modules/evaluation/routing.ts": "38e061b53e0b53a4f5546ed0ef07920abdfb024278770fe0583bdc3e3931841b",
+    "apps/server/src/modules/evaluation/index.ts": "427d8aa70e8eec5129fd5aa7fe530b548b905753ce86859d0f360f9f380ac7d7",
+    "apps/server/src/modules/chat/index.ts": "d4d09151821bd6fca9ea97a53275ef260a5d1da3b9a85757dd6b88eec45105ab"
+  },
+  "scope": "Synthetic arithmetic, constraint and structured-output tasks. Selection and final prompts are disjoint; labels and configuration are fixed before execution. This is a small convenience fixture, not broad reasoning competence.",
+  "protocol": {
+    "threads": 4,
+    "ramBudgetMiB": 6144,
+    "context": 4096,
+    "slots": 1,
+    "temperature": 0,
+    "maxTokens": 512,
+    "selectionSeed": 42,
+    "heldOutSeeds": [
+      42,
+      43
+    ],
+    "scoring": "Existing strict exact/number/JSON rules; raw answers retained. Two deterministic-seed runs over the same twelve questions are correlated observations.",
+    "selection": "Rank actual private calibration accuracy, then recorded median latency, using the existing measured router. Selection never reads final answers. All models are evaluated on all final cases with the same prompt, output budget and sampling.",
+    "timing": "Shared workstation, not isolated performance measurement; model load is included in elapsed time. No native-engine speedup claim."
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752
+  },
+  "heldOut": [
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Compute 29 times 14, then add 37. Return only the number.",
+      "expected": "443",
+      "rule": "number",
+      "passed": false,
+      "answer": "493",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 4,
+      "elapsedMs": 117
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A service costs 240 credits before a 12.5 percent discount. Add 18 credits after the discount. Return only the total number of credits.",
+      "expected": "228",
+      "rule": "number",
+      "passed": false,
+      "answer": "240 + 18 = 258 credits",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 14,
+      "elapsedMs": 314
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Eight boxes hold 13 parts each. Seventeen parts are defective. How many usable parts remain? Return only the number.",
+      "expected": "87",
+      "rule": "number",
+      "passed": false,
+      "answer": "9",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 96
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A 72-liter vessel is two thirds full. Add 11 liters, then remove 7 liters. Return only the remaining number of liters.",
+      "expected": "52",
+      "rule": "number",
+      "passed": false,
+      "answer": "55",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 3,
+      "elapsedMs": 120
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Every silver pass is valid. Some valid passes expire today. Must some silver passes expire today? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Yes",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 96
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Pia finishes before Quin. Quin finishes before Rafi. Who finishes first? Return only the name.",
+      "expected": "Pia",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Rafi",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 3,
+      "elapsedMs": 97
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A build can publish if either check X or check Y succeeds. X fails and Y succeeds. Can it publish? Answer only yes or no.",
+      "expected": "yes",
+      "rule": "exact",
+      "passed": true,
+      "answer": "Yes",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 96
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Of slots numbered 1 to 6, choose a slot greater than 3, even, and not 6. Return only its number.",
+      "expected": "4",
+      "rule": "number",
+      "passed": false,
+      "answer": "5",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 103
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Return only a JSON object with exactly two properties: attempts is the integer 3 and retry is the boolean true. No prose or markdown.",
+      "expected": "{\"attempts\":3,\"retry\":true}",
+      "rule": "json",
+      "passed": true,
+      "answer": "{\"attempts\": 3, \"retry\": true}",
+      "reason": "json check passed",
+      "tokens": 13,
+      "elapsedMs": 279
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "From oak, pine, oak, birch, pine, elm, return distinct strings in original encounter order as a JSON array. No prose or markdown.",
+      "expected": "[\"oak\",\"pine\",\"birch\",\"elm\"]",
+      "rule": "json",
+      "passed": false,
+      "answer": "[\"oak\", \"oak\", \"oak\", \"birch\", \"pine\", \"pine\", \"elm\"]",
+      "reason": "json check failed; review the recorded answer",
+      "tokens": 27,
+      "elapsedMs": 670
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A record is flagged if it is overdue AND has not been waived. This record is overdue and has been waived. Is it flagged? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Yes",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 198
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Start at 9, triple the number twice, then subtract 8. Return only the result.",
+      "expected": "73",
+      "rule": "number",
+      "passed": false,
+      "answer": "I don't have that information. I can pass your question to a member of our team.",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 20,
+      "elapsedMs": 567
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Compute 29 times 14, then add 37. Return only the number.",
+      "expected": "443",
+      "rule": "number",
+      "passed": false,
+      "answer": "29 × 14 = 406  \n406 + 37 = 443  \n443",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 29,
+      "elapsedMs": 2925
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A service costs 240 credits before a 12.5 percent discount. Add 18 credits after the discount. Return only the total number of credits.",
+      "expected": "228",
+      "rule": "number",
+      "passed": false,
+      "answer": "First, apply the 12.5% discount to 240 credits:\n\n12.5% of 240 = 0.125 × 240 = 30  \nDiscounted price = 240 - 30 = 210 credits\n\nAdd 18 credits after the discount:\n\n210 + 18 = 228\n\nReturn only the total number of credits: 228",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 99,
+      "elapsedMs": 9153
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Eight boxes hold 13 parts each. Seventeen parts are defective. How many usable parts remain? Return only the number.",
+      "expected": "87",
+      "rule": "number",
+      "passed": false,
+      "answer": "Total parts = 8 boxes × 13 parts = 104 parts  \nDefective parts = 17  \nUsable parts = 104 - 17 = 87  \n\n87",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 46,
+      "elapsedMs": 4202
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A 72-liter vessel is two thirds full. Add 11 liters, then remove 7 liters. Return only the remaining number of liters.",
+      "expected": "52",
+      "rule": "number",
+      "passed": false,
+      "answer": "Two-thirds of 72 liters is:\n\n(2/3) × 72 = 48 liters\n\nAdd 11 liters:  \n48 + 11 = 59 liters\n\nRemove 7 liters:  \n59 - 7 = 52 liters\n\nReturn only the remaining number of liters:  \n52",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 72,
+      "elapsedMs": 6622
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Every silver pass is valid. Some valid passes expire today. Must some silver passes expire today? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": true,
+      "answer": "No",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 472
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Pia finishes before Quin. Quin finishes before Rafi. Who finishes first? Return only the name.",
+      "expected": "Pia",
+      "rule": "exact",
+      "passed": true,
+      "answer": "Pia",
+      "reason": "exact check passed",
+      "tokens": 3,
+      "elapsedMs": 522
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A build can publish if either check X or check Y succeeds. X fails and Y succeeds. Can it publish? Answer only yes or no.",
+      "expected": "yes",
+      "rule": "exact",
+      "passed": true,
+      "answer": "yes",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 486
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Of slots numbered 1 to 6, choose a slot greater than 3, even, and not 6. Return only its number.",
+      "expected": "4",
+      "rule": "number",
+      "passed": true,
+      "answer": "4",
+      "reason": "number check passed",
+      "tokens": 2,
+      "elapsedMs": 480
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Return only a JSON object with exactly two properties: attempts is the integer 3 and retry is the boolean true. No prose or markdown.",
+      "expected": "{\"attempts\":3,\"retry\":true}",
+      "rule": "json",
+      "passed": true,
+      "answer": "{\"attempts\": 3, \"retry\": true}",
+      "reason": "json check passed",
+      "tokens": 13,
+      "elapsedMs": 1497
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "From oak, pine, oak, birch, pine, elm, return distinct strings in original encounter order as a JSON array. No prose or markdown.",
+      "expected": "[\"oak\",\"pine\",\"birch\",\"elm\"]",
+      "rule": "json",
+      "passed": true,
+      "answer": "[\"oak\", \"pine\", \"birch\", \"elm\"]",
+      "reason": "json check passed",
+      "tokens": 15,
+      "elapsedMs": 1588
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A record is flagged if it is overdue AND has not been waived. This record is overdue and has been waived. Is it flagged? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": true,
+      "answer": "No",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 533
+    },
+    {
+      "seed": 42,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Start at 9, triple the number twice, then subtract 8. Return only the result.",
+      "expected": "73",
+      "rule": "number",
+      "passed": false,
+      "answer": "Start at 9.  \nTriple the number: 9 × 3 = 27  \nTriple it again: 27 × 3 = 81  \nSubtract 8: 81 − 8 = 73  \n\n73",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 54,
+      "elapsedMs": 4834
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Compute 29 times 14, then add 37. Return only the number.",
+      "expected": "443",
+      "rule": "number",
+      "passed": false,
+      "answer": "29 × 14 = 406  \n406 + 37 = 443  \n443",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 29,
+      "elapsedMs": 2647
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A service costs 240 credits before a 12.5 percent discount. Add 18 credits after the discount. Return only the total number of credits.",
+      "expected": "228",
+      "rule": "number",
+      "passed": false,
+      "answer": "First, apply the 12.5% discount to 240 credits:\n\n12.5% of 240 = 0.125 × 240 = 30  \nDiscounted price = 240 - 30 = 210 credits\n\nAdd 18 credits after the discount:\n\n210 + 18 = 228\n\nReturn only the total number of credits: 228",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 99,
+      "elapsedMs": 9041
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Eight boxes hold 13 parts each. Seventeen parts are defective. How many usable parts remain? Return only the number.",
+      "expected": "87",
+      "rule": "number",
+      "passed": false,
+      "answer": "13 × 8 = 104 total parts  \n104 - 17 = 87 usable parts  \n\n87",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 30,
+      "elapsedMs": 2631
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A 72-liter vessel is two thirds full. Add 11 liters, then remove 7 liters. Return only the remaining number of liters.",
+      "expected": "52",
+      "rule": "number",
+      "passed": false,
+      "answer": "Two-thirds of 72 liters is:\n\n(2/3) × 72 = 48 liters\n\nAdd 11 liters:  \n48 + 11 = 59 liters\n\nRemove 7 liters:  \n59 - 7 = 52 liters\n\nReturn only the remaining number of liters:  \n52",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 72,
+      "elapsedMs": 6489
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Every silver pass is valid. Some valid passes expire today. Must some silver passes expire today? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": true,
+      "answer": "No",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 477
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Pia finishes before Quin. Quin finishes before Rafi. Who finishes first? Return only the name.",
+      "expected": "Pia",
+      "rule": "exact",
+      "passed": true,
+      "answer": "Pia",
+      "reason": "exact check passed",
+      "tokens": 3,
+      "elapsedMs": 515
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A build can publish if either check X or check Y succeeds. X fails and Y succeeds. Can it publish? Answer only yes or no.",
+      "expected": "yes",
+      "rule": "exact",
+      "passed": true,
+      "answer": "yes",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 512
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Of slots numbered 1 to 6, choose a slot greater than 3, even, and not 6. Return only its number.",
+      "expected": "4",
+      "rule": "number",
+      "passed": true,
+      "answer": "4",
+      "reason": "number check passed",
+      "tokens": 2,
+      "elapsedMs": 510
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Return only a JSON object with exactly two properties: attempts is the integer 3 and retry is the boolean true. No prose or markdown.",
+      "expected": "{\"attempts\":3,\"retry\":true}",
+      "rule": "json",
+      "passed": true,
+      "answer": "{\"attempts\": 3, \"retry\": true}",
+      "reason": "json check passed",
+      "tokens": 13,
+      "elapsedMs": 1447
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "From oak, pine, oak, birch, pine, elm, return distinct strings in original encounter order as a JSON array. No prose or markdown.",
+      "expected": "[\"oak\",\"pine\",\"birch\",\"elm\"]",
+      "rule": "json",
+      "passed": true,
+      "answer": "[\"oak\", \"pine\", \"birch\", \"elm\"]",
+      "reason": "json check passed",
+      "tokens": 15,
+      "elapsedMs": 1325
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "A record is flagged if it is overdue AND has not been waived. This record is overdue and has been waived. Is it flagged? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": true,
+      "answer": "No",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 541
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "prompt": "Start at 9, triple the number twice, then subtract 8. Return only the result.",
+      "expected": "73",
+      "rule": "number",
+      "passed": false,
+      "answer": "Start at 9.  \nTriple the number: 9 × 3 = 27  \nTriple it again: 27 × 3 = 81  \nSubtract 8: 81 − 8 = 73  \nResult: 73",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 57,
+      "elapsedMs": 5378
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Compute 29 times 14, then add 37. Return only the number.",
+      "expected": "443",
+      "rule": "number",
+      "passed": false,
+      "answer": "493",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 4,
+      "elapsedMs": 110
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A service costs 240 credits before a 12.5 percent discount. Add 18 credits after the discount. Return only the total number of credits.",
+      "expected": "228",
+      "rule": "number",
+      "passed": false,
+      "answer": "240 + 18 = 258 credits",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 14,
+      "elapsedMs": 304
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Eight boxes hold 13 parts each. Seventeen parts are defective. How many usable parts remain? Return only the number.",
+      "expected": "87",
+      "rule": "number",
+      "passed": false,
+      "answer": "9",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 100
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A 72-liter vessel is two thirds full. Add 11 liters, then remove 7 liters. Return only the remaining number of liters.",
+      "expected": "52",
+      "rule": "number",
+      "passed": false,
+      "answer": "55",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 3,
+      "elapsedMs": 118
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Every silver pass is valid. Some valid passes expire today. Must some silver passes expire today? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Yes",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 84
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Pia finishes before Quin. Quin finishes before Rafi. Who finishes first? Return only the name.",
+      "expected": "Pia",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Rafi",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 3,
+      "elapsedMs": 99
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A build can publish if either check X or check Y succeeds. X fails and Y succeeds. Can it publish? Answer only yes or no.",
+      "expected": "yes",
+      "rule": "exact",
+      "passed": true,
+      "answer": "Yes",
+      "reason": "exact check passed",
+      "tokens": 2,
+      "elapsedMs": 103
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Of slots numbered 1 to 6, choose a slot greater than 3, even, and not 6. Return only its number.",
+      "expected": "4",
+      "rule": "number",
+      "passed": false,
+      "answer": "5",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 102
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Return only a JSON object with exactly two properties: attempts is the integer 3 and retry is the boolean true. No prose or markdown.",
+      "expected": "{\"attempts\":3,\"retry\":true}",
+      "rule": "json",
+      "passed": true,
+      "answer": "{\"attempts\": 3, \"retry\": true}",
+      "reason": "json check passed",
+      "tokens": 13,
+      "elapsedMs": 254
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "From oak, pine, oak, birch, pine, elm, return distinct strings in original encounter order as a JSON array. No prose or markdown.",
+      "expected": "[\"oak\",\"pine\",\"birch\",\"elm\"]",
+      "rule": "json",
+      "passed": false,
+      "answer": "[\"oak\", \"oak\", \"oak\", \"birch\", \"pine\", \"pine\", \"elm\"]",
+      "reason": "json check failed; review the recorded answer",
+      "tokens": 27,
+      "elapsedMs": 415
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "A record is flagged if it is overdue AND has not been waived. This record is overdue and has been waived. Is it flagged? Answer only yes or no.",
+      "expected": "no",
+      "rule": "exact",
+      "passed": false,
+      "answer": "Yes",
+      "reason": "exact check failed; review the recorded answer",
+      "tokens": 2,
+      "elapsedMs": 111
+    },
+    {
+      "seed": 43,
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "prompt": "Start at 9, triple the number twice, then subtract 8. Return only the result.",
+      "expected": "73",
+      "rule": "number",
+      "passed": false,
+      "answer": "I don't have that information. I can pass your question to a member of our team.",
+      "reason": "number check failed; review the recorded answer",
+      "tokens": 20,
+      "elapsedMs": 366
+    }
+  ],
+  "status": "measured",
+  "models": [
+    {
+      "id": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "fileSize": 491400032
+    },
+    {
+      "id": "mdl_01m8mrkhf9sk53getavdrr",
+      "name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "fileSize": 2497281120
+    }
+  ],
+  "calibration": {
+    "status": "succeeded",
+    "elapsedMs": 27945,
+    "cases": [
+      {
+        "prompt": "Compute 17 times 23, then subtract 19. Return only the number.",
+        "expected": "372",
+        "rule": "number"
+      },
+      {
+        "prompt": "An item costs 120 credits. Apply a 15 percent discount, then add 9 credits shipping. Return only the total number of credits.",
+        "expected": "111",
+        "rule": "number"
+      },
+      {
+        "prompt": "A team completes 6 tasks each day for 7 days, but 5 tasks must be reopened. How many completed tasks remain? Return only the number.",
+        "expected": "37",
+        "rule": "number"
+      },
+      {
+        "prompt": "A 48-liter tank is three quarters full. Remove 9 liters. How many liters remain? Return only the number.",
+        "expected": "27",
+        "rule": "number"
+      },
+      {
+        "prompt": "Every cedar badge is blue. Some blue badges are round. Must any cedar badge be round? Answer only yes or no.",
+        "expected": "no",
+        "rule": "exact"
+      },
+      {
+        "prompt": "Mira is taller than Niko. Niko is taller than Oren. Which person is shortest? Return only the name.",
+        "expected": "Oren",
+        "rule": "exact"
+      },
+      {
+        "prompt": "A job is accepted only if both tests A and B pass. A passes and B fails. Is the job accepted? Answer only yes or no.",
+        "expected": "no",
+        "rule": "exact"
+      },
+      {
+        "prompt": "Of four slots numbered 1 to 4, a meeting must use an even slot and cannot use slot 2. Return only the available slot number.",
+        "expected": "4",
+        "rule": "number"
+      },
+      {
+        "prompt": "Return a JSON object with exactly two properties: count is the integer 7, and enabled is the boolean false. No prose or markdown.",
+        "expected": "{\"count\":7,\"enabled\":false}",
+        "rule": "json"
+      },
+      {
+        "prompt": "From the list amber, blue, amber, green, blue, return the distinct values in original encounter order as a JSON array. No prose or markdown.",
+        "expected": "[\"amber\",\"blue\",\"green\"]",
+        "rule": "json"
+      },
+      {
+        "prompt": "A ticket has priority urgent and status closed. The rule is: escalate if urgent AND not closed. Should this ticket be escalated? Answer only yes or no.",
+        "expected": "no",
+        "rule": "exact"
+      },
+      {
+        "prompt": "A sequence starts at 5 and doubles three times. Return only its final number.",
+        "expected": "40",
+        "rule": "number"
+      }
+    ],
+    "targets": [
+      {
+        "label": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "agentId": null,
+        "version": null,
+        "modelIdentity": {
+          "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+          "fileSize": 491400032
+        },
+        "config": {
+          "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+          "adapterId": null,
+          "instructions": "Answer accurately and briefly. Follow the requested output format.",
+          "knowledgeBaseIds": [],
+          "memory": "none",
+          "profile": "balanced",
+          "temperature": 0.4,
+          "maxOutputTokens": null,
+          "greeting": "",
+          "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+          "citeSources": true,
+          "autonomyLevel": 0,
+          "tools": [],
+          "evaluationPrompts": []
+        }
+      },
+      {
+        "label": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "agentId": null,
+        "version": null,
+        "modelIdentity": {
+          "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+          "fileSize": 2497281120
+        },
+        "config": {
+          "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+          "adapterId": null,
+          "instructions": "Answer accurately and briefly. Follow the requested output format.",
+          "knowledgeBaseIds": [],
+          "memory": "none",
+          "profile": "balanced",
+          "temperature": 0.4,
+          "maxOutputTokens": null,
+          "greeting": "",
+          "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+          "citeSources": true,
+          "autonomyLevel": 0,
+          "tools": [],
+          "evaluationPrompts": []
+        }
+      }
+    ],
+    "results": [
+      {
+        "target": 0,
+        "case": 0,
+        "answer": "17*23 - 19 = 388",
+        "tokens": 15,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 1933
+      },
+      {
+        "target": 0,
+        "case": 1,
+        "answer": "120 - (120 * 15%) + 9 = 117",
+        "tokens": 22,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 441
+      },
+      {
+        "target": 0,
+        "case": 2,
+        "answer": "4",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 177
+      },
+      {
+        "target": 0,
+        "case": 3,
+        "answer": "39",
+        "tokens": 3,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 117
+      },
+      {
+        "target": 0,
+        "case": 4,
+        "answer": "Yes",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "latencyMs": 138
+      },
+      {
+        "target": 0,
+        "case": 5,
+        "answer": "Oren",
+        "tokens": 3,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": true,
+        "reason": "exact check passed",
+        "latencyMs": 131
+      },
+      {
+        "target": 0,
+        "case": 6,
+        "answer": "Yes.",
+        "tokens": 3,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "latencyMs": 116
+      },
+      {
+        "target": 0,
+        "case": 7,
+        "answer": "3",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 110
+      },
+      {
+        "target": 0,
+        "case": 8,
+        "answer": "{\"count\": 7, \"enabled\": false}",
+        "tokens": 12,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": true,
+        "reason": "json check passed",
+        "latencyMs": 250
+      },
+      {
+        "target": 0,
+        "case": 9,
+        "answer": "[\"amber\", \"blue\", \"amber\", \"green\", \"blue\"]",
+        "tokens": 16,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "json check failed; review the recorded answer",
+        "latencyMs": 299
+      },
+      {
+        "target": 0,
+        "case": 10,
+        "answer": "Yes",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "exact check failed; review the recorded answer",
+        "latencyMs": 107
+      },
+      {
+        "target": 0,
+        "case": 11,
+        "answer": "5 * 2^3 = 40",
+        "tokens": 11,
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 201
+      },
+      {
+        "target": 1,
+        "case": 0,
+        "answer": "17 × 23 = 391  \n391 - 19 = 372  \n372",
+        "tokens": 29,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 5434
+      },
+      {
+        "target": 1,
+        "case": 1,
+        "answer": "120 × 0.15 = 18  \n120 - 18 = 102  \n102 + 9 = 111  \n111",
+        "tokens": 43,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 4042
+      },
+      {
+        "target": 1,
+        "case": 2,
+        "answer": "6 tasks/day × 7 days = 42 tasks completed  \n5 tasks are reopened, so they are not final completions  \n\nCompleted tasks remaining = 42 - 5 = 37  \n\n37",
+        "tokens": 45,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 4154
+      },
+      {
+        "target": 1,
+        "case": 3,
+        "answer": "48 × 3/4 = 36 liters initially  \n36 - 9 = 27 liters remain  \n27",
+        "tokens": 29,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 2702
+      },
+      {
+        "target": 1,
+        "case": 4,
+        "answer": "No",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "exact check passed",
+        "latencyMs": 454
+      },
+      {
+        "target": 1,
+        "case": 5,
+        "answer": "Oren",
+        "tokens": 3,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "exact check passed",
+        "latencyMs": 551
+      },
+      {
+        "target": 1,
+        "case": 6,
+        "answer": "No",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "exact check passed",
+        "latencyMs": 475
+      },
+      {
+        "target": 1,
+        "case": 7,
+        "answer": "4",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "number check passed",
+        "latencyMs": 498
+      },
+      {
+        "target": 1,
+        "case": 8,
+        "answer": "{\"count\": 7, \"enabled\": false}",
+        "tokens": 12,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "json check passed",
+        "latencyMs": 1292
+      },
+      {
+        "target": 1,
+        "case": 9,
+        "answer": "[\"amber\", \"blue\", \"green\"]",
+        "tokens": 10,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "json check passed",
+        "latencyMs": 1236
+      },
+      {
+        "target": 1,
+        "case": 10,
+        "answer": "No",
+        "tokens": 2,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": true,
+        "reason": "exact check passed",
+        "latencyMs": 558
+      },
+      {
+        "target": 1,
+        "case": 11,
+        "answer": "5 → 10 → 20 → 40 → 80\n\nFinal number: 80",
+        "tokens": 25,
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "adapterId": null,
+        "passed": false,
+        "reason": "number check failed; review the recorded answer",
+        "latencyMs": 2273
+      }
+    ]
+  },
+  "decision": {
+    "runId": "eval_01m8mrkk557yj0jxakxr1z",
+    "suiteName": "Fixed arithmetic and constraint calibration",
+    "suiteHash": "733e9e2fbef09e00fded092dd9414d4d390e0511e10b3b43e1e63ad636ffc8fd",
+    "evaluatedAt": "2026-11-29T23:00:54.175Z",
+    "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+    "modelName": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "passed": 7,
+    "total": 12,
+    "medianLatencyMs": 1264,
+    "eligibleCandidates": 2,
+    "candidates": [
+      {
+        "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+        "label": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "passed": 2,
+        "total": 12,
+        "medianLatencyMs": 157.5,
+        "eligible": true,
+        "reason": null
+      },
+      {
+        "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+        "label": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "passed": 7,
+        "total": 12,
+        "medianLatencyMs": 1264,
+        "eligible": true,
+        "reason": null
+      }
+    ]
+  },
+  "summary": [
+    {
+      "modelId": "mdl_01m8mrkg0ms7j08ppwg3ra",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "selected": false,
+      "trials": [
+        {
+          "seed": 42,
+          "passed": 2,
+          "total": 12,
+          "failures": 0
+        },
+        {
+          "seed": 43,
+          "passed": 2,
+          "total": 12,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "modelId": "mdl_01m8mrkhf9sk53getavdrr",
+      "name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "selected": true,
+      "trials": [
+        {
+          "seed": 42,
+          "passed": 7,
+          "total": 12,
+          "failures": 0
+        },
+        {
+          "seed": 43,
+          "passed": 7,
+          "total": 12,
+          "failures": 0
+        }
+      ]
+    }
+  ]
+}

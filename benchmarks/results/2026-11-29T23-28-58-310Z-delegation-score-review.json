@@ -1,0 +1,158 @@
+{
+  "at": "2026-11-29T23:37:53.835Z",
+  "input": "benchmarks/results/2026-11-29T23-28-58-310Z-delegation.json",
+  "inputSha256": "d03d0a9062ae92f1152ba6c5c35868109638dd2477b28d85296e389e4d95cc80",
+  "correction": "Post-run scoring repair: approved PostgreSQL tools intentionally serialize fields as strings or null. Number.isFinite(row.stock) incorrectly rejected valid numeric strings. Recompute numeric parsing for successful database observations only. Task answers, expectations, calculator verification, specialist requirements and isolation checks are unchanged. Successful database steps already passed the application's selected-tool authorization. The original report is preserved.",
+  "scope": "Fixed follow-up acceptance fixture authored after the original delegation failures, before executing the revised coordinator. Three new inventory/pricing objectives, repeated twice. Explicit SKU values are supplied as they would be by a task owner. This is targeted follow-up validation, not a blind population benchmark.",
+  "sourceCommit": "e95b57965b1d8cc08624e35a65bff783304f7ed5",
+  "results": [
+    {
+      "id": "replenish-nuts",
+      "repeat": 0,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": false,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "final": "37",
+      "expected": "47",
+      "answerCheck": {
+        "passed": false,
+        "reason": "number check failed; review the recorded answer"
+      },
+      "correctedPassed": false
+    },
+    {
+      "id": "repair-kit-profit",
+      "repeat": 0,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": false,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "final": "13",
+      "expected": "26",
+      "answerCheck": {
+        "passed": false,
+        "reason": "number check failed; review the recorded answer"
+      },
+      "correctedPassed": false
+    },
+    {
+      "id": "nut-delivery",
+      "repeat": 0,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "final": "102'}",
+      "expected": "99",
+      "answerCheck": {
+        "passed": false,
+        "reason": "number check failed; review the recorded answer"
+      },
+      "correctedPassed": false
+    },
+    {
+      "id": "nut-delivery",
+      "repeat": 1,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "final": "102'}",
+      "expected": "99",
+      "answerCheck": {
+        "passed": false,
+        "reason": "number check failed; review the recorded answer"
+      },
+      "correctedPassed": false
+    },
+    {
+      "id": "repair-kit-profit",
+      "repeat": 1,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": false,
+        "verifiedAnswer": true,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": true,
+        "isolated": true
+      },
+      "final": "26'}",
+      "expected": "26",
+      "answerCheck": {
+        "passed": false,
+        "reason": "number check failed; review the recorded answer"
+      },
+      "correctedPassed": false
+    },
+    {
+      "id": "replenish-nuts",
+      "repeat": 1,
+      "recordedPassed": false,
+      "recordedObservations": {
+        "specialists": true,
+        "database": false,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "correctedObservations": {
+        "specialists": true,
+        "database": true,
+        "verifiedAnswer": false,
+        "isolated": true
+      },
+      "final": "47",
+      "expected": "47",
+      "answerCheck": {
+        "passed": true,
+        "reason": "number check passed"
+      },
+      "correctedPassed": false
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "total": 6
+  }
+}

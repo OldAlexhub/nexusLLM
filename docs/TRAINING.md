@@ -59,6 +59,8 @@ Use disjoint held-out domain and general checks. Keep all paired runs, seeds, an
 
 The fixed three-seed experiment is [retention-training.mjs](../benchmarks/reasoning/retention-training.mjs), with explicit model selection. It compares base, domain-only LoRA, replay plus KL LoRA, and actual lexical document retrieval. Replay uses twice as many updates with equal domain-example exposures; it is not an equal-compute comparison or an isolated KL ablation. Sixteen narrow general controls cannot establish general capability preservation. Only a completed raw report establishes that a run occurred.
 
+Actual Qwen3 4B CUDA training and CPU GGUF adapter inference now pass this study. Across seeds 42/43/44, domain-only scored 14/16, 16/16 and 16/16 domain answers, with one general regression in seed 42. Replay plus KL scored **16/16 domain answers and 16/16 controls in every seed**, against base 0/16 and 16/16 and retrieval 15/16 and 16/16. This is a narrow synthetic-policy result; all six adapters remain private and unapproved. The 0.5B study's negative results remain published. [Settings, uncertainty and complete evidence](BENCHMARKS.md#larger-model-training-and-retention-29-november-2026). The implemented 1.5B configuration has not yet undergone a real training run.
+
 The November 29 dependency audit found advisories in the previous Transformers/setuptools pins. Both locks now use Transformers 5.24.1 and setuptools 84.2.1; the updated 46-version OSV query returned no matching known advisories. This is an advisory lookup, not a proof that binaries, CUDA or drivers are vulnerability-free. Both installed runtimes pass `pip check`. A [real retained CPU checkpoint](../benchmarks/results/2026-11-29T20-51-30-426Z-checkpoint-upgrade.json) created under Transformers 4.57.6 resumed under 5.24.1, completed step 10 and exported its adapter. The tokenizer API change was handled explicitly to preserve legacy token sequences.
 
 ## Recorded acceptance
@@ -103,7 +105,7 @@ Qwen2.5 0.5B trained rank-8 query/value LoRA for 240 steps at learning rate 0.00
 
 The domain improvement comes with substantial regressions. Three domain answers confused the damage-report period with the return or warranty period; another omitted UTC. Several unrelated arithmetic and factual answers became wrong. One control failed the strict wording check by answering Cool instead of cold. **This adapter is unsuitable as a general replacement**, and lower validation loss alone is not a release-quality gate. It was approved only inside the disposable benchmark database to exercise inference and was not published or deployed.
 
-[Fixed original fixture](../benchmarks/reasoning/domain-training-cases.json) and [raw before/after answers, losses, checksums and settings](../benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json). Adapter files remain in the ignored local `.nxllm-dev/domain-training/2026-11-29T18-17-10-737Z` folder; hashes are in the report. Larger-model and GPU training remain incomplete.
+[Fixed original fixture](../benchmarks/reasoning/domain-training-cases.json) and [raw before/after answers, losses, checksums and settings](../benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json). Adapter files remain in the ignored local `.nxllm-dev/domain-training/2026-11-29T18-17-10-737Z` folder; hashes are in the report. This historical CPU study is separate from the later 4B GPU trials documented above.
 
 Reproduce with existing verified local weights and runtime:
 

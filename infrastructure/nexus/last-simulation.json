@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T22:37:05.574Z",
-  "commit": "f1909470f02344046e54976e48688f1b6db768ac",
+  "at": "2026-11-29T23:48:17.298Z",
+  "commit": "b44716d2052ed2416d9f6a31a79ffe24a4ec5f78",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {

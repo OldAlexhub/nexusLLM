@@ -19,8 +19,10 @@ folders (never committed).
 | pdfjs-dist | 6.5.438 | Apache-2.0 |
 | fflate | 0.8.3 | MIT |
 | typescript | 5.9.3 | Apache-2.0 |
+| @modelcontextprotocol/sdk | 1.32.2 | MIT |
 
 TypeScript is also a runtime dependency for the fixed source-analysis worker in Coding Workspace. Uploaded repository scripts and configuration are not executed.
+The MCP SDK licence was checked from its installed manifest on 2026-11-29. It supplies the standard protocol client; provider schemas are interpreted by a bounded local validator.
 
 ## Build and test tooling (devDependencies)
 

@@ -71,8 +71,9 @@ The designated model share was readable/writable, with approximately 850 GB free
 model was transferred or downloaded. Retained SQLite/WAL files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **21/21 checks** at commit `77457e5`, using a disposable PostgreSQL cluster, a restricted application
-login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill. Later automation/training/evaluation changes still need the same release check.
+PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `d99e0d2`, including automation/training/evaluation,
+using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
+process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
 
 ## Known limits
 

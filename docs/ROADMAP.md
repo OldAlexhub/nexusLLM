@@ -53,7 +53,7 @@ Next: finish release validation for these additions; refine guided first-run set
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
 | Nexus's own analyzer on this repository | **Tested: 15/15 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | PostgreSQL replacement in validation; earlier 15/15 SQLite result is historical |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 21/21 passed at d99e0d2 with PostgreSQL, Studio and a separate-database restore; earlier SQLite evidence remains historical |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Owner will deploy from `main` after implementation and validation |

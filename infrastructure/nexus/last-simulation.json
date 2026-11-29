@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T03:36:38.621Z",
-  "commit": "HEAD",
+  "at": "2026-11-29T04:37:33.510Z",
+  "commit": "d99e0d212af9424224c82d1209cdd79a112c6f09",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,7 +56,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-COryim86.js",
+      "name": "Studio asset served: /assets/index-sxIRPMfs.js",
       "ok": true,
       "detail": ""
     },

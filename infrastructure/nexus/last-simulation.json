@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T18:14:28.997Z",
-  "commit": "17cb2afee1ad670764211e00f3add508b520dd96",
+  "at": "2026-11-29T18:41:13.873Z",
+  "commit": "cef8ff1439e98d46cc1c23b49cc3dc2ac2e90231",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DjqsAaBP.js",
+      "name": "Studio asset served: /assets/index-DOy4uGwh.js",
       "ok": true,
       "detail": ""
     },
@@ -102,6 +102,11 @@
     },
     {
       "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled private training candidates require authentication and start empty",
       "ok": true,
       "detail": ""
     },

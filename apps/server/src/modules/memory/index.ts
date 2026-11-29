@@ -665,6 +665,37 @@ export class MemoryService {
       this.reviewing.delete(userId);
     }
   }
+  /** Exact, current private sources for an advisory comparison. No fact is changed. */
+  async pairSources(
+    tenantId: string,
+    userId: string,
+    projectId: string | null,
+    ids: string[],
+    revision: string,
+  ) {
+    if (ids.length !== 2 || new Set(ids).size !== 2)
+      throw AppError.invalid("Compare exactly two distinct source memories.");
+    const scope = await this.reviewScope(tenantId, userId, projectId);
+    const sources: Memory[] = [];
+    for (const id of ids) {
+      const row = await this.db.get<Row>(
+        "SELECT * FROM memories WHERE id=? AND tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=?",
+        [id, ...scope.params],
+      );
+      if (!row) throw AppError.notFound("Source memory");
+      if (
+        row.status !== "active" ||
+        (row.valid_until && Date.parse(row.valid_until) <= Date.now())
+      )
+        throw AppError.conflict(
+          "A source memory is no longer active. Refresh the review.",
+        );
+      sources.push(toMemory(row));
+    }
+    if (memoryRevision(sources) !== revision)
+      throw AppError.conflict("A source memory changed. Refresh the review.");
+    return sources;
+  }
   async reconcile(
     tenantId: string,
     userId: string,

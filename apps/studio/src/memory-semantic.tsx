@@ -32,18 +32,28 @@ type Receipt = {
   }[];
   memory: { content: string };
 };
+type Assessment = {
+  relation: "conflict" | "equivalent" | "compatible" | "uncertain";
+  explanation: string;
+  leftQuote: string;
+  rightQuote: string;
+  modelName: string;
+};
 
 function ReviewPair({
   pair,
   projectId,
+  modelId,
   applied,
 }: {
   pair: Pair;
   projectId: string | null;
+  modelId: string;
   applied: () => Promise<void>;
 }) {
   const [content, setContent] = useState(""),
     [confirmed, setConfirmed] = useState(false);
+  const [assessment, setAssessment] = useState<Assessment | null>(null);
   return (
     <article className="panel compact">
       <h3>
@@ -71,6 +81,39 @@ function ReviewPair({
           </small>
         </blockquote>
       ))}
+      <Action
+        run={async () => {
+          setAssessment(null);
+          setAssessment(
+            await api("/memory/compare", "POST", {
+              projectId,
+              ids: pair.sources.map((source) => source.id),
+              revision: pair.revision,
+              ...(modelId ? { modelId } : {}),
+            }),
+          );
+        }}
+      >
+        Compare meaning with local AI
+      </Action>
+      {assessment && (
+        <div role="status">
+          <p>
+            <strong>AI assessment: {assessment.relation}</strong> (
+            {assessment.modelName})
+          </p>
+          <p>{assessment.explanation}</p>
+          <p>
+            Source excerpts: <q>{assessment.leftQuote}</q> /{" "}
+            <q>{assessment.rightQuote}</q>
+          </p>
+          <small>
+            This is an advisory comparison, not a verified fact. Review the
+            subjects, dates and conditions before deciding. No memory was
+            changed.
+          </small>
+        </div>
+      )}
       <label>
         Approved consolidated fact
         <textarea
@@ -123,6 +166,10 @@ export function SemanticMemory({
 }) {
   const [scan, setScan] = useState<Scan | null>(null),
     [notice, setNotice] = useState("");
+  const [modelId, setModelId] = useState("");
+  const models = useResource<{
+    installed: { id: string; name: string; kind: string; enabled: boolean }[];
+  }>("/models");
   const history = useResource<Receipt[]>(
     `/memory/reconciliations${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ""}`,
   );
@@ -151,6 +198,24 @@ export function SemanticMemory({
             limits. Showing {scan.pairs.length} of {scan.totalPairs ?? 0}{" "}
             candidate pairs.
           </p>
+          {!!scan.pairs.length && (
+            <label>
+              Comparison model
+              <select
+                value={modelId}
+                onChange={(event) => setModelId(event.target.value)}
+              >
+                <option value="">Default chat model</option>
+                {models.data?.installed
+                  .filter((model) => model.enabled && model.kind === "chat")
+                  .map((model) => (
+                    <option key={model.id} value={model.id}>
+                      {model.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
           {!scan.pairs.length && (
             <p>
               No candidates found. This does not establish that every fact is
@@ -161,6 +226,7 @@ export function SemanticMemory({
             <ReviewPair
               key={pair.revision}
               pair={pair}
+              modelId={modelId}
               projectId={projectId}
               applied={async () => {
                 setScan(null);

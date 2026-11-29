@@ -12,6 +12,10 @@ const model = join(
   process.cwd(),
   ".nxllm-dev/models/nomic-embed-text-v1.5.Q4_K_M.gguf",
 );
+const comparisonModel = join(
+  process.cwd(),
+  ".nxllm-dev/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+);
 let browser: Browser | undefined, page: Page | undefined;
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async (context) => {
@@ -29,7 +33,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     vi.stubEnv("NXLLM_LLAMA_SERVER", runtime);
     const env = await testContext({
       NXLLM_MAX_THREADS: "4",
-      NXLLM_RAM_BUDGET_MB: "3072",
+      NXLLM_RAM_BUDGET_MB: existsSync(comparisonModel) ? "6144" : "3072",
     });
     cleanup.push(env.cleanup);
     const { ctx } = env;
@@ -46,6 +50,15 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       "Nomic semantic model",
     );
     await ctx.models.setDefault("embedding", installed.id);
+    if (existsSync(comparisonModel)) {
+      const chat = await ctx.models.importLocal(
+        comparisonModel,
+        "reference",
+        "Qwen3 4B comparison",
+      );
+      await ctx.models.setDefault("chat", chat.id);
+      await ctx.settings.set("resources", { maxContext: 4096, chatSlots: 1 });
+    }
     const originals = [];
     for (const content of [
       "My refund window is 30 days.",
@@ -73,16 +86,14 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "nxllm_session",
-          value: session.token,
-          url: base,
-          httpOnly: true,
-        },
-      ]);
+    await page.context().addCookies([
+      {
+        name: "nxllm_session",
+        value: session.token,
+        url: base,
+        httpOnly: true,
+      },
+    ]);
     await page.goto(base);
     await page
       .getByRole("navigation")
@@ -100,6 +111,31 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
         .getByRole("button", { name: "Save reviewed fact", exact: true })
         .isDisabled(),
     ).toBe(true);
+    if (existsSync(comparisonModel)) {
+      await page
+        .getByRole("button", {
+          name: "Compare meaning with local AI",
+          exact: true,
+        })
+        .click();
+      await page
+        .getByText("AI assessment: conflict", { exact: true })
+        .waitFor({ timeout: 120000 });
+      for (const memory of originals)
+        expect((await ctx.memory.require(tenant.id, memory.id)).status).toBe(
+          "active",
+        );
+      expect(
+        await page
+          .getByRole("button", { name: "Save reviewed fact", exact: true })
+          .isDisabled(),
+      ).toBe(true);
+      mkdirSync(".nxllm-dev/screenshots", { recursive: true });
+      await page.screenshot({
+        path: ".nxllm-dev/screenshots/memory-comparison.png",
+        fullPage: true,
+      });
+    }
     await page
       .getByLabel("Approved consolidated fact", { exact: true })
       .fill("My refund window is 30 days.");
@@ -149,4 +185,5 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     ).toBe(true);
     expect(errors).toEqual([]);
   },
+  300000,
 );

@@ -46,6 +46,16 @@ Write the **Approved consolidated fact**, review both sources, check the approva
 
 ## Measured semantic results
 
+### Optional comparison of meaning
+
+For a candidate pair, select a local chat model and choose **Compare meaning with local AI**. The model classifies the statements as conflicting, equivalent, compatible or uncertain, explains its judgment and quotes exact substrings from both sources. The request includes only those two complete memories and a fixed comparison instruction. It has no tools, external API, knowledge retrieval or other memory context. A missing quotation, invalid response, stale/expired source, oversized model or insufficient context refuses the result. Source quotations establish provenance, not correctness of the model's reasoning.
+
+The comparison is advisory and leaves both memories active. It does not choose the true statement or automatically fill the approved replacement. Subject, time, units and conditions still need review. The existing explicit consolidation approval rechecks source versions. Two comparisons per process, one per user, four requests per minute and a two-minute deadline bound the work. The API is `POST /api/studio/memory/compare` with `{ids:[leftId,rightId],revision,projectId?,modelId?}`; authenticated Studio ownership and CSRF checks apply. No comparison text is copied into hidden history or trusted memory.
+
+The fixed 24-pair comparison benchmark is prepared separately from the original embedding fixture. Actual classification results are pending; this implementation is not yet evidence of reliable contradiction detection. Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/memory/compare.mjs` after installing the pinned 4B model. It tests both source orders and records invalid output as failure.
+
+### Earlier embedding study
+
 A fixed fixture contains 18 hand-authored policy-memory pairs: six development and twelve held-out, with equivalent, contradictory and distinct statements. The 0.8 threshold was fixed before the run. Real CPU Nomic Embed Text v1.5 Q4_K_M embeddings for all 36 statements took **555 ms**, including worker acquisition, on the workstation. This is one small warm-file run, not a latency distribution or general intelligence benchmark.
 
 On the twelve held-out pairs, candidate retrieval found **7 of 8** pairs needing review, with **1 false-positive candidate**: **87.5% precision and recall**. Exact normalized duplicate detection retrieved none of those eight paraphrased/conflicting pairs. The warning cues flagged only **1 of 4** actual contradictions and incorrectly warned on **1** equivalent pair. General contradiction detection therefore remains incomplete; human review is required. No threshold was selected from the held-out results.

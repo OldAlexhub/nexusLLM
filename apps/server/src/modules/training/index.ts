@@ -859,7 +859,11 @@ export class Training {
     let releaseBudget = () => {},
       monitor: NodeJS.Timeout | undefined;
     const guard = new AbortController(),
-      signal = AbortSignal.any([guard.signal, context.signal]);
+      signal = AbortSignal.any([
+        guard.signal,
+        context.signal,
+        AbortSignal.timeout((config.timeoutSeconds + 30) * 1000),
+      ]);
     let failure: string | null = null;
     try {
       const claimed = await this.ctx.db.run(
@@ -895,15 +899,23 @@ export class Training {
       releaseBudget = await this.ctx.engine.reserveExternal(
         config.ramBudgetMb * 1024 ** 2,
       );
+      let verifiedFiles = 0;
       for (const file of manifest.files) {
-        context.signal.throwIfAborted();
+        signal.throwIfAborted();
+        context.progress({
+          phase: "verifying base weights",
+          file: file.name,
+          verifiedFiles,
+          totalFiles: manifest.files.length,
+        });
         if (
-          (await sha256OfFile(join(basePath, file.name), context.signal)) !==
+          (await sha256OfFile(join(basePath, file.name), signal)) !==
           file.sha256
         )
           throw AppError.invalid(
             "The training base checksum changed. Reinstall its verified files.",
           );
+        verifiedFiles++;
       }
       const request = {
         ...config,

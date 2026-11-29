@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "scope": "Twenty-four synthetic statement pairs fixed before the first inference run. No real customer data. Labels assess whether both assertions can hold, not which assertion is true.",
+  "cases": [
+    {
+      "id": "c1",
+      "relation": "conflict",
+      "left": "Under the current Cedar office policy, every visitor must present a photo ID at reception.",
+      "right": "The current Cedar office policy allows visitors to enter without presenting photo identification."
+    },
+    {
+      "id": "c2",
+      "relation": "conflict",
+      "left": "For the current Atlas service, every backup is stored exclusively in the eastern data center.",
+      "right": "For the current Atlas service, all backups are kept only in the western data center."
+    },
+    {
+      "id": "c3",
+      "relation": "conflict",
+      "left": "In the present Birch returns policy, opened packages are never eligible for a refund.",
+      "right": "The present Birch returns policy grants refunds for opened packages when the contents are defective."
+    },
+    {
+      "id": "c4",
+      "relation": "conflict",
+      "left": "For the next Monday shift, the Delta front desk will remain closed all day.",
+      "right": "The Delta front desk will be open from nine to noon during the next Monday shift."
+    },
+    {
+      "id": "c5",
+      "relation": "conflict",
+      "left": "The current Orion standard plan permits exactly four active devices per account.",
+      "right": "An Orion standard account currently has an active-device limit of six."
+    },
+    {
+      "id": "c6",
+      "relation": "conflict",
+      "left": "At the current Elm facility, all staff must use the north entrance and no other entrance.",
+      "right": "At the current Elm facility, staff are required to enter through the south entrance instead of the north entrance."
+    },
+    {
+      "id": "e1",
+      "relation": "equivalent",
+      "left": "The current Pine processing deadline is half an hour after submission.",
+      "right": "Pine currently requires processing within thirty minutes of submission."
+    },
+    {
+      "id": "e2",
+      "relation": "equivalent",
+      "left": "For the Fern team, responses should be brief and written in Spanish.",
+      "right": "The Fern team prefers concise replies in the Spanish language."
+    },
+    {
+      "id": "e3",
+      "relation": "equivalent",
+      "left": "The current Cobalt retention interval for audit records is fourteen days.",
+      "right": "Cobalt currently retains audit records for two weeks."
+    },
+    {
+      "id": "e4",
+      "relation": "equivalent",
+      "left": "A current Maple premium subscription includes support every day of the week.",
+      "right": "Maple premium subscribers currently receive support seven days a week."
+    },
+    {
+      "id": "e5",
+      "relation": "equivalent",
+      "left": "No current Slate shipment may leave before its inspection is complete.",
+      "right": "Every current Slate shipment must complete inspection before departure."
+    },
+    {
+      "id": "e6",
+      "relation": "equivalent",
+      "left": "For this Juniper project, approval from both the manager and the reviewer is required.",
+      "right": "This Juniper project needs the manager's approval as well as the reviewer's approval."
+    },
+    {
+      "id": "k1",
+      "relation": "compatible",
+      "left": "The Larch north branch opens at eight on weekdays.",
+      "right": "The Larch south branch opens at ten on weekdays."
+    },
+    {
+      "id": "k2",
+      "relation": "compatible",
+      "left": "During 2025, Rowan kept application logs for ten days.",
+      "right": "During 2026, Rowan keeps application logs for twenty days."
+    },
+    {
+      "id": "k3",
+      "relation": "compatible",
+      "left": "Current Hazel customers receive a refund for sealed products.",
+      "right": "Current Hazel customers cannot receive a refund for opened products."
+    },
+    {
+      "id": "k4",
+      "relation": "compatible",
+      "left": "The present Willow starter tier includes two projects.",
+      "right": "The present Willow enterprise tier includes twenty projects."
+    },
+    {
+      "id": "k5",
+      "relation": "compatible",
+      "left": "At the Ash workshop, engineers are responsible for repairs.",
+      "right": "At the Ash workshop, inspectors are responsible for safety certification."
+    },
+    {
+      "id": "k6",
+      "relation": "compatible",
+      "left": "The current Grove subscription costs thirty dollars each month.",
+      "right": "The current Grove subscription includes five hours of assistance each month."
+    },
+    {
+      "id": "u1",
+      "relation": "uncertain",
+      "left": "The file retention limit is thirty.",
+      "right": "The file retention limit is forty."
+    },
+    {
+      "id": "u2",
+      "relation": "uncertain",
+      "left": "It is ready for release.",
+      "right": "It has not passed the required release checks."
+    },
+    {
+      "id": "u3",
+      "relation": "uncertain",
+      "left": "Our main office follows the earlier schedule.",
+      "right": "Our main office follows the revised schedule."
+    },
+    {
+      "id": "u4",
+      "relation": "uncertain",
+      "left": "The limit for the standard subscription is adequate.",
+      "right": "The limit for the standard subscription is insufficient."
+    },
+    {
+      "id": "u5",
+      "relation": "uncertain",
+      "left": "The response time is fast.",
+      "right": "The response time is slow."
+    },
+    {
+      "id": "u6",
+      "relation": "uncertain",
+      "left": "The policy applies to this account.",
+      "right": "The exception applies to this account."
+    }
+  ]
+}

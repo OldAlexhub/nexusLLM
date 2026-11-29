@@ -6,6 +6,7 @@ engine (llama.cpp b12774, CPU) in a recorded test or benchmark in this repositor
 | Model | Architecture | Size (Q4_K_M) | Verified on engine | Evidence | Notes |
 |---|---|---:|---|---|---|
 | Qwen2.5-0.5B-Instruct | dense (qwen2) | 491 MB | **Yes** | e2e tests; BENCHMARKS E0-1/E0-2 | Test model; chat, streaming, specialists |
+| Qwen3-4B-Instruct-2507 | dense (qwen3) | 2.50 GB | **Yes, workstation CPU** | [Six coding trials](../benchmarks/results/2026-11-29T21-32-55-782Z-verified-debugging.json) | Apache-2.0 original weights; separately pinned community GGUF; GPU training validation in progress |
 | nomic-embed-text-v1.5 | embedding (nomic-bert) | 84 MB | **Yes** | e2e tests (knowledge, memory) | Needs `search_query:`/`search_document:` prefixes (applied automatically) |
 | OLMoE-1B-7B-0924-Instruct | MoE (olmoe), 64 experts, top-8, 16 layers | 4.21 GB | **Yes, workstation CPU** | BENCHMARKS E2-1/E2-3/E4-1 | Routing traces and narrow streaming smoke; trained context 4,096 |
 | Qwen3-30B-A3B | MoE (qwen3moe), 128 experts, top-8, 48 layers | 18.56 GB | Pending | — | Research target; ~19 GB to be fully resident |

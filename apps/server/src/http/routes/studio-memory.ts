@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import type { AppContext } from "../../context";
 import type { UserPrincipal } from "../../modules/security";
 import { AppError } from "../../modules/shared";
+import { assessMemoryPair } from "../../modules/memory/assessment";
 import {
   actor,
   clientIp,
@@ -34,6 +35,55 @@ function visibleFilter(p: UserPrincipal, scope: string | undefined) {
 }
 
 export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
+  app.post("/api/studio/memory/compare", async (req, reply) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "memory.read");
+    const body = parse(
+      z
+        .object({
+          projectId: z.string().max(100).nullable().default(null),
+          ids: z.array(z.string().min(1).max(100)).length(2),
+          revision: z.string().regex(/^[a-f0-9]{64}$/),
+          modelId: z.string().min(1).max(100).optional(),
+        })
+        .strict(),
+      req.body,
+    );
+    const retry = ctx.rateLimiter.take(
+      `memory-compare:${p.tenantId}:${p.userId}`,
+      4,
+    );
+    if (retry)
+      throw new AppError(
+        "rate_limited",
+        "Wait before another memory comparison.",
+        { retryAfterSeconds: retry },
+      );
+    const result = await assessMemoryPair(
+      ctx,
+      p.tenantId,
+      p.userId,
+      body,
+      disconnectSignal(req, reply).signal,
+    );
+    const current = await requireUser(ctx, req);
+    requirePerm(current, "memory.read");
+    if (current.userId !== p.userId || current.tenantId !== p.tenantId)
+      throw AppError.forbidden("The memory comparison session changed.");
+    await ctx.audit.record({
+      actor: actor(p),
+      tenantId: p.tenantId,
+      action: "memory.compare",
+      details: {
+        sources: body.ids,
+        revision: body.revision,
+        modelId: result.modelId,
+        relation: result.relation,
+      },
+    });
+    return result;
+  });
   app.post("/api/studio/memory/semantic-review", async (req, reply) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

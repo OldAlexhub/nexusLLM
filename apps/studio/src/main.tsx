@@ -452,6 +452,13 @@ function Workspace() {
   const agents = useResource<Row[]>("/agents");
   const knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge");
   const [id, setId] = useState(sessionStorage.getItem("conversation") || "");
+  const [attachmentRevision, setAttachmentRevision] = useState(0);
+  const attachments = useResource<Row[]>(
+    id
+      ? `/conversations/${id}/attachments?revision=${attachmentRevision}`
+      : null,
+  );
+  const [uploading, setUploading] = useState(false);
   const [messages, setMessages] = useState<Row[]>([]);
   const [text, setText] = useState("");
   const [modelId, setModel] = useState("");
@@ -493,8 +500,36 @@ function Workspace() {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, status]);
   useEffect(() => () => controller.current?.abort(), []);
+  async function attach(file: File) {
+    if (busy || uploading) return;
+    setUploading(true);
+    setError("");
+    try {
+      if (file.size > 5 * 1024 ** 2)
+        throw new Error("Attachments are limited to 5 MB each.");
+      let current = id;
+      if (!current) {
+        const conversation = await api("/conversations", "POST", {
+          title: file.name,
+          agentId: agentId || null,
+          profile,
+        });
+        current = conversation.id;
+        setId(current);
+      }
+      const form = new FormData();
+      form.append("file", file);
+      await api(`/conversations/${current}/attachments`, "POST", form);
+      setAttachmentRevision((n) => n + 1);
+      await history.refresh();
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  }
   async function send(regenerate = false) {
-    if (busy || (!regenerate && !text.trim())) return;
+    if (busy || uploading || (!regenerate && !text.trim())) return;
     setBusy(true);
     setError("");
     setStatus("Preparing your response…");
@@ -561,7 +596,11 @@ function Workspace() {
   return (
     <div className="workspace">
       <aside className="conversation-list">
-        <button className="primary" disabled={busy} onClick={() => setId("")}>
+        <button
+          className="primary"
+          disabled={busy || uploading}
+          onClick={() => setId("")}
+        >
           New conversation
         </button>
         <input
@@ -574,7 +613,7 @@ function Workspace() {
         {history.data?.map((c) => (
           <button
             className={`conversation ${id === c.id ? "selected" : ""}`}
-            disabled={busy}
+            disabled={busy || uploading}
             key={c.id}
             onClick={() => setId(c.id)}
           >
@@ -701,6 +740,60 @@ function Workspace() {
         </div>
         <div className="composer-area">
           {error && <Notice error>{error}</Notice>}
+          {attachments.error && <Notice error>{attachments.error}</Notice>}
+          <details className="knowledge-picker">
+            <summary>
+              Attached files
+              {attachments.data?.length ? ` (${attachments.data.length})` : ""}
+            </summary>
+            <label>
+              Attach a file
+              <input
+                aria-label="Attach file"
+                type="file"
+                disabled={busy || uploading}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void attach(file);
+                }}
+              />
+            </label>
+            <small>
+              PDF, DOCX, XLSX, text and source code · 5 MB per file. Relevant
+              excerpts are used within the model's context limit.
+            </small>
+            {uploading && <p role="status">Reading and attaching your file…</p>}
+            {attachments.data?.map((file) => (
+              <div className="list-row" key={file.id}>
+                <a
+                  className="grow"
+                  href={`/api/studio/conversations/${id}/attachments/${file.id}`}
+                >
+                  {file.filename}
+                </a>
+                <small>{bytes(file.size_bytes)}</small>
+                <button
+                  className="text-button"
+                  aria-label={`Remove ${file.filename}`}
+                  disabled={busy || uploading}
+                  onClick={async () => {
+                    try {
+                      await api(
+                        `/conversations/${id}/attachments/${file.id}`,
+                        "DELETE",
+                      );
+                      setAttachmentRevision((n) => n + 1);
+                    } catch (error) {
+                      setError((error as Error).message);
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </details>
           <details className="knowledge-picker">
             <summary>
               Knowledge sources{kbIds.length ? ` (${kbIds.length})` : ""}
@@ -750,7 +843,7 @@ function Workspace() {
                 Stop
               </button>
             ) : (
-              <button className="primary" disabled={!text.trim()}>
+              <button className="primary" disabled={!text.trim() || uploading}>
                 Send
               </button>
             )}

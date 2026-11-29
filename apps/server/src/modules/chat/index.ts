@@ -7,6 +7,7 @@ import type { Memory, MemoryAccess, MemoryService } from "../memory";
 import { extractRememberRequest } from "../memory";
 import type { InstalledModel, ModelRegistry } from "../models";
 import type { Training } from "../training";
+import type { Attachments } from "../attachments";
 import {
   EFFORT_THINKING_TOKENS,
   estimateTokens,
@@ -52,7 +53,7 @@ export function knowledgeBlock(hits: SearchHit[]): string {
   if (!hits.length) return "";
   const parts = hits.map(
     (h, i) =>
-      `[${i + 1}] ${h.title}${h.version > 1 ? ` (v${h.version})` : ""}${h.heading ? ` — ${h.heading}` : ""}\n${sanitizeData(h.text)}`,
+      `[${i + 1}] ${sanitizeData(h.title)}${h.version > 1 ? ` (v${h.version})` : ""}${h.heading ? ` — ${sanitizeData(h.heading)}` : ""}\n${sanitizeData(h.text)}`,
   );
   return `<knowledge>\n${parts.join("\n\n")}\n</knowledge>`;
 }
@@ -73,6 +74,7 @@ export interface PrepareInput {
   modelId?: string | null;
   kbIds?: string[];
   memoryAccess: MemoryAccess | null;
+  references?: SearchHit[];
   maxTokens?: number | null;
   temperature?: number | null;
   signal: AbortSignal;
@@ -99,6 +101,7 @@ export class ChatService {
     private readonly memory: MemoryService,
     private readonly log: Logger,
     private readonly training?: Training,
+    private readonly attachments?: Attachments,
   ) {}
 
   async chooseModel(
@@ -199,7 +202,7 @@ export class ChatService {
         (lease.ctxPerSlot - maxTokens - 64) * prof.contextShare,
       );
 
-      let useHits = hits;
+      let useHits = [...(input.references ?? []), ...hits];
       const instructions = input.config?.instructions ?? DEFAULT_INSTRUCTIONS;
       const extra = input.config?.escalationMessage
         ? `\nWhen the information isn't available, reply with: "${input.config.escalationMessage}"`
@@ -394,12 +397,19 @@ export class ChatService {
     const msgs = await this.messages(tenantId, id);
     const idx = msgs.findIndex((m) => m.id === messageId);
     if (idx < 0) throw AppError.notFound("Message");
-    const copy = await this.createConversation(tenantId, userId, {
-      title: `${c.title} (branch)`,
-      agentId: c.agentId,
-      profile: c.profile as ProfileId,
-    });
-    await this.db.transaction(async () => {
+    return this.db.transaction(async () => {
+      const copy = await this.createConversation(tenantId, userId, {
+        title: `${c.title} (branch)`,
+        agentId: c.agentId,
+        profile: c.profile as ProfileId,
+      });
+      await this.attachments?.copy(
+        tenantId,
+        userId,
+        id,
+        copy.id,
+        msgs[idx]!.createdAt,
+      );
       for (const m of msgs.slice(0, idx + 1)) {
         await this.db.run(
           "INSERT INTO messages (id, conversation_id, tenant_id, role, content, model, status, usage, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -417,8 +427,8 @@ export class ChatService {
           ],
         );
       }
+      return copy;
     });
-    return copy;
   }
 
   async exportMarkdown(
@@ -567,6 +577,12 @@ export class ChatService {
           })),
         ],
         query: userText,
+        references: await this.attachments?.search(
+          input.tenantId,
+          input.userId,
+          conv.id,
+          userText,
+        ),
         profileId: input.profile ?? (conv.profile as ProfileId),
         ...(input.effort ? { effort: input.effort } : {}),
         modelId: input.modelId ?? null,

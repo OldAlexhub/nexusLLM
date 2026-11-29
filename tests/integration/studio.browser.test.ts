@@ -412,3 +412,21 @@ it.skipIf(
   },
   240000,
 );
+
+it.skipIf(!existsSync(runtime)||!existsSync(model))("attaches a private file and cites it in a real streamed answer",async()=>{
+ await page.getByRole("navigation").getByRole("button",{name:"AI Workspace",exact:true}).click();
+ await page.getByRole("button",{name:"New conversation",exact:true}).click();
+ await page.getByLabel("Specialist",{exact:true}).selectOption("");
+ await page.locator("summary").filter({hasText:"Attached files"}).click();
+ await page.getByLabel("Attach file",{exact:true}).setInputFiles({name:"support-code.txt",mimeType:"text/plain",buffer:Buffer.from("The current support code is NEXUS-314159. This is the only approved support code.")});
+ await page.getByRole("link",{name:"support-code.txt",exact:true}).waitFor();
+ await page.getByLabel("Message",{exact:true}).fill("According to the attached file, what is the exact current support code?");
+ await page.getByRole("button",{name:"Send",exact:true}).click();
+ await page.locator(".message.assistant .markdown").filter({hasText:"NEXUS-314159"}).waitFor({timeout:60000});
+ await page.getByRole("button",{name:"Regenerate",exact:true}).waitFor();
+ await page.locator(".citation").filter({hasText:"support-code.txt"}).waitFor();
+ await page.screenshot({path:".nxllm-dev/screenshots/studio-attachment.png",fullPage:true});
+ await page.getByRole("button",{name:"Remove support-code.txt",exact:true}).click();
+ await page.getByRole("link",{name:"support-code.txt",exact:true}).waitFor({state:"detached"});
+ expect(failures).toEqual([]);
+});

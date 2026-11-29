@@ -5,6 +5,7 @@ import { Agents } from "./modules/agents";
 import { Automation } from "./modules/automation";
 import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
+import { Attachments } from "./modules/attachments";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
 import { Engine } from "./modules/engine";
@@ -43,6 +44,7 @@ export interface AppContext {
   automation: Automation;
   training: Training;
   evaluation: Evaluation;
+  attachments: Attachments;
   chat: ChatService;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
@@ -137,6 +139,7 @@ export async function createContext(
     audit,
     log,
   });
+  const attachments = new Attachments(db);
   const chat = new ChatService(
     db,
     engine,
@@ -145,6 +148,7 @@ export async function createContext(
     memory,
     log.child({ module: "chat" }),
     training,
+    attachments,
   );
 
   // Durable, resumable installs: partial downloads resume from where they stopped.
@@ -222,6 +226,7 @@ export async function createContext(
     automation,
     training,
     evaluation,
+    attachments,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),

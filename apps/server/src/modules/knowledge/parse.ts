@@ -68,7 +68,8 @@ export const SUPPORTED_EXTENSIONS = [
   ...CODE_EXT,
 ];
 
-/** Binary parsers run in a bounded worker so malformed files cannot block the HTTP loop. */
+let activeParsers = 0;
+/** Binary parsers run in bounded workers; concurrent uploads cannot create unbounded parser heaps. */
 export async function extractDocument(
   filename: string,
   buf: Buffer,
@@ -80,7 +81,9 @@ export async function extractDocument(
     throw AppError.invalid(
       "PDF and Office files are limited to 20 MB. Split this document before uploading.",
     );
-  return new Promise((resolve, reject) => {
+  if (activeParsers >= 2) throw AppError.unavailable("Two documents are already being processed. Retry this upload when one finishes.");
+  activeParsers++;
+  try { return await new Promise<ParsedDocument>((resolve, reject) => {
     const worker = new Worker(
       new URL("./document-worker.mjs", import.meta.url),
       {
@@ -96,9 +99,10 @@ export async function extractDocument(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      void worker.terminate();
-      if (error) reject(AppError.invalid(error.message));
-      else resolve(result!);
+      void worker.terminate().then(() => {
+        if (error) reject(AppError.invalid(error.message));
+        else resolve(result!);
+      }, reject);
     };
     const timer = setTimeout(
       () =>
@@ -127,7 +131,7 @@ export async function extractDocument(
           new Error(`Document parser exited before completion (${code}).`),
         );
     });
-  });
+  }); } finally { activeParsers--; }
 }
 
 export interface ParsedDocument {

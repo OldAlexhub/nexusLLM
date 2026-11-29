@@ -25,6 +25,7 @@ export class Db {
   private readonly scope = new AsyncLocalStorage<{
     client: PoolClient;
     depth: number;
+    active: boolean;
   }>();
   constructor(connectionString: string, schema = "public") {
     if (!/^postgres(?:ql)?:\/\//.test(connectionString))
@@ -71,7 +72,8 @@ export class Db {
     }
   }
   private async query(sql: string, params: Params = []) {
-    const client = this.scope.getStore()?.client ?? this.pool;
+    const context = this.scope.getStore();
+    const client = context?.active ? context.client : this.pool;
     return client.query(
       parameters(sql),
       params.map((v) => (v instanceof Uint8Array ? Buffer.from(v) : v)),
@@ -90,13 +92,15 @@ export class Db {
     await this.query(sql);
   }
   async transaction<T>(fn: () => T | Promise<T>): Promise<T> {
-    const outer = this.scope.getStore();
+    const current = this.scope.getStore();
+    const outer = current?.active ? current : undefined;
     const client = outer?.client ?? (await this.pool.connect());
     const depth = (outer?.depth ?? -1) + 1;
     const savepoint = `nested_${depth}`;
+    const context = { client, depth, active: true };
     try {
       await client.query(outer ? `SAVEPOINT ${savepoint}` : "BEGIN");
-      const result = await this.scope.run({ client, depth }, fn);
+      const result = await this.scope.run(context, fn);
       await client.query(outer ? `RELEASE SAVEPOINT ${savepoint}` : "COMMIT");
       return result;
     } catch (error) {
@@ -105,8 +109,13 @@ export class Db {
         .catch(() => undefined);
       throw error;
     } finally {
+      context.active = false;
       if (!outer) client.release();
     }
+  }
+  /** Background work must not inherit a transaction's connection or savepoints. */
+  detached<T>(fn: () => T): T {
+    return this.scope.exit(fn);
   }
   async migrate(migrations: Migration[]): Promise<string[]> {
     return this.transaction(async () => {

@@ -23,7 +23,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const argv = process.argv.slice(2);
 const opt = (key, fallback) =>
   argv.includes("--" + key) ? argv[argv.indexOf("--" + key) + 1] : fallback;
-const commit = opt("commit", "HEAD");
+const commit = execFileSync(
+  "git",
+  ["rev-parse", "--verify", `${opt("commit", "HEAD")}^{commit}`],
+  { cwd: root, encoding: "utf8" },
+).trim();
 const nexus = opt(
   "nexus",
   process.env.NEXUS_SOURCE_DIR || "G:/Smart Windows Server Platform",

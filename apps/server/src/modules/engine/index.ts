@@ -42,6 +42,7 @@ const GB = 1024 ** 3;
 export class Engine {
   readonly runtime: EngineRuntime;
   readonly pool: WorkerPool;
+  private externalReserved=0;
 
   constructor(
     private readonly config: AppConfig,
@@ -87,7 +88,7 @@ export class Engine {
     );
     return {
       ramBytes: Math.floor(
-        configured ? Math.min(configured * 1024 * 1024, available) : auto,
+        Math.max(0,(configured ? Math.min(configured * 1024 * 1024, available) : auto)-this.externalReserved),
       ),
       threads,
       idleUnloadMs:
@@ -98,6 +99,12 @@ export class Engine {
       allowOversized: s.allowOversized,
     };
   }
+  async reserveExternal(bytes:number):Promise<()=>void>{
+    this.externalReserved+=bytes;
+    try{const budget=await this.budget();if(this.pool.usedBytes()>budget.ramBytes||os.freemem()<bytes+1.5*GB)throw new Error("The training memory reservation no longer fits. Retry when the server has more free memory.");}
+    catch(error){this.externalReserved-=bytes;throw error;}
+    let released=false;return()=>{if(!released){released=true;this.externalReserved-=bytes;}};
+  }
 
   async status() {
     const b = await this.budget();
@@ -105,7 +112,7 @@ export class Engine {
       engine: this.runtime.describe(),
       variants: this.runtime.variants(),
       installing: this.runtime.busy,
-      budget: { ...b, usedBytes: this.pool.usedBytes() },
+      budget: { ...b, usedBytes: this.pool.usedBytes(), trainingReservedBytes:this.externalReserved },
       workers: this.pool.status(),
       hardware: hardwareSnapshot(),
     };

@@ -14,6 +14,8 @@ import { registerStudioAdmin } from "./routes/studio-admin";
 import { registerStudioAgents } from "./routes/studio-agents";
 import { registerStudioAuth } from "./routes/studio-auth";
 import { registerStudioChat } from "./routes/studio-chat";
+import { registerStudioAutomation } from "./routes/studio-automation";
+import { registerStudioTraining } from "./routes/studio-training";
 import { registerStudioKnowledge } from "./routes/studio-knowledge";
 import { registerStudioMemory } from "./routes/studio-memory";
 import { registerStudioModels } from "./routes/studio-models";
@@ -171,6 +173,8 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioSystem(app, ctx);
   registerStudioModels(app, ctx);
   registerStudioChat(app, ctx);
+  registerStudioAutomation(app, ctx);
+  registerStudioTraining(app, ctx);
   registerStudioProjects(app, ctx);
   registerStudioKnowledge(app, ctx);
   registerStudioMemory(app, ctx);

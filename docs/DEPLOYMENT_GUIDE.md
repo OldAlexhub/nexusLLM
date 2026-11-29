@@ -1,6 +1,6 @@
-﻿# Deploying Nexus LLM through Nexus
+# Deploying Nexus LLM through Nexus
 
-This development branch restores the PostgreSQL foundation and working Studio. It is not yet a completed production release: training, autonomous agents, workflow scheduling and evaluation still require implementation. Preserve the existing inference research and any retained application data.
+This development branch restores the PostgreSQL foundation and working Studio. It is not yet a completed production release: training and evaluation still require implementation; bounded agent tasks and schedules now have local tests. Preserve the existing inference research and any retained application data.
 
 The owner is handling the Nexus dashboard and production server checks. Do not install a competing database/service on SERVER-OAH.
 

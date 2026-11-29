@@ -49,11 +49,12 @@ prefill-only gains and changes outputs.
 | Memory | Explicit scoped memories, edit/archive/delete/export and retrieval; consolidation/contradiction handling incomplete. |
 | Background jobs | Durable queue, cancellation, bounded recovery, lease ownership and stale-completion fencing tested across two runners. This is not autonomous agent execution. |
 | Reasoning | Profiles/context/output budgets only; advanced orchestration incomplete. |
-| Training / autonomous agents / automations / evaluation | Unavailable in Studio; no fake operational controls. Implementation remains required. |
+| Agents and automations | Implemented and tested: browser builder, objectives, allow-listed calculator/knowledge/memory/specialist tools, persisted steps, output-token reservations, timeouts, duplicate-action suppression, explicit memory approval, private run history, recurring schedules and cancellation. Small-model planning remains limited; completion is not a proof of answer correctness. |
+| Training / evaluation | Unavailable while implementation continues. No model-weight training completion is claimed. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full suite: **68 passed, 9 files** (real PostgreSQL, browser and local CPU models), followed by further
-release validation work. Build includes backend, Studio assets, migrations, document parser worker and configuration
+Foundation suite: **68 passed, 9 files** (real PostgreSQL, browser and local CPU models), followed by further
+release validation work. Six new automation tests and real CPU agent/browser tests now pass independently. Build includes backend, Studio assets, migrations, document parser worker and configuration
 validator. `npm audit` reported zero vulnerabilities after the ExcelJS UUID override; this is not a security guarantee.
 
 ## Production boundary
@@ -67,8 +68,8 @@ The designated model share was readable/writable, with approximately 850 GB free
 model was transferred or downloaded. Retained SQLite/WAL files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation uses a disposable PostgreSQL cluster, a restricted application
-login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill.
+PostgreSQL release readiness. The updated simulation passed **21/21 checks** at commit `77457e5`, using a disposable PostgreSQL cluster, a restricted application
+login, clean Git builds, compiled Studio, process overlap/restart and a separate-database backup/restore drill. Later automation changes still need the same release check.
 
 ## Known limits
 

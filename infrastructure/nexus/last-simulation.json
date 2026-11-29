@@ -1,80 +1,112 @@
 {
-  "at": "2026-11-28T22:24:12.539Z",
-  "commit": "44cd353",
+  "at": "2026-11-29T03:36:38.621Z",
+  "commit": "HEAD",
   "node": "v24.22.2",
+  "database": "postgresql",
+  "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
   "results": [
     {
-      "name": "clean source from git archive",
-      "ok": true,
-      "detail": "44cd353"
-    },
-    {
-      "name": "release copy with Nexus exclusion rules",
-      "ok": true,
-      "detail": "19 excluded dir names from Nexus source"
-    },
-    {
-      "name": "npm ci --include=dev",
+      "name": "dedicated database uses restricted application login",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "npm run build",
+      "name": "clean Git release excludes models, credentials and development data",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "release 1 opens its port within 90 s",
-      "ok": true,
-      "detail": "1026 ms"
-    },
-    {
-      "name": "release 1 /health returns 200 {status: ok}",
+      "name": "clean dependency installation",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "release 1 holds the job lease",
-      "ok": true,
-      "detail": "31552-01m8j42twkpfaag718zkwt"
-    },
-    {
-      "name": "release 2 starts beside release 1 (zero-downtime overlap)",
-      "ok": true,
-      "detail": "1831 ms"
-    },
-    {
-      "name": "only one instance holds the job lease during overlap",
+      "name": "build rejects missing Studio source",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "release 1 stopped the way Nexus stops apps (taskkill /T, then /F)",
+      "name": "build rejects invalid PostgreSQL migrations",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "release 2 takes over the lease after release 1 stops",
+      "name": "complete production build",
       "ok": true,
-      "detail": "20408-01m8j431ry9njhxztzpn6c"
+      "detail": ""
     },
     {
-      "name": "forced kill leaves a consistent database",
+      "name": "automatic migrations run with restricted credentials",
       "ok": true,
-      "detail": "2 migrations recorded"
+      "detail": ""
     },
     {
-      "name": "release 2 restarts after a forced kill",
+      "name": "configuration validation succeeds with injected environment",
       "ok": true,
-      "detail": "611 ms"
+      "detail": ""
     },
     {
-      "name": "rollback: release 1 starts on storage written by release 2",
+      "name": "readiness verifies PostgreSQL, schema, storage and Studio",
       "ok": true,
-      "detail": "617 ms"
+      "detail": ""
     },
     {
-      "name": "storage stayed outside releases",
+      "name": "Studio HTML references compiled assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-COryim86.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-BY7Fb6I4.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first release owns the scheduler lease",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overlapping releases share one job leader",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replacement release takes over after process-tree stop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "forced restart preserves users and private storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prior release restarts against the migrated database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup restores into a separate database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains initialized workspace",
       "ok": true,
       "detail": ""
     }

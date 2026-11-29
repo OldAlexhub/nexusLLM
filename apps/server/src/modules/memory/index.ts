@@ -95,7 +95,7 @@ function accessWhere(a: MemoryAccess): { sql: string; params: string[] } {
     ),
       params.push(a.agentId, a.customerRef));
   if (a.includeOrganization) ors.push("(m.scope = 'organization')");
-  if (!ors.length) ors.push("0");
+  if (!ors.length) ors.push("FALSE");
   return {
     sql: `m.tenant_id = ? AND m.status = 'active' AND (m.valid_until IS NULL OR m.valid_until > ?) AND (${ors.join(" OR ")})`,
     params,
@@ -163,7 +163,7 @@ export class MemoryService {
     );
     if (dup) {
       await this.db.run(
-        "UPDATE memories SET updated_at = ?, importance = MIN(1, importance + 0.1) WHERE id = ?",
+        "UPDATE memories SET updated_at = ?, importance = LEAST(1, importance + 0.1) WHERE id = ?",
         [nowIso(), dup.id],
       );
       return await this.require(input.tenantId, dup.id);

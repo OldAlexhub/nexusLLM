@@ -16,6 +16,7 @@ import {
 const PERMISSIONS: Permission[] = [
   "platform.manage",
   "models.manage",
+  "training.manage",
   "members.manage",
   "chat.use",
   "agents.read",

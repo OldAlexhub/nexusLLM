@@ -1,0 +1,682 @@
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import os from "node:os";
+import { z } from "zod";
+import type { AppContext } from "../../context";
+import { fromJson, toJson } from "../db";
+import {
+  diskSpace,
+  downloadVerified,
+  readGguf,
+  sha256OfFile,
+  processMemoryBytes,
+  type WorkerModel,
+} from "../engine";
+import type { JobContext } from "../jobs";
+import { isInside } from "../nexus-adapter";
+import { AppError, newId, nowIso } from "../shared";
+import { can, type PlatformRole, type TenantRole } from "../security";
+import baseManifest from "../../../../../workers/training/base-model.json";
+import { runPython, TrainingRuntime, trainingWorker } from "./runtime";
+export const trainingConfigSchema = z.object({
+  rank: z.number().int().min(1).max(16).default(4),
+  steps: z.number().int().min(1).max(2000).default(20),
+  learningRate: z.number().min(0.000001).max(0.01).default(0.0002),
+  maxLength: z.number().int().min(32).max(512).default(128),
+  ramBudgetMb: z.number().int().min(4096).max(16384).default(4096),
+  timeoutSeconds: z.number().int().min(60).max(7200).default(1800),
+});
+const recordSchema = z
+  .object({
+    prompt: z.string().trim().min(1).max(8000),
+    response: z.string().trim().min(1).max(8000),
+    split: z.enum(["train", "validation"]).optional(),
+  })
+  .strict();
+type Dataset = {
+  id: string;
+  tenant_id: string;
+  created_by: string;
+  name: string;
+  storage_path: string;
+  sha256: string;
+  train_examples: number;
+  validation_examples: number;
+};
+type TrainingRun = {
+  id: string;
+  tenant_id: string;
+  created_by: string;
+  dataset_id: string;
+  base_model_id: string;
+  name: string;
+  configuration: string;
+  status: string;
+  job_id: string;
+  storage_path: string;
+  metrics: string | null;
+  adapter_sha256: string | null;
+};
+type Dependencies = Pick<
+  AppContext,
+  "config" | "db" | "jobs" | "engine" | "models" | "audit" | "log"
+>;
+const sha = (data: string) => createHash("sha256").update(data).digest("hex");
+
+export class Training {
+  readonly runtime: TrainingRuntime;
+  readonly basePath: string;
+  constructor(private readonly ctx: Dependencies) {
+    this.runtime = new TrainingRuntime(ctx.config.runtimeDir);
+    this.basePath = join(
+      ctx.config.modelsDir,
+      "training-base",
+      baseManifest.id,
+    );
+    ctx.jobs.register(
+      "training.runtime.install",
+      async (context) => {
+        await this.runtime.install(context);
+        return { ready: true };
+      },
+      { concurrency: 1, resumable: true },
+    );
+    ctx.jobs.register(
+      "training.base.install",
+      (context) => this.installBase(context),
+      { concurrency: 1, resumable: true },
+    );
+    ctx.jobs.register("training.run", (context) => this.execute(context), {
+      concurrency: 1,
+      resumable: true,
+    });
+  }
+  private privatePath(tenantId: string, ...segments: string[]) {
+    const root = resolve(this.ctx.config.dataDir, "training"),
+      path = resolve(root, tenantId, ...segments);
+    if (
+      !/^[a-zA-Z0-9_-]+$/.test(tenantId) ||
+      !isInside(root, path) ||
+      path === root
+    )
+      throw AppError.forbidden("Invalid private training path.");
+    return path;
+  }
+  private async authorize(tenantId: string, by: string) {
+    const row = await this.ctx.db.get<{
+      platform_role: PlatformRole | null;
+      role: TenantRole | null;
+    }>(
+      `SELECT u.platform_role,m.role FROM users u JOIN tenants t ON t.id=? AND t.status='active' LEFT JOIN memberships m ON m.user_id=u.id AND m.tenant_id=t.id WHERE u.id=? AND u.status='active'`,
+      [tenantId, by],
+    );
+    if (!row || !can(row.platform_role, row.role, "training.manage"))
+      throw AppError.forbidden(
+        "The owner no longer has training permission in this workspace.",
+      );
+  }
+  baseReady() {
+    return (
+      existsSync(join(this.basePath, "verified.json")) &&
+      baseManifest.files.every(
+        (file) =>
+          existsSync(join(this.basePath, file.name)) &&
+          statSync(join(this.basePath, file.name)).size === file.size,
+      )
+    );
+  }
+  status() {
+    return {
+      runtime: this.runtime.describe(),
+      base: {
+        id: baseManifest.id,
+        name: baseManifest.name,
+        license: baseManifest.license,
+        licenseUrl: baseManifest.licenseUrl,
+        revision: baseManifest.revision,
+        downloadBytes: baseManifest.files.reduce((sum, f) => sum + f.size, 0),
+        ready: this.baseReady(),
+        estimatedRamMb: baseManifest.estimatedRamMb,
+      },
+      supportedMethods: ["CPU LoRA supervised fine-tuning"],
+      unsupportedMethods: ["QLoRA/GPU training is unavailable in this worker"],
+      disk: diskSpace(this.basePath),
+    };
+  }
+  async installBase(context: JobContext) {
+    const total = baseManifest.files.reduce((sum, f) => sum + f.size, 0),
+      free = diskSpace(this.ctx.config.modelsDir)?.freeBytes;
+    if (free === undefined || free < total + 1024 ** 3)
+      throw AppError.invalid(
+        "The training base needs approximately 1 GB plus 1 GB of disk headroom.",
+      );
+    let completeBytes = 0;
+    for (const file of baseManifest.files) {
+      await downloadVerified({
+        ...file,
+        dest: join(this.basePath, file.name),
+        signal: context.signal,
+        onProgress: (p) =>
+          context.progress({
+            phase: "downloading training base",
+            receivedBytes: completeBytes + p.receivedBytes,
+            totalBytes: total,
+            file: file.name,
+          }),
+      });
+      completeBytes += file.size;
+    }
+    writeFileSync(
+      join(this.basePath, "verified.json"),
+      toJson({
+        revision: baseManifest.revision,
+        verifiedAt: nowIso(),
+        files: baseManifest.files.map((f) => ({
+          name: f.name,
+          sha256: f.sha256,
+          size: f.size,
+        })),
+      }),
+    );
+    return { ready: true };
+  }
+  async addDataset(
+    tenantId: string,
+    by: string,
+    name: string,
+    jsonl: string,
+    approved: boolean,
+  ) {
+    await this.authorize(tenantId, by);
+    if (!approved)
+      throw AppError.invalid(
+        "Confirm that these are approved examples you are authorized to use for training.",
+      );
+    if (Buffer.byteLength(jsonl) > 8 * 1024 ** 2)
+      throw AppError.invalid("Training datasets must be smaller than 8 MB.");
+    const lines = jsonl.split(/\r?\n/).filter((line) => line.trim());
+    if (lines.length < 6 || lines.length > 10000)
+      throw AppError.invalid("Provide 6 to 10,000 JSONL examples.");
+    const seen = new Set<string>();
+    let rows = lines.map((line, index) => {
+      let raw;
+      try {
+        raw = JSON.parse(line);
+      } catch {
+        throw AppError.invalid(`Line ${index + 1} is not valid JSON.`);
+      }
+      const parsed = recordSchema.safeParse(raw);
+      if (!parsed.success)
+        throw AppError.invalid(
+          `Line ${index + 1} needs prompt, response and an optional train/validation split.`,
+        );
+      const key = parsed.data.prompt.toLowerCase().replace(/\s+/g, " ");
+      if (seen.has(key))
+        throw AppError.invalid(
+          `Line ${index + 1} repeats an earlier prompt. Remove duplicates before splitting.`,
+        );
+      seen.add(key);
+      return parsed.data;
+    });
+    if (rows.some((row) => row.split) && rows.some((row) => !row.split))
+      throw AppError.invalid(
+        "Either label every example's split or let the application split all examples.",
+      );
+    if (!rows[0]?.split) {
+      rows = rows.sort((a, b) => sha(a.prompt).localeCompare(sha(b.prompt)));
+      const validation = Math.max(2, Math.floor(rows.length * 0.2));
+      rows = rows.map((row, index) => ({
+        ...row,
+        split: index < validation ? "validation" : "train",
+      }));
+    }
+    const train = rows.filter((r) => r.split === "train").length,
+      validation = rows.length - train;
+    if (train < 2 || validation < 2)
+      throw AppError.invalid(
+        "Keep at least two examples in each training and held-out split.",
+      );
+    const id = newId("data"),
+      path = this.privatePath(tenantId, "datasets", `${id}.jsonl`),
+      text = rows.map((row) => JSON.stringify(row)).join("\n") + "\n";
+    mkdirSync(resolve(path, ".."), { recursive: true });
+    writeFileSync(path, text, { mode: 0o600 });
+    await this.ctx.db.run(
+      "INSERT INTO training_datasets (id,tenant_id,created_by,name,storage_path,sha256,train_examples,validation_examples,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+      [id, tenantId, by, name, path, sha(text), train, validation, nowIso()],
+    );
+    await this.ctx.audit.record({
+      tenantId,
+      actor: { type: "user", id: by },
+      action: "training.dataset.approve",
+      target: { type: "dataset", id },
+      details: {
+        trainExamples: train,
+        validationExamples: validation,
+        sha256: sha(text),
+      },
+    });
+    return { id, trainExamples: train, validationExamples: validation };
+  }
+  async datasets(tenantId: string, by: string) {
+    return this.ctx.db.all(
+      "SELECT id,name,sha256,train_examples,validation_examples,created_at FROM training_datasets WHERE tenant_id=? AND created_by=? ORDER BY created_at DESC",
+      [tenantId, by],
+    );
+  }
+  async list(tenantId: string, by: string) {
+    return (
+      await this.ctx.db.all<TrainingRun & { progress: string }>(
+        "SELECT r.*,j.progress FROM training_runs r LEFT JOIN jobs j ON j.id=r.job_id WHERE r.tenant_id=? AND r.created_by=? ORDER BY r.created_at DESC LIMIT 100",
+        [tenantId, by],
+      )
+    ).map(({ storage_path, ...row }) => ({
+      ...row,
+      configuration: fromJson(row.configuration, {}),
+      metrics: fromJson<unknown>(row.metrics, null),
+      progress: fromJson(row.progress, {}),
+    }));
+  }
+  async approved(tenantId: string) {
+    return this.ctx.db.all(
+      "SELECT id,name,base_model_id,approved_at FROM training_runs WHERE tenant_id=? AND status='approved' ORDER BY approved_at DESC",
+      [tenantId],
+    );
+  }
+  private async lockQueue(tenantId: string) {
+    await this.ctx.db.get(
+      "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+      [`training:${tenantId}`],
+    );
+    if (
+      await this.ctx.db.get(
+        "SELECT id FROM training_runs WHERE tenant_id=? AND status IN ('queued','running') LIMIT 1",
+        [tenantId],
+      )
+    )
+      throw AppError.conflict(
+        "This workspace already has a training job queued or running.",
+      );
+  }
+  async create(
+    tenantId: string,
+    by: string,
+    input: {
+      name: string;
+      datasetId: string;
+      baseModelId: string;
+      configuration: unknown;
+    },
+  ) {
+    await this.authorize(tenantId, by);
+    if (!this.runtime.describe().ready || !this.baseReady())
+      throw AppError.unavailable(
+        "Install the CPU training runtime and verified training base first.",
+      );
+    const config = trainingConfigSchema.parse(input.configuration);
+    const data = await this.ctx.db.get<Dataset>(
+      "SELECT * FROM training_datasets WHERE id=? AND tenant_id=? AND created_by=?",
+      [input.datasetId, tenantId, by],
+    );
+    if (!data) throw AppError.notFound("Training dataset");
+    const base = await this.ctx.models.require(input.baseModelId);
+    if (base.catalogId !== baseManifest.ggufCatalogId || !base.licenseVerified)
+      throw AppError.invalid(
+        "Select the verified Qwen2.5 0.5B Instruct GGUF as the deployment base.",
+      );
+    return this.ctx.db.transaction(async () => {
+      await this.lockQueue(tenantId);
+      const id = newId("train"),
+        path = this.privatePath(tenantId, "runs", id),
+        now = nowIso();
+      mkdirSync(path, { recursive: true });
+      await this.ctx.db.run(
+        "INSERT INTO training_runs (id,tenant_id,created_by,dataset_id,base_model_id,name,configuration,storage_path,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        [
+          id,
+          tenantId,
+          by,
+          data.id,
+          base.id,
+          input.name,
+          toJson(config),
+          path,
+          now,
+          now,
+        ],
+      );
+      const job = await this.ctx.jobs.enqueue(
+        "training.run",
+        `Train ${input.name}`,
+        { runId: id },
+        { tenantId, createdBy: by },
+      );
+      await this.ctx.db.run("UPDATE training_runs SET job_id=? WHERE id=?", [
+        job.id,
+        id,
+      ]);
+      return { id };
+    });
+  }
+  private async owned(tenantId: string, id: string, by: string) {
+    const row = await this.ctx.db.get<TrainingRun>(
+      "SELECT * FROM training_runs WHERE id=? AND tenant_id=? AND created_by=?",
+      [id, tenantId, by],
+    );
+    if (!row) throw AppError.notFound("Training run");
+    if (!isInside(this.privatePath(tenantId), row.storage_path))
+      throw AppError.forbidden("Invalid training storage path.");
+    return row;
+  }
+  async cancel(tenantId: string, id: string, by: string) {
+    await this.authorize(tenantId, by);
+    const run = await this.owned(tenantId, id, by);
+    const cancelled = await this.ctx.db.run(
+      "UPDATE training_runs SET status='cancelled',updated_at=? WHERE id=? AND status IN ('queued','running')",
+      [nowIso(), id],
+    );
+    if (!cancelled.changes)
+      throw AppError.conflict(
+        "Only queued or running training can be cancelled.",
+      );
+    writeFileSync(join(run.storage_path, "cancel.requested"), "cancel");
+    await this.ctx.jobs.cancel(run.job_id, tenantId);
+  }
+  async retry(tenantId: string, id: string, by: string) {
+    await this.authorize(tenantId, by);
+    return this.ctx.db.transaction(async () => {
+      await this.lockQueue(tenantId);
+      await this.ctx.db.get(
+        "SELECT id FROM training_runs WHERE id=? AND tenant_id=? AND created_by=? FOR UPDATE",
+        [id, tenantId, by],
+      );
+      const run = await this.owned(tenantId, id, by);
+      if (!["failed", "cancelled"].includes(run.status))
+        throw AppError.conflict("Only interrupted training can be resumed.");
+      const previous = await this.ctx.jobs.get(run.job_id);
+      if (previous?.status === "running")
+        throw AppError.conflict(
+          "The previous worker is still stopping. Resume after it releases its job.",
+        );
+      rmSync(join(run.storage_path, "cancel.requested"), { force: true });
+      const job = await this.ctx.jobs.enqueue(
+        "training.run",
+        `Resume ${run.name}`,
+        { runId: id },
+        { tenantId, createdBy: by },
+      );
+      await this.ctx.db.run(
+        "UPDATE training_runs SET status='queued',job_id=?,error=NULL,updated_at=? WHERE id=?",
+        [job.id, nowIso(), id],
+      );
+      return { id };
+    });
+  }
+  async approve(
+    tenantId: string,
+    id: string,
+    by: string,
+    acceptRegression: boolean,
+  ) {
+    await this.authorize(tenantId, by);
+    const run = await this.owned(tenantId, id, by);
+    if (run.status !== "trained")
+      throw AppError.conflict(
+        "A completed training run is required before approval.",
+      );
+    const metrics = fromJson<{
+      validationDelta: number;
+      validationExamples: number;
+      adapterNorm: number;
+    } | null>(run.metrics, null);
+    if (
+      !metrics ||
+      metrics.validationExamples < 2 ||
+      !Number.isFinite(metrics.validationDelta) ||
+      !(metrics.adapterNorm > 0)
+    )
+      throw AppError.invalid(
+        "The adapter does not have valid training and held-out evaluation evidence.",
+      );
+    if (metrics.validationDelta > 0 && !acceptRegression)
+      throw AppError.conflict(
+        "Held-out loss worsened. Explicitly accept that regression to approve this adapter.",
+      );
+    if (
+      (await sha256OfFile(join(run.storage_path, "adapter.gguf"))) !==
+      run.adapter_sha256
+    )
+      throw AppError.invalid(
+        "The adapter checksum changed; approval was refused.",
+      );
+    await this.ctx.db.transaction(async () => {
+      const approved = await this.ctx.db.run(
+        "UPDATE training_runs SET status='approved',approved_by=?,approved_at=?,updated_at=? WHERE id=? AND status='trained'",
+        [by, nowIso(), nowIso(), id],
+      );
+      if (!approved.changes)
+        throw AppError.conflict("This adapter has already been reviewed.");
+      await this.ctx.audit.record({
+        tenantId,
+        actor: { type: "user", id: by },
+        action: "training.adapter.approve",
+        target: { type: "adapter", id },
+        details: { acceptRegression, sha256: run.adapter_sha256 },
+      });
+    });
+  }
+  async workerModel(
+    tenantId: string,
+    adapterId: string,
+    baseId: string,
+  ): Promise<WorkerModel> {
+    const run = await this.ctx.db.get<TrainingRun>(
+      "SELECT * FROM training_runs WHERE id=? AND tenant_id=? AND status='approved'",
+      [adapterId, tenantId],
+    );
+    if (!run || run.base_model_id !== baseId)
+      throw AppError.forbidden(
+        "This adapter is not approved for the selected workspace and base model.",
+      );
+    const adapter = join(run.storage_path, "adapter.gguf");
+    if (!isInside(this.privatePath(tenantId), adapter) || !existsSync(adapter))
+      throw AppError.unavailable(
+        "The approved adapter is missing from private storage.",
+      );
+    if ((await sha256OfFile(adapter)) !== run.adapter_sha256)
+      throw AppError.unavailable(
+        "The approved adapter checksum changed; inference was refused.",
+      );
+    const base = await this.ctx.models.require(baseId);
+    return {
+      ...this.ctx.models.workerModel(base),
+      id: `${base.id}:${tenantId}:${adapterId}`,
+      baseModelId: base.id,
+      adapterPath: adapter,
+    };
+  }
+  private async execute(context: JobContext) {
+    const tenantId = context.job.tenantId,
+      by = context.job.createdBy;
+    if (!tenantId || !by)
+      throw AppError.forbidden("Training requires a workspace and owner.");
+    const run = await this.owned(
+      tenantId,
+      String(context.job.payload.runId),
+      by,
+    );
+    if (
+      !["queued", "running"].includes(run.status) ||
+      run.job_id !== context.job.id
+    )
+      return { skipped: true };
+    const config = trainingConfigSchema.parse(fromJson(run.configuration, {})),
+      data = await this.ctx.db.get<Dataset>(
+        "SELECT * FROM training_datasets WHERE id=? AND tenant_id=? AND created_by=?",
+        [run.dataset_id, tenantId, by],
+      );
+    if (!data) throw AppError.notFound("Training dataset");
+    const budget = await this.ctx.engine.budget();
+    let releaseBudget = () => {},
+      monitor: NodeJS.Timeout | undefined;
+    const guard = new AbortController(),
+      signal = AbortSignal.any([guard.signal, context.signal]);
+    let failure: string | null = null;
+    try {
+      const claimed = await this.ctx.db.run(
+        "UPDATE training_runs SET status='running',error=NULL,updated_at=? WHERE id=? AND job_id=? AND EXISTS (SELECT 1 FROM jobs WHERE id=? AND run_owner=? AND status='running')",
+        [
+          nowIso(),
+          run.id,
+          context.job.id,
+          context.job.id,
+          this.ctx.jobs.instanceId,
+        ],
+      );
+      if (!claimed.changes) return { skipped: true };
+      await this.authorize(tenantId, by);
+      if (
+        config.ramBudgetMb * 1024 ** 2 >
+          budget.ramBytes - this.ctx.engine.pool.usedBytes() ||
+        os.freemem() < (config.ramBudgetMb + 1536) * 1024 ** 2
+      )
+        throw AppError.unavailable(
+          "There is not enough free RAM within the application budget for this training job. Unload idle models or lower other workloads, then resume.",
+        );
+      releaseBudget = await this.ctx.engine.reserveExternal(
+        config.ramBudgetMb * 1024 ** 2,
+      );
+      for (const file of baseManifest.files) {
+        context.signal.throwIfAborted();
+        if (
+          (await sha256OfFile(
+            join(this.basePath, file.name),
+            context.signal,
+          )) !== file.sha256
+        )
+          throw AppError.invalid(
+            "The training base checksum changed. Reinstall its verified files.",
+          );
+      }
+      const request = {
+        ...config,
+        threads: Math.min(4, budget.threads),
+        basePath: this.basePath,
+        datasetPath: data.storage_path,
+        datasetSha256: data.sha256,
+        outputPath: run.storage_path,
+        baseRepo: baseManifest.repo,
+        baseRevision: baseManifest.revision,
+      };
+      const file = join(run.storage_path, "request.json");
+      writeFileSync(file, toJson(request), { mode: 0o600 });
+      await runPython(this.runtime.python, [trainingWorker, file], {
+        signal,
+        timeoutMs: (config.timeoutSeconds + 30) * 1000,
+        onEvent: (event) => {
+          context.progress(event);
+          if (event.phase === "failed") failure = String(event.error);
+        },
+        onStart: (pid) => {
+          let checking = false;
+          monitor = setInterval(() => {
+            if (checking) return;
+            checking = true;
+            void (async () => {
+              try {
+                await this.authorize(tenantId, by);
+                const owned = await this.ctx.db.get(
+                  "SELECT id FROM jobs WHERE id=? AND run_owner=? AND status='running'",
+                  [context.job.id, this.ctx.jobs.instanceId],
+                );
+                if (!owned)
+                  throw new Error(
+                    "The training lease moved to another runner.",
+                  );
+                const used = await processMemoryBytes(pid);
+                if (
+                  os.freemem() < 1536 * 1024 ** 2 ||
+                  (used !== null && used > config.ramBudgetMb * 1024 ** 2)
+                )
+                  throw new Error(
+                    "Training stopped at the memory reserve or job memory limit.",
+                  );
+              } catch (error) {
+                failure = (error as Error).message;
+                guard.abort();
+              } finally {
+                checking = false;
+              }
+            })();
+          }, 1500);
+          monitor.unref();
+        },
+      });
+      clearInterval(monitor);
+      signal.throwIfAborted();
+      const metrics = JSON.parse(
+        readFileSync(join(run.storage_path, "metrics.json"), "utf8"),
+      );
+      const adapter = join(run.storage_path, "adapter.gguf"),
+        info = readGguf(adapter);
+      if (info.metadata["general.type"] !== "adapter" || !info.tensors.length)
+        throw new Error(
+          "The training worker did not produce a valid GGUF adapter.",
+        );
+      const checksum = await sha256OfFile(adapter, context.signal);
+      const completed = await this.ctx.db.run(
+        "UPDATE training_runs SET status='trained',metrics=?,adapter_sha256=?,updated_at=? WHERE id=? AND status='running' AND job_id=? AND EXISTS (SELECT 1 FROM jobs WHERE id=? AND run_owner=? AND status='running')",
+        [
+          toJson(metrics),
+          checksum,
+          nowIso(),
+          run.id,
+          context.job.id,
+          context.job.id,
+          this.ctx.jobs.instanceId,
+        ],
+      );
+      if (!completed.changes)
+        throw new Error(
+          "Training finished after its lease or approval state changed; results were not published.",
+        );
+      await this.ctx.audit.record({
+        tenantId,
+        actor: { type: "system" },
+        action: "training.completed",
+        target: { type: "training", id: run.id },
+        details: {
+          steps: config.steps,
+          sha256: checksum,
+          validationDelta: metrics.validationDelta,
+        },
+      });
+      return { runId: run.id, metrics };
+    } catch (error) {
+      if (!context.signal.aborted)
+        await this.ctx.db.run(
+          "UPDATE training_runs SET status='failed',error=?,updated_at=? WHERE id=? AND status='running' AND job_id=? AND EXISTS (SELECT 1 FROM jobs WHERE id=? AND run_owner=? AND status='running')",
+          [
+            failure ?? (error as Error).message,
+            nowIso(),
+            run.id,
+            context.job.id,
+            context.job.id,
+            this.ctx.jobs.instanceId,
+          ],
+        );
+      throw error;
+    } finally {
+      clearInterval(monitor);
+      releaseBudget();
+    }
+  }
+}

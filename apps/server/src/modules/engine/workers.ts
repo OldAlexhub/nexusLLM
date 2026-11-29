@@ -19,6 +19,8 @@ export type WorkerKind = "chat" | "embedding";
 
 export interface WorkerModel {
   id: string;
+  baseModelId?: string;
+  adapterPath?: string;
   name: string;
   filePath: string;
   fileSize: number;
@@ -526,6 +528,7 @@ export class WorkerPool {
           ]
         : []),
       ...(this.opts.extraArgs?.(model) ?? []),
+      ...(model.adapterPath ? ["--lora",model.adapterPath] : []),
     ];
 
     const w: Worker = {
@@ -669,8 +672,7 @@ export class WorkerPool {
   }
 
   async unload(modelId: string): Promise<void> {
-    for (const kind of ["chat", "embedding"] as const)
-      await this.stopWorker(this.key(modelId, kind));
+    for(const [key,worker]of [...this.workers])if(worker.model.id===modelId||worker.model.baseModelId===modelId)await this.stopWorker(key);
   }
 
   async unloadIdle(now = Date.now()): Promise<void> {
@@ -701,7 +703,7 @@ export class WorkerPool {
   status(): WorkerStatus[] {
     return [...this.workers.values()].map((w) => ({
       id: w.id,
-      modelId: w.model.id,
+      modelId: w.model.baseModelId??w.model.id,
       modelName: w.model.name,
       kind: w.model.kind,
       state: w.state,

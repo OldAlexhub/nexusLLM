@@ -444,4 +444,45 @@ describe.skipIf(!available)("end-to-end (real engine, CPU)", () => {
     ])
       expect(actions).toContain(a);
   });
+
+  it("uses a real CPU model to plan a bounded task and verify arithmetic with a tool", async () => {
+    const started = await studio("POST", "/api/studio/tasks", {
+      objective:
+        "Use the calculate tool to calculate 17 * 23. After you receive the tool result, finish with the numerical answer.",
+      tools: ["calculate"],
+      maxSteps: 4,
+      maxTokens: 2048,
+      timeoutSeconds: 60,
+    });
+    expect(started.status).toBe(200);
+    let run = started.json;
+    for (
+      let i = 0;
+      i < 240 && ["queued", "running"].includes(run.status);
+      i++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      run = (await studio("GET", `/api/studio/tasks/${run.id}`)).json;
+    }
+    if (run.error)
+      console.log(
+        "Task fixture steps",
+        JSON.stringify(
+          run.steps.map((s: any) => ({
+            action: s.action,
+            result: s.result,
+            status: s.status,
+          })),
+        ),
+      );
+    expect(run.error).toBeNull();
+    expect(run.status).toBe("succeeded");
+    expect(
+      run.steps.some(
+        (step: any) =>
+          step.action.tool === "calculate" && step.result?.value === 391,
+      ),
+    ).toBe(true);
+    expect(run.output).toContain("391");
+  });
 });

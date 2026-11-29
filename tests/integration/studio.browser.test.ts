@@ -204,3 +204,42 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     );
   },
 );
+
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "runs a tool-using agent from the browser and saves a manual workflow",
+  async () => {
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Agents", exact: true })
+      .click();
+    await page
+      .getByLabel("Objective", { exact: true })
+      .fill(
+        "Use the calculate tool to calculate 17 * 23. After receiving the result, finish with the numerical answer.",
+      );
+    await page.getByRole("button", { name: "Start task", exact: true }).click();
+    await page
+      .getByText("succeeded", { exact: true })
+      .waitFor({ timeout: 60000 });
+    await page.locator(".markdown").filter({ hasText: "391" }).waitFor();
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-agent-task.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Automations", exact: true })
+      .click();
+    await page
+      .getByLabel("Workflow name", { exact: true })
+      .fill("Daily policy check");
+    await page
+      .getByLabel("Objective", { exact: true })
+      .fill("Review the approved company policy and summarize it.");
+    await page
+      .getByRole("button", { name: "Save workflow", exact: true })
+      .click();
+    await page.getByText("Daily policy check", { exact: true }).waitFor();
+    expect(failures).toEqual([]);
+  },
+);

@@ -111,6 +111,7 @@ export class Jobs {
   private readonly handlers = new Map<string, Handler>();
   private readonly running = new Map<string, AbortController>();
   private readonly executions = new Set<Promise<void>>();
+  private readonly activeTypes = new Map<string, string>();
   private readonly progressPending = new Map<string, Record<string, unknown>>();
   private stopping = false;
   private timer: NodeJS.Timeout | null = null;
@@ -162,7 +163,7 @@ export class Jobs {
         nowIso(),
       ],
     );
-    setImmediate(() => void this.tick());
+    this.db.detached(() => setImmediate(() => void this.tick()));
     return await this.require(id);
   }
 
@@ -188,6 +189,7 @@ export class Jobs {
       active?: boolean;
       limit?: number;
       type?: string;
+      privateUserId?: string;
     } = {},
   ): Promise<JobRecord[]> {
     const where: string[] = [];
@@ -202,6 +204,10 @@ export class Jobs {
     }
     if (opts.active) where.push("status IN ('queued','running')");
     if (opts.type) (where.push("type = ?"), params.push(opts.type));
+    if (opts.privateUserId) {
+      where.push("(type NOT IN ('agents.run','training.run') OR created_by=?)");
+      params.push(opts.privateUserId);
+    }
     return (
       await this.db.all<Row>(
         `SELECT * FROM jobs ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT ${Math.min(200, opts.limit ?? 50)}`,
@@ -287,11 +293,9 @@ export class Jobs {
           );
       }
       for (const [type, h] of this.handlers) {
-        const active = (
-          await Promise.all(
-            [...this.running.keys()].map(async (id) => await this.get(id)),
-          )
-        ).filter((job) => job?.type === type).length;
+        const active = [...this.activeTypes.values()].filter(
+          (value) => value === type,
+        ).length;
         if (active >= h.concurrency) continue;
         const next = await this.db.all<Row>(
           "SELECT * FROM jobs WHERE type = ? AND status = 'queued' ORDER BY created_at LIMIT ?",
@@ -299,13 +303,17 @@ export class Jobs {
         );
         for (const row of next) {
           if (this.stopping) return;
+          this.activeTypes.set(row.id, type);
           const execution = this.execute(toRecord(row), h);
           this.executions.add(execution);
           void execution
             .catch((error) =>
               this.log.error("job persistence failed", { err: error }),
             )
-            .finally(() => this.executions.delete(execution));
+            .finally(() => {
+              this.executions.delete(execution);
+              this.activeTypes.delete(row.id);
+            });
         }
       }
     } catch (e) {

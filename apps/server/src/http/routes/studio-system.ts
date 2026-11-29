@@ -53,6 +53,7 @@ export function registerStudioSystem(app: FastifyInstance, ctx: AppContext) {
         tenantId: t,
         includePlatform: userCan(p, "models.manage"),
         active: true,
+        privateUserId: p.userId,
       }),
       usage24h: { ...usage, apiRequests },
       models: (await ctx.models.list())

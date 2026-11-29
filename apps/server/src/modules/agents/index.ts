@@ -10,6 +10,7 @@ export * from "./docs";
 
 export const agentConfigSchema = z.object({
   modelId: z.string().nullable().default(null),
+  adapterId: z.string().nullable().default(null),
   instructions: z.string().min(1).max(20_000),
   knowledgeBaseIds: z.array(z.string()).max(20).default([]),
   memory: z.enum(["customer", "agent", "none"]).default("none"),
@@ -189,6 +190,7 @@ export class Agents {
       ...input.config,
     });
     await this.checkKnowledgeBases(tenantId, config.knowledgeBaseIds);
+    await this.checkAdapter(tenantId, config);
     const id = newId("agt");
     const slug = await this.uniqueSlug(input.slug || name);
     await this.db.run(
@@ -220,6 +222,19 @@ export class Agents {
         throw AppError.invalid(
           "A specialist can only use knowledge bases from its own workspace.",
         );
+  }
+  private async checkAdapter(tenantId: string, config: AgentConfig) {
+    if (
+      config.adapterId &&
+      (!config.modelId ||
+        !(await this.db.get(
+          "SELECT id FROM training_runs WHERE id=? AND tenant_id=? AND base_model_id=? AND status='approved'",
+          [config.adapterId, tenantId, config.modelId],
+        )))
+    )
+      throw AppError.forbidden(
+        "Select an approved adapter and its matching base model from this workspace.",
+      );
   }
 
   async list(tenantId: string): Promise<Agent[]> {
@@ -264,6 +279,7 @@ export class Agents {
       ...(patch.config ?? {}),
     });
     await this.checkKnowledgeBases(tenantId, config.knowledgeBaseIds);
+    await this.checkAdapter(tenantId, config);
     await this.db.run(
       "UPDATE agents SET name = ?, description = ?, draft = ?, updated_at = ? WHERE id = ? AND tenant_id = ?",
       [
@@ -285,14 +301,16 @@ export class Agents {
     note: string,
     by: string | null,
   ): Promise<{ agent: Agent; version: number }> {
-    const a = await this.require(tenantId, id);
-    if (a.status === "archived")
-      throw AppError.conflict("Restore the specialist before publishing it.");
     return await this.db.transaction(async () => {
       await this.db.get(
         "SELECT id FROM agents WHERE id = ? AND tenant_id = ? FOR UPDATE",
         [id, tenantId],
       );
+      const a = await this.require(tenantId, id);
+      if (a.status === "archived")
+        throw AppError.conflict("Restore the specialist before publishing it.");
+      await this.checkKnowledgeBases(tenantId, a.draft.knowledgeBaseIds);
+      await this.checkAdapter(tenantId, a.draft);
       const version =
         ((
           await this.db.get<{ v: number | null }>(
@@ -326,6 +344,14 @@ export class Agents {
       ))
     )
       throw AppError.notFound("Version");
+    const previous = await this.db.get<{ config: string }>(
+      "SELECT config FROM agent_versions WHERE agent_id=? AND version=?",
+      [id, version],
+    );
+    await this.checkAdapter(
+      tenantId,
+      agentConfigSchema.parse(fromJson(previous!.config, {})),
+    );
     await this.db.run(
       "UPDATE agents SET status = 'published', published_version = ?, updated_at = ? WHERE id = ?",
       [version, nowIso(), id],

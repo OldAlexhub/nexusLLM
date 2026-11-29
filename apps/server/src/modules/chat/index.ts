@@ -6,6 +6,7 @@ import type { KnowledgeService, SearchHit } from "../knowledge";
 import type { Memory, MemoryAccess, MemoryService } from "../memory";
 import { extractRememberRequest } from "../memory";
 import type { InstalledModel, ModelRegistry } from "../models";
+import type { Training } from "../training";
 import {
   EFFORT_THINKING_TOKENS,
   estimateTokens,
@@ -79,6 +80,7 @@ export interface PrepareInput {
 }
 
 export interface Prepared {
+  adapterId: string | null;
   lease: WorkerLease;
   model: InstalledModel;
   params: CompletionParams;
@@ -96,6 +98,7 @@ export class ChatService {
     private readonly knowledge: KnowledgeService,
     private readonly memory: MemoryService,
     private readonly log: Logger,
+    private readonly training?: Training,
   ) {}
 
   async chooseModel(
@@ -167,7 +170,13 @@ export class ChatService {
       );
     if (!loaded) input.onStatus?.(`Loading ${model.name}…`);
     const lease = await this.engine.pool.acquire(
-      this.models.workerModel(model),
+      input.config?.adapterId && this.training
+        ? await this.training.workerModel(
+            input.tenantId,
+            input.config.adapterId,
+            model.id,
+          )
+        : this.models.workerModel(model),
       { signal: input.signal },
     );
 
@@ -233,6 +242,7 @@ export class ChatService {
       return {
         lease,
         model,
+        adapterId: input.config?.adapterId ?? null,
         params: {
           messages,
           maxTokens,
@@ -597,6 +607,7 @@ export class ChatService {
       data: {
         model: p.model.name,
         modelId: p.model.id,
+        adapterId: p.adapterId,
         effort: p.effort,
         citations: p.citations,
         memories: p.memories.map((m) => ({ id: m.id, content: m.content })),

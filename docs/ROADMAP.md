@@ -36,14 +36,14 @@ downloaded until the owner approves it after the smaller-model results.
 | Reasoning | Budgets only (profiles, effort) | Decomposition, deterministic calculator/verifier tools, measured benefit (Phase 5) |
 | Coding | — | Tree-sitter repository index, sandboxed test execution (sandbox required first) |
 | Training | — | Python worker (PEFT LoRA), CPU first, optional GPU worker; held-out evaluation; adapter deployment via llama.cpp `--lora` |
-| Agents | Specialists answer only (autonomy level 0) | Tool registry, approvals, durable task execution, multi-agent delegation |
+| Agents | Bounded tasks, allow-listed tools, approval gates, schedules and checkpoint recovery tested | Broader authorized integrations, retrieval/verification quality evaluation |
 | Intelligent model selection | Default = largest model that fits | Route by measured task accuracy × speed from Evaluation |
 
 ## Track U — Product usability
 
 React Studio now connects setup, chat, models, projects, knowledge, memory, specialists, keys, clients, activity
 and diagnostics to the backend. Browser tests exercise setup, document indexing, publication and real streamed CPU
-inference. Training, autonomous agents, automations and evaluation explicitly report unavailable while unimplemented.
+inference. Agents and automations now have a working builder and local CPU/tool execution tests. Training and evaluation remain unavailable.
 Next: complete those capabilities and their acceptance tests; refine guided first-run setup and chat attachments.
 
 ## Track N — Nexus compatibility

@@ -20,6 +20,7 @@ export const ROLE_LABELS: Record<PlatformRole | TenantRole, string> = {
 export type Permission =
   | "platform.manage" // tenants, platform settings, security
   | "models.manage" // install/remove models and engine
+  | "training.manage"
   | "members.manage"
   | "chat.use"
   | "agents.read"
@@ -34,7 +35,7 @@ export type Permission =
   | "audit.read";
 
 const TENANT_GRANTS: Record<TenantRole, Permission[]> = {
-  client_admin: ["members.manage", "chat.use", "agents.read", "agents.write", "agents.publish", "knowledge.read", "knowledge.write", "memory.read", "memory.write", "keys.manage", "usage.read", "audit.read"],
+  client_admin: ["training.manage", "members.manage", "chat.use", "agents.read", "agents.write", "agents.publish", "knowledge.read", "knowledge.write", "memory.read", "memory.write", "keys.manage", "usage.read", "audit.read"],
   developer: ["chat.use", "agents.read", "agents.write", "knowledge.read", "knowledge.write", "memory.read", "keys.manage", "usage.read"],
   agent_manager: ["chat.use", "agents.read", "agents.write", "agents.publish", "knowledge.read", "knowledge.write", "memory.read", "memory.write", "usage.read"],
   analyst: ["chat.use", "agents.read", "knowledge.read", "memory.read", "usage.read", "audit.read"],

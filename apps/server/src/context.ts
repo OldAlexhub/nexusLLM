@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { AppConfig } from "./config";
 import { Agents } from "./modules/agents";
+import { Automation } from "./modules/automation";
+import { Training } from "./modules/training";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
 import { Engine } from "./modules/engine";
@@ -37,6 +39,8 @@ export interface AppContext {
   knowledge: KnowledgeService;
   memory: MemoryService;
   agents: Agents;
+  automation: Automation;
+  training: Training;
   chat: ChatService;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
@@ -122,6 +126,7 @@ export async function createContext(
     log.child({ module: "memory" }),
   );
   const agents = new Agents(db);
+  const training = new Training({config,db,jobs,engine,models,audit,log});
   const chat = new ChatService(
     db,
     engine,
@@ -129,6 +134,7 @@ export async function createContext(
     knowledge,
     memory,
     log.child({ module: "chat" }),
+    training,
   );
 
   // Durable, resumable installs: partial downloads resume from where they stopped.
@@ -162,6 +168,17 @@ export async function createContext(
   );
 
   const rateLimiter = new RateLimiter();
+  const automation = new Automation({
+    db,
+    jobs,
+    chat,
+    knowledge,
+    memory,
+    agents,
+    audit,
+    log,
+  });
+  automation.start();
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
 
@@ -182,12 +199,15 @@ export async function createContext(
     knowledge,
     memory,
     agents,
+    automation,
+    training,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),
     startedAt: Date.now(),
     async close() {
       clearInterval(sweep);
+      await automation.stop();
       await jobs.stop();
       await engine.pool.stopAll();
       await db.close();

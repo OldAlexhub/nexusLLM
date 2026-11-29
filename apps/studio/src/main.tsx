@@ -1287,10 +1287,12 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
   const resource = useResource<Row[]>("/agents");
   const knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge");
   const models = useResource("/models");
+  const adapters = useResource<Row[]>("/training/adapters");
   const [draft, setDraft] = useState<Row | null>(null);
   const [selected, setSelected] = useState<Row | null>(null);
   const [publication, setPublication] = useState<Row | null>(null);
   const [docs, setDocs] = useState("");
+  const versions = useResource(selected ? `/agents/${selected.id}` : null);
   const edit = selected?.draft || draft?.config;
   return (
     <>
@@ -1371,10 +1373,15 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                   ...edit,
                   instructions: v.instructions,
                   modelId: v.modelId || null,
+                  adapterId: v.adapterId || null,
                   knowledgeBaseIds: new FormData(form).getAll("kbIds"),
                   profile: v.profile,
                   memory: v.memory,
                 };
+                if (config.adapterId)
+                  config.modelId =
+                    adapters.data?.find((a) => a.id === config.adapterId)
+                      ?.base_model_id || config.modelId;
                 const result = await api(
                   selected ? `/agents/${selected.id}` : "/agents",
                   selected ? "PATCH" : "POST",
@@ -1417,6 +1424,21 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                 </select>
               </label>
               <label>
+                Trained adapter
+                <select name="adapterId" defaultValue={edit.adapterId || ""}>
+                  <option value="">Base weights only</option>
+                  {adapters.data?.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+                <small>
+                  An approved adapter selects its matching base model
+                  automatically.
+                </small>
+              </label>
+              <label>
                 Reasoning budget
                 <select name="profile" defaultValue={edit.profile}>
                   {["fast", "balanced", "deep", "maximum"].map((p) => (
@@ -1447,8 +1469,8 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                 ))}
               </fieldset>
               <Notice>
-                Knowledge and instructions specialize behavior. They do not
-                change model weights.
+                Knowledge and instructions guide answers. An approved trained
+                adapter applies learned weight changes.
               </Notice>
             </Form>
           )}
@@ -1475,6 +1497,7 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                     }),
                   );
                   await resource.refresh();
+                  await versions.refresh();
                 }}
               >
                 Publish and create key
@@ -1516,6 +1539,32 @@ function Specialists({ navigate }: { navigate: (page: string) => void }) {
                 Dismiss key
               </button>
             </Notice>
+          )}
+          {selected && !!versions.data?.versions?.length && (
+            <details>
+              <summary>Published versions and rollback</summary>
+              {versions.data.versions.map((v: Row) => (
+                <div className="list-row" key={v.version}>
+                  <div className="grow">
+                    <b>Version {v.version}</b>
+                    <small>{v.note || v.createdAt}</small>
+                  </div>
+                  <Action
+                    run={async () => {
+                      setSelected(
+                        await api(`/agents/${selected.id}/rollback`, "POST", {
+                          version: v.version,
+                        }),
+                      );
+                      await resource.refresh();
+                      await versions.refresh();
+                    }}
+                  >
+                    Use version {v.version}
+                  </Action>
+                </div>
+              ))}
+            </details>
           )}
         </section>
       </div>
@@ -2095,6 +2144,819 @@ function Activity() {
     </>
   );
 }
+function TaskBuilder({
+  workflow,
+  created,
+  canRemember,
+}: {
+  workflow: boolean;
+  created: (id: string) => Promise<void>;
+  canRemember: boolean;
+}) {
+  const models = useResource("/models"),
+    knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge"),
+    specialists = useResource<Row[]>("/agents");
+  const [tools, setTools] = useState(["calculate", "knowledge"]),
+    [kbIds, setKbIds] = useState<string[]>([]),
+    [agentIds, setAgentIds] = useState<string[]>([]);
+  const toggle = (items: string[], id: string) =>
+    items.includes(id) ? items.filter((x) => x !== id) : [...items, id];
+  return (
+    <section className="panel">
+      <h2>{workflow ? "Build a workflow" : "Give your agent a task"}</h2>
+      <Form
+        label={workflow ? "Save workflow" : "Start task"}
+        submit={async (values) => {
+          const configuration = {
+            objective: values.objective,
+            modelId: values.modelId || null,
+            tools,
+            knowledgeBaseIds: kbIds,
+            specialistIds: agentIds,
+            maxSteps: Number(values.maxSteps),
+            maxTokens: Number(values.maxTokens),
+            timeoutSeconds: Number(values.timeoutSeconds),
+          };
+          const result = await api(
+            workflow ? "/workflows" : "/tasks",
+            "POST",
+            workflow
+              ? {
+                  name: values.name,
+                  configuration,
+                  intervalMinutes: Number(values.intervalMinutes) || null,
+                }
+              : configuration,
+          );
+          await created(result.id);
+        }}
+      >
+        {workflow && <Field label="Workflow name" name="name" />}
+        <label>
+          Objective
+          <textarea
+            name="objective"
+            required
+            minLength={4}
+            maxLength={6000}
+            placeholder="Check our return policy, calculate a refund total, and prepare a response."
+            rows={4}
+          />
+        </label>
+        <label>
+          Planning model
+          <select name="modelId">
+            <option value="">Automatic model</option>
+            {models.data?.installed
+              .filter((m: Row) => m.kind === "chat" && m.enabled)
+              .map((m: Row) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend>Allowed tools</legend>
+          {[
+            ["calculate", "Calculate and verify arithmetic"],
+            ["knowledge", "Search selected knowledge"],
+            ["memory", "Read my approved memories"],
+            ["specialist", "Ask selected specialists"],
+            ...(canRemember
+              ? [["remember", "Propose a memory for my approval"]]
+              : []),
+          ].map(([id, label]) => (
+            <label className="check" key={id}>
+              <input
+                type="checkbox"
+                checked={tools.includes(id!)}
+                onChange={() => setTools(toggle(tools, id!))}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        {tools.includes("knowledge") && (
+          <fieldset>
+            <legend>Knowledge access</legend>
+            {knowledge.data?.knowledgeBases.map((k) => (
+              <label className="check" key={k.id}>
+                <input
+                  type="checkbox"
+                  checked={kbIds.includes(k.id)}
+                  onChange={() => setKbIds(toggle(kbIds, k.id))}
+                />
+                {k.name}
+              </label>
+            ))}
+            {!knowledge.data?.knowledgeBases.length && (
+              <small>
+                Create a knowledge base to give this task reference material.
+              </small>
+            )}
+          </fieldset>
+        )}
+        {tools.includes("specialist") && (
+          <fieldset>
+            <legend>Delegation</legend>
+            {specialists.data
+              ?.filter((a) => a.status === "published")
+              .map((a) => (
+                <label className="check" key={a.id}>
+                  <input
+                    type="checkbox"
+                    checked={agentIds.includes(a.id)}
+                    onChange={() => setAgentIds(toggle(agentIds, a.id))}
+                  />
+                  {a.name}
+                </label>
+              ))}
+            <small>
+              Each delegation produces one answer. Specialists cannot start more
+              tasks.
+            </small>
+          </fieldset>
+        )}
+        <details>
+          <summary>Execution limits</summary>
+          <div className="form-grid">
+            <label>
+              Maximum steps
+              <input
+                name="maxSteps"
+                type="number"
+                min="2"
+                max="12"
+                defaultValue="6"
+                required
+              />
+            </label>
+            <label>
+              Output token budget
+              <input
+                name="maxTokens"
+                type="number"
+                min="512"
+                max="12000"
+                defaultValue="4096"
+                required
+              />
+            </label>
+            <label>
+              Attempt timeout (seconds)
+              <input
+                name="timeoutSeconds"
+                type="number"
+                min="15"
+                max="600"
+                defaultValue="180"
+                required
+              />
+            </label>
+          </div>
+        </details>
+        {workflow && (
+          <label>
+            Schedule
+            <select name="intervalMinutes">
+              <option value="0">Run manually</option>
+              <option value="5">Every 5 minutes</option>
+              <option value="60">Every hour</option>
+              <option value="1440">Every day</option>
+              <option value="10080">Every week</option>
+            </select>
+          </label>
+        )}
+        <small>
+          Tasks use only these tools and resources. Suggested memories wait for
+          your approval. Server commands and external actions are unavailable.
+        </small>
+      </Form>
+    </section>
+  );
+}
+function Tasks({
+  session,
+  workflow = false,
+}: {
+  session: Row;
+  workflow?: boolean;
+}) {
+  const runs = useResource<Row[]>("/tasks", 2000),
+    flows = useResource<Row[]>(workflow ? "/workflows" : null, 5000);
+  const [selected, setSelected] = useState("");
+  const detail = useResource<Row>(selected ? `/tasks/${selected}` : null, 1500);
+  if (!session.permissions.includes("agents.write"))
+    return (
+      <>
+        <h1>{workflow ? "Automations" : "Agents"}</h1>
+        <Notice>
+          Your role does not allow agent tasks. Ask your workspace administrator
+          for access.
+        </Notice>
+      </>
+    );
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>{workflow ? "Automations" : "Agents"}</h1>
+          <p>
+            {workflow
+              ? "Reusable tasks with controlled schedules."
+              : "Plan, use approved tools, and keep a record of each step."}
+          </p>
+        </div>
+        <Badge>LOCAL EXECUTION</Badge>
+      </div>
+      <div className="two-column">
+        <TaskBuilder
+          workflow={workflow}
+          canRemember={session.permissions.includes("memory.write")}
+          created={async (id) => {
+            await runs.refresh();
+            if (workflow) await flows.refresh();
+            else setSelected(id);
+          }}
+        />
+        <section className="panel">
+          <h2>{workflow ? "Saved workflows" : "Your tasks"}</h2>
+          {runs.error && <Notice error>{runs.error}</Notice>}
+          {flows.error && <Notice error>{flows.error}</Notice>}
+          {workflow
+            ? flows.data?.map((f) => (
+                <article className="list-row" key={f.id}>
+                  <div>
+                    <b>{f.name}</b>
+                    <p>{f.configuration.objective}</p>
+                    <small>
+                      {f.interval_minutes
+                        ? `Every ${f.interval_minutes} minutes · ${f.enabled ? "scheduled" : "paused"}`
+                        : "Manual"}
+                    </small>
+                    {f.enabled && (
+                      <small>
+                        Next: {new Date(f.next_run_at).toLocaleString()}
+                      </small>
+                    )}
+                  </div>
+                  <div className="row-actions">
+                    <Action
+                      run={async () => {
+                        const r = await api(`/workflows/${f.id}/run`, "POST");
+                        setSelected(r.id);
+                        await runs.refresh();
+                      }}
+                    >
+                      Run now
+                    </Action>
+                    {!!f.interval_minutes && (
+                      <Action
+                        run={async () => {
+                          await api(
+                            `/workflows/${f.id}/${f.enabled ? "pause" : "resume"}`,
+                            "POST",
+                          );
+                          await flows.refresh();
+                        }}
+                      >
+                        {f.enabled ? "Pause" : "Resume"}
+                      </Action>
+                    )}
+                  </div>
+                </article>
+              ))
+            : runs.data?.map((r) => (
+                <button
+                  className={`conversation ${selected === r.id ? "selected" : ""}`}
+                  key={r.id}
+                  onClick={() => setSelected(r.id)}
+                >
+                  <b>{r.configuration.objective.slice(0, 100)}</b>
+                  <small>
+                    {r.status.replaceAll("_", " ")} ·{" "}
+                    {new Date(r.created_at).toLocaleString()}
+                  </small>
+                </button>
+              ))}
+          {workflow && (
+            <details>
+              <summary>Recent runs</summary>
+              {runs.data?.map((r) => (
+                <button
+                  key={r.id}
+                  className="conversation"
+                  onClick={() => setSelected(r.id)}
+                >
+                  {r.configuration.objective.slice(0, 80)} · {r.status}
+                </button>
+              ))}
+            </details>
+          )}
+        </section>
+      </div>
+      {detail.error && <Notice error>{detail.error}</Notice>}
+      {detail.data && (
+        <section className="panel">
+          <div className="section-heading">
+            <h2>Task progress</h2>
+            <Badge>{detail.data.status.replaceAll("_", " ")}</Badge>
+            {["queued", "running", "awaiting_approval"].includes(
+              detail.data.status,
+            ) && (
+              <Action
+                run={async () => {
+                  await api(`/tasks/${selected}/cancel`, "POST");
+                  await detail.refresh();
+                  await runs.refresh();
+                }}
+              >
+                Cancel task
+              </Action>
+            )}
+          </div>
+          <p>{detail.data.configuration.objective}</p>
+          <small>
+            Output tokens used or reserved: {detail.data.tokens_used} /{" "}
+            {detail.data.configuration.maxTokens}
+          </small>
+          {detail.data.error && <Notice error>{detail.data.error}</Notice>}
+          {detail.data.steps.map((step: Row) => (
+            <article className="panel" key={step.ordinal}>
+              <div className="section-heading">
+                <h3>
+                  {step.ordinal}. {step.action.summary}
+                </h3>
+                <Badge>{step.status.replaceAll("_", " ")}</Badge>
+              </div>
+              <p>
+                <b>{step.action.tool}</b>: {step.action.input}
+              </p>
+              {step.status === "awaiting_approval" ? (
+                <Notice>
+                  <p>
+                    This exact text will be saved as a personal memory only if
+                    you approve it.
+                  </p>
+                  <div className="row-actions">
+                    <Action
+                      run={async () => {
+                        await api(
+                          `/tasks/${selected}/steps/${step.ordinal}/decision`,
+                          "POST",
+                          { approve: true },
+                        );
+                        await detail.refresh();
+                      }}
+                    >
+                      Approve memory
+                    </Action>
+                    <Action
+                      run={async () => {
+                        await api(
+                          `/tasks/${selected}/steps/${step.ordinal}/decision`,
+                          "POST",
+                          { approve: false },
+                        );
+                        await detail.refresh();
+                      }}
+                    >
+                      Deny
+                    </Action>
+                  </div>
+                </Notice>
+              ) : (
+                step.result && (
+                  <JsonDetails data={step.result} label="Tool result" />
+                )
+              )}
+            </article>
+          ))}
+          {detail.data.output && (
+            <div
+              className="markdown"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(
+                  marked.parse(detail.data.output) as string,
+                ),
+              }}
+            />
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+function TrainingCenter({
+  session,
+  navigate,
+}: {
+  session: Row;
+  navigate: (page: string) => void;
+}) {
+  const resource = useResource("/training", 2000),
+    data = resource.data;
+  const [jsonl, setJsonl] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [fileError, setFileError] = useState("");
+  const manageModels = session.permissions.includes("models.manage");
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Training Center</h1>
+          <p>
+            Teach a small model with approved examples, measure held-out
+            results, and review before deployment.
+          </p>
+        </div>
+        <Badge>CPU LoRA</Badge>
+      </div>
+      {resource.error && <Notice error>{resource.error}</Notice>}
+      {feedback && <Notice>{feedback}</Notice>}
+      {data && (
+        <>
+          <div className="grid two">
+            <section className="panel">
+              <h2>Training runtime</h2>
+              <p>
+                {data.runtime.ready
+                  ? "The isolated CPU training runtime is installed."
+                  : "Install the isolated Python and PyTorch runtime once on this server."}
+              </p>
+              <Badge>
+                {data.runtime.ready ? "Ready" : "Installation required"}
+              </Badge>
+              {manageModels && !data.runtime.ready && (
+                <Action
+                  run={async () => {
+                    await api("/training/runtime/install", "POST");
+                    await resource.refresh();
+                  }}
+                >
+                  Install CPU training runtime
+                </Action>
+              )}
+              <p>
+                CPU LoRA is supported for Qwen2.5 0.5B Instruct. GPU and QLoRA
+                training are not available in this worker.
+              </p>
+            </section>
+            <section className="panel">
+              <h2>Verified training base</h2>
+              <p>
+                {data.base.name} · {data.base.license} ·{" "}
+                {bytes(data.base.downloadBytes)}
+              </p>
+              <Badge>
+                {data.base.ready
+                  ? "Verified files available"
+                  : "Download required"}
+              </Badge>
+              {manageModels && !data.base.ready && (
+                <Action
+                  run={async () => {
+                    await api("/training/base/install", "POST");
+                    await resource.refresh();
+                  }}
+                >
+                  Download training base
+                </Action>
+              )}
+              <p>
+                Training uses the original weights. Deployment uses the matching
+                GGUF model from Model Manager.
+              </p>
+              <button
+                className="text-button"
+                onClick={() => navigate("Model Manager")}
+              >
+                Open Model Manager
+              </button>
+            </section>
+          </div>
+          {data.jobs
+            .filter((j: Row) => j.type.startsWith("training."))
+            .map((j: Row) => (
+              <section className="panel compact" key={j.id}>
+                <b>{j.title}</b> <Badge>{j.status}</Badge>
+                <p>
+                  {j.progress?.phase || "Queued"}
+                  {j.progress?.receivedBytes
+                    ? ` · ${bytes(j.progress.receivedBytes)}`
+                    : ""}
+                </p>
+              </section>
+            ))}
+          <div className="grid two">
+            <section className="panel">
+              <h2>1. Prepare examples</h2>
+              <p>
+                Upload 6–10,000 approved prompt/response pairs as JSONL. A
+                deterministic split reserves at least two examples for
+                validation. Datasets and checkpoints stay in private, backed-up
+                application storage.
+              </p>
+              <Form
+                label="Validate and save dataset"
+                submit={async (v) => {
+                  const result = await api("/training/datasets", "POST", {
+                    name: v.name,
+                    jsonl,
+                    approved: v.approved === "on",
+                  });
+                  setFeedback(
+                    `Dataset saved: ${result.trainExamples} training and ${result.validationExamples} held-out examples.`,
+                  );
+                  await resource.refresh();
+                }}
+              >
+                <Field
+                  label="Dataset name"
+                  name="name"
+                  placeholder="Approved support examples"
+                />
+                <label>
+                  JSONL file
+                  <input
+                    type="file"
+                    accept=".jsonl,.txt"
+                    onChange={async (e) => {
+                      try {
+                        setFileError("");
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          if (f.size > 8 * 1024 ** 2)
+                            throw new Error(
+                              "The maximum dataset size is 8 MB.",
+                            );
+                          setJsonl(await f.text());
+                        }
+                      } catch (err) {
+                        setFileError((err as Error).message);
+                      }
+                    }}
+                  />
+                </label>
+                <label>
+                  Examples
+                  <textarea
+                    aria-label="Training examples"
+                    rows={5}
+                    required
+                    value={jsonl}
+                    onChange={(e) => setJsonl(e.target.value)}
+                    placeholder={
+                      '{"prompt":"How do I contact support?","response":"Email our support team."}'
+                    }
+                  />
+                </label>
+                {fileError && <Notice error>{fileError}</Notice>}
+                <label className="check">
+                  <input type="checkbox" name="approved" required />
+                  These examples are approved and I am authorized to use them
+                  for training.
+                </label>
+              </Form>
+              {data.datasets.map((d: Row) => (
+                <div className="list-row" key={d.id}>
+                  <div className="grow">
+                    <b>{d.name}</b>
+                    <small>
+                      {d.train_examples} training · {d.validation_examples}{" "}
+                      validation
+                    </small>
+                  </div>
+                </div>
+              ))}
+            </section>
+            <section className="panel">
+              <h2>2. Train an adapter</h2>
+              <p>
+                The base weights remain frozen. Each run creates a separate LoRA
+                adapter and retains recoverable checkpoints. Start with a short
+                run and compare held-out loss.
+              </p>
+              {!data.runtime.ready ||
+              !data.base.ready ||
+              !data.datasets.length ||
+              !data.baseModels.length ? (
+                <Notice>
+                  Install the runtime and training base, import the matching
+                  GGUF model, and save a dataset to begin.
+                </Notice>
+              ) : (
+                <Form
+                  label="Start training"
+                  submit={async (v) => {
+                    await api("/training/runs", "POST", {
+                      name: v.name,
+                      datasetId: v.datasetId,
+                      baseModelId: v.baseModelId,
+                      configuration: {
+                        rank: Number(v.rank),
+                        steps: Number(v.steps),
+                        maxLength: Number(v.maxLength),
+                        learningRate: Number(v.learningRate),
+                        ramBudgetMb: Number(v.ramBudgetMb),
+                        timeoutSeconds: Number(v.timeoutSeconds),
+                      },
+                    });
+                    setFeedback(
+                      "Training queued. You can leave this page and return to its progress.",
+                    );
+                    await resource.refresh();
+                  }}
+                >
+                  <Field
+                    label="Adapter name"
+                    name="name"
+                    placeholder="Support adapter v1"
+                  />
+                  <label>
+                    Approved dataset
+                    <select name="datasetId">
+                      {data.datasets.map((d: Row) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Deployment base
+                    <select name="baseModelId">
+                      {data.baseModels.map((m: Row) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="grid two">
+                    <Field
+                      label="Training steps"
+                      name="steps"
+                      type="number"
+                      value={20}
+                    />
+                    <Field
+                      label="LoRA rank"
+                      name="rank"
+                      type="number"
+                      value={4}
+                    />
+                    <Field
+                      label="Sequence length"
+                      name="maxLength"
+                      type="number"
+                      value={128}
+                    />
+                    <label>
+                      Learning rate
+                      <input
+                        name="learningRate"
+                        type="number"
+                        step="0.000001"
+                        min="0.000001"
+                        max="0.01"
+                        defaultValue="0.0002"
+                        required
+                      />
+                    </label>
+                    <Field
+                      label="RAM limit (MB)"
+                      name="ramBudgetMb"
+                      type="number"
+                      value={4096}
+                    />
+                    <Field
+                      label="Time limit (seconds)"
+                      name="timeoutSeconds"
+                      type="number"
+                      value={1800}
+                    />
+                  </div>
+                  <Notice>
+                    Reserve at least 4 GB for training plus 1.5 GB of free
+                    system memory. The job stops if its resource limits are
+                    reached.
+                  </Notice>
+                </Form>
+              )}
+            </section>
+          </div>
+          <section className="panel">
+            <h2>3. Review and deploy</h2>
+            {!data.runs.length && (
+              <Empty title="Your first adapter starts here">
+                Completed runs include measurements from examples held out of
+                training.
+              </Empty>
+            )}
+            {data.runs.map((r: Row) => (
+              <section className="panel" key={r.id}>
+                <div className="list-row">
+                  <div className="grow">
+                    <h3>{r.name}</h3>
+                    <small>{r.created_at}</small>
+                  </div>
+                  <Badge>{r.status}</Badge>
+                </div>
+                {r.error && <Notice error>{r.error}</Notice>}
+                {r.progress?.step && (
+                  <p>
+                    Step {r.progress.step} / {r.configuration.steps} ·{" "}
+                    {r.progress.phase}
+                  </p>
+                )}
+                {r.metrics && (
+                  <>
+                    <div className="grid three">
+                      <div>
+                        <small>Base held-out loss</small>
+                        <h3>{r.metrics.baselineValidationLoss.toFixed(4)}</h3>
+                      </div>
+                      <div>
+                        <small>Adapter held-out loss</small>
+                        <h3>{r.metrics.adapterValidationLoss.toFixed(4)}</h3>
+                      </div>
+                      <div>
+                        <small>Change (lower is better)</small>
+                        <h3>{r.metrics.validationDelta.toFixed(4)}</h3>
+                      </div>
+                    </div>
+                    <p>
+                      {r.metrics.validationExamples} held-out examples ·{" "}
+                      {r.metrics.trainableParameters.toLocaleString()} trained
+                      parameters. This measures this dataset, not general answer
+                      quality.
+                    </p>
+                  </>
+                )}
+                <div className="button-row">
+                  {["queued", "running"].includes(r.status) && (
+                    <Action
+                      run={async () => {
+                        await api(`/training/runs/${r.id}/cancel`, "POST");
+                        await resource.refresh();
+                      }}
+                    >
+                      Cancel training
+                    </Action>
+                  )}
+                  {["failed", "cancelled"].includes(r.status) && (
+                    <Action
+                      run={async () => {
+                        await api(`/training/runs/${r.id}/retry`, "POST");
+                        await resource.refresh();
+                      }}
+                    >
+                      Resume from checkpoint
+                    </Action>
+                  )}
+                  {r.status === "trained" && (
+                    <Action
+                      className="primary"
+                      run={async () => {
+                        const regression = r.metrics.validationDelta > 0;
+                        if (
+                          !window.confirm(
+                            regression
+                              ? "Held-out loss worsened. Approve this adapter despite that measured regression?"
+                              : "Approve this adapter for specialists in this workspace? Test its answers before publishing.",
+                          )
+                        )
+                          return;
+                        await api(`/training/runs/${r.id}/approve`, "POST", {
+                          acceptRegression: regression,
+                        });
+                        await resource.refresh();
+                      }}
+                    >
+                      Approve adapter
+                    </Action>
+                  )}
+                  {r.status === "approved" && (
+                    <button onClick={() => navigate("Specialists")}>
+                      Use in a specialist
+                    </button>
+                  )}
+                </div>
+                <JsonDetails
+                  data={{ configuration: r.configuration, metrics: r.metrics }}
+                  label="Training details"
+                />
+              </section>
+            ))}
+          </section>
+        </>
+      )}
+    </>
+  );
+}
+
 function Unavailable({ page }: { page: string }) {
   return (
     <>
@@ -2254,6 +3116,10 @@ function App() {
             <Settings session={s} refreshSession={session.refresh} />
           ) : page === "Activity" ? (
             <Activity />
+          ) : page === "Agents" || page === "Automations" ? (
+            <Tasks session={s} workflow={page === "Automations"} />
+          ) : page === "Training Center" ? (
+            <TrainingCenter session={s} navigate={navigate} />
           ) : (
             <Unavailable page={page} />
           )}

@@ -13,8 +13,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
  > **Development status (v0.2, 2026-11-28):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
-> and server verification are performed by the owner. Training, autonomous workflows and evaluation are still
-> incomplete. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
+> and server verification are performed by the owner. Training and evaluation remain incomplete; bounded agent tasks and schedules have local tests. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
 

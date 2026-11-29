@@ -278,6 +278,7 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
       includePlatform: userCan(p, "models.manage"),
       active,
       limit: 100,
+      privateUserId: p.userId,
     });
   });
 
@@ -286,6 +287,8 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
     const j = await ctx.jobs.get(id);
+    if ((j?.type === "agents.run" || j?.type === "training.run") && j.createdBy !== p.userId)
+      throw AppError.notFound("Task");
     if (
       !j ||
       (j.tenantId === null
@@ -293,6 +296,18 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
         : j.tenantId !== p.tenantId)
     )
       throw AppError.notFound("Task");
+    if (j.type === "agents.run") {
+      await ctx.automation.cancel(
+        p.tenantId,
+        String(j.payload.runId),
+        p.userId,
+      );
+      return ctx.jobs.require(id, p.tenantId);
+    }
+    if(j.type === "training.run") {
+      await ctx.training.cancel(p.tenantId,String(j.payload.runId),p.userId);
+      return ctx.jobs.require(id,p.tenantId);
+    }
     return await ctx.jobs.cancel(id);
   });
 }

@@ -18,5 +18,12 @@
       "peerOptional": 0,
       "total": 499
     }
+  },
+  "nexusEvidence": {
+    "at": "2026-11-29T22:44:29.412Z",
+    "command": "npm audit --omit=dev --json",
+    "sourceCommit": "f1909470f02344046e54976e48688f1b6db768ac",
+    "packageLockSha256": "760b0bd55ff235b02c026987a849dc8ad0a608f2b12bcd8ca392149c7d6a63c0",
+    "scope": "Registry advisory lookup for locked production dependencies; not a security certification."
   }
 }

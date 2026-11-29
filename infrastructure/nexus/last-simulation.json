@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T17:21:45.103Z",
-  "commit": "ec61ba47f1ce96b9ffc6665edfd86abbfbbdffaf",
+  "at": "2026-11-29T17:40:38.206Z",
+  "commit": "39ed6ce83f94a5094b94deeab7746570438adf96",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-e9c5PM-T.js",
+      "name": "Studio asset served: /assets/index-DD5d1qDj.js",
       "ok": true,
       "detail": ""
     },
@@ -117,6 +117,11 @@
     },
     {
       "name": "compiled MCP approval preserves private credential and reviewed definition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled memory reconciliation records approved fact and archives its sources",
       "ok": true,
       "detail": ""
     },
@@ -177,6 +182,16 @@
     },
     {
       "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains memory reconciliation and archived source history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deleting an archived memory removes its text from reconciliation history",
       "ok": true,
       "detail": ""
     },

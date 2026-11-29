@@ -24,6 +24,7 @@ export interface WorkerModel {
   name: string;
   filePath: string;
   fileSize: number;
+  sha256?: string | null;
   kind: WorkerKind;
   facts: ModelFacts | null;
 }
@@ -272,8 +273,8 @@ export class WorkerPool {
     this.timer.unref();
   }
 
-  private key(modelId: string, kind: WorkerKind) {
-    return `${kind}:${modelId}`;
+  private key(modelId: string, kind: WorkerKind, sha256?: string | null) {
+    return `${kind}:${modelId}${sha256 ? `:${sha256}` : ""}`;
   }
 
   usedBytes(exceptKey?: string): number {
@@ -330,7 +331,7 @@ export class WorkerPool {
     model: WorkerModel,
     opts: { signal?: AbortSignal; queueTimeoutMs?: number } = {},
   ): Promise<WorkerLease> {
-    const k = this.key(model.id, model.kind);
+    const k = this.key(model.id, model.kind, model.sha256);
     let unlock!: () => void;
     const previous = this.loading;
     this.loading = new Promise<void>((resolve) => {
@@ -443,7 +444,7 @@ export class WorkerPool {
         "Reinstall the model in Model Manager.",
       );
     const budget = await this.opts.budget();
-    const k = this.key(model.id, model.kind);
+    const k = this.key(model.id, model.kind, model.sha256);
 
     // Make room: evict idle workers (LRU) until the model fits.
     let plan = this.choosePlan(

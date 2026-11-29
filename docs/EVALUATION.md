@@ -1,0 +1,32 @@
+# Evaluation and measured model selection
+
+Evaluation saves private, immutable test suites and the exact specialist or model configuration selected for each run. It records generated answers, deterministic checks, token counts and elapsed time. Supported checks are normalized exact text, substring, a single numeric value, and canonical JSON. A passing substring check does not establish the truth of an answer.
+
+To use measured selection in Studio:
+
+1. In Evaluation, save at least four representative questions and expected answers. Keep separate questions for checking the eventual choice.
+2. Compare one or two installed base models. Wait for the complete run and review its recorded answers.
+3. In AI Workspace, choose **Measured: your suite** from the Model menu while using the general assistant.
+4. Each request chooses the eligible model with the most passing checks. Equal scores use the lower recorded median latency, then a stable model-ID tie break. The answer's history records the choice, suite hash, model hash, score and candidate eligibility.
+
+Selection is explicit: users choose the evaluation relevant to their task. Ordinary automatic and manual choices retain their existing behavior. This does not classify arbitrary tasks or route specialist/API/agent requests. Project context, knowledge and memory continue to work in general chat; their prompts and sampling settings differ from evaluation, so benchmark scores do not guarantee equivalent performance there.
+
+Only completed, owner-private runs with 4–20 cases and verified base-model identities qualify. Every candidate must have exactly one answer for each case. Scores are recomputed from answers. Models must still be enabled, retain their registered SHA-256 and size, pass file verification, fit current memory limits, and have passed at least one check. No eligible model means an actionable refusal, never an unmeasured fallback. Existing worker admission checks still apply when loading. Specialist/adapter results, legacy runs without model identity and duplicate base-model targets cannot select a base model.
+
+Model identity is verified before new evaluations and before/after evaluated answers. SHA-256 results are cached only for unchanged path/device/inode/size/modification/change-time metadata; the cache holds at most 64 entries and two file checks may run concurrently. This assumes the server's local filesystem is trusted. Loaded workers are keyed by model checksum as well as ID and kind, preventing reimports from reusing different loaded weights. Specialist instructions remain frozen; broader external-knowledge and runtime-version drift are not fully captured by these checks.
+
+## Measured acceptance, 29 November 2026
+
+A real Qwen2.5 0.5B Q4_K_M CPU run passed **4/4 selection checks**. Chat routing then passed **2/4 held-out strict numeric checks**. The two failures contained the correct arithmetic value but added expressions/prose, violating the requested output format. Their failures remain in the raw results. Only one eligible model was used; **no improvement over a fixed model or general reasoning-quality gain is established**.
+
+The selection run uses seed 42 and temperature 0. Held-out requests use the existing Studio fast profile, without a seed override. This is a single shared-workstation acceptance run with warm file cache, not a controlled latency comparison. A separate browser test verifies real evaluation, dropdown selection, streamed inference and persisted decision history. Unit tests cover two-candidate ranking, ties, private ownership, incomplete evidence, changed weights, memory refusal, cancellation and worker reuse.
+
+[Raw answers, scores, timing, source hashes and model hash](../benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json). [Fixed fixture](../benchmarks/reasoning/routing-cases.json).
+
+Reproduce with the verified local runtime/model already installed:
+
+```powershell
+node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/evaluate-routing.mjs
+```
+
+This uses a disposable local PostgreSQL database. It does not connect to SERVER-OAH's application database, download models or change the server's configuration. Broader model comparisons, representative domain datasets, calibrated routing decisions and deeper answer verification remain acceptance work.

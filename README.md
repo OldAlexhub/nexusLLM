@@ -141,3 +141,5 @@ Production consumes Nexus-injected environment variables; local configuration is
 
 Apache License 2.0. Free for personal and commercial use. Models and the inference engine binaries are downloaded
 separately and keep their own licences (see [LICENSE_REGISTRY](docs/LICENSE_REGISTRY.md)).
+
+[Measured model selection](docs/EVALUATION.md) can use a completed private evaluation in general chat, rank eligible base models by recorded checks, and retain the decision with the answer. The real CPU acceptance fixture passed 4/4 selection checks and 2/4 held-out strict-format checks with one eligible model; no routing-quality gain is established. [Raw results](benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json).

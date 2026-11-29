@@ -148,6 +148,7 @@ export class ModelRegistry {
       name: m.name,
       filePath: m.filePath,
       fileSize: m.fileSize,
+      sha256: m.sha256,
       kind: m.kind,
       facts: m.facts,
     };

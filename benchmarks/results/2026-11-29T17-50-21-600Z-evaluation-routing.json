@@ -1,0 +1,269 @@
+{
+  "at": "2026-11-29T17:50:21.600Z",
+  "scope": "Real CPU evaluation and measured chat routing on a fixed arithmetic fixture. One eligible model; no comparison gain or general intelligence claim.",
+  "sourceCommit": "93c480b1c4832e28654935967da378f486f6c472",
+  "sourceHashes": {
+    "apps/server/src/modules/evaluation/index.ts": "5a12aa4311997f63dd1ee18c5d467d2c2868a5818bb17840ade05d7804caf822",
+    "apps/server/src/modules/evaluation/routing.ts": "38e061b53e0b53a4f5546ed0ef07920abdfb024278770fe0583bdc3e3931841b",
+    "apps/server/src/modules/evaluation/scoring.ts": "7f5a5911689336d7ab7faea4c8c979625bfb05cf1dd0e448e6093a3190ec3f4f",
+    "apps/server/src/modules/models/identity.ts": "378726db707eadbe00eff887019387904fb7ea15e280164991bcb41398c45674",
+    "apps/server/src/modules/chat/index.ts": "26d957d93a27c3e007e10fab9dd029b924342e1f5a45abd58c3d1d75b07ff7d0"
+  },
+  "dataset": {
+    "path": "benchmarks/reasoning/routing-cases.json",
+    "sha256": "b687b5ddea6c31712d9e3c551fb98dbd1e5cc886b4cdc28c1f599a59f9a5794f"
+  },
+  "settings": {
+    "threads": 4,
+    "ramBudgetMiB": 3072,
+    "selectionSeed": 42,
+    "selectionTemperature": 0,
+    "heldOutProfile": "fast",
+    "heldOutSampling": "Existing Studio fast profile defaults; no seed override",
+    "runtime": "llama.cpp b12774 CPU"
+  },
+  "model": {
+    "name": "Qwen2.5 0.5B Q4_K_M",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "fileSize": 491400032
+  },
+  "selection": {
+    "status": "succeeded",
+    "elapsedMs": 1316,
+    "passed": 4,
+    "total": 4,
+    "cases": [
+      {
+        "prompt": "What is 12 multiplied by 12? Return only the number.",
+        "expected": "144",
+        "rule": "number",
+        "target": 0,
+        "case": 0,
+        "answer": "144",
+        "tokens": 4,
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "adapterId": null,
+        "passed": true,
+        "reason": "number check passed",
+        "latencyMs": 977
+      },
+      {
+        "prompt": "What is 7 plus 5? Return only the number.",
+        "expected": "12",
+        "rule": "number",
+        "target": 0,
+        "case": 1,
+        "answer": "12",
+        "tokens": 3,
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "adapterId": null,
+        "passed": true,
+        "reason": "number check passed",
+        "latencyMs": 81
+      },
+      {
+        "prompt": "What is 9 minus 4? Return only the number.",
+        "expected": "5",
+        "rule": "number",
+        "target": 0,
+        "case": 2,
+        "answer": "5",
+        "tokens": 2,
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "adapterId": null,
+        "passed": true,
+        "reason": "number check passed",
+        "latencyMs": 62
+      },
+      {
+        "prompt": "What is 6 multiplied by 7? Return only the number.",
+        "expected": "42",
+        "rule": "number",
+        "target": 0,
+        "case": 3,
+        "answer": "42",
+        "tokens": 3,
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "adapterId": null,
+        "passed": true,
+        "reason": "number check passed",
+        "latencyMs": 74
+      }
+    ]
+  },
+  "heldOut": [
+    {
+      "prompt": "What is 13 plus 8? Return only the number.",
+      "expected": "21",
+      "rule": "number",
+      "answer": "13 + 8 = 21",
+      "passed": false,
+      "reason": "number check failed; review the recorded answer",
+      "elapsedMs": 418,
+      "decision": {
+        "runId": "eval_01m8m6vvcgf3qnn09hexhh",
+        "suiteName": "Arithmetic routing acceptance",
+        "suiteHash": "7dd839d48abe47389a5d4af4792d4b72bc113a2b918f8045e1ced67aacffd13a",
+        "evaluatedAt": "2026-11-29T17:50:23.850Z",
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "modelName": "Qwen2.5 0.5B Q4_K_M",
+        "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "passed": 4,
+        "total": 4,
+        "medianLatencyMs": 77.5,
+        "eligibleCandidates": 1,
+        "candidates": [
+          {
+            "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+            "label": "Qwen2.5 0.5B Q4_K_M",
+            "passed": 4,
+            "total": 4,
+            "medianLatencyMs": 77.5,
+            "eligible": true,
+            "reason": null
+          }
+        ]
+      },
+      "stats": {
+        "latencyMs": 403,
+        "ttftMs": 269,
+        "tokensPerSecond": 66.8,
+        "promptTokensPerSecond": 415,
+        "finishReason": "stop",
+        "effort": "low"
+      }
+    },
+    {
+      "prompt": "What is 18 minus 7? Return only the number.",
+      "expected": "11",
+      "rule": "number",
+      "answer": "11",
+      "passed": true,
+      "reason": "number check passed",
+      "elapsedMs": 85,
+      "decision": {
+        "runId": "eval_01m8m6vvcgf3qnn09hexhh",
+        "suiteName": "Arithmetic routing acceptance",
+        "suiteHash": "7dd839d48abe47389a5d4af4792d4b72bc113a2b918f8045e1ced67aacffd13a",
+        "evaluatedAt": "2026-11-29T17:50:23.850Z",
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "modelName": "Qwen2.5 0.5B Q4_K_M",
+        "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "passed": 4,
+        "total": 4,
+        "medianLatencyMs": 77.5,
+        "eligibleCandidates": 1,
+        "candidates": [
+          {
+            "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+            "label": "Qwen2.5 0.5B Q4_K_M",
+            "passed": 4,
+            "total": 4,
+            "medianLatencyMs": 77.5,
+            "eligible": true,
+            "reason": null
+          }
+        ]
+      },
+      "stats": {
+        "latencyMs": 81,
+        "ttftMs": 52,
+        "tokensPerSecond": 67.6,
+        "promptTokensPerSecond": 312,
+        "finishReason": "stop",
+        "effort": "low"
+      }
+    },
+    {
+      "prompt": "What is 8 multiplied by 9? Return only the number.",
+      "expected": "72",
+      "rule": "number",
+      "answer": "72",
+      "passed": true,
+      "reason": "number check passed",
+      "elapsedMs": 81,
+      "decision": {
+        "runId": "eval_01m8m6vvcgf3qnn09hexhh",
+        "suiteName": "Arithmetic routing acceptance",
+        "suiteHash": "7dd839d48abe47389a5d4af4792d4b72bc113a2b918f8045e1ced67aacffd13a",
+        "evaluatedAt": "2026-11-29T17:50:23.850Z",
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "modelName": "Qwen2.5 0.5B Q4_K_M",
+        "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "passed": 4,
+        "total": 4,
+        "medianLatencyMs": 77.5,
+        "eligibleCandidates": 1,
+        "candidates": [
+          {
+            "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+            "label": "Qwen2.5 0.5B Q4_K_M",
+            "passed": 4,
+            "total": 4,
+            "medianLatencyMs": 77.5,
+            "eligible": true,
+            "reason": null
+          }
+        ]
+      },
+      "stats": {
+        "latencyMs": 77,
+        "ttftMs": 48,
+        "tokensPerSecond": 70.1,
+        "promptTokensPerSecond": 364,
+        "finishReason": "stop",
+        "effort": "low"
+      }
+    },
+    {
+      "prompt": "What is 81 divided by 9? Return only the number.",
+      "expected": "9",
+      "rule": "number",
+      "answer": "81 divided by 9 is 9.",
+      "passed": false,
+      "reason": "number check failed; review the recorded answer",
+      "elapsedMs": 209,
+      "decision": {
+        "runId": "eval_01m8m6vvcgf3qnn09hexhh",
+        "suiteName": "Arithmetic routing acceptance",
+        "suiteHash": "7dd839d48abe47389a5d4af4792d4b72bc113a2b918f8045e1ced67aacffd13a",
+        "evaluatedAt": "2026-11-29T17:50:23.850Z",
+        "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+        "modelName": "Qwen2.5 0.5B Q4_K_M",
+        "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "passed": 4,
+        "total": 4,
+        "medianLatencyMs": 77.5,
+        "eligibleCandidates": 1,
+        "candidates": [
+          {
+            "modelId": "mdl_01m8m6vv3awkt71bqn5cr7",
+            "label": "Qwen2.5 0.5B Q4_K_M",
+            "passed": 4,
+            "total": 4,
+            "medianLatencyMs": 77.5,
+            "eligible": true,
+            "reason": null
+          }
+        ]
+      },
+      "stats": {
+        "latencyMs": 204,
+        "ttftMs": 52,
+        "tokensPerSecond": 66,
+        "promptTokensPerSecond": 326,
+        "finishReason": "stop",
+        "effort": "low"
+      }
+    }
+  ],
+  "summary": {
+    "selectionPassed": 4,
+    "selectionTotal": 4,
+    "heldOutPassed": 2,
+    "heldOutTotal": 4,
+    "eligibleModels": 1,
+    "routingGainEstablished": false
+  },
+  "status": "measured"
+}

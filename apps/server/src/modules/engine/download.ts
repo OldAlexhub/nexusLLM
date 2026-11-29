@@ -51,11 +51,13 @@ async function hashFile(
   path: string,
   signal?: AbortSignal,
 ): Promise<ReturnType<typeof createHash>> {
+  signal?.throwIfAborted();
   const h = createHash("sha256");
   await new Promise<void>((resolve, reject) => {
     const s = createReadStream(path, { highWaterMark: 4 * 1024 * 1024 });
     const onAbort = () => s.destroy(new Error("cancelled"));
     signal?.addEventListener("abort", onAbort, { once: true });
+    s.once("close", () => signal?.removeEventListener("abort", onAbort));
     s.on("data", (c) => h.update(c));
     s.on("end", () => resolve());
     s.on("error", reject);

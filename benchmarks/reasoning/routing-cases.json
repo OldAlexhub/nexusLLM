@@ -1,0 +1,47 @@
+{
+  "description": "Small deterministic arithmetic acceptance fixture. Selection and held-out prompts are disjoint; this is not a general intelligence benchmark.",
+  "selection": [
+    {
+      "prompt": "What is 12 multiplied by 12? Return only the number.",
+      "expected": "144",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 7 plus 5? Return only the number.",
+      "expected": "12",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 9 minus 4? Return only the number.",
+      "expected": "5",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 6 multiplied by 7? Return only the number.",
+      "expected": "42",
+      "rule": "number"
+    }
+  ],
+  "heldOut": [
+    {
+      "prompt": "What is 13 plus 8? Return only the number.",
+      "expected": "21",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 18 minus 7? Return only the number.",
+      "expected": "11",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 8 multiplied by 9? Return only the number.",
+      "expected": "72",
+      "rule": "number"
+    },
+    {
+      "prompt": "What is 81 divided by 9? Return only the number.",
+      "expected": "9",
+      "rule": "number"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import type { RoutingDecision } from "../evaluation/routing";
+import { verifiedIdentity } from "../models/identity";
 import type { Db } from "../db";
 import { fromJson, toJson } from "../db";
 import type { AgentConfig } from "../agents";
@@ -485,6 +487,7 @@ export class ChatService {
     profile?: ProfileId;
     effort?: ReasoningEffort;
     modelId?: string | null;
+    routing?: RoutingDecision;
     kbIds?: string[];
     agentConfig: AgentConfig | null;
     signal: AbortSignal;
@@ -613,6 +616,21 @@ export class ChatService {
         signal: input.signal,
         onStatus: (s) => statusEvents.push(s),
       });
+      if (input.routing) {
+        try {
+          if (
+            prepared.model.id !== input.routing.modelId ||
+            prepared.model.sha256 !== input.routing.modelSha256
+          )
+            throw AppError.conflict(
+              "The selected model changed after evaluation routing. Retry the request.",
+            );
+          await verifiedIdentity(prepared.model, input.signal);
+        } catch (error) {
+          prepared.lease.release();
+          throw error;
+        }
+      }
     } catch (e) {
       await this.recordUsage({
         tenantId: input.tenantId,
@@ -638,6 +656,7 @@ export class ChatService {
         citations: p.citations,
         memories: p.memories.map((m) => ({ id: m.id, content: m.content })),
         droppedMessages: p.droppedMessages,
+        routing: input.routing ?? null,
       },
     };
 
@@ -702,7 +721,11 @@ export class ChatService {
           p.model.name,
           status,
           toJson(usage),
-          toJson({ citations: p.citations, stats }),
+          toJson({
+            citations: p.citations,
+            stats,
+            routing: input.routing ?? null,
+          }),
           nowIso(),
         ],
       );

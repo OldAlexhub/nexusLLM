@@ -379,6 +379,7 @@ function Workspace() {
   const models = useResource("/models");
   const agents = useResource<Row[]>("/agents");
   const knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge");
+  const routing = useResource<Row[]>("/chat/routing");
   const [id, setId] = useState(sessionStorage.getItem("conversation") || "");
   const [attachmentRevision, setAttachmentRevision] = useState(0);
   const attachments = useResource<Row[]>(
@@ -496,7 +497,10 @@ function Workspace() {
           content: regenerate ? undefined : prompt,
           regenerate,
           profile,
-          modelId: modelId || null,
+          modelId: modelId.startsWith("evaluation:") ? null : modelId || null,
+          evaluationRunId: modelId.startsWith("evaluation:")
+            ? modelId.slice(11)
+            : null,
           kbIds,
         },
         ctl.signal,
@@ -558,6 +562,13 @@ function Workspace() {
             onChange={(e) => setModel(e.target.value)}
           >
             <option value="">Automatic model</option>
+            {!agentId &&
+              routing.data?.map((run: Row) => (
+                <option key={run.id} value={`evaluation:${run.id}`}>
+                  Measured: {run.name} · {run.cases} checks ·{" "}
+                  {new Date(run.evaluatedAt).toLocaleDateString()}
+                </option>
+              ))}
             {models.data?.installed
               .filter((m: Row) => m.kind === "chat")
               .map((m: Row) => (
@@ -570,7 +581,10 @@ function Workspace() {
             aria-label="Specialist"
             value={agentId}
             disabled={!!id}
-            onChange={(e) => setAgent(e.target.value)}
+            onChange={(e) => {
+              setAgent(e.target.value);
+              if (modelId.startsWith("evaluation:")) setModel("");
+            }}
           >
             <option value="">General assistant</option>
             {agents.data?.map((a) => (
@@ -597,6 +611,13 @@ function Workspace() {
             </a>
           )}
         </div>
+        {modelId.startsWith("evaluation:") && (
+          <small className="notice">
+            Using the highest scoring eligible base model from this evaluation;
+            ties use recorded median latency. Select a suite relevant to your
+            task. These checks do not guarantee new answers.
+          </small>
+        )}
         <div className="messages">
           {!messages.length && (
             <div className="chat-welcome">
@@ -631,6 +652,15 @@ function Workspace() {
                   )}
                 </div>
                 <Markdown text={m.content} />
+                {m.meta?.routing && (
+                  <small className="citation">
+                    Measured selection: {m.meta.routing.modelName} ·{" "}
+                    {m.meta.routing.passed}/{m.meta.routing.total} checks in{" "}
+                    {m.meta.routing.suiteName} ·{" "}
+                    {m.meta.routing.eligibleCandidates} eligible candidate(s).
+                    New answers still need verification.
+                  </small>
+                )}
                 {m.meta?.citations?.map((c: Row, j: number) => (
                   <small className="citation" key={j}>
                     {c.title} · {c.heading || "Source document"}
@@ -3307,6 +3337,12 @@ function Evaluations() {
       <div className="page-heading">
         <div>
           <h1>Evaluation</h1>
+          <p>
+            Completed comparisons with at least four checks and verified base
+            models are available as measured model choices in AI Workspace.
+            Choose tests representative of your task; specialist and adapter
+            scores do not select base models.
+          </p>
           <p>
             Compare repeatable answers against criteria you define. Every result
             includes the actual answer and measured latency.

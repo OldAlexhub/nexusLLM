@@ -441,6 +441,15 @@ try {
       })
     ).json();
   const listedTools = await listTools(a);
+  const routingList = await request(a, "/api/studio/chat/routing", {
+    headers: { cookie },
+  });
+  assert(
+    "compiled measured-routing choices require authentication and start empty",
+    routingList.status === 200 &&
+      (await routingList.json()).length === 0 &&
+      (await request(a, "/api/studio/chat/routing")).status === 401,
+  );
   const storedTool = (
     await appDb.query(
       "SELECT credential,tenant_id,created_by FROM http_integrations WHERE id=$1",

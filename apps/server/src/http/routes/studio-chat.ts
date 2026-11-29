@@ -1,3 +1,7 @@
+import {
+  routingOptions,
+  selectMeasuredModel,
+} from "../../modules/evaluation/routing";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
@@ -21,6 +25,11 @@ const profileEnum = z.enum([
 const effortEnum = z.enum(["automatic", "low", "medium", "high", "maximum"]);
 
 export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/studio/chat/routing", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "chat.use");
+    return routingOptions(ctx.db, p.tenantId, p.userId);
+  });
   app.get("/api/studio/conversations", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
@@ -118,6 +127,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         profile: profileEnum.optional(),
         effort: effortEnum.optional(),
         modelId: z.string().nullable().optional(),
+        evaluationRunId: z.string().max(100).nullable().optional(),
         kbIds: z.array(z.string()).max(10).default([]),
       }),
       req.body,
@@ -130,6 +140,27 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
     if (body.kbIds.length) requirePerm(p, "knowledge.read");
 
     const ctl = disconnectSignal(req, reply);
+    if (body.evaluationRunId && (body.modelId || conv.agentId))
+      throw AppError.invalid(
+        "Choose evaluation routing for the general assistant without an explicit model override.",
+      );
+    const routing = body.evaluationRunId
+      ? await selectMeasuredModel(
+          ctx.db,
+          ctx.models,
+          ctx.engine,
+          p.tenantId,
+          p.userId,
+          body.evaluationRunId,
+          ctl.signal,
+        )
+      : undefined;
+    if (routing) {
+      const current = await requireUser(ctx, req);
+      requirePerm(current, "chat.use");
+      if (current.tenantId !== p.tenantId || current.userId !== p.userId)
+        throw AppError.forbidden("The routing session changed.");
+    }
     const sse = openSse(reply);
     try {
       for await (const ev of await ctx.chat.studioSend({
@@ -140,7 +171,8 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         regenerate: body.regenerate,
         ...(body.profile ? { profile: body.profile } : {}),
         ...(body.effort ? { effort: body.effort } : {}),
-        modelId: body.modelId ?? null,
+        modelId: routing?.modelId ?? body.modelId ?? null,
+        routing,
         kbIds: body.kbIds,
         agentConfig,
         signal: ctl.signal,

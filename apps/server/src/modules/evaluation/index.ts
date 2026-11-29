@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { evaluationCaseSchema, scoreAnswer } from "./scoring";
+import { verifiedIdentity, type ModelIdentity } from "../models/identity";
+export { evaluationCaseSchema, scoreAnswer } from "./scoring";
+type Case = z.infer<typeof evaluationCaseSchema>;
 import type { AppContext } from "../../context";
 import { agentConfigSchema, type AgentConfig } from "../agents";
 import { complete } from "../chat";
@@ -7,14 +11,6 @@ import { fromJson, toJson } from "../db";
 import type { JobContext } from "../jobs";
 import { AppError, newId, nowIso } from "../shared";
 
-export const evaluationCaseSchema = z
-  .object({
-    prompt: z.string().trim().min(1).max(4000),
-    expected: z.string().trim().min(1).max(2000),
-    rule: z.enum(["contains", "exact", "number", "json"]).default("contains"),
-  })
-  .strict();
-type Case = z.infer<typeof evaluationCaseSchema>;
 export const evaluationTargetSchema = z
   .object({
     label: z.string().trim().min(1).max(80),
@@ -35,6 +31,7 @@ type Target = {
   config: AgentConfig;
   agentId: string | null;
   version: number | null;
+  modelIdentity?: ModelIdentity | null;
 };
 type Run = {
   id: string;
@@ -58,53 +55,6 @@ type Result = {
   modelId: string;
   adapterId: string | null;
 };
-const normalize = (value: string) =>
-  value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object")
-    return `{${Object.entries(value)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, v]) => JSON.stringify(k) + ":" + canonical(v))
-      .join(",")}}`;
-  return JSON.stringify(value);
-}
-export function scoreAnswer(
-  test: Case,
-  answer: string,
-): { passed: boolean; reason: string } {
-  let passed = false;
-  if (test.rule === "contains")
-    passed = normalize(answer).includes(normalize(test.expected));
-  else if (test.rule === "exact")
-    passed = normalize(answer) === normalize(test.expected);
-  else if (test.rule === "number") {
-    const actual = answer
-      .trim()
-      .replace(/^```(?:\w+)?\s*|\s*```$/g, "")
-      .trim();
-    passed =
-      /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(actual) &&
-      Number.isFinite(Number(actual)) &&
-      Math.abs(Number(actual) - Number(test.expected)) <=
-        Math.max(1e-9, Math.abs(Number(test.expected)) * 1e-9);
-  } else {
-    try {
-      passed =
-        canonical(
-          JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, "")),
-        ) === canonical(JSON.parse(test.expected));
-    } catch {
-      passed = false;
-    }
-  }
-  return {
-    passed,
-    reason: passed
-      ? `${test.rule} check passed`
-      : `${test.rule} check failed; review the recorded answer`,
-  };
-}
 export class Evaluation {
   constructor(
     private readonly ctx: Pick<
@@ -191,6 +141,10 @@ export class Evaluation {
           label: target.label,
           agentId: agent.id,
           version: null,
+          modelIdentity: await verifiedIdentity(
+            model,
+            AbortSignal.timeout(60000),
+          ),
           config: { ...agent.draft, modelId: model.id },
         });
       } else {
@@ -207,6 +161,10 @@ export class Evaluation {
           label: target.label,
           agentId: null,
           version: null,
+          modelIdentity: await verifiedIdentity(
+            model,
+            AbortSignal.timeout(60000),
+          ),
           config: agentConfigSchema.parse({
             modelId: model.id,
             adapterId: target.adapterId ?? null,
@@ -266,6 +224,23 @@ export class Evaluation {
     test: Case,
     signal: AbortSignal,
   ) {
+    const checkIdentity = async () => {
+      if (target.modelIdentity) {
+        const current = await verifiedIdentity(
+          await this.ctx.models.require(target.config.modelId!),
+          signal,
+        );
+        if (
+          !current ||
+          current.sha256 !== target.modelIdentity.sha256 ||
+          current.fileSize !== target.modelIdentity.fileSize
+        )
+          throw AppError.conflict(
+            "The evaluated model changed. Create a new evaluation.",
+          );
+      }
+    };
+    await checkIdentity();
     const prepared = await this.ctx.chat.prepare({
       tenantId,
       config: target.config,
@@ -282,6 +257,7 @@ export class Evaluation {
         { ...prepared.params, seed: 42 },
         signal,
       );
+      await checkIdentity();
       return {
         answer: result.content,
         tokens: result.usage?.completion_tokens ?? 0,

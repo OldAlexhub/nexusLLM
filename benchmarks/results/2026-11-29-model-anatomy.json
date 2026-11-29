@@ -1,0 +1,73 @@
+[
+  {
+    "file": "Qwen3-30B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen3moe",
+    "layers": 48,
+    "moeLayers": 48,
+    "experts": 128,
+    "topK": 8,
+    "parameters": 30532122624,
+    "quantization": "Q4_K_M",
+    "weightBytes": 18550716416,
+    "groups": {
+      "embeddings_lm_head": 430282752,
+      "norms_other": 401408,
+      "attention": 516538368,
+      "routed_experts": 17553162240,
+      "router": 50331648
+    },
+    "bytesPerExpertPerLayer": 2856960,
+    "expertSizeMethod": "Mean over actual routed tensor bytes across all MoE layers",
+    "routedBytesPerToken": 1097072640,
+    "denseBytes": 997554176,
+    "kvBytesPer1kTokens": 100663296,
+    "contextLength": 40960
+  },
+  {
+    "file": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "architecture": "olmoe",
+    "layers": 16,
+    "moeLayers": 16,
+    "experts": 64,
+    "topK": 8,
+    "parameters": 6919161856,
+    "quantization": "Q4_K_M",
+    "weightBytes": 4211730432,
+    "groups": {
+      "embeddings_lm_head": 142460928,
+      "attention": 160038912,
+      "routed_experts": 3900702720,
+      "router": 8388608,
+      "norms_other": 139264
+    },
+    "bytesPerExpertPerLayer": 3809280,
+    "expertSizeMethod": "Mean over actual routed tensor bytes across all MoE layers",
+    "routedBytesPerToken": 487587840,
+    "denseBytes": 311027712,
+    "kvBytesPer1kTokens": 134217728,
+    "contextLength": 4096
+  },
+  {
+    "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "architecture": "qwen2",
+    "layers": 24,
+    "moeLayers": 0,
+    "experts": null,
+    "topK": null,
+    "parameters": 630167424,
+    "quantization": "Q4_K_M",
+    "weightBytes": 485452288,
+    "groups": {
+      "embeddings_lm_head": 238235648,
+      "attention": 30990336,
+      "dense_ffn": 216136704,
+      "norms_other": 89600
+    },
+    "bytesPerExpertPerLayer": 0,
+    "expertSizeMethod": "Mean over actual routed tensor bytes across all MoE layers",
+    "routedBytesPerToken": 0,
+    "denseBytes": 485452288,
+    "kvBytesPer1kTokens": 12582912,
+    "contextLength": 32768
+  }
+]

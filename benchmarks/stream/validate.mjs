@@ -9,6 +9,7 @@ import { compareLogits } from "../trace/verify.mjs";
 const args=process.argv.slice(2);
 const opt=(name,fallback)=>args.includes(`--${name}`)?args[args.indexOf(`--${name}`)+1]:fallback;
 const bin=resolve(opt("bin",".nxllm-dev/build/engine-msvc/bin"));
+const baselineBin=resolve(opt("baseline-bin",bin));
 const model=resolve(opt("model",".nxllm-dev/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf"));
 const sha=opt("model-sha256","8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f");
 const cache=Number(opt("cache-mib","512")),gen=Number(opt("gen","2")),policy=opt("policy","lru");
@@ -26,16 +27,16 @@ mkdirSync(out,{recursive:true});
 const reportPath=resolve("benchmarks/results",`${label}.json`);
 const size=statSync(model).size;
 const requiredBytes=size+Math.min(size,cache*1024**2)+1.5*1024**3;
-const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,compareAsync,ioDepth,readOrder,adaptiveReserveMiB:adaptiveReserve,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
+const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),binaryDirectories:{stream:bin,baseline:baselineBin},cacheMiB:cache,policy,gen,repeats,compareOrder,compareAsync,ioDepth,readOrder,adaptiveReserveMiB:adaptiveReserve,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
 const checkpoint=()=>writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");
 checkpoint();
-async function run(name,exe,extra) {
+async function run(name,exe,extra,runtimeBin=bin) {
   const pf=preflight({requiredBytes,diskPath:dirname(model)});
   if(!pf.ok)throw new Error(`Preflight refused ${name}: ${pf.problems.join("; ")}`);
   console.log(`Starting ${name}; available ${(pf.memory.availableBytes/1024**3).toFixed(2)} GiB, CPU ${pf.cpuBusyPercent.toFixed(1)}%.`);
   const verification=join(out,`${name}.nxlg`);
   const command=["-m",model,"--prompt-file",join(out,"prompt.txt"),"--verify-out",verification,"-n",String(gen),"-t","4","-c","4096","-b","32","-ub","32","--no-repack","-ngl","0",...extra];
-  const child=spawn(join(bin,exe),command,{windowsHide:true,stdio:["ignore","pipe","pipe"]});
+  const child=spawn(join(runtimeBin,exe),command,{windowsHide:true,stdio:["ignore","pipe","pipe"]});
   let stdout="",stderr="",aborted="";
   child.stdout.on("data",data=>stdout=(stdout+data).slice(-65536));
   child.stderr.on("data",data=>stderr=(stderr+data).slice(-262144));
@@ -69,11 +70,11 @@ try {
   for await(const part of createReadStream(model))hash.update(part);
   report.modelSha256=hash.digest("hex");
   if(report.modelSha256!==sha)throw new Error("Model checksum mismatch");
-  for(const file of ["nexus-stream.exe","nexus-trace-e2v3-recorded.exe","llama.dll","llama-common.dll","ggml-base.dll","ggml-cpu-alderlake.dll"])
-    report.artifacts[file]=createHash("sha256").update(readFileSync(join(bin,file))).digest("hex");
+  for(const [directory,files] of [[bin,["nexus-stream.exe","llama.dll","llama-common.dll","ggml-base.dll","ggml-cpu-alderlake.dll"]],[baselineBin,["nexus-trace-e2v3-recorded.exe","llama.dll","llama-common.dll","ggml-base.dll","ggml-cpu-alderlake.dll"]]])
+    for(const file of files) report.artifacts[`${directory}/${file}`]=createHash("sha256").update(readFileSync(join(directory,file))).digest("hex");
   writeFileSync(join(out,"prompt.txt"),prompt);
   checkpoint();
-  const upstream=await run("upstream","nexus-trace-e2v3-recorded.exe",["--no-trace"]);
+  const upstream=await run("upstream","nexus-trace-e2v3-recorded.exe",["--no-trace"],baselineBin);
   const reference=await run("reference","nexus-stream.exe",["--cache-mib","0"]);
   report.referenceCorrectness=compareLogits(upstream,reference,gen);checkpoint();
   if(!report.referenceCorrectness.pass)throw new Error("Reference initialization changed tokens or logits");

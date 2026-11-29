@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-29T22:19:13.538Z",
+  "sourceCommit": "2d2ffe6a9c0411740c1824e68ce2296c1932dea6",
+  "sourceHashes": {
+    "engine/CMakeLists.txt": "4f3a1c60cafcb952b75c076152db98170e1f4d60927bbcc8d74498f347f2c533",
+    "engine/lazy-experts.cmake": "86c19467c85a5f299513cb67e50e04ddfe33d090006902f5dd672cff2d03c435",
+    "engine/tools/nexus-stream.cpp": "e8cc2f0596cf1636d344b44aff2c2be63bf68a968b8e1b76a612f7f9ac60f3cb",
+    "scripts/engine/build-lazy-stream.cmd": "2dee21ba9f03638ae86bdef3809f2345ba7f0349108e1c93c41aaf0486bd840e",
+    "benchmarks/stream/validate.mjs": "92110945c772bd39b01fe2bcd9298c9e5250b5c7cb7bcaad70d86a2c6e63e354"
+  },
+  "scope": "Separate MSVC lazy expert startup build and native storage-fixture checks only. No model-inference, memory-reduction or performance claim.",
+  "upstreamCommit": "171527522610996f5f0acf12334e185156ca8f44",
+  "generatedSources": {
+    "olmoe": "e8ea4f03a6f16f19d9ed7a72f15164cc2870537a6dabba7e5e975ecbfa9fe806",
+    "qwen3moe": "7ebe5ebcd1b4e83bbd5dc6ce96c0f20419ae357e267a27677ad8009ee96f8991"
+  },
+  "binaries": {
+    "nexus-stream.exe": "d3f7c9a75b62361e7039497bd3482e6d41b51b84119b238bf983d14db4a188a6",
+    "nexus-stream-test.exe": "19e697e8df5e496de4e099ab2b00fb9742ffd800225579c23778821a6f88cb9d",
+    "llama.dll": "290af018fa8b1ecf9276acb996fd27ae00c95b5c16170644358e8dcfe9a516bc",
+    "llama-common.dll": "ffbdf409075c7de76f14b8c0cd99931e01eec87b4f6c64ad5fc4a1326acc730e",
+    "ggml-base.dll": "9f95a175110cd3ca9fb6d0dcd0b4f05f639ded8ea35cf14acb49a43ecde4385a",
+    "ggml-cpu-alderlake.dll": "f4a1269315a164308018696cfba68f0ef95760f6edc2cc69a1722ffccbb86a54"
+  },
+  "testExit": 0,
+  "output": "PASS lru/expert/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/expert/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lru/file/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/expert/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth0: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth1: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth2: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS lfu/file/depth4: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds, invalid demand and adaptive shrink/refuse/regrow\r\nPASS 40 queued cancellation/EOF/reuse cycles; no file/event handle leaks\r\nPASS tensor storage restored; synthetic fixture removed\r\n",
+  "error": "load_backend: loaded CPU backend from C:\\Users\\moham\\NexusLLM-research\\build\\engine-lazy-experts\\bin\\ggml-cpu-alderlake.dll\r\n"
+}

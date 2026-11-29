@@ -24,6 +24,11 @@
 #include <vector>
 
 namespace {
+#ifdef NXLLM_STREAM_LAZY_EXPERTS
+constexpr bool lazy_expert_startup = true;
+#else
+constexpr bool lazy_expert_startup = false;
+#endif
 using clock_type=std::chrono::steady_clock;
 double elapsed(clock_type::time_point start) { return std::chrono::duration<double,std::milli>(clock_type::now()-start).count(); }
 void require(bool ok,const char * message) { if(!ok)throw std::runtime_error(message); }
@@ -193,10 +198,10 @@ int main(int argc,char ** argv) {
         require(!cache || route.callbacks>0,"streaming hook did not observe routing");
         PROCESS_MEMORY_COUNTERS_EX counters{};counters.cb=sizeof(counters);
         require(GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS *)&counters,sizeof(counters))!=0,"cannot measure process memory");
-        printf("{\"version\":3,\"experimental\":true,\"startup_prefetch_disabled\":false,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_order\":\"%s\",\"read_mode\":\"%s\",\"io_depth\":%u,\"adaptive_reserve_mib\":%u,"
+        printf("{\"version\":4,\"experimental\":true,\"startup_prefetch_disabled\":false,\"expert_lazy_startup_enabled\":%s,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_order\":\"%s\",\"read_mode\":\"%s\",\"io_depth\":%u,\"adaptive_reserve_mib\":%u,"
                "\"prompt_tokens\":%zu,\"gen_tokens\":%d,\"load_ms\":%.3f,\"prefill_ms\":%.3f,\"decode_ms\":%.3f,\"decode_tps\":%.6f,"
                "\"peak_working_set_bytes\":%llu,\"peak_private_bytes\":%llu,\"sector_alignment\":%zu,\"expert_bytes\":%zu,\"callbacks\":%llu,\"text_bytes\":%zu,",
-               cache_mib,policy.c_str(),read_order.c_str(),cache ? (io_depth ? "unbuffered_overlapped" : "unbuffered") : "upstream_mmap_lazy",cache ? io_depth : 0,cache ? adaptive_reserve_mib : 0,tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
+               lazy_expert_startup ? "true" : "false",cache_mib,policy.c_str(),read_order.c_str(),cache ? (io_depth ? "unbuffered_overlapped" : "unbuffered") : "upstream_mmap_lazy",cache ? io_depth : 0,cache ? adaptive_reserve_mib : 0,tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
                params.n_predict/(decode_ms/1000.0),(unsigned long long)counters.PeakWorkingSetSize,(unsigned long long)counters.PeakPagefileUsage,
                cache ? cache->alignment() : 0,cache ? cache->expert_bytes() : 0,(unsigned long long)route.callbacks,text.size());
         metrics("after_prefill",prefill_stats);printf(",");metrics("total",cache ? cache->snapshot() : nexus_expert_stream::metrics{});printf("}\n");

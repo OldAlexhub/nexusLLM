@@ -19,6 +19,13 @@ set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER ON CACHE BOOL "" FORCE)
 add_subdirectory(${NXLLM_LLAMA_SRC} llama.cpp)
 
+# Opt-in research build: mark only pinned MoE expert tensors for upstream lazy mapping.
+# The upstream checkout and the default baseline target sources remain untouched.
+option(NXLLM_STREAM_LAZY_EXPERTS "Experimental lazy startup for OLMoE/Qwen3-MoE expert tensors" OFF)
+if(NXLLM_STREAM_LAZY_EXPERTS)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/lazy-experts.cmake)
+endif()
+
 # E2 instrumentation: routing traces and gate-lookahead predictability (observes, never alters, routing).
 add_executable(nexus-trace tools/nexus-trace.cpp)
 target_link_libraries(nexus-trace PRIVATE llama-common llama ggml ${CMAKE_THREAD_LIBS_INIT})
@@ -39,6 +46,9 @@ if(WIN32)
   target_include_directories(nexus-stream PRIVATE "${NXLLM_LLAMA_SRC}/src")
   target_link_libraries(nexus-stream PRIVATE llama-common llama ggml psapi ${CMAKE_THREAD_LIBS_INIT})
   target_compile_features(nexus-stream PRIVATE cxx_std_17)
+  if(NXLLM_STREAM_LAZY_EXPERTS)
+    target_compile_definitions(nexus-stream PRIVATE NXLLM_STREAM_LAZY_EXPERTS=1)
+  endif()
   set_target_properties(nexus-stream PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
   add_executable(nexus-stream-test tools/expert-stream-test.cpp tools/expert-stream.cpp tools/aligned-reader.cpp)
   target_link_libraries(nexus-stream-test PRIVATE ggml)

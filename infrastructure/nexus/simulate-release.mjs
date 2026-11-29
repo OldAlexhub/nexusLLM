@@ -444,6 +444,17 @@ try {
   const routingList = await request(a, "/api/studio/chat/routing", {
     headers: { cookie },
   });
+  const tuningView = await request(a, "/api/studio/system/assistant/tuning", {
+    headers: { cookie },
+  });
+  const tuningState = await tuningView.json();
+  assert(
+    "compiled CPU tuning exposes only authenticated diagnostics before measurement",
+    tuningView.status === 200 &&
+      tuningState.result === null &&
+      tuningState.running === false &&
+      (await request(a, "/api/studio/system/assistant/tuning")).status === 401,
+  );
   assert(
     "compiled measured-routing choices require authentication and start empty",
     routingList.status === 200 &&

@@ -111,7 +111,7 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression suite passes **154 tests across 26 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `4084b3d` passed **44/44** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-4084b3d.json)).
+The complete regression suite passes **169 tests across 30 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `4084b3d` passed **44/44** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-4084b3d.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 
@@ -143,3 +143,5 @@ Apache License 2.0. Free for personal and commercial use. Models and the inferen
 separately and keep their own licences (see [LICENSE_REGISTRY](docs/LICENSE_REGISTRY.md)).
 
 [Measured model selection](docs/EVALUATION.md) can use a completed private evaluation in general chat, rank eligible base models by recorded checks, and retain the decision with the answer. The real CPU acceptance fixture passed 4/4 selection checks and 2/4 held-out strict-format checks with one eligible model; no routing-quality gain is established. [Raw results](benchmarks/results/2026-11-29T17-50-21-600Z-evaluation-routing.json).
+
+[Measured CPU tuning](docs/CPU_TUNING.md) now compares real thread-count performance in System Settings, with reviewed apply and undo. The Qwen2.5 0.5B probe measured 70.90 tokens/s at four threads, 41.05 at two, and 28.11 at one, recommending the current four-thread setting. All twelve sample outputs matched. These are upstream tuning measurements, not an original engine speedup. [Raw data](benchmarks/results/2026-11-29T18-05-55-140Z-cpu-tuning.json).

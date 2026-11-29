@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, bytes } from "./api";
 import { Action, Notice, useResource } from "./ui";
 import { ConfigurationGuide } from "./configuration-guide";
+import { CpuTuning } from "./cpu-tuning";
 
 interface Check {
   id: string;
@@ -39,6 +40,7 @@ export function SystemAssistant({
   const [model, setModel] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [configurationRevision, setConfigurationRevision] = useState(0);
   const request = useRef<AbortController | null>(null);
   useEffect(() => {
     setSnapshot(resource.data);
@@ -47,6 +49,14 @@ export function SystemAssistant({
   return (
     <section className="panel" aria-label="Administrative assistant">
       <h2>Administrative assistant</h2>
+      <CpuTuning
+        onApplied={async () => {
+          setConfigurationRevision((n) => n + 1);
+          setAnswer("");
+          await resource.refresh();
+          await onConfigured();
+        }}
+      />
       <p>
         Check this installation and ask your local AI to explain the next step.
       </p>
@@ -92,6 +102,7 @@ export function SystemAssistant({
             Refresh checks
           </Action>
           <ConfigurationGuide
+            key={configurationRevision}
             disabled={busy}
             onApplied={async () => {
               setAnswer("");

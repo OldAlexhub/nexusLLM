@@ -1,0 +1,210 @@
+{
+  "at": "2026-11-29T18:05:55.140Z",
+  "scope": "Actual paired CPU thread measurements using upstream llama.cpp. No native-engine innovation, controlled hardware isolation or SERVER-OAH claim. Resource settings are not changed.",
+  "sourceCommit": "b56483d097c850f4d59c628ca6cb015a8962ef3d",
+  "sourceHashes": {
+    "apps/server/src/modules/diagnostics/tuning.ts": "c9c1d08b512bb7ade4f3cf53f8584a520a96707393b1dcaa5a54fcadeab4b7eb",
+    "apps/server/src/modules/engine/workers.ts": "0770f081fc19ed1c5d56b97272ca633502789f11ffe031258b0827183eb46e37",
+    "apps/server/src/modules/engine/index.ts": "cebfe68d28a966d5b020444f230c3c57b84fa32e7a16652a51a8a7a0a23eeb27"
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "platform": "win32"
+  },
+  "prompts": [
+    "Explain how a city library organizes and lends books to visitors. Write a detailed paragraph.",
+    "Explain how water moves through the natural water cycle. Write a detailed paragraph."
+  ],
+  "protocol": {
+    "seed": 42,
+    "temperature": 0,
+    "maxOutputTokens": 64,
+    "context": 2048,
+    "slots": 1,
+    "repetitions": 2,
+    "order": "ascending thread counts, then descending; two prompts per count; separate worker restart and warmup each block",
+    "cache": "model file read for checksum before measurement; warm file cache",
+    "ramBudgetMiB": 3072,
+    "maxThreads": 4
+  },
+  "result": {
+    "id": "tune_01m8m7rddx6r4xdzn6sf2v",
+    "startedAt": "2026-11-29T18:05:58.877Z",
+    "finishedAt": "2026-11-29T18:06:30.586Z",
+    "status": "measured",
+    "error": null,
+    "settingsHash": "c7e24dc4c42b7242612099a7343dacbeac8caa3a1113cc4ebd35bfe1a3e36e13",
+    "hardwareHash": "06faa2981b5cd38e063e14d5dc8f06147a678d0cb1bbb1ff6e2212db3cab2899",
+    "runtimeSha256": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3",
+    "modelId": "mdl_01m8m7rdds0f35mzbk9x85",
+    "modelName": "Qwen2.5 0.5B Q4_K_M",
+    "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "candidates": [
+      1,
+      2,
+      4
+    ],
+    "baselineThreads": 4,
+    "reservedBytes": 929183436,
+    "availableAtStart": 9198239744,
+    "minimumAvailableBytes": 8251527168,
+    "samples": [
+      {
+        "threads": 1,
+        "round": 0,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 2259.345,
+        "wallMs": 2822,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 537808896
+      },
+      {
+        "threads": 1,
+        "round": 0,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 2252.43,
+        "wallMs": 2870,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 539353088
+      },
+      {
+        "threads": 2,
+        "round": 0,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 1554.257,
+        "wallMs": 1984,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 538271744
+      },
+      {
+        "threads": 2,
+        "round": 0,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 1557.744,
+        "wallMs": 1962,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 539832320
+      },
+      {
+        "threads": 4,
+        "round": 0,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 916.87,
+        "wallMs": 1309,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 539176960
+      },
+      {
+        "threads": 4,
+        "round": 0,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 895.329,
+        "wallMs": 1245,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 540807168
+      },
+      {
+        "threads": 4,
+        "round": 1,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 904.189,
+        "wallMs": 1355,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 539230208
+      },
+      {
+        "threads": 4,
+        "round": 1,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 894.19,
+        "wallMs": 1327,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 540868608
+      },
+      {
+        "threads": 2,
+        "round": 1,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 1564.575,
+        "wallMs": 1994,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 538177536
+      },
+      {
+        "threads": 2,
+        "round": 1,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 1559.425,
+        "wallMs": 2025,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 539750400
+      },
+      {
+        "threads": 1,
+        "round": 1,
+        "prompt": 0,
+        "tokens": 64,
+        "decodeMs": 2317.55,
+        "wallMs": 2892,
+        "outputHash": "849583fe1a27d094fbcb22f90ad21f4bec0152598c8ae69a4ea41314037c52ac",
+        "output": "A city library organizes and lends books to visitors through a comprehensive system of cataloging, shelving, and cataloging systems. The library's cataloging system is designed to provide a clear and organized way for patrons to find books by subject, author, title, and other relevant information. This system allows patrons to quickly",
+        "peakProcessBytes": 537833472
+      },
+      {
+        "threads": 1,
+        "round": 1,
+        "prompt": 1,
+        "tokens": 64,
+        "decodeMs": 2278.664,
+        "wallMs": 2839,
+        "outputHash": "b9b337ad0ba10dd9231443c7084acafc6c0c15ae5f4892c7eb62e2c4b9b690e2",
+        "output": "The natural water cycle, also known as the hydrological cycle, is a continuous process that involves the movement of water on, above, and below the surface of the Earth. This cycle is essential for sustaining life on Earth and is driven by the balance between the amount of water in the atmosphere and the amount of water that",
+        "peakProcessBytes": 539357184
+      }
+    ],
+    "scores": [
+      {
+        "threads": 4,
+        "tokensPerSecond": 70.90277512353978,
+        "relativeToBaseline": 1
+      },
+      {
+        "threads": 2,
+        "tokensPerSecond": 41.05194979923832,
+        "relativeToBaseline": 0.5789893234462277
+      },
+      {
+        "threads": 1,
+        "tokensPerSecond": 28.1071924878258,
+        "relativeToBaseline": 0.3964187923371449
+      }
+    ],
+    "recommendedThreads": 4,
+    "reason": "The current effective thread count was fastest on this short probe. Keep it; broader workloads may differ."
+  },
+  "settingsUnchanged": true,
+  "reservationReleased": true,
+  "status": "measured"
+}

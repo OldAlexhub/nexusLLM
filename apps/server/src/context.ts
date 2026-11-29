@@ -5,6 +5,7 @@ import { Agents } from "./modules/agents";
 import { Automation } from "./modules/automation";
 import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
+import { CpuTuning } from "./modules/diagnostics/tuning";
 import { Attachments } from "./modules/attachments";
 import { SpecialistTasks } from "./modules/api-tasks";
 import { Coding } from "./modules/coding";
@@ -49,6 +50,7 @@ export interface AppContext {
   automation: Automation;
   training: Training;
   evaluation: Evaluation;
+  tuning: CpuTuning;
   attachments: Attachments;
   specialistTasks: SpecialistTasks;
   coding: Coding;
@@ -217,6 +219,16 @@ export async function createContext(
     models,
     audit,
   });
+  const tuning = new CpuTuning({
+    config,
+    db,
+    settings,
+    models,
+    engine,
+    automation,
+    audit,
+    log,
+  });
   const specialistTasks = new SpecialistTasks({
     db,
     jobs,
@@ -226,7 +238,15 @@ export async function createContext(
     audit,
     log,
   });
-  const coding = new Coding({ db, jobs, chat, automation, tenants, audit, engine });
+  const coding = new Coding({
+    db,
+    jobs,
+    chat,
+    automation,
+    tenants,
+    audit,
+    engine,
+  });
   const codingRemotes = new CodingRemotes({
     db,
     coding,
@@ -258,6 +278,7 @@ export async function createContext(
     automation,
     training,
     evaluation,
+    tuning,
     attachments,
     specialistTasks,
     coding,
@@ -271,6 +292,7 @@ export async function createContext(
     async close() {
       clearInterval(sweep);
       await automation.stop();
+      await tuning.close();
       await jobs.stop();
       await engine.pool.stopAll();
       await db.close();

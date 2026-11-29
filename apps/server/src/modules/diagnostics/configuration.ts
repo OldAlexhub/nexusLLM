@@ -21,6 +21,7 @@ function hash(settings: ResourceSettings) {
     )
     .digest("hex");
 }
+export { hash as resourceSettingsHash };
 const labels: Record<keyof ResourceSettings, string> = {
   ramBudgetMb: "Memory budget (MiB)",
   threads: "CPU threads",

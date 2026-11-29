@@ -23,6 +23,71 @@ import {
 
 export function registerSystemAssistant(app: FastifyInstance, ctx: AppContext) {
   const active = new Set<string>();
+  app.get("/api/studio/system/assistant/tuning", async (req) => {
+    const user = await requireUser(ctx, req);
+    requirePerm(user, "models.manage");
+    return ctx.tuning.view();
+  });
+  app.post("/api/studio/system/assistant/tuning", async (req, reply) => {
+    requireStudioHeader(req);
+    const user = await requireUser(ctx, req);
+    requirePerm(user, "models.manage");
+    const body = parse(
+      z
+        .object({ modelId: z.string().max(100), confirm: z.literal(true) })
+        .strict(),
+      req.body,
+    );
+    const retry = ctx.rateLimiter.take(`cpu-tuning:${user.userId}`, 2);
+    if (retry)
+      throw new AppError("rate_limited", "Wait before another CPU probe.", {
+        retryAfterSeconds: retry,
+      });
+    const result = await ctx.tuning.run(
+      user.tenantId,
+      user.userId,
+      body.modelId,
+      disconnectSignal(req, reply).signal,
+    );
+    const current = await requireUser(ctx, req);
+    requirePerm(current, "models.manage");
+    if (current.userId !== user.userId || current.tenantId !== user.tenantId)
+      throw AppError.forbidden("The administrative session changed.");
+    return result;
+  });
+  app.post("/api/studio/system/assistant/tuning/apply", async (req) => {
+    requireStudioHeader(req);
+    const user = await requireUser(ctx, req);
+    requirePerm(user, "models.manage");
+    const body = parse(
+      z
+        .object({ runId: z.string().max(100), confirm: z.literal(true) })
+        .strict(),
+      req.body,
+    );
+    return ctx.db.transaction(async () => {
+      await ctx.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
+        RESOURCE_SETTINGS_LOCK,
+      ]);
+      const result = await ctx.tuning.apply(body.runId, async () => {
+        const current = await requireUser(ctx, req);
+        requirePerm(current, "models.manage");
+        if (
+          current.userId !== user.userId ||
+          current.tenantId !== user.tenantId
+        )
+          throw AppError.forbidden("The administrative session changed.");
+      });
+      await ctx.audit.record({
+        actor: actor(user),
+        tenantId: user.tenantId,
+        ip: clientIp(req),
+        action: "settings.cpuTuning.apply",
+        details: result,
+      });
+      return result;
+    });
+  });
   app.get("/api/studio/system/assistant/configuration", async (req) => {
     const user = await requireUser(ctx, req);
     requirePerm(user, "models.manage");

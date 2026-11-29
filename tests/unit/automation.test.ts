@@ -179,7 +179,7 @@ it("refuses coordinator context loss and releases the acquired model lease", asy
   expect(release).toHaveBeenCalledTimes(1);
   const request = prepare.mock.calls[0]![0];
   expect(request.history).toHaveLength(3);
-  expect(request.history[0]!.content).toBe(config.objective);
+  expect(request.history.at(-1)!.content).toBe(config.objective);
   expect(JSON.stringify(request.history)).toContain("17*3");
   expect(JSON.stringify(request.history)).toContain("6*4");
   expect(request.maxTokens).toBe(512);

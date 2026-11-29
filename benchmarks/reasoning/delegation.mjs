@@ -36,6 +36,7 @@ const report = {
     ]),
   ),
   scope: fixture.scope,
+  developmentRecheck: process.argv.includes("--development-recheck"),
   fixturePath,
   protocol: {
     model: "Qwen3 4B Instruct 2507 Q4_K_M",

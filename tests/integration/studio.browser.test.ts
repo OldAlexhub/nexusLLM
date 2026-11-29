@@ -710,6 +710,54 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
   ).toEqual([]);
 });
 
+it.skipIf(!existsSync(runtime) || !existsSync(model))(
+  "explains measured system checks with local AI without changing configuration",
+  async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "System Settings", exact: true })
+      .click();
+    const panel = page.getByRole("region", {
+      name: "Administrative assistant",
+    });
+    await panel
+      .getByText("Measured checks and next steps", { exact: true })
+      .click();
+    await panel.getByText("Backup restoration", { exact: false }).waitFor();
+    const before = await env.ctx.settings.get("resources", null);
+    await panel
+      .getByLabel("Ask about this installation")
+      .fill(
+        "Has a production backup restoration been verified? Reply briefly.",
+      );
+    await panel
+      .getByRole("button", { name: "Explain with local AI", exact: true })
+      .click();
+    const explanation = panel.getByLabel("Administrative AI explanation");
+    await explanation.waitFor({ timeout: 120000 });
+    expect((await explanation.innerText()).length).toBeGreaterThan(100);
+    expect(await env.ctx.settings.get("resources", null)).toEqual(before);
+    expect(
+      (await env.ctx.db.get<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM usage_events WHERE endpoint='system.assistant'",
+      ))!.n,
+    ).toBeGreaterThan(0);
+    await page.screenshot({
+      path: ".nxllm-dev/screenshots/studio-system-assistant.png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page
+        .locator("body")
+        .evaluate((el) => el.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    expect(failures).toEqual([]);
+  },
+);
+
 async function viWaitUntil(check: () => Promise<void>) {
   const end = Date.now() + 10000;
   for (;;) {

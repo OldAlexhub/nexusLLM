@@ -16,8 +16,8 @@ Prior art: [research/PRIOR_ART.md](research/PRIOR_ART.md).
 | **E0** Prior art & baseline | Literature and repository review; reproducible benchmark tooling; strongest-upstream baselines | PRIOR_ART published; harness with preflight and abort; baselines for a dense model and Qwen3-30B-A3B across load modes, threads and budgets | In progress |
 | **E1** Native runtime | Build llama.cpp/ggml from pinned source; native Nexus worker exposing internals; same platform API; isolated process | Our build passes upstream output equality with the same-toolchain baseline; platform e2e tests pass on the native worker | In progress (source build) |
 | **E2** Instrumentation | Expert routing traces, tensor access order, per-layer compute time, disk access, residency, KV use, CPU and I/O stalls; instrumentation overhead measured separately | Trace datasets for ≥ 2 MoE architectures × 4 workloads; bottleneck report stating where time goes at 3 budgets | In progress (OLMoE v3 instrumentation; second architecture and constrained runs pending) |
-| **E3** Offline simulation | Replay traces through LRU, LFU, frequency/recency/cost-aware, predictive, layer-aware, dense-first and hybrid policies; Belady upper bound | Simulator with tests; curves per model/workload; explicit decision of which policies are worth building | In progress (tested timing simulator; CPU/SSD sensitivity studies) |
-| **E4** Explicit weight streaming | Aligned unbuffered reads, async I/O, double buffering, bounded pools, tensor-level residency, compute/I-O overlap | Byte-identical output; fewer bytes read and/or lower latency than mmap and `dio` at the same budget | Planned |
+| **E3** Offline simulation | Replay traces through LRU, LFU, frequency/recency/cost-aware, predictive, layer-aware, dense-first and hybrid policies; Belady upper bound | Simulator with tests; curves per model/workload; explicit decision of which policies are worth building | In progress (tested timing simulator; frozen policies validated on eight unseen OLMoE prompts) |
+| **E4** Explicit weight streaming | Aligned unbuffered reads, async I/O, double buffering, bounded pools, tensor-level residency, compute/I-O overlap | Byte-identical output; fewer bytes read and/or lower latency than mmap and `dio` at the same budget | Experimental: bounded native demand cache; two-token bit-identical OLMoE smoke; negative latency result, no upstream win |
 | **E5** Adaptive memory controller | Allocate RAM across dense, attention, shared and routed experts, embeddings, KV and buffers by measured latency saved per byte | Beats the best static split at ≥ 2 budgets by more than noise | Planned |
 | **E6** Predictive prefetch | Only where E2/E3 show predictability (e.g. next-layer gate lookahead); routing untouched; auto-disable when harmful | Measured precision/recall, useful vs wasted bytes, net latency gain | Experimental prediction evaluation; native prefetch gain unverified |
 | **E7** Further optimisation | Expert-major layout, repacking, read amplification, adaptive KV, CPU speculative decoding, prompt processing, batching, prefix cache, thread allocation — **ordered by measured bottleneck** | Each item: a measured result, positive or negative | Planned |
@@ -31,10 +31,10 @@ downloaded until the owner approves it after the smaller-model results.
 
 | Capability | Today | Next |
 |---|---|---|
-| Knowledge (RAG) | Tested e2e: PostgreSQL full-text + local vectors, citations, versioning, tenant isolation | PDF/DOCX/XLSX parsing implemented; reranking and retrieval evaluation pending |
-| Long-term memory | Tested e2e: scoped, explicit capture, isolation | Consolidation jobs; correction workflows; retrieval quality evaluation |
+| Knowledge (RAG) | Tested e2e: PostgreSQL full-text + local vectors, citations, versioning, tenant isolation | PDF/DOCX/XLSX parsing and bounded private attachments tested; reranking and retrieval evaluation pending |
+| Long-term memory | Private scopes, exact consolidation, opt-in reviewed suggestions and contradiction replacement tested | General semantic consolidation and retrieval quality evaluation |
 | Reasoning | Profiles, budgets, bounded task planning and deterministic arithmetic tool | Broader verification and measured reasoning quality |
-| Coding | — | Tree-sitter repository index, sandboxed test execution (sandbox required first) |
+| Coding | Private source snapshots, JS/TS/JSON syntax and symbol/import indexing, bounded AI correction, explicit patch review and real Git patch validation | Sandboxed project test execution and remote Git integration |
 | Training | Tested CPU LoRA on pinned Qwen2.5 0.5B: real parameter updates, held-out loss, checkpoint recovery and approved GGUF adapter inference | Broader supported architectures, GPU/QLoRA workers and domain-quality studies |
 | Evaluation | Saved expected-answer suites, two-target comparisons, persisted pass/fail evidence and browser-tested real inference | Semantic grading, broader task suites and controlled quality studies |
 | Agents | Bounded tasks, allow-listed tools, approval gates, schedules and checkpoint recovery tested | Broader authorized integrations, retrieval/verification quality evaluation |
@@ -45,7 +45,7 @@ downloaded until the owner approves it after the smaller-model results.
 React Studio now connects setup, chat, models, projects, knowledge, memory, specialists, keys, clients, activity
 and diagnostics to the backend. Browser tests exercise setup, document indexing, publication and real streamed CPU
 inference. Agents and automations have a working builder and local CPU/tool execution tests. Training and Evaluation now have working browser screens; CPU LoRA, checkpoint recovery, approved adapter inference and real answer evaluation have local tests.
-Next: finish release validation for these additions; refine guided first-run setup, coding workflows and chat attachments.
+The administrative assistant provides measured checks and local AI explanations in System Settings. Coding and private attachments have browser acceptance tests. Next: automatic configuration, richer source workflows and production validation.
 
 ## Track N — Nexus compatibility
 
@@ -53,7 +53,7 @@ Next: finish release validation for these additions; refine guided first-run set
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
 | Nexus's own analyzer on this repository | **Tested: 15/15 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 21/21 passed at d99e0d2 with PostgreSQL, Studio and a separate-database restore; earlier SQLite evidence remains historical |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 25/25 passed at 931a049 with PostgreSQL, Studio, reviewed coding snapshots and a separate-database restore; earlier SQLite evidence remains historical |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Owner will deploy from `main` after implementation and validation |

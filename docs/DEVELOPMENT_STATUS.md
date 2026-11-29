@@ -55,9 +55,10 @@ prefill-only gains and changes outputs.
 | Training | Real CPU LoRA on Qwen2.5 0.5B: frozen base, approved datasets, held-out loss, checkpoint/cancel/resume, explicit adapter approval, checksum-bound specialist inference and version rollback. A real ten-step test resumed checkpoint 5 and served the exported adapter. See TRAINING.md. GPU/QLoRA unavailable. |
 | Evaluation | Saved immutable test suites, one/two-target comparisons, deterministic text/number/JSON checks, private persisted results, recovery and cancellation. Real CPU evaluation passes through the browser. Checks do not establish general model quality. |
 | Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. External tool execution is separate and remains incomplete. |
+| Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Automatic configuration and general autonomous administration remain incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Current suite: **110 passed, 17 files**, including real PostgreSQL, nine browser workflows, CPU inference, tool-using agents,
+Current suite: **114 passed, 18 files**, including real PostgreSQL, ten browser workflows, CPU inference, tool-using agents,
 real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/repository/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`

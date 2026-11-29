@@ -13,6 +13,7 @@ import { api, stream, bytes } from "./api";
 import "./style.css";
 import { useResource, Notice, Action } from "./ui";
 import { CodingWorkspace } from "./coding";
+import { SystemAssistant } from "./system-assistant";
 
 type Row = Record<string, any>;
 const nav = [
@@ -2110,9 +2111,11 @@ function Clients({ refreshSession }: { refreshSession: () => Promise<void> }) {
 function Settings({
   session,
   refreshSession,
+  navigate,
 }: {
   session: Row;
   refreshSession: () => Promise<void>;
+  navigate: (page: string) => void;
 }) {
   const resource = useResource("/system", 10000);
   const [totp, setTotp] = useState<Row | null>(null);
@@ -2129,6 +2132,7 @@ function Settings({
         </div>
         <Badge>Version {d.version}</Badge>
       </div>
+      <SystemAssistant navigate={navigate} />
       <div className="grid two">
         <section className="panel">
           <h2>Readiness and persistence</h2>
@@ -3642,7 +3646,11 @@ function App() {
           ) : page === "Clients" ? (
             <Clients refreshSession={session.refresh} />
           ) : page === "System Settings" ? (
-            <Settings session={s} refreshSession={session.refresh} />
+            <Settings
+              session={s}
+              refreshSession={session.refresh}
+              navigate={navigate}
+            />
           ) : page === "Activity" ? (
             <Activity />
           ) : page === "Agents" || page === "Automations" ? (

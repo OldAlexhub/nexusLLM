@@ -25,7 +25,11 @@
     "trace:collect": "node benchmarks/trace/collect.mjs",
     "trace:analyze": "node benchmarks/trace/analyze.mjs",
     "engine:fetch": "node scripts/engine/fetch-llama-src.mjs",
-    "engine:build": "scripts\\engine\\build-engine.cmd .nxllm-dev\\src\\llama.cpp .nxllm-dev\\build\\engine-msvc"
+    "engine:build": "scripts\\engine\\build-engine.cmd .nxllm-dev\\src\\llama.cpp .nxllm-dev\\build\\engine-msvc",
+    "trace:predictability": "node --import tsx benchmarks/trace/predictability.mjs",
+    "bench:simulate": "node --import tsx benchmarks/sim/simulate.mjs",
+    "research:reproduce": "node benchmarks/reproduce.mjs",
+    "bench:io": "node benchmarks/io-calibrate.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

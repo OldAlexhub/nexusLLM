@@ -6,23 +6,66 @@
 // Usage: node benchmarks/trace/analyze.mjs run.nxtr [--phase decode|prefill|all] [--json out.json]
 import { readFileSync, writeFileSync } from "node:fs";
 
+/**
+ * v1: records carry k expert ids; kind 0 actual, 1 prediction (P1).
+ * v2: records carry M slots; kind 0 actual (first k), 1/2/3 ranked predictions P1/P2/P3, 9 timing (3 u64 µs).
+ */
 export function parseTrace(buf) {
+  if (buf.length < 28) throw new Error("truncated NXTR header");
   if (buf.toString("latin1", 0, 4) !== "NXTR") throw new Error("not an NXTR trace");
-  const [version, nLayer, nExpert, k, flags, nPrompt] = [0, 1, 2, 3, 4, 5].map((i) => buf.readUInt32LE(4 + i * 4));
-  if (version !== 1) throw new Error(`unsupported trace version ${version}`);
-  const recSize = 8 + 2 * k;
+  const version = buf.readUInt32LE(4);
+  if (![1, 2, 3].includes(version)) throw new Error(`unsupported trace version ${version}`);
+  const [nLayer, nExpert, k, flags, nPrompt] = [1, 2, 3, 4, 5].map((i) => buf.readUInt32LE(4 + i * 4));
+  if (version >= 2 && buf.length < 32) throw new Error("truncated NXTR header");
+  const M = version >= 2 ? buf.readUInt32LE(28) : k;
+  const headerSize = version >= 2 ? 32 : 28;
+  if (!nLayer || nLayer > 65535 || !nExpert || nExpert > 65535 || !k || k > nExpert || M < k || M > Math.max(nExpert, 12)) throw new Error("invalid NXTR dimensions");
+  const recSize = 8 + 2 * M;
+  if ((buf.length - headerSize) % recSize) throw new Error("truncated NXTR record");
   const actual = [];
   const predicted = [];
-  for (let off = 28; off + recSize <= buf.length; off += recSize) {
+  const predictions = { 1: [], 2: [], 3: [] };
+  const timing = [];
+  const predictionTiming = [];
+  const seen = new Set();
+  for (let off = headerSize; off + recSize <= buf.length; off += recSize) {
     const token = buf.readUInt32LE(off);
     const layer = buf.readUInt16LE(off + 4);
     const phase = buf.readUInt8(off + 6);
     const kind = buf.readUInt8(off + 7);
+    if (layer >= nLayer || phase > 1 || ![0, 1, 2, 3, 9, 10, 11, 12].includes(kind) || (version < 3 && kind >= 10)) throw new Error("invalid NXTR record");
+    const key = `${kind}:${layer}:${token}`;
+    if (seen.has(key)) throw new Error(`duplicate NXTR record ${key}`);
+    seen.add(key);
+    if (kind >= 10) {
+      if (M < 8) throw new Error("short prediction timing record");
+      const startUs = Number(buf.readBigUInt64LE(off + 8));
+      const readyUs = Number(buf.readBigUInt64LE(off + 16));
+      if (!Number.isSafeInteger(readyUs) || readyUs < startUs) throw new Error("invalid prediction timestamps");
+      predictionTiming.push({ token, layer, phase, kind: kind - 9, startUs, readyUs });
+      continue;
+    }
+    if (kind === 9) {
+      if (M < 12) throw new Error("short timing record");
+      const b = off + 8;
+      timing.push({ token, layer, phase, ffnInpUs: Number(buf.readBigUInt64LE(b)), topkUs: Number(buf.readBigUInt64LE(b + 8)), lOutUs: Number(buf.readBigUInt64LE(b + 16)) });
+      continue;
+    }
+    const n = kind === 0 ? k : M;
     const experts = [];
-    for (let i = 0; i < k; i++) experts.push(buf.readUInt16LE(off + 8 + 2 * i));
-    (kind === 1 ? predicted : actual).push({ token, layer, phase, experts });
+    for (let i = 0; i < n; i++) {
+      const e = buf.readUInt16LE(off + 8 + 2 * i);
+      if (e !== 0xffff) experts.push(e);
+    }
+    if (experts.some((e) => e >= nExpert) || new Set(experts).size !== experts.length || (kind === 0 && experts.length !== k)) throw new Error("invalid expert IDs");
+    if (kind === 0) actual.push({ token, layer, phase, experts });
+    else {
+      // For v1-compatible consumers, `predicted` holds P1 truncated to k (same semantics as before).
+      predictions[kind]?.push({ token, layer, phase, ranked: experts });
+      if (kind === 1) predicted.push({ token, layer, phase, experts: experts.slice(0, k) });
+    }
   }
-  return { nLayer, nExpert, k, lookahead: !!(flags & 1), nPrompt, actual, predicted };
+  return { version, nLayer, nExpert, k, M, lookahead: !!(flags & 1), nPrompt, actual, predicted, predictions, timing, predictionTiming };
 }
 
 /** Access sequence of (layer, expert) keys in execution order: token-major, layer-major. */
@@ -34,6 +77,7 @@ export function accessSequence(records, nExpert) {
 }
 
 export function simulate(seq, capacity, policy) {
+  if (!Number.isInteger(capacity) || capacity < 0 || !["lru", "lfu", "belady"].includes(policy)) throw new Error("invalid cache policy or capacity");
   if (capacity <= 0) return { hits: 0, misses: seq.length };
   let hits = 0;
   const resident = new Map(); // key -> metadata
@@ -94,7 +138,7 @@ function entropyBits(counts) {
   return -counts.reduce((h, c) => (c ? h + (c / total) * Math.log2(c / total) : h), 0);
 }
 
-export function analyze(trace, phase = "decode") {
+export function analyze(trace, phase = "decode", { simulateCache = true } = {}) {
   const recs = trace.actual.filter((r) => phase === "all" || (phase === "decode" ? r.phase === 1 : r.phase === 0));
   const { nLayer, nExpert, k } = trace;
   const tokens = new Set(recs.map((r) => r.token)).size;
@@ -136,7 +180,7 @@ export function analyze(trace, phase = "decode") {
   const seq = accessSequence(recs, nExpert);
   const allKeys = nLayer * nExpert;
   const caps = [0.05, 0.1, 0.25, 0.5, 0.75].map((f) => Math.max(k + 1, Math.round(allKeys * f)));
-  const sims = caps.map((c) => {
+  const sims = (simulateCache ? caps : []).map((c) => {
     const rate = (r) => (seq.length ? r.hits / seq.length : 0);
     const st = staticPinned(recs, nExpert, c);
     return {
@@ -180,7 +224,7 @@ export function analyze(trace, phase = "decode") {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/").replace(/^([A-Za-z]):/, "/$1:")}` || process.argv[1]?.endsWith("analyze.mjs")) {
+if (process.argv[1]?.endsWith("analyze.mjs")) {
   const file = process.argv[2];
   if (!file) {
     console.error("usage: node benchmarks/trace/analyze.mjs run.nxtr [--phase decode|prefill|all] [--json out.json]");

@@ -80,6 +80,7 @@ export function preflight({ requiredBytes, reserveBytes = 4 * GB, maxCpuBusy = 2
     }
   })();
   const problems = [];
+  if (!Number.isFinite(mem.availableBytes) || !Number.isFinite(cpu) || !Number.isFinite(requiredBytes) || requiredBytes < 0 || !Number.isFinite(reserveBytes) || reserveBytes < 0) problems.push("invalid or unavailable preflight measurements/budget");
   if (mem.availableBytes < requiredBytes + reserveBytes)
     problems.push(`available memory ${(mem.availableBytes / GB).toFixed(1)} GB < required ${(requiredBytes / GB).toFixed(1)} GB + reserve ${(reserveBytes / GB).toFixed(1)} GB`);
   if (cpu > maxCpuBusy) problems.push(`CPU is ${cpu.toFixed(0)}% busy (limit ${maxCpuBusy}%); results would be noisy and other services would slow down`);

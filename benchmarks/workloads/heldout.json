@@ -1,0 +1,63 @@
+{
+  "$comment": "HELD-OUT evaluation workloads. Never used to tune predictors, thresholds or policies. Original prompts written for this project.",
+  "version": 1,
+  "workloads": [
+    {
+      "id": "ho-code-ts-debounce",
+      "category": "coding",
+      "maxTokens": 160,
+      "messages": [{ "role": "user", "content": "Implement a TypeScript debounce<T extends (...args: any[]) => void>(fn: T, waitMs: number) that also exposes cancel() and flush(). Explain how flush differs from calling fn directly." }]
+    },
+    {
+      "id": "ho-code-sql-window",
+      "category": "coding",
+      "maxTokens": 160,
+      "messages": [{ "role": "user", "content": "Given a PostgreSQL table trips(id, driver_id, started_at timestamptz, fare numeric), write a query that returns, for each driver, their three highest-fare trips in the last 30 days with a running total of fares per driver. Use window functions." }]
+    },
+    {
+      "id": "ho-reason-mixture",
+      "category": "reasoning",
+      "maxTokens": 160,
+      "messages": [{ "role": "user", "content": "A tank holds 40 litres of a solution that is 15% salt. How many litres of pure water must be added to bring the concentration down to 12%? Solve it step by step and verify the result." }]
+    },
+    {
+      "id": "ho-reason-schedule",
+      "category": "reasoning",
+      "maxTokens": 160,
+      "messages": [{ "role": "user", "content": "Four meetings (A, B, C, D) must fit into slots 9:00, 10:00, 11:00 and 12:00. A must be before C. B cannot be at 9:00. D must be immediately after B. C is not at 12:00. Find every valid schedule and justify it." }]
+    },
+    {
+      "id": "ho-chat-travel",
+      "category": "conversation",
+      "maxTokens": 128,
+      "messages": [
+        { "role": "system", "content": "You are a helpful assistant for a regional bus company. Keep answers short." },
+        { "role": "user", "content": "Does the night bus to the airport run on public holidays?" },
+        { "role": "assistant", "content": "Yes, the night service runs every day of the year, including public holidays, with a reduced timetable after 1 a.m." },
+        { "role": "user", "content": "Can I bring a large suitcase and a folding bike on it?" }
+      ]
+    },
+    {
+      "id": "ho-chat-feedback",
+      "category": "conversation",
+      "maxTokens": 128,
+      "messages": [{ "role": "user", "content": "I run a small bakery. Write a friendly two-paragraph reply to a customer who complained that their custom cake arrived with the wrong name on it, offering a fix." }]
+    },
+    {
+      "id": "ho-long-prior-art",
+      "category": "long-context",
+      "maxTokens": 128,
+      "contextFile": "docs/research/PRIOR_ART.md",
+      "contextChars": 24000,
+      "messages": [{ "role": "user", "content": "Using only the document below, explain why expert caching gave little benefit in the Kimi K3 experiments and what the document says about allocation. Answer in three sentences.\n\n<document>\n{{CONTEXT}}\n</document>" }]
+    },
+    {
+      "id": "ho-long-architecture",
+      "category": "long-context",
+      "maxTokens": 128,
+      "contextFile": "docs/ARCHITECTURE.md",
+      "contextChars": 24000,
+      "messages": [{ "role": "user", "content": "Summarise the storage layout described in the document below, and say which folders are backed up and which are not.\n\n<document>\n{{CONTEXT}}\n</document>" }]
+    }
+  ]
+}

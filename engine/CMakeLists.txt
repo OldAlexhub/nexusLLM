@@ -24,3 +24,11 @@ add_executable(nexus-trace tools/nexus-trace.cpp)
 target_link_libraries(nexus-trace PRIVATE llama-common llama ggml ${CMAKE_THREAD_LIBS_INIT})
 target_compile_features(nexus-trace PRIVATE cxx_std_17)
 set_target_properties(nexus-trace PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+if(WIN32)
+  target_link_libraries(nexus-trace PRIVATE psapi)
+endif()
+
+# Storage calibration (unbuffered device reads and page-fault-driven reads at expert-sized granularity).
+add_executable(nexus-iobench tools/nexus-iobench.cpp)
+target_compile_features(nexus-iobench PRIVATE cxx_std_17)
+set_target_properties(nexus-iobench PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

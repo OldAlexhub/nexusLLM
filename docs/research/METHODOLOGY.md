@@ -84,3 +84,48 @@ windows, without interrupting its services.
 Raw result files (`benchmarks/results/*.json`) carry the environment (CPU, OS build, power scheme, engine build and
 commit, model SHA-256), preflight state, per-run timings, output hashes and resource summaries. `docs/BENCHMARKS.md`
 only transcribes from those files. A table and its data file must agree; if they don't, the data file is right.
+
+## 8. Predictor and simulation validation
+
+NXTR v3 records prediction start and completion for P1 (previous layer output), P2 (previous layer FFN input), and
+P3 (output two layers earlier). A fetch cannot be issued until prediction completes. The evaluator rejects a
+prediction finishing after its target routing event. Trace parsing rejects duplicate records, partial records,
+invalid dimensions and expert IDs. Prefill submission is limited to one physical microbatch, and last-layer row
+pruning is mapped to the last token of that batch. Decode records must cover every layer for every generated token.
+The collector requests an output at each prefill microbatch boundary; its prefill timing is not a stock-default
+llama-server prefill comparison.
+
+For actual set A and the first m ranked predictions P, precision is |A intersection P| / |P|; recall is
+|A intersection P| / |A|. Report actual prediction count, activation count, false positives/negatives, and coverage.
+P1 does not cover layer zero. Baselines using earlier tokens update their histories only after producing that
+token's prediction. Repeated runs are reliability checks, not independent prompts. The m-selection rule uses
+only the tuning split. Dataset aliases with identical rendered prompts are rejected across splits.
+
+Prediction-only byte figures are **potential payload bytes**, before residency filtering. Actual simulated
+prefetch I/O counts aligned tensor reads after cache filtering and divides these into useful and wasted reads,
+including unused entries at the end. A late prefetch is not a cache hit. Pending reads reserve cache memory and
+cannot be evicted. Demand staging, dense weights, f16 KV, buffer reserve, policy metadata and predictor weights
+are budgeted separately. Buffer and metadata amounts remain explicit modeling assumptions, not measured native
+allocator peaks.
+
+The timing simulator uses one FIFO storage device at queue depth one, with read latency for each tensor slice.
+It charges predictor CPU time and computes intersections of modeled compute and I/O intervals. It omits OS file
+caching, CPU contention, native scheduling overhead, prefill, and physically enforced memory limits. The
+no-explicit-cache simulation reads every demanded expert and is **not** a llama.cpp mmap performance baseline.
+Classical Belady is a separate optimal miss-count reference for equal-size serial accesses. For unequal sizes,
+the reference relaxes all entries to the smallest actual aligned size, producing an optimistic miss-count bound.
+It is not a weighted-object optimum or a latency bound for concurrent or pinned-layer execution. The adaptive policy selector uses
+tuning-set estimated latency with a 2% margin before enabling prediction; this is an experimental selection rule,
+not a validated native controller.
+
+Native correctness artifacts contain every sampled token ID and the full vocabulary logits before each greedy
+sample. Require nonempty text, the requested generation length, token agreement and finite logits satisfying
+`abs(a-b) <= 1e-6 + 1e-6*abs(a)`; also report byte identity and maximum absolute error. Untraced/traced/untraced
+runs use the same weights, compiler, repack setting, context, threads and verification-output path behavior.
+Logit capture overhead is shared by all three arms. These gates verify numerical preservation, not task quality
+on a coding or reasoning benchmark.
+
+Publish the first repeat's compressed traces, rendered prompts, tensor metadata, hashes and raw collection
+reports. Keep full logit artifacts local (large), with comparisons recorded in each report. Simulation and
+predictor evaluation are reproducible from the bundle without loading model weights. Native repetition still
+requires the checksum-pinned model and CPU build.

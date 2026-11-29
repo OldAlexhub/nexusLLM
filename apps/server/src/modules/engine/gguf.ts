@@ -54,6 +54,7 @@ export type GgufValue = Scalar | { arrayType: number; length: number; sample: Sc
 
 export interface GgufTensor {
   name: string;
+  offset: number;
   dims: number[];
   type: number;
   typeName: string;
@@ -63,6 +64,7 @@ export interface GgufTensor {
 
 export interface GgufInfo {
   version: number;
+  dataOffset: number;
   tensorCount: number;
   metadata: Record<string, GgufValue>;
   tensors: GgufTensor[];
@@ -180,12 +182,14 @@ export function readGguf(path: string): GgufInfo {
       const dims: number[] = [];
       for (let d = 0; d < nDims; d++) dims.push(Number(r.u64()));
       const type = r.u32();
-      r.u64(); // data offset
+      const offset = Number(r.u64());
       const elements = dims.reduce((a, b) => a * b, 1);
       const t = GGML_TYPES[type];
-      tensors.push({ name, dims, type, typeName: t?.name ?? `type${type}`, elements, bytes: t ? Math.ceil(elements / t.block) * t.bytes : null });
+      tensors.push({ name, offset, dims, type, typeName: t?.name ?? `type${type}`, elements, bytes: t ? Math.ceil(elements / t.block) * t.bytes : null });
     }
-    return { version, tensorCount, metadata, tensors };
+    const alignment = Number(metadata["general.alignment"] ?? 32);
+    if (!Number.isSafeInteger(alignment) || alignment <= 0) throw new Error("Invalid GGUF alignment.");
+    return { version, dataOffset: Math.ceil(r.pos / alignment) * alignment, tensorCount, metadata, tensors };
   } finally {
     closeSync(fd);
   }

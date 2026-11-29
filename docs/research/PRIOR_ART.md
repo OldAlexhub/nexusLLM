@@ -209,6 +209,30 @@ with batch prefetch, trunk ring with pinning, trace and simulation, cgroup admis
 Every contribution must clear the strongest relevant baseline, best upstream settings included, by more than the
 measured noise. Otherwise it is reported as a negative result.
 
+## 5b. Papers studied in the E2/E3 stage (read 2026-11-28 from arXiv abstract and HTML pages)
+
+Numbers are as the papers state them; none was reproduced here.
+
+| Paper | Setting | Techniques | Reported results | Transferable to CPU + SSD? |
+|---|---|---|---|---|
+| **[MoE-Infinity](https://arxiv.org/html/2401.14361v3)** (Xue et al., v3 Mar 2025) | One consumer GPU (24–48 GB), all experts in host RAM, batch 1 | Expert Activation Matrices per request; prefetch triggered after layer *i*'s routing using matched historical matrices weighted by layer proximity; eviction priority favouring early layers; on-demand miss fetch | "3.1–16.7× per-token latency improvements" vs vLLM, Ollama, DeepSpeed, BrainStorm | Activation-history matching and layer-weighted eviction: yes. Its GPU-PCIe link becomes our SSD-RAM link, and the CPU computes directly from RAM (no second copy). Its published comparison does not establish performance against our pinned CPU-only baseline. |
+| **[SeqMoE](https://arxiv.org/html/2609.12978v1)** (Wang et al., Sep 2026) | GPU offloading from host DRAM (RTX 4090/5090/PRO 6000), batch 1 | Mamba2 seq2seq predictor over full-stack activations; one-step and 8-step rollouts; deadline-aware prefetch selection (EDF / matroid greedy); "probabilistic Belady" eviction from predicted probabilities; slot states (Empty/Used/Fetch/Compute) | Recall 85.81–90.90% when predicting **top-(k+3)**; hit rate 84.56–96.97% vs LRU 60.02–88.50% at 15–45% capacity; ~80% of full-load performance at 45% residency; predictor 3.46% of time, 112–228 MB | Deadline-aware fetch scheduling, probabilistic-Belady eviction and slot states: yes. A learned predictor needs training data and RAM. Its recall metric (top-k+3) is **not comparable** to our top-k recall. |
+| **[Bevy](https://arxiv.org/html/2611.04794v1)** (Yu et al., Nov 2026) | Unified-memory SoCs with SSD (Mac mini M6, Jetson Thor), 2–16 concurrent decode requests | No prediction: interleaves concurrent requests so true demand for layer *l+1* is revealed one layer ahead; LFU (chosen over LRU); pinned entries; shared pending fetches; lowest-layer-first scheduling; 8 reader threads | Up to 3.46× decode throughput vs llama.cpp with LRU and no prefetch; prefetching baselines waste 51–64% of prefetches; **adding prefetch to Bevy made it 4.2–5.4% slower** | Highly relevant: SSD-backed and llama.cpp-based. Its finding that prefetch can hurt sets our bar for auto-disabling. Gains need concurrent requests; single-user decode gets no runahead benefit. |
+
+**What these papers settle for Nexus.** Predictive expert prefetching, gate or activation-based lookahead,
+Belady-approximating eviction, deadline-aware fetch scheduling, LFU over LRU and layer-weighted priorities are
+**existing techniques**. Nexus claims none of them as inventions. Every paper targets GPU memory, with the expert
+compute on the accelerator; none evaluates **CPU-computed experts streamed from SSD on Windows**, with OS paging as
+the competing baseline. The reviewed techniques motivate the controller experiments below; this review does not establish novelty or the absence of similar controllers elsewhere.
+
+**Potential Nexus contributions, still to be demonstrated:** a measured CPU+SSD adaptation of these techniques
+against the strongest llama.cpp configuration; a marginal-utility memory controller spanning all components (C1);
+automatic disabling of prediction or caching when measured latency gets worse (C3); Windows-native explicit
+streaming compared with mmap paging (C4). They become contributions only if implemented and measured to beat
+that baseline.
+
+Bevy also excludes early cache-warmup steps and observed SSD slowdowns from its comparisons (?5.1). Nexus will retain raw trials and report exclusions rather than transfer its headline speedups to CPU inference.
+
 ## 6. Model anatomy at consumer scale (computed, not benchmarked)
 
 From tensor tables (`node --import tsx benchmarks/anatomy.mjs <model>`); bytes are the quantized tensor sizes:

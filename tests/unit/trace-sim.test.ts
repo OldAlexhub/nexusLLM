@@ -19,6 +19,19 @@ function makeTrace(records: { token: number; layer: number; phase: number; kind:
 }
 
 describe("cache simulator", () => {
+  it("matches exhaustive optimal eviction on all length-six traces of three objects", () => {
+    const optimum = (seq: number[], cap: number, pos = 0, resident: number[] = []): number => {
+      if (pos === seq.length) return 0;
+      const key = seq[pos]!;
+      if (resident.includes(key)) return 1 + optimum(seq, cap, pos + 1, resident);
+      if (resident.length < cap) return optimum(seq, cap, pos + 1, [...resident, key]);
+      return Math.max(...resident.map((_, victim) => optimum(seq, cap, pos + 1, resident.map((v, i) => i === victim ? key : v))));
+    };
+    for (let code = 0; code < 3 ** 6; code++) {
+      const seq = Array.from({ length: 6 }, (_, i) => Math.floor(code / 3 ** i) % 3);
+      for (const cap of [1, 2]) expect(simulate(seq, cap, "belady").hits).toBe(optimum(seq, cap));
+    }
+  });
   it("Belady is never worse than LRU or LFU and matches textbook cases", () => {
     // Cyclic scan larger than capacity: LRU gets 0 hits, Belady keeps a stable subset.
     const seq = Array.from({ length: 40 }, (_, i) => i % 5);

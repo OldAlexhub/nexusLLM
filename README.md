@@ -22,7 +22,7 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
 Recorded **28 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
 (24 cores), 32 GB RAM, Windows 11 Home 26300, CPU only**. Some report filenames use the following UTC date.
-These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**.
+These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
 SERVER-OAH performance remains unmeasured.
 
 ### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M

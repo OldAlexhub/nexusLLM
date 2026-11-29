@@ -24,7 +24,7 @@ public:
     ~nexus_expert_stream();
     nexus_expert_stream(const nexus_expert_stream &) = delete;
     nexus_expert_stream & operator=(const nexus_expert_stream &) = delete;
-    void attach(const std::vector<std::pair<std::string,ggml_tensor *>> & tensors, const std::string & file, size_t budget, const std::string & policy);
+    void attach(const std::vector<std::pair<std::string,ggml_tensor *>> & tensors, const std::string & file, size_t budget, const std::string & policy, const std::string & read_order = "expert");
     void demand(int layer, const std::vector<int> & experts);
     metrics snapshot() const;
     size_t alignment() const;

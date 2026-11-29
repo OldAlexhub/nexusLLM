@@ -76,7 +76,7 @@ void metrics(const char * name,const nexus_expert_stream::metrics & m) {
 int main(int argc,char ** argv) {
     std::setlocale(LC_NUMERIC,"C");
     try {
-        std::string prompt_file,verify_file,policy="lru";
+        std::string prompt_file,verify_file,policy="lru",read_order="expert";
         size_t cache_mib=0;
         std::vector<char *> pass;
         for(int i=0;i<argc;i++) {
@@ -85,11 +85,13 @@ int main(int argc,char ** argv) {
             else if(arg=="--verify-out" && i+1<argc)verify_file=argv[++i];
             else if(arg=="--cache-mib" && i+1<argc)cache_mib=std::stoull(argv[++i]);
             else if(arg=="--policy" && i+1<argc)policy=argv[++i];
+            else if(arg=="--read-order" && i+1<argc)read_order=argv[++i];
             else pass.push_back(argv[i]);
         }
         require(!prompt_file.empty() && !verify_file.empty(),"supply --prompt-file and --verify-out; correctness artifacts are required");
         require(cache_mib<=16384 && (cache_mib==0 || cache_mib>=64),"cache-mib must be 0 (reference), or 64..16384");
         require(policy=="lru" || policy=="lfu","policy must be lru or lfu");
+        require(read_order=="expert" || read_order=="file","read-order must be expert or file");
         common_params params;
         common_init();
         if(!common_params_parse((int)pass.size(),pass.data(),params,LLAMA_EXAMPLE_COMMON))return 2;
@@ -124,7 +126,7 @@ int main(int argc,char ** argv) {
         std::unique_ptr<nexus_expert_stream> cache;
         if(cache_mib) {
             cache=std::make_unique<nexus_expert_stream>();
-            cache->attach(model->tensors_by_name,params.model.path,cache_mib*1024*1024,policy);
+            cache->attach(model->tensors_by_name,params.model.path,cache_mib*1024*1024,policy,read_order);
             route.cache=cache.get();
         }
         std::unique_ptr<llama_context,decltype(&llama_free)> context(llama_init_from_model(model,common_context_params_to_llama(params)),llama_free);
@@ -173,10 +175,10 @@ int main(int argc,char ** argv) {
         require(!cache || route.callbacks>0,"streaming hook did not observe routing");
         PROCESS_MEMORY_COUNTERS_EX counters{};counters.cb=sizeof(counters);
         require(GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS *)&counters,sizeof(counters))!=0,"cannot measure process memory");
-        printf("{\"version\":1,\"experimental\":true,\"startup_prefetch_disabled\":false,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_mode\":\"%s\","
+        printf("{\"version\":2,\"experimental\":true,\"startup_prefetch_disabled\":false,\"cache_mib\":%zu,\"policy\":\"%s\",\"read_order\":\"%s\",\"read_mode\":\"%s\","
                "\"prompt_tokens\":%zu,\"gen_tokens\":%d,\"load_ms\":%.3f,\"prefill_ms\":%.3f,\"decode_ms\":%.3f,\"decode_tps\":%.6f,"
                "\"peak_working_set_bytes\":%llu,\"peak_private_bytes\":%llu,\"sector_alignment\":%zu,\"expert_bytes\":%zu,\"callbacks\":%llu,\"text_bytes\":%zu,",
-               cache_mib,policy.c_str(),cache ? "unbuffered" : "upstream_mmap_lazy",tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
+               cache_mib,policy.c_str(),read_order.c_str(),cache ? "unbuffered" : "upstream_mmap_lazy",tokens.size(),params.n_predict,load_ms,prefill_ms,decode_ms,
                params.n_predict/(decode_ms/1000.0),(unsigned long long)counters.PeakWorkingSetSize,(unsigned long long)counters.PeakPagefileUsage,
                cache ? cache->alignment() : 0,cache ? cache->expert_bytes() : 0,(unsigned long long)route.callbacks,text.size());
         metrics("after_prefill",prefill_stats);printf(",");metrics("total",cache ? cache->snapshot() : nexus_expert_stream::metrics{});printf("}\n");

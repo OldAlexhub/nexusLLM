@@ -395,3 +395,61 @@ This milestone improves evidence for OLMoE routing generalization and numerical 
 established predictors and cache policies; it demonstrates no original native optimization. The next gates are
 lightweight-hook overhead and correctness/latency/memory validation of actual demand streaming against the strongest
 pinned upstream configuration. Qwen3 execution remains deferred until its separate physical-memory requirement is met.
+
+
+## E4-1: native demand-streaming correctness smoke (29 November 2026)
+
+The Windows `nexus-stream` prototype replaces routed expert tensor storage with reserved virtual addresses.
+Actual router selections commit and load read-only expert pages; unpinned LRU/LFU entries are decommitted.
+It preserves upstream kernels and routing. Synthetic native tests cover exact reads, duplicate demands,
+eviction/reload, cache bounds, invalid requests and restoration of upstream tensor pointers.
+
+The first real OLMoE run used a 512 MiB expert cache, LRU, four CPU threads, repacking off, a 4096-token
+context and two greedy generated tokens from a 16-token greeting prompt. Both the hook-free initializer
+and the streaming arm matched the pinned upstream's tokens and all 100,608 sampled logit values exactly.
+
+| Measurement | Pinned upstream | Same initializer, no cache | Explicit expert cache |
+|---|---:|---:|---:|
+| Prefill (ms) | 451.370 | 463.274 | 77,510.311 |
+| Decode (tok/s) | 21.879 | 22.350 | **0.066** |
+| Peak process working set (bytes) | 2,986,831,872 | 2,986,962,944 | 1,368,985,600 |
+| Peak private bytes | 618,381,312 | 618,168,320 | 1,159,315,456 |
+
+The cache committed at most **536,838,144 bytes**, below its 536,870,912-byte limit, plus a separately counted
+1,724,416-byte staging buffer. It performed 2,220 reads totaling 2,825,256,960 aligned bytes, spent
+106,441 ms inside reads and recorded 53 hits, 740 misses and 600 evictions. Available machine memory stayed
+above 9,528,270,848 bytes in the sampler. Short reference runs have too few samples for reliable sampled
+process peaks, so the table uses each native process's own peak counters.
+
+**This is a negative performance result and a narrow correctness checkpoint, not an optimization win.**
+The two-token, single-prompt run is insufficient for comparative performance claims. Startup prefetch still
+runs in the upstream loader; its mapped pages and OS cache remain outside the explicit cache bound.
+Dense weights, KV, compute buffers and metadata are also outside that bound. Lower process working set
+therefore does not establish lower total physical RAM or operation beyond available RAM.
+
+Raw evidence: [`2026-11-29T06-25-13-282Z-e4-stream-smoke.json`](../benchmarks/results/2026-11-29T06-25-13-282Z-e4-stream-smoke.json).
+Model SHA-256, executable/DLL hashes, per-run resource checks and full-logit comparisons are recorded there.
+
+A subsequent optional `--read-order file` sorts demanded slices by file offset and merges adjacent payloads
+within an 8 MiB staging buffer (or one larger slice if required). This reuses standard I/O techniques and is
+not an originality claim. Native LRU/LFU tests pass for both read orders, including refusal to merge across
+unrequested experts. A real-model paired run was refused before inference when available RAM fell below
+the unchanged model + cache + overhead + 4 GiB reserve gate; see
+[`2026-11-29T06-33-35-280Z-e4-stream-smoke.json`](../benchmarks/results/2026-11-29T06-33-35-280Z-e4-stream-smoke.json).
+File-order inference correctness and latency remain unverified at this checkpoint.
+
+Reproduce on an adequately provisioned Windows workstation with the pinned local OLMoE file:
+
+```powershell
+npm run engine:fetch
+npm run engine:build
+& .nxllm-dev/build/engine-msvc/bin/nexus-stream-test.exe
+# Preserve the audited upstream comparator from the same pinned build:
+Copy-Item .nxllm-dev/build/engine-msvc/bin/nexus-trace.exe .nxllm-dev/build/engine-msvc/bin/nexus-trace-e2v3-recorded.exe
+node benchmarks/stream/validate.mjs --compare-order --repeats 2
+```
+
+The harness verifies the model hash, checks resources before every arm, records full logits, enforces a run
+deadline and watches available memory. Paired repetitions alternate expert/file order. It never downloads
+weights, flushes system caches or starts production services. More prompts and longer generations, loader
+prefetch control and physically isolated memory comparisons remain required.

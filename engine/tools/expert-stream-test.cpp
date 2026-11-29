@@ -40,12 +40,12 @@ int main() {
             tensors.emplace_back(name,t);gguf_add_tensor(gguf.get(),t);
         }
         check(gguf_write_to_file(gguf.get(),path.c_str(),false),"GGUF write failed");
-        for(const auto * policy:{"lru","lfu"}) {
+        for(const auto * policy:{"lru","lfu"}) for(const auto * order:{"expert","file"}) {
             std::vector<void *> addresses;
             for(const auto & tensor:tensors)addresses.push_back(tensor.second->data);
             {
                 nexus_expert_stream cache;
-                cache.attach(tensors,path,6*4096,policy);
+                cache.attach(tensors,path,6*4096,policy,order);
                 check(cache.expert_bytes()==6*4*4096,"expert byte accounting is wrong");
                 auto verify=[&](int layer,int expert) {
                     for(size_t i=(size_t)layer*3;i<(size_t)(layer+1)*3;i++) {
@@ -57,7 +57,8 @@ int main() {
                 };
                 cache.demand(0,{0,1});verify(0,0);verify(0,1);
                 const auto first=cache.snapshot();
-                check(first.committed_bytes==6*4096 && first.reads==6,"initial demand did not respect exact page bounds");
+                check(first.committed_bytes==6*4096 && first.reads==(strcmp(order,"file")==0 ? 3 : 6),"initial demand did not respect page bounds or adjacent-read merging");
+                check(first.payload_bytes==6*4096,"coalescing changed the required payload bytes");
                 cache.demand(0,{1,1});
                 check(cache.snapshot().reads==first.reads && cache.snapshot().hits==1,"duplicate demand caused an extra read");
                 cache.demand(1,{2});verify(1,2);
@@ -74,7 +75,12 @@ int main() {
                 refused=false;
                 try { cache.demand(99,{0}); } catch(const std::exception &) { refused=true; }
                 check(refused,"unknown router demand was accepted");
-                printf("PASS %s: exact unbuffered reads, pinned demand, hits, decommit/reload, bounds and invalid demand\n",policy);
+                // Evict the previous layer, then demand separated slices. A gap must never be coalesced.
+                cache.demand(1,{0,1});
+                const auto before_gap=cache.snapshot();
+                cache.demand(0,{0,2});verify(0,0);verify(0,2);
+                check(cache.snapshot().reads-before_gap.reads==6,"coalescing read across unrequested experts");
+                printf("PASS %s/%s: exact reads, merging without gaps, pinned demand, hits, decommit/reload, bounds and invalid demand\n",policy,order);
             }
             for(size_t i=0;i<tensors.size();i++)check(tensors[i].second->data==addresses[i] && tensors[i].second->buffer==buffers[i],"original tensor storage was not restored");
         }

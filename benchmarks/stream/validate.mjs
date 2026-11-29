@@ -12,14 +12,17 @@ const bin=resolve(opt("bin",".nxllm-dev/build/engine-msvc/bin"));
 const model=resolve(opt("model",".nxllm-dev/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf"));
 const sha=opt("model-sha256","8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f");
 const cache=Number(opt("cache-mib","512")),gen=Number(opt("gen","2")),policy=opt("policy","lru");
-if(!Number.isInteger(cache)||cache<64||cache>16384||!Number.isInteger(gen)||gen<1||gen>32||!["lru","lfu"].includes(policy))throw new Error("Invalid cache/generation/policy limits");
+const compareOrder=args.includes("--compare-order"),repeats=Number(opt("repeats","1"));
+const promptPath=opt("prompt-file",null);
+const prompt=promptPath ? readFileSync(resolve(promptPath),"utf8") : "<|endoftext|><|user|>\nSay hello.\n<|assistant|>\n";
+if(!Number.isInteger(cache)||cache<64||cache>16384||!Number.isInteger(gen)||gen<1||gen>32||!["lru","lfu"].includes(policy)||!Number.isInteger(repeats)||repeats<1||repeats>3||!prompt.length||Buffer.byteLength(prompt)>65536)throw new Error("Invalid cache/generation/policy/repetition/prompt limits");
 const label=new Date().toISOString().replace(/[:.]/g,"-")+"-e4-stream-smoke";
 const out=resolve(".nxllm-dev/stream-validation",label);
 mkdirSync(out,{recursive:true});
 const reportPath=resolve("benchmarks/results",`${label}.json`);
 const size=statSync(model).size;
 const requiredBytes=size+Math.min(size,cache*1024**2)+1.5*1024**3;
-const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no speedup or total-memory claim",environment:environment({model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,runs:[],artifacts:{}};
+const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
 const checkpoint=()=>writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");
 checkpoint();
 async function run(name,exe,extra) {
@@ -34,20 +37,20 @@ async function run(name,exe,extra) {
   child.stderr.on("data",data=>stderr=(stderr+data).slice(-262144));
   const timer=setTimeout(()=>{aborted="eight-minute run deadline";child.kill();},480000);
   const sampler=startSampler({pid:child.pid,onAbort:reason=>{aborted=reason;child.kill();}});
-  let code;
-  try { code=await new Promise((done,reject)=>{child.once("error",reject);child.once("exit",done);}); }
-  finally { clearTimeout(timer); }
-  const resources=await sampler.stop();
+  let code=null,spawnError=null,resources;
+  try { code=await new Promise((done,reject)=>{child.once("error",reject);child.once("close",done);}); }
+  catch(error) { spawnError=error.message; }
+  finally { clearTimeout(timer);resources=await sampler.stop(); }
   writeFileSync(join(out,`${name}.stderr.log`),stderr);
   writeFileSync(join(out,`${name}.stdout.log`),stdout);
   const line=stdout.split(/\r?\n/).findLast(line=>line.startsWith("{"));
   let summary;
   try {summary=line?JSON.parse(line):null;}catch{summary=null;}
-  const result={name,code,aborted,preflight:pf,summary,resources};
+  const result={name,code,aborted,spawnError,preflight:pf,summary,resources};
   report.runs.push(result);checkpoint();
   if(code!==0||aborted||summary?.gen_tokens!==gen||!summary.text_bytes||!existsSync(verification))
-    throw new Error(`${name} did not complete: ${aborted||stderr.slice(-1800)}`);
-  if(name==="stream" && summary.total.peak_committed_bytes>cache*1024**2)throw new Error("Expert cache exceeded its byte bound");
+    throw new Error(`${name} did not complete: ${spawnError||aborted||stderr.slice(-1800)}`);
+  if(name.startsWith("stream") && summary.total.peak_committed_bytes>cache*1024**2)throw new Error("Expert cache exceeded its byte bound");
   console.log(`${name} completed; decode ${summary.decode_tps.toFixed(3)} tok/s (smoke timing only).`);
   return readFileSync(verification);
 }
@@ -60,15 +63,23 @@ try {
   if(report.modelSha256!==sha)throw new Error("Model checksum mismatch");
   for(const file of ["nexus-stream.exe","nexus-trace-e2v3-recorded.exe","llama.dll","llama-common.dll","ggml-base.dll","ggml-cpu-alderlake.dll"])
     report.artifacts[file]=createHash("sha256").update(readFileSync(join(bin,file))).digest("hex");
-  writeFileSync(join(out,"prompt.txt"),"<|endoftext|><|user|>\nSay hello.\n<|assistant|>\n");
+  writeFileSync(join(out,"prompt.txt"),prompt);
   checkpoint();
   const upstream=await run("upstream","nexus-trace-e2v3-recorded.exe",["--no-trace"]);
   const reference=await run("reference","nexus-stream.exe",["--cache-mib","0"]);
   report.referenceCorrectness=compareLogits(upstream,reference,gen);checkpoint();
   if(!report.referenceCorrectness.pass)throw new Error("Reference initialization changed tokens or logits");
-  const streamed=await run("stream","nexus-stream.exe",["--cache-mib",String(cache),"--policy",policy]);
-  report.streamCorrectness=compareLogits(upstream,streamed,gen);
-  if(!report.streamCorrectness.pass)throw new Error("Streamed inference changed tokens or logits");
+  report.comparisons=[];
+  for(let repeat=0;repeat<repeats;repeat++) {
+    const orders=compareOrder ? (repeat%2 ? ["file","expert"] : ["expert","file"]) : ["expert"];
+    for(const order of orders) {
+      const name=`stream-${order}-r${repeat}`;
+      const streamed=await run(name,"nexus-stream.exe",["--cache-mib",String(cache),"--policy",policy,"--read-order",order]);
+      const correctness=compareLogits(upstream,streamed,gen);
+      report.comparisons.push({name,correctness});report.streamCorrectness=correctness;checkpoint();
+      if(!correctness.pass)throw new Error(`${name} changed tokens or logits`);
+    }
+  }
   report.status="passed correctness smoke";
 } catch(error) {
   report.status="incomplete";report.error=error.message;process.exitCode=1;

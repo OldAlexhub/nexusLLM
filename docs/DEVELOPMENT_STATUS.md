@@ -22,7 +22,7 @@ research contribution.
 | Trace analyser, cache simulator (LRU, LFU, static, Belady), server replay | Tested (unit + real traces) | `tests/unit/trace-sim.test.ts`, E2-1 |
 | E0-3 repacking memory/speed measurement | Tested (2 pairs, ABAB) | BENCHMARKS E0-3 |
 | Model anatomy tool | Tested | `npm run bench:anatomy` |
-| Expert-aware residency, explicit streaming, memory controller, prefetch | Planned | E4–E6 |
+| Explicit expert demand streaming | Experimental | Synthetic LRU/LFU tests and two-token OLMoE byte-identical smoke; very slow. BENCHMARKS E4-1. Adaptive memory control and prefetch remain incomplete. |
 | **Original inference optimisations** | **None yet** | — |
 
 Models for research: Qwen2.5-0.5B (dense, verified); OLMoE-1B-7B-0924 Q4_K_M (Apache-2.0, 4,213,512,672 bytes,
@@ -98,9 +98,9 @@ These results do not demonstrate a native speedup.
 
 A Windows demand-streaming prototype now exists in `engine/tools/nexus-stream.cpp`. Its native synthetic tests pass
 for exact unbuffered reads, pinned demand, cache hits, page decommit/reload, byte limits and restoration of original
-tensor storage. Real model correctness testing is in progress. Upstream startup prefetch and OS caches remain outside
+tensor storage. The initial two-token OLMoE smoke preserved tokens/logits exactly but decoded at only 0.066 tok/s. The newer optional file-order reader passes native tests; its real-model check was refused by the memory gate. Upstream startup prefetch and OS caches remain outside
 the explicit expert-cache bound; no total-RAM reduction or original performance improvement is claimed.
 
-Next: lightweight-hook overhead calibration, real streaming correctness, and isolated memory/latency comparison
+Next: lightweight-hook overhead calibration, broader streaming correctness, and isolated memory/latency comparison
 against the strongest pinned upstream configuration. Qwen3 remains subject to its separate physical-memory gate.
 No production deployment or Nexus service changes were performed.

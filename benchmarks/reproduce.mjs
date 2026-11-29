@@ -18,4 +18,7 @@ if (!evaluationArgs.length) console.log("TUNING ONLY: completed held-out bundle 
 run("benchmarks/trace/predictability.mjs", ["--layout", layout, "--tune", tune, ...evaluationArgs, "--tune-workloads", "benchmarks/workloads/standard.json", "--heldout-workloads", "benchmarks/workloads/heldout.json", "--json", join(out, "predictability.json")]);
 for (const bandwidth of [1000, 3000]) run("benchmarks/sim/simulate.mjs", ["--layout", layout, "--traces", tune, ...evaluationArgs,
   "--resident-tps", "25", "--bandwidth-mbs", String(bandwidth), "--latency-ms", "0.1", "--json", join(out, `simulation-${bandwidth}.json`)]);
+const measuredStorage = join(root, "benchmarks/results/2026-11-29-e4-nvme-io.json");
+if (existsSync(measuredStorage)) run("benchmarks/sim/simulate.mjs", ["--layout", layout, "--traces", tune, ...evaluationArgs,
+  "--resident-tps", "25", "--storage-calibration", measuredStorage, "--json", join(out, "simulation-measured-nvme.json")]);
 console.log(`Offline results saved to ${out}`);

@@ -91,6 +91,23 @@ This requires no model download or GPU; it does not rerun native inference timin
 See [all benchmark results and limitations](docs/BENCHMARKS.md) and the
 [measurement methodology](docs/research/METHODOLOGY.md) for model hashes, settings and reproduction details.
 
+### Storage calibration
+
+The original model volume is a Seagate USB HDD (`D:`, exFAT). A SHA-256-verified copy of OLMoE on the workstation's
+WD PC SN740 NVMe SSD (`C:`, NTFS) was measured separately with random unbuffered reads, queue depth one and
+three one-second trials per size. These are **storage throughput measurements, not inference speedups**.
+
+| Read size | NVMe throughput (MB/s, mean ± sample SD) |
+|---:|---:|
+| 64 KiB | 587.7 ± 16.0 |
+| 1.125 MiB | 2971.4 ± 24.0 |
+| 4 MiB | 4014.0 ± 9.0 |
+
+[Raw calibration](benchmarks/results/2026-11-29-e4-nvme-io.json). Using its fitted read timings, the simulator
+selects prediction only at the 3 GB budget and estimates a 3.03% held-out time reduction versus the same policy
+with prediction off. That small estimated benefit still needs native verification; see
+[methodology and limits](docs/BENCHMARKS.md#e4-2-measured-nvme-calibration-and-policy-selection-29-november-2026).
+
 ## Develop
 
 Requirements: Node.js >=22.13, PostgreSQL binaries (18 used in tests), and Microsoft Edge for browser tests.

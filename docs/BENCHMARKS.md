@@ -453,3 +453,66 @@ The harness verifies the model hash, checks resources before every arm, records 
 deadline and watches available memory. Paired repetitions alternate expert/file order. It never downloads
 weights, flushes system caches or starts production services. More prompts and longer generations, loader
 prefetch control and physically isolated memory comparisons remain required.
+
+## E4-2: measured NVMe calibration and policy selection (29 November 2026)
+
+The previous E4-1 model file was on **D:, exFAT, Seagate Expansion HDD, USB**. Its negative streaming result
+remains valid for that setup; it is not an SSD streaming benchmark. Windows reports that device's media type
+as unspecified, while its device model identifies it as an HDD. C: reports **NTFS, NVMe, SSD, WD PC SN740 1TB**.
+New benchmark reports record the model volume's filesystem, bus, device model and reported media type, without
+publishing serial numbers or user paths. A failed probe records unavailable information rather than guessing.
+
+An additional local OLMoE copy on C: was fully SHA-256 verified against
+`8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f`; the original was preserved.
+The calibration used nine bounded trials: three one-second random unbuffered reads at each size, QD1, seeds
+1234/1235/1236. Only our model-transfer worker was briefly suspended during calibration and resumed afterward.
+No production service was stopped. Model copying and hashing warmed device caches; no cache was flushed.
+Unbuffered reads bypass the Windows file cache, but this is not a cold-device or sustained-load study.
+
+| Read size | Mean MB/s ± sample SD | Median read latency (ms), median across trials |
+|---:|---:|---:|
+| 64 KiB | 587.67 ± 16.01 | 0.109 |
+| 1.125 MiB | 2971.37 ± 24.00 | 0.386 |
+| 4 MiB | 4013.97 ± 9.00 | 1.021 |
+
+The QD1 service fit is **0.11215 ms fixed cost + bytes / 4,469.68 MB/s**. This fitted slope is not the achieved
+throughput at every read size. Fit residuals are -0.01524, +0.02088 and -0.00563 ms. Trials were too short for
+reliable sampled process-I/O totals; timing/byte counts come from the native tool. See
+[the full report](../benchmarks/results/2026-11-29-e4-nvme-io.json), including model/binary hashes and resource checks.
+
+The timing simulator can now consume this report with `--storage-calibration`. It refuses incomplete or invalid
+fits, a mismatched model checksum, and conflicting explicit bandwidth/latency assumptions. Policy selection
+still uses only the six tuning prompts; the previously published eight held-out prompts are reused for evaluation.
+
+| Simulated total budget (decimal GB) | Tuning-selected policy | Predictions | Held-out estimated tok/s |
+|---:|---|---:|---:|
+| 1.25 | layer | 0 | 5.481 |
+| 1.5 | hybrid | 0 | 6.664 |
+| 2 | hybrid | 0 | 8.617 |
+| 3 | hybrid | 8 | 13.396 |
+| 4.5 | frequency | 0 | 20.667 |
+
+At 3 GB, the same hybrid policy without prediction estimates 12.990 tok/s on held-out traces. Prediction reduces
+estimated time by **3.66% on tuning and 3.03% on held-out traces** after charging the recorded P1 predictor cost.
+It remains disabled at the other four budgets. Unlike the earlier hypothetical 1/3 GB/s fits, the measured NVMe
+fit exposes one small simulated benefit. This is a candidate for native testing, not an original optimization win.
+The simulator still assumes 25 tok/s resident compute, a single FIFO device, no coalescing and no OS cache,
+CPU/I/O contention or hard physical-memory enforcement. Startup and prefill are excluded. The prospective
+benefit is small enough that these limitations may reverse it.
+
+[Raw simulation and paired prediction-off result](../benchmarks/results/2026-11-29-e4-nvme-simulation.json).
+`npm run research:reproduce` includes this offline run. To rerun only the measured-storage simulation:
+
+```powershell
+node --import tsx benchmarks/sim/simulate.mjs --layout benchmarks/fixtures/olmoe-e2v3/model.json --traces benchmarks/fixtures/olmoe-e2v3/tune --heldout benchmarks/fixtures/olmoe-e2v3/heldout --resident-tps 25 --storage-calibration benchmarks/results/2026-11-29-e4-nvme-io.json --json .nxllm-dev/nvme-simulation.json
+```
+
+To recalibrate the verified model copy on an adequately provisioned workstation:
+
+```powershell
+$researchModel = Join-Path $env:LOCALAPPDATA 'NexusLLMResearch/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf'
+node benchmarks/io-calibrate.mjs --file $researchModel --sha256 8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f --bin .nxllm-dev/build/engine-msvc/bin/nexus-iobench.exe --seconds 1 --repeats 3 --json .nxllm-dev/nvme-calibration.json
+```
+
+The calibration script verifies and records its source-file and native executable SHA-256 hashes. Native inference
+on the SSD remains subject to the unchanged physical-memory guard; storage speed does not relax that guard.

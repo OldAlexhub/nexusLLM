@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T06:03:08.470Z",
-  "commit": "931a049dc97bd2abb36b3ec2fe8ebfc37ba84a18",
+  "at": "2026-11-29T07:21:00.067Z",
+  "commit": "d5d81d97d41565f57e5d27ef3f7a32cf36eed7f4",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,7 +56,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-B5nZux8W.js",
+      "name": "Studio asset served: /assets/index-DVgJ2BTM.js",
       "ok": true,
       "detail": ""
     },
@@ -67,6 +67,11 @@
     },
     {
       "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled API configuration encrypts credentials and omits them from listings",
       "ok": true,
       "detail": ""
     },
@@ -127,6 +132,16 @@
     },
     {
       "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private API configuration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored API configuration can be revoked through the compiled release",
       "ok": true,
       "detail": ""
     }

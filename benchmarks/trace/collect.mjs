@@ -9,7 +9,7 @@ import { createReadStream, mkdirSync, readFileSync, renameSync, statSync, writeF
 import net from "node:net";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { environment, preflight, startSampler } from "../lib/system.mjs";
+import { environment, storageInfo, preflight, startSampler } from "../lib/system.mjs";
 import { analyze, parseTrace } from "./analyze.mjs";
 import { compareLogits, runCheckedSequence } from "./verify.mjs";
 
@@ -117,7 +117,7 @@ const runTool = (args) =>
 
 const common = ["-m", model, "-t", threads, "-tb", threads, "-c", ctx, "-n", gen, "-ngl", "0", repack === "1" ? "--repack" : "--no-repack"];
 const manifest = JSON.parse(readFileSync(join(root, "workers/inference/engine-manifest.json"), "utf8"));
-const report = { label, environment: environment({ model: basename(model), modelBytes: size, modelSha256, pinnedCommit: manifest.commit, binarySha256: createHash("sha256").update(readFileSync(exe("nexus-trace"))).digest("hex") }), preflight: pf, gen: Number(gen), threads: Number(threads), repack: Number(repack), ctx: Number(ctx), repeats, workloads: [] };
+const report = { label, environment: environment({ storage: storageInfo(model), model: basename(model), modelBytes: size, modelSha256, pinnedCommit: manifest.commit, binarySha256: createHash("sha256").update(readFileSync(exe("nexus-trace"))).digest("hex") }), preflight: pf, gen: Number(gen), threads: Number(threads), repack: Number(repack), ctx: Number(ctx), repeats, workloads: [] };
 if (opt("resume-report")) {
   const previous = JSON.parse(readFileSync(resolve(opt("resume-report")), "utf8"));
   for (const key of ["label", "gen", "threads", "repack", "ctx", "repeats"]) if (previous[key] !== report[key]) throw new Error(`resume configuration changed: ${key}`);

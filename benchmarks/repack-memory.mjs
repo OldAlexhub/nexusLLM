@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { environment, preflight, startSampler } from "./lib/system.mjs";
+import { environment, storageInfo, preflight, startSampler } from "./lib/system.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const a = process.argv.slice(2);
@@ -50,5 +50,5 @@ for (const r of rows)
   console.log(`${r.repack ? "repack on " : "repack off"}  decode ${r.decodeTps?.toFixed(2)} tok/s  prefill ${r.prefillTps?.toFixed(0)} tok/s  peak private ${(r.resources.procPeakPrivateBytes / MB).toFixed(0)} MB  peak WS ${(r.resources.procPeakWorkingSetBytes / MB).toFixed(0)} MB  private WS ${(r.resources.procPeakWorkingSetPrivateBytes / MB).toFixed(0)} MB  min available ${(r.resources.systemMinAvailableBytes / GB).toFixed(1)} GB  out ${r.outputSha256.slice(0, 12)}${r.aborted ? `  ABORTED ${r.aborted}` : ""}`);
 mkdirSync(join(root, "benchmarks", "results"), { recursive: true });
 const file = join(root, "benchmarks", "results", `${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}-${opt("label", "repack-memory")}.json`);
-writeFileSync(file, JSON.stringify({ environment: environment({ model: basename(model) }), preflight: pf, rows }, null, 2));
+writeFileSync(file, JSON.stringify({ environment: environment({ storage: storageInfo(model), model: basename(model) }), preflight: pf, rows }, null, 2));
 console.log(`saved ${file}`);

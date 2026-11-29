@@ -11,6 +11,18 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const GB = 1024 ** 3;
 
+/** Read-only provenance: an external HDD must not silently be described as an SSD experiment. */
+export function storageInfo(file) {
+  if (process.platform !== "win32") return { status: "unavailable", reason: "Storage probe currently supports Windows" };
+  try {
+    return JSON.parse(execFileSync("powershell", ["-NoProfile", "-File", join(here, "storage-windows.ps1"), "-TargetPath", file], {
+      encoding: "utf8", windowsHide: true, timeout: 15000, stdio: ["ignore", "pipe", "pipe"],
+    }));
+  } catch {
+    return { status: "unavailable", reason: "Storage identity could not be read" };
+  }
+}
+
 export function environment(extra = {}) {
   const cpus = os.cpus();
   const env = {

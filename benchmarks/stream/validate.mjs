@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { environment, preflight, startSampler } from "../lib/system.mjs";
+import { environment, storageInfo, preflight, startSampler } from "../lib/system.mjs";
 import { compareLogits } from "../trace/verify.mjs";
 
 const args=process.argv.slice(2);
@@ -22,7 +22,7 @@ mkdirSync(out,{recursive:true});
 const reportPath=resolve("benchmarks/results",`${label}.json`);
 const size=statSync(model).size;
 const requiredBytes=size+Math.min(size,cache*1024**2)+1.5*1024**3;
-const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
+const report={status:"started",scope:"correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",environment:environment({ storage: storageInfo(model),model:basename(model),modelBytes:size}),cacheMiB:cache,policy,gen,repeats,compareOrder,prompt,promptSha256:createHash("sha256").update(prompt).digest("hex"),runs:[],artifacts:{}};
 const checkpoint=()=>writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");
 checkpoint();
 async function run(name,exe,extra) {

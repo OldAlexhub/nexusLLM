@@ -13,6 +13,20 @@ const args = process.argv.slice(2);
 const opt = (k, d) => args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : d;
 const num = (k, d) => { const n = Number(opt(k, d)); if (!Number.isFinite(n) || n < 0) throw new Error(`invalid --${k}`); return n; };
 const metadata = opt("layout") ? JSON.parse(readFileSync(opt("layout"), "utf8")) : null;
+const calibrationPath = opt("storage-calibration");
+const calibrationBytes = calibrationPath ? readFileSync(calibrationPath) : null;
+const calibration = calibrationBytes ? JSON.parse(calibrationBytes.toString("utf8")) : null;
+if (calibrationPath) {
+  if (!calibration || typeof calibration !== "object") throw new Error("Invalid storage calibration document");
+  if (opt("bandwidth-mbs") !== undefined || opt("latency-ms") !== undefined)
+    throw new Error("Use either a measured storage calibration or explicit storage assumptions");
+  const service = calibration.serviceModel;
+  if (!metadata || calibration.status !== "complete" || calibration.queueDepth !== 1 ||
+      !service?.usable || !Number.isFinite(service.bandwidthMBs) || service.bandwidthMBs <= 0 ||
+      !Number.isFinite(service.latencyMs) || service.latencyMs < 0 ||
+      !/^[a-f0-9]{64}$/.test(calibration.fileSha256 ?? "") || calibration.fileSha256 !== metadata.sha256)
+    throw new Error("Calibration must be complete, QD1, positive and bound to the verified layout's model checksum");
+}
 const info = metadata?.info ?? readGguf(opt("model")), facts = metadata?.facts ?? modelFacts(info), layout = expertLayout(info, facts);
 if (metadata) { validateBundle(opt("traces"), metadata.sha256); if (opt("heldout")) validateBundle(opt("heldout"), metadata.sha256); }
 const load = (dir) => traceFiles(dir, true).map((f) => {
@@ -35,8 +49,8 @@ const kv = kvCacheBytes(facts, num("ctx", 4096));
 if (kv === null) throw new Error("unknown KV size");
 const buffers = num("buffers-mb", 300) * 1e6;
 const predictorStateBytes = layout.layers * (facts.embeddingLength * (layout.experts + 1) * 4) + (facts.embeddingLength + layout.experts * 3) * 4;
-const options = { layout, fixedBytes: dense + kv + buffers, bandwidthBytesPerSec: num("bandwidth-mbs", 1000) * 1e6,
-  latencyMs: num("latency-ms", 0.2), attentionMs: 1000 / residentTps / layout.layers * fraction,
+const options = { layout, fixedBytes: dense + kv + buffers, bandwidthBytesPerSec: (calibration?.serviceModel.bandwidthMBs ?? num("bandwidth-mbs", 1000)) * 1e6,
+  latencyMs: calibration?.serviceModel.latencyMs ?? num("latency-ms", 0.2), attentionMs: 1000 / residentTps / layout.layers * fraction,
   expertMs: 1000 / residentTps / layout.layers * (1 - fraction), frequencies,
   predictorMs: opt("predictor-us") === undefined ? null : num("predictor-us") / 1000 };
 const budgets = opt("budgets-gb", "1.25,1.5,2,3,4.5").split(",").map(Number);
@@ -49,7 +63,10 @@ for (const budget of budgets) {
   }
   const winner = chooseConfiguration(tuningRows);
   const evaluation = heldout.length ? simulateTiming({ ...options, stream: heldStream, budgetBytes: budget * 1e9, policy: winner.policy, prefetch: winner.prefetch, fixedBytes: options.fixedBytes + (winner.prefetch ? predictorStateBytes : 0) }) : null;
-  selected.push({ budgetGb: budget, selectedOn: "tuning estimated latency only", policy: winner.policy, prefetch: winner.prefetch, tuning: winner, heldout: evaluation });
+  const withoutPrediction = heldout.length && winner.prefetch ? simulateTiming({ ...options, stream: heldStream, budgetBytes: budget * 1e9, policy: winner.policy, prefetch: 0 }) : null;
+  selected.push({ budgetGb: budget, selectedOn: "tuning estimated latency only", policy: winner.policy, prefetch: winner.prefetch, tuning: winner, heldout: evaluation,
+    heldoutWithoutPrediction: withoutPrediction,
+    heldoutPredictionTimeReduction: withoutPrediction ? 1 - evaluation.timeMs / withoutPrediction.timeMs : null });
   // Classical Belady is exact for equal-size serial references, not concurrent timing or variable-size objects.
   const equal = layout.entries.every((e) => e.readBytes === layout.entries[0].readBytes);
   const minEntryBytes = Math.min(...layout.entries.map((e) => e.readBytes));
@@ -68,6 +85,7 @@ const report = { version: 2, status: "simulation only", model: basename(opt("mod
   selection: "2% minimum estimated latency gain to enable prediction; native validation still required",
   frequencyProfile: "trained on the complete tuning split before replay; tuning performance is resubstitution, not validation",
 }, inputs: { residentTps, bandwidthMBs: options.bandwidthBytesPerSec / 1e6, latencyMs: options.latencyMs, predictorMs: options.predictorMs,
+  storageCalibration: calibration ? { file: basename(calibrationPath), sha256: sha256(calibrationBytes), storage: calibration.environment.storage, serviceModel: calibration.serviceModel } : null,
   denseBytes: dense, kvBytes: kv, buffersBytes: buffers, predictorStateBytes, expertBytesByLayer: layout.slices.map((s) => s.reduce((n, e) => n + e.bytes, 0)),
   traces: tuning.map(({ id, sha256 }) => ({ id, sha256 })), heldout: heldout.map(({ id, sha256 }) => ({ id, sha256 })) }, results, selected, references };
 if (opt("json")) writeFileSync(opt("json"), JSON.stringify(report, null, 2));

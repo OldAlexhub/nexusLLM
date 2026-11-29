@@ -53,7 +53,7 @@ The administrative assistant provides measured checks and local AI explanations 
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
 | Nexus's own analyzer on this repository | **Tested: 15/15 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 25/25 passed at 931a049 with PostgreSQL, Studio, reviewed coding snapshots and a separate-database restore; earlier SQLite evidence remains historical |
+| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 28/28 passed at d5d81d9 with PostgreSQL, Studio, coding snapshots, encrypted API configuration and a separate-database restore; earlier SQLite evidence remains historical |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Owner will deploy from `main` after implementation and validation |

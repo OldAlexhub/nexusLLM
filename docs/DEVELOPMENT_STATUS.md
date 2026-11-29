@@ -79,7 +79,7 @@ Destination files do not establish service-account access or successful server i
 files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **25/25 checks** at commit `931a049`, including compiled repository parsing, reviewed source patches and restored source records,
+PostgreSQL release readiness. The updated simulation passed **28/28 checks** at commit `d5d81d9`, including compiled repository parsing, reviewed source patches, encrypted API configuration and restored source/API records,
 using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
 process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
 
@@ -103,6 +103,8 @@ for exact unbuffered reads, pinned demand, cache hits, page decommit/reload, byt
 tensor storage. The initial two-token OLMoE smoke preserved tokens/logits exactly but decoded at only 0.066 tok/s. The newer optional file-order reader passes native tests; its real-model check was refused by the memory gate. Upstream startup prefetch and OS caches remain outside
 the explicit expert-cache bound; no total-RAM reduction or original performance improvement is claimed.
 
-Next: lightweight-hook overhead calibration, broader streaming correctness, and isolated memory/latency comparison
+A verified OLMoE research copy on the workstation NVMe measured 2.97 GB/s at 1.125 MiB reads (three QD1 trials). The earlier E4-1 file was on the USB HDD. Hardware-calibrated simulation now selects prediction at 3 GB only, estimating 3.03% held-out time reduction; this is not a native gain. BENCHMARKS E4-2 contains provenance and limits.
+
+Next: lightweight-hook overhead calibration, broader streaming correctness on the NVMe copy, and isolated memory/latency comparison
 against the strongest pinned upstream configuration. Qwen3 remains subject to its separate physical-memory gate.
 No production deployment or Nexus service changes were performed.

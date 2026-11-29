@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import net from "node:net";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { environment, preflight, startSampler, stats } from "./lib/system.mjs";
+import { environment, storageInfo, preflight, startSampler, stats } from "./lib/system.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GB = 1024 ** 3;
@@ -102,7 +102,7 @@ async function runLlamaBench(o) {
     for (const r of rows) console.log(`  ${r.n_prompt ? `pp${r.n_prompt}` : `tg${r.n_gen}`}${r.n_depth ? `@d${r.n_depth}` : ""}: ${r.avg_ts.toFixed(2)} ± ${r.stddev_ts.toFixed(2)} tok/s`);
     runs.push({ config: m, exitCode: code, aborted, results: rows.map((r) => ({ test: r.n_prompt ? "pp" : "tg", n_prompt: r.n_prompt, n_gen: r.n_gen, n_depth: r.n_depth, avg_ts: r.avg_ts, stddev_ts: r.stddev_ts, samples_ts: r.samples_ts, build: r.build_commit, cpu: r.cpu_info, type: r.model_type, threads: r.n_threads })), resources });
   }
-  const file = save(o.label ?? "llama-bench", { mode: "llama-bench", label: o.label, environment: environment({ binary: await versionOf(bin), model: basename(model), modelBytes: size, modelSha256: o["skip-hash"] ? null : await sha256File(model) }), preflight: pf, runs });
+  const file = save(o.label ?? "llama-bench", { mode: "llama-bench", label: o.label, environment: environment({ storage: storageInfo(model), binary: await versionOf(bin), model: basename(model), modelBytes: size, modelSha256: o["skip-hash"] ? null : await sha256File(model) }), preflight: pf, runs });
   console.log(`saved ${file}`);
 }
 
@@ -211,7 +211,7 @@ async function runServer(o) {
     }
     out.push(record);
   }
-  const file = save(o.label ?? "server", { mode: "server", label: o.label, note: o.note ?? null, environment: environment({ binary: await versionOf(bin), model: basename(model), modelBytes: size, modelSha256: o["skip-hash"] ? null : await sha256File(model) }), preflight: pf, repeats, configs: out });
+  const file = save(o.label ?? "server", { mode: "server", label: o.label, note: o.note ?? null, environment: environment({ storage: storageInfo(model), binary: await versionOf(bin), model: basename(model), modelBytes: size, modelSha256: o["skip-hash"] ? null : await sha256File(model) }), preflight: pf, repeats, configs: out });
   console.log(`saved ${file}`);
 }
 

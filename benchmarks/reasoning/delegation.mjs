@@ -176,7 +176,11 @@ try {
               s.action.target === lookup.id &&
               JSON.parse(s.action.input).sku === sku &&
               s.result?.rows?.some(
-                (row) => row.sku === sku && Number.isFinite(row.stock),
+                (row) =>
+                  row.sku === sku &&
+                  row.stock != null &&
+                  String(row.stock).trim() !== "" &&
+                  Number.isFinite(Number(row.stock)),
               ),
           ),
         ),

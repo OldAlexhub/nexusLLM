@@ -784,6 +784,14 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
                 specialist: specialist.name,
                 answer: answer.content,
                 citations: prepared.citations,
+                finishReason: answer.finishReason,
+                truncated: answer.finishReason === "length",
+                ...(answer.finishReason === "length"
+                  ? {
+                      limitation:
+                        "The specialist reached its output limit. This is a partial answer; do not assume missing conclusions. Ask a narrower question if more evidence is needed.",
+                    }
+                  : {}),
               };
               await this.checkpoint(context, id, () =>
                 this.ctx.db.run(

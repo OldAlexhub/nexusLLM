@@ -14,6 +14,7 @@ import "./style.css";
 import { useResource, Notice, Action } from "./ui";
 import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
+import { ReviewedExamples } from "./training-examples";
 
 type Row = Record<string, any>;
 const nav = [
@@ -2865,6 +2866,7 @@ function TrainingCenter({
           <div className="grid two">
             <section className="panel">
               <h2>1. Prepare examples</h2>
+              <ReviewedExamples jsonl={jsonl} append={setJsonl} />
               <p>
                 Upload 6–10,000 approved prompt/response pairs as JSONL. A
                 deterministic split reserves at least two examples for

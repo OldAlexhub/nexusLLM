@@ -20,6 +20,24 @@ Example record:
 
 Private datasets, optimizer checkpoints and adapters are stored below the application's persistent `training/<tenant>/` directory and belong in its Nexus backup. User-specific dataset/run history is private to its creator. Adapter approval makes the named adapter available to that workspace's specialists; it does not expose training examples or files through an API.
 
+## Preparing examples from reviewed conversations
+
+In Training Center, open **Prepare a dataset from reviewed conversations**. Select one of your own private
+conversations and a completed question-and-answer pair. Failed, cancelled and replaced answers are excluded.
+Edit the prompt so it stands alone, correct the response, remove sensitive details and approve that example.
+Every edit clears its approval checkbox. Repeat across conversations, then add the reviewed examples to the
+dataset editor. Normalized duplicate prompts are refused; adding examples preserves the existing editor text.
+
+The draft holds up to 200 reviewed examples at a time in this browser tab. It is not saved until you name,
+approve and save the dataset. The existing backend validates the final 6?10,000 examples, stores the private
+immutable dataset and creates a deterministic held-out split. Explicit split labels, if used, must be provided
+for every record. Saving a dataset does not start training or approve an adapter. A saved dataset is a separate
+approved copy; deleting its source conversation does not remove that training dataset.
+
+This supports controlled learning from human-reviewed corrections. It does not harvest conversations, assess
+factual correctness automatically or train on unreviewed AI output. Add independent evaluation cases to check
+that a resulting adapter improves useful behavior rather than memorizing these examples.
+
 ## Resource and dependency boundaries
 
 - Only the pinned small Qwen architecture is supported. GPU and QLoRA training are not implemented.

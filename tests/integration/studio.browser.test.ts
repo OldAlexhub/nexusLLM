@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "@playwright/test";
-import { mkdirSync, existsSync } from "node:fs";
+import { mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { buildServer } from "../../apps/server/src/http/server";
@@ -757,6 +757,160 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     expect(failures).toEqual([]);
   },
 );
+
+it("prepares corrected private conversation examples with review, deduplication and a held-out split", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const { ctx } = env;
+  const tenant = (await ctx.tenants.list())[0]!;
+  const user = (await ctx.db.get<{ id: string }>(
+    "SELECT id FROM users WHERE username='browser-owner'",
+  ))!;
+  const conversation = await ctx.chat.createConversation(tenant.id, user.id, {
+    title: "Feedback preparation source",
+  });
+  const other = await ctx.identity.createUser({
+    username: "private-feedback-owner",
+    displayName: "Other",
+    password: "correct horse private feedback",
+    platformRole: null,
+  });
+  await ctx.tenants.addMember(tenant.id, other.id, "member");
+  const hidden = await ctx.chat.createConversation(tenant.id, other.id, {
+    title: "Private feedback must stay hidden",
+  });
+  for (let i = 0; i < 7; i++)
+    for (const role of ["user", "assistant"]) {
+      await ctx.db.run(
+        "INSERT INTO messages (id,conversation_id,tenant_id,role,content,status,created_at) VALUES (?,?,?,?,?,?,?)",
+        [
+          `feedback-${i}-${role}`,
+          conversation.id,
+          tenant.id,
+          role,
+          role === "user"
+            ? `Reviewed question ${i}`
+            : `Original model response ${i}`,
+          i === 6 && role === "assistant" ? "failed" : "complete",
+          new Date(
+            Date.now() + i * 2000 + (role === "assistant" ? 1000 : 0),
+          ).toISOString(),
+        ],
+      );
+    }
+  const runs = await ctx.training.list(tenant.id, user.id);
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Training Center", exact: true })
+    .click();
+  await page
+    .getByText("Prepare a dataset from reviewed conversations", { exact: true })
+    .click();
+  const select = page.getByLabel("Source conversation", { exact: true });
+  await select.selectOption(conversation.id);
+  expect(await select.locator("option").allTextContents()).not.toContain(
+    "Private feedback must stay hidden",
+  );
+  const denied = await page.request.get(
+    new URL(`/api/studio/conversations/${hidden.id}`, page.url()).href,
+  );
+  expect(denied.status()).toBe(404);
+  await page
+    .getByLabel("Completed response", { exact: true })
+    .locator("option")
+    .nth(6)
+    .waitFor({ state: "attached" });
+  expect(
+    await page
+      .getByLabel("Completed response", { exact: true })
+      .locator("option")
+      .count(),
+  ).toBe(7);
+  for (let i = 0; i < 6; i++) {
+    await page
+      .getByLabel("Completed response", { exact: true })
+      .selectOption(`feedback-${i}-assistant`);
+    const add = page.getByRole("button", {
+      name: "Add approved example",
+      exact: true,
+    });
+    expect(await add.isDisabled()).toBe(true);
+    const consent = page.getByRole("checkbox", {
+      name: "I reviewed this response and approve it as a training example.",
+    });
+    await consent.check();
+    await page
+      .getByLabel("Corrected training response", { exact: true })
+      .fill(`Human-corrected response ${i}`);
+    expect(await add.isDisabled()).toBe(true);
+    await consent.check();
+    await add.click();
+  }
+  await page
+    .getByRole("button", {
+      name: "Add reviewed examples to dataset",
+      exact: true,
+    })
+    .click();
+  const text = await page
+    .getByLabel("Training examples", { exact: true })
+    .inputValue();
+  const rows = text.split("\n").map((line) => JSON.parse(line));
+  expect(rows).toHaveLength(6);
+  expect(rows[0].response).toBe("Human-corrected response 0");
+  await page
+    .getByLabel("Completed response", { exact: true })
+    .selectOption("feedback-0-assistant");
+  await page
+    .getByRole("checkbox", {
+      name: "I reviewed this response and approve it as a training example.",
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Add approved example", exact: true })
+    .click();
+  await page
+    .getByText(
+      "This prompt is already included. Review the existing example instead of adding a duplicate.",
+      { exact: true },
+    )
+    .waitFor();
+  await page
+    .getByLabel("Dataset name", { exact: true })
+    .fill("Reviewed conversation feedback");
+  await page
+    .getByRole("checkbox", {
+      name: "These examples are approved and I am authorized to use them for training.",
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Validate and save dataset", exact: true })
+    .click();
+  await page
+    .getByText("Dataset saved: 4 training and 2 held-out examples.", {
+      exact: true,
+    })
+    .waitFor();
+  const dataset = await ctx.db.get<{ storage_path: string }>(
+    "SELECT storage_path FROM training_datasets WHERE tenant_id=? AND created_by=? AND name=?",
+    [tenant.id, user.id, "Reviewed conversation feedback"],
+  );
+  expect(readFileSync(dataset!.storage_path, "utf8")).toContain(
+    "Human-corrected response 0",
+  );
+  expect(await ctx.training.list(tenant.id, user.id)).toEqual(runs);
+  await page.screenshot({
+    path: ".nxllm-dev/screenshots/studio-reviewed-training.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => el.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  expect(failures).toEqual([]);
+});
 
 async function viWaitUntil(check: () => Promise<void>) {
   const end = Date.now() + 10000;

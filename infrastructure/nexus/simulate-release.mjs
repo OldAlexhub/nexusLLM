@@ -328,6 +328,34 @@ try {
     "x-nexus-llm": "studio",
     "content-type": "application/json",
   };
+  const configuration = async (instance) =>
+    (
+      await request(instance, "/api/studio/system/assistant/configuration", {
+        headers: { cookie },
+      })
+    ).json();
+  const initialConfiguration = await configuration(a);
+  const configurationApplied = await request(
+    a,
+    "/api/studio/system/assistant/configuration",
+    {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({
+        action: "apply",
+        revision: initialConfiguration.revision,
+        confirm: true,
+      }),
+    },
+  );
+  const approvedConfiguration = await configuration(a);
+  assert(
+    "compiled guided configuration applies reviewed CPU settings and preserves undo",
+    configurationApplied.status === 200 &&
+      approvedConfiguration.current.accelerator === "cpu" &&
+      approvedConfiguration.current.chatSlots === 1 &&
+      !!approvedConfiguration.undo?.id,
+  );
   const toolSecret = randomBytes(24).toString("hex");
   const toolResponse = await request(a, "/api/studio/integrations", {
     method: "POST",
@@ -501,6 +529,33 @@ try {
     (await readSource(restored)).content === revised,
   );
   const restoredTools = await listTools(restored);
+  const restoredConfiguration = await configuration(restored);
+  assert(
+    "restored database retains approved resource settings and undo history",
+    JSON.stringify(restoredConfiguration.current) ===
+      JSON.stringify(approvedConfiguration.current) &&
+      restoredConfiguration.undo?.id === approvedConfiguration.undo?.id,
+  );
+  const configurationUndone = await request(
+    restored,
+    "/api/studio/system/assistant/configuration",
+    {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({
+        action: "undo",
+        revision: restoredConfiguration.revision,
+        undoId: restoredConfiguration.undo.id,
+        confirm: true,
+      }),
+    },
+  );
+  assert(
+    "restored configuration can be undone through the compiled release",
+    configurationUndone.status === 200 &&
+      JSON.stringify((await configuration(restored)).current) ===
+        JSON.stringify(initialConfiguration.current),
+  );
   assert(
     "restored database retains private API configuration",
     restoredTools.length === 1 &&

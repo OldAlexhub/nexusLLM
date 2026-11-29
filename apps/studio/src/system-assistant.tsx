@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, bytes } from "./api";
 import { Action, Notice, useResource } from "./ui";
+import { ConfigurationGuide } from "./configuration-guide";
 
 interface Check {
   id: string;
@@ -24,8 +25,10 @@ interface Snapshot {
 }
 export function SystemAssistant({
   navigate,
+  onConfigured,
 }: {
   navigate: (page: string) => void;
+  onConfigured: () => Promise<void>;
 }) {
   const resource = useResource<Snapshot>("/system/assistant");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -88,6 +91,14 @@ export function SystemAssistant({
           <Action run={resource.refresh} disabled={busy}>
             Refresh checks
           </Action>
+          <ConfigurationGuide
+            disabled={busy}
+            onApplied={async () => {
+              setAnswer("");
+              await resource.refresh();
+              await onConfigured();
+            }}
+          />
           <form
             onSubmit={async (event) => {
               event.preventDefault();

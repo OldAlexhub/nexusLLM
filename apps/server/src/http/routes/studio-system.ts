@@ -1,4 +1,5 @@
 import { readiness } from "../../modules/diagnostics";
+import { RESOURCE_SETTINGS_LOCK } from "../../modules/diagnostics/configuration";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
@@ -206,20 +207,25 @@ export function registerStudioSystem(app: FastifyInstance, ctx: AppContext) {
       }),
       req.body,
     );
-    const next: ResourceSettings = {
-      ...DEFAULT_RESOURCE_SETTINGS,
-      ...(await ctx.engine.resourceSettings()),
-      ...body,
-    };
-    await ctx.settings.set("resources", next);
-    await ctx.audit.record({
-      actor: actor(p),
-      action: "settings.resources",
-      tenantId: p.tenantId,
-      ip: clientIp(req),
-      details: body,
+    return ctx.db.transaction(async () => {
+      await ctx.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
+        RESOURCE_SETTINGS_LOCK,
+      ]);
+      const next: ResourceSettings = {
+        ...DEFAULT_RESOURCE_SETTINGS,
+        ...(await ctx.engine.resourceSettings()),
+        ...body,
+      };
+      await ctx.settings.set("resources", next);
+      await ctx.audit.record({
+        actor: actor(p),
+        action: "settings.resources",
+        tenantId: p.tenantId,
+        ip: clientIp(req),
+        details: body,
+      });
+      return next;
     });
-    return next;
   });
 
   app.put("/api/studio/settings/security", async (req) => {

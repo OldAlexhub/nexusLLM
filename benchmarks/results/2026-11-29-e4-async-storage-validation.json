@@ -56,5 +56,6 @@
       "stderr": "nexus-stream: adaptive reserve must be an integer"
     }
   ],
-  "status": "passed storage validation only"
+  "status": "passed storage validation only",
+  "sourceCommit": "2209b972f08a8997c19e93c1189fb66609ebb535"
 }

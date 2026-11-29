@@ -2134,7 +2134,7 @@ function Settings({
         </div>
         <Badge>Version {d.version}</Badge>
       </div>
-      <SystemAssistant navigate={navigate} />
+      <SystemAssistant navigate={navigate} onConfigured={resource.refresh} />
       <div className="grid two">
         <section className="panel">
           <h2>Readiness and persistence</h2>
@@ -2184,6 +2184,7 @@ function Settings({
           </p>
           <Form
             label="Save resource limits"
+            key={JSON.stringify(d.resources)}
             submit={async (v) => {
               await api("/settings/resources", "PUT", {
                 threads: Number(v.threads),

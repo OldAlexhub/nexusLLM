@@ -759,6 +759,81 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
   },
 );
 
+it("reviews, applies and restores resource settings through the guided configuration workflow", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "System Settings", exact: true })
+    .click();
+  const guide = page.getByRole("region", { name: "Guided configuration" });
+  const before = await env.ctx.engine.resourceSettings();
+  await guide
+    .getByText("Review recommended configuration", { exact: true })
+    .click();
+  await guide
+    .getByRole("button", { name: "Apply recommended settings", exact: true })
+    .waitFor();
+  expect(await env.ctx.engine.resourceSettings()).toEqual(before);
+  await guide
+    .getByRole("button", { name: "Apply recommended settings", exact: true })
+    .click();
+  await guide
+    .getByText(
+      "Recommended settings saved. Existing requests continue running.",
+      { exact: true },
+    )
+    .waitFor();
+  expect(await env.ctx.engine.resourceSettings()).toMatchObject({
+    ramBudgetMb: null,
+    accelerator: "cpu",
+    allowOversized: false,
+    chatSlots: 1,
+    maxContext: 4096,
+  });
+  await expect
+    .poll(() =>
+      page.getByLabel("Concurrent chat slots", { exact: true }).inputValue(),
+    )
+    .toBe("1");
+  await expect
+    .poll(() =>
+      page.getByLabel("Maximum context", { exact: true }).inputValue(),
+    )
+    .toBe("4096");
+  await guide.getByText("Review previous settings", { exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".sidebar")!.getBoundingClientRect().right <= 0,
+  );
+  await expect
+    .poll(() =>
+      guide
+        .getByRole("button", { name: "Restore previous settings", exact: true })
+        .isEnabled(),
+    )
+    .toBe(true);
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => el.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.screenshot({
+    path: ".nxllm-dev/screenshots/studio-configuration-guide.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+  await guide
+    .getByRole("button", { name: "Restore previous settings", exact: true })
+    .click();
+  await guide
+    .getByText("Previous resource settings restored.", { exact: true })
+    .waitFor();
+  expect(await env.ctx.engine.resourceSettings()).toEqual(before);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  expect(failures).toEqual([]);
+});
+
 it("prepares corrected private conversation examples with review, deduplication and a held-out split", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const { ctx } = env;
@@ -917,14 +992,12 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "configures a private API tool and invokes it from a real CPU agent in Studio",
   async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    const read = vi
-      .spyOn(apiTransport, "getPublicText")
-      .mockResolvedValue({
-        status: 200,
-        bytes: 24,
-        text: '{"supportWindowDays":30}',
-        truncated: false,
-      });
+    const read = vi.spyOn(apiTransport, "getPublicText").mockResolvedValue({
+      status: 200,
+      bytes: 24,
+      text: '{"supportWindowDays":30}',
+      truncated: false,
+    });
     try {
       await page
         .getByRole("navigation")
@@ -993,14 +1066,12 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       await page
         .getByRole("button", { name: "Start task", exact: true })
         .click();
-      const progress = page
-        .locator("section")
-        .filter({
-          has: page.getByRole("heading", {
-            name: "Task progress",
-            exact: true,
-          }),
-        });
+      const progress = page.locator("section").filter({
+        has: page.getByRole("heading", {
+          name: "Task progress",
+          exact: true,
+        }),
+      });
       await progress
         .getByText("succeeded", { exact: true })
         .waitFor({ timeout: 60000 });

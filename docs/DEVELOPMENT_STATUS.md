@@ -103,7 +103,7 @@ The eight requested areas are still **partially complete**. The remaining accept
 | Long-term memory | Evaluated semantic consolidation and contradiction detection beyond reviewed direct facts and exact matches. |
 | Autonomous agents | MCP tools, direct database integrations and full multi-agent collaboration beyond bounded tasks, specialist calls and selected HTTPS read APIs. |
 | Specialized training | Larger supported architectures, suitable training hardware and controlled domain-quality evaluation. Current real training support is Qwen2.5 0.5B CPU LoRA. |
-| User experience | Reviewed automatic configuration and simpler setup workflows beyond the read-only administrative assistant. |
+| User experience | Measured automatic tuning and broader setup automation beyond reviewed CPU presets, undo and the local administrative explanation. |
 | Production deployment | Owner-side runtime identity, configuration, model import/inference, HTTPS routing, backup/restore and live end-to-end acceptance on SERVER-OAH. |
 
 ## Latest research checkpoint
@@ -129,3 +129,9 @@ E4-3 adds bounded asynchronous reads (depths 1/2/4), cancellation draining and o
 commitment. All 16 native storage configurations and 40 cancellation/failure cycles pass. The actual NVMe
 inference comparison was refused with 7.95 GiB available versus 9.92 GiB required. Native inference speed,
 end-to-end memory savings and larger-than-physical-RAM operation remain unvalidated. See BENCHMARKS E4-3.
+
+
+The administrative assistant now includes a deterministic configuration preview, explicit application and undo
+in the browser. Concurrent/manual edits are fenced and serialized, with settings and audit committed atomically.
+This configures a conservative CPU starting point; it does not perform measured hardware/model tuning or prove
+production readiness. See ADMIN_ASSISTANT.md for the workflow and validation scope.

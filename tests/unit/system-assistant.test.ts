@@ -46,6 +46,177 @@ async function fixture() {
   cleanup.push(() => app.close());
   return { ...env, tenant, owner, app, ownerToken, memberToken };
 }
+
+it("reviews and applies configuration with permission, CSRF, explicit confirmation, stale-preview fencing and undo", async () => {
+  const { ctx, app, ownerToken, memberToken } = await fixture();
+  const url = "/api/studio/system/assistant/configuration";
+  const cookies = { nxllm_session: ownerToken };
+  const headers = { "x-nexus-llm": "studio" };
+  const get = async () => (await app.inject({ url, cookies })).json();
+  const complete = vi.spyOn(inference, "complete");
+  const acquire = vi.spyOn(ctx.engine.pool, "acquire");
+  expect((await app.inject({ url })).statusCode).toBe(401);
+  expect(
+    (await app.inject({ url, cookies: { nxllm_session: memberToken } }))
+      .statusCode,
+  ).toBe(403);
+  const preview = await get();
+  expect(preview.changes.length).toBeGreaterThan(0);
+  expect(await ctx.settings.get("resources", null)).toBe(null);
+  const post = {
+    url,
+    cookies,
+    method: "POST" as const,
+    payload: { action: "apply", revision: preview.revision, confirm: true },
+  };
+  expect((await app.inject(post)).statusCode).toBe(403);
+  expect(
+    (
+      await app.inject({
+        ...post,
+        headers,
+        cookies: { nxllm_session: memberToken },
+      })
+    ).statusCode,
+  ).toBe(403);
+  expect(
+    (
+      await app.inject({
+        ...post,
+        headers,
+        payload: { ...post.payload, confirm: false },
+      })
+    ).statusCode,
+  ).toBe(400);
+  expect(
+    (
+      await app.inject({
+        ...post,
+        headers,
+        payload: { ...post.payload, command: "whoami" },
+      })
+    ).statusCode,
+  ).toBe(400);
+  // Ordinary manual edits participate in the same serialization boundary.
+  expect(
+    (
+      await app.inject({
+        url: "/api/studio/settings/resources",
+        method: "PUT",
+        cookies,
+        headers,
+        payload: { threads: 1 },
+      })
+    ).statusCode,
+  ).toBe(200);
+  const manual = await ctx.engine.resourceSettings();
+  expect((await app.inject({ ...post, headers })).statusCode).toBe(409);
+  expect(await ctx.engine.resourceSettings()).toEqual(manual);
+  const fresh = await get();
+  const applied = await app.inject({
+    ...post,
+    headers,
+    payload: { ...post.payload, revision: fresh.revision },
+  });
+  expect(applied.statusCode).toBe(200);
+  expect(await ctx.engine.resourceSettings()).toEqual(fresh.proposed);
+  expect(fresh.proposed).toMatchObject({
+    ramBudgetMb: null,
+    chatSlots: 1,
+    maxContext: 4096,
+    allowOversized: false,
+    accelerator: "cpu",
+  });
+  const undo = await get();
+  expect(undo.undo.changes.length).toBeGreaterThan(0);
+  expect(
+    (
+      await app.inject({
+        ...post,
+        headers,
+        payload: {
+          action: "undo",
+          revision: undo.revision,
+          undoId: undo.undo.id,
+          confirm: true,
+        },
+      })
+    ).statusCode,
+  ).toBe(200);
+  expect(await ctx.engine.resourceSettings()).toEqual(manual);
+  expect((await get()).undo).toBe(null);
+  expect(complete).not.toHaveBeenCalled();
+  expect(acquire).not.toHaveBeenCalled();
+});
+
+it("serializes competing configuration approvals and refuses undo over a later manual edit", async () => {
+  const { ctx, app, ownerToken } = await fixture();
+  const url = "/api/studio/system/assistant/configuration";
+  const cookies = { nxllm_session: ownerToken },
+    headers = { "x-nexus-llm": "studio" };
+  const get = async () => (await app.inject({ url, cookies })).json();
+  const plan = await get();
+  const request = {
+    url,
+    cookies,
+    headers,
+    method: "POST" as const,
+    payload: { action: "apply", revision: plan.revision, confirm: true },
+  };
+  const responses = await Promise.all([
+    app.inject(request),
+    app.inject(request),
+  ]);
+  expect(responses.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+  const undo = await get();
+  await app.inject({
+    url: "/api/studio/settings/resources",
+    method: "PUT",
+    cookies,
+    headers,
+    payload: { maxContext: 2048 },
+  });
+  const newer = await get();
+  expect(newer.undo).toBe(null);
+  expect(
+    (
+      await app.inject({
+        ...request,
+        payload: {
+          action: "undo",
+          revision: newer.revision,
+          undoId: undo.undo.id,
+          confirm: true,
+        },
+      })
+    ).statusCode,
+  ).toBe(409);
+  expect((await ctx.engine.resourceSettings()).maxContext).toBe(2048);
+});
+
+it("rolls back guided configuration and its undo record when audit persistence fails", async () => {
+  const { ctx, app, ownerToken } = await fixture();
+  const url = "/api/studio/system/assistant/configuration",
+    cookies = { nxllm_session: ownerToken };
+  const plan = (await app.inject({ url, cookies })).json();
+  const audit = vi
+    .spyOn(ctx.audit, "record")
+    .mockRejectedValueOnce(new Error("injected audit failure"));
+  const request = {
+    url,
+    cookies,
+    method: "POST" as const,
+    headers: { "x-nexus-llm": "studio" },
+    payload: { action: "apply", revision: plan.revision, confirm: true },
+  };
+  expect((await app.inject(request)).statusCode).toBe(500);
+  expect(await ctx.settings.get("resources", null)).toBe(null);
+  expect(await ctx.settings.get("resources.assistantRollback", null)).toBe(
+    null,
+  );
+  audit.mockRestore();
+  expect((await app.inject(request)).statusCode).toBe(200);
+});
 function modelFixture(
   ctx: Awaited<ReturnType<typeof testContext>>["ctx"],
   dir: string,

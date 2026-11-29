@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-29T16:34:56.796Z",
+  "scope": "real GitHub read/import only; publication requires separate live validation",
+  "node": "v24.22.2",
+  "sourceCommit": "5cc44f7b297d1ad18ee3debaa1e0b805bcb8484c",
+  "sourceHashes": {
+    "apps/server/src/modules/coding/github.ts": "464bbcb7408dc78061ef2c234624420f96aef39a7799b0080327ba3faeab27ef",
+    "apps/server/src/modules/coding/remotes.ts": "174a5460b90d10c920a4d7d6243cb41f4437eef8a2f968edbcb8b629f2790cb3",
+    "apps/server/src/modules/coding/repository-worker.mjs": "f6f64f007a3db51a40d8e1f8cb8d6ee733a064a03052d77325227cc9d7561b78"
+  },
+  "result": {
+    "status": "passed",
+    "elapsedMs": 3096,
+    "remoteCommit": "5cc44f7b297d1ad18ee3debaa1e0b805bcb8484c",
+    "files": 237,
+    "skipped": 25,
+    "secretFilesExcluded": true
+  }
+}

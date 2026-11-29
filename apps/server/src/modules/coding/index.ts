@@ -143,6 +143,26 @@ export class Coding {
     )
       throw AppError.notFound("Project");
     const parsed = await parseRepository({ zip });
+    return this.importSnapshot(
+      tenantId,
+      userId,
+      projectId,
+      name,
+      parsed,
+      createHash("sha256").update(zip).digest("hex"),
+    );
+  }
+  /** Internal import boundary shared by ZIP uploads and verified remote Git snapshots. */
+  async importSnapshot(
+    tenantId: string,
+    userId: string,
+    projectId: string,
+    name: string,
+    parsed: { files: CodeFile[]; skipped: number },
+    sha: string,
+    expectedRevision?: number,
+  ) {
+    await this.ctx.automation.authorize(tenantId, userId, "chat.use");
     const bytes = parsed.files.reduce(
       (sum, file) => sum + Buffer.byteLength(file.content),
       0,
@@ -167,15 +187,25 @@ export class Coding {
         "SELECT COUNT(*) AS count FROM coding_repositories WHERE tenant_id=? AND user_id=?",
         [tenantId, userId],
       );
+      if (
+        expectedRevision !== undefined &&
+        (previous?.revision ?? 0) !== expectedRevision
+      )
+        throw AppError.conflict(
+          "The source snapshot changed during remote import. Reload before replacing it.",
+        );
       if (!previous && Number(retained?.count) >= 20)
         throw AppError.conflict(
           "Keep at most 20 source snapshots per workspace. Delete an unused snapshot first.",
         );
       await this.quota(tenantId, userId, previous?.id ?? null, bytes);
       const id = previous?.id ?? newId("repo"),
-        now = nowIso(),
-        sha = createHash("sha256").update(zip).digest("hex");
+        now = nowIso();
       if (previous) {
+        await this.ctx.db.run(
+          "DELETE FROM coding_remotes WHERE repository_id=?",
+          [id],
+        );
         await this.ctx.db.run(
           "DELETE FROM coding_files WHERE repository_id=?",
           [id],

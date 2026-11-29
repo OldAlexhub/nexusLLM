@@ -1,0 +1,52 @@
+{
+  "status": "incomplete",
+  "scope": "correctness smoke only; startup prefetch and OS cache are not isolated; no upstream speedup or total-memory claim",
+  "environment": {
+    "hostId": "ae201f611759",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "logicalCpus": 24,
+    "totalMemoryBytes": 34043850752,
+    "node": "v24.22.2",
+    "at": "2026-11-29T16:26:59.389Z",
+    "storage": {
+      "status": "unavailable",
+      "reason": "Storage identity could not be read"
+    },
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "modelBytes": 4213512672,
+    "osCaption": "Microsoft Windows 11 Home 26300",
+    "cpuCores": 24,
+    "powerScheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "cacheMiB": 512,
+  "policy": "lru",
+  "gen": 2,
+  "repeats": 1,
+  "compareOrder": false,
+  "compareAsync": true,
+  "ioDepth": 2,
+  "readOrder": "file",
+  "adaptiveReserveMiB": 4096,
+  "prompt": "<|endoftext|><|user|>\nSay hello.\n<|assistant|>\n",
+  "promptSha256": "6e9164417f7311c30e472e97a5ba76559ec0e08d2dfc1a6d177f14309cfbeb7a",
+  "runs": [],
+  "artifacts": {},
+  "preflight": {
+    "ok": false,
+    "problems": [
+      "available memory 6.2 GB < required 5.9 GB + reserve 4.0 GB"
+    ],
+    "memory": {
+      "availableBytes": 6710222848,
+      "totalBytes": 34043850752,
+      "cacheBytes": 938430464,
+      "swapUsedBytes": null
+    },
+    "cpuBusyPercent": 9.89761323671977,
+    "diskFreeBytes": 321484730368
+  },
+  "error": "Preflight refused: available memory 6.2 GB < required 5.9 GB + reserve 4.0 GB",
+  "finishedAt": "2026-11-29T16:27:06.925Z"
+}

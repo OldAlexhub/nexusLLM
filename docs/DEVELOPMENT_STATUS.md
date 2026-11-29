@@ -39,10 +39,10 @@ prefill-only gains and changes outputs.
 | Capability | Status and evidence |
 |---|---|
 | PostgreSQL client, transactional/checksummed migrations, concurrent startup, native full-text search | Tested on real PostgreSQL 18; no SQLite fallback. |
-| Nexus analyzer | 15/15 checks against G:\Smart Windows Server Platform, commit c58d8da. |
+| Nexus analyzer and database wiring | 18/18 checks against the G: source checkout; installed SERVER-OAH code passes database wiring/npm checks and reports one Python-helper warning (17/18 overall). See NEXUS_COMPATIBILITY.md. |
 | React Studio | Browser-tested setup/login, dashboard, model import, streaming chat, company knowledge, specialist publication and all navigation routes; desktop/mobile inspected. |
 | Projects | Private projects, instructions and conversation grouping; ownership enforced in the database and routes. Coding source and project-memory deletion preserve conversations. |
-| Coding Workspace | Private ZIP snapshots, source/symbol/import search, JS/TS/JSON syntax checks, manual and local-model patches, bounded correction, revision/hash checks and explicit application to the snapshot. Real Git applies exports byte-for-byte; a real CPU browser test fixes a small TypeScript function. Host project test execution and remote Git integration remain incomplete; see CODING.md. |
+| Coding Workspace | Private ZIP snapshots, source/symbol/import search, JS/TS/JSON syntax checks, manual and local-model patches, bounded correction, revision/hash checks and explicit application to the snapshot. Real Git applies exports byte-for-byte; a real CPU browser test fixes a small TypeScript function. GitHub import and reviewed publication now have privacy/race/transport tests, a browser flow and real local Git validation. A live public GitHub import passes; live authenticated publication and sandboxed project tests remain unverified. See CODING.md. |
 | Conversation attachments | Private owner-scoped uploads, bounded document parsing, relevant excerpts/citations, downloads, deletion and branch-point copying. Tested through real browser inference and cross-user/workspace checks. |
 | Security | Tested: password/TOTP, sessions/CSRF, role checks, audit chain, API-key lifecycle and two-company isolation. Startup refuses a changed APP_SECRET. |
 | Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
@@ -59,9 +59,9 @@ prefill-only gains and changes outputs.
 | Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Reviewed CPU starting settings and transactional undo are browser-tested. Measured tuning and general autonomous administration remain incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full regression: **126 passed, 19 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
+Latest full regression: **136 passed, 21 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
 reviewed conversation datasets, HTTPS API tasks, real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
-migrations, document/repository/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
+migrations, document/repository/training workers and configuration validation. Nexus source-checkout preflight passes 18/18 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
 reported zero vulnerabilities. These checks do not establish general model quality or replace production verification.
 
@@ -98,7 +98,7 @@ The eight requested areas are still **partially complete**. The remaining accept
 | Area | Remaining work |
 |---|---|
 | Inference engine | Native NVMe comparisons, broader exact-output checks, adaptive total-memory control, and validated operation beyond available RAM. No original performance win is established. |
-| Coding intelligence | Sandboxed project test execution and remote Git workflows beyond private snapshots and reviewed patch export. |
+| Coding intelligence | Sandboxed project tests, deeper repository context selection, automated debugging, live authenticated GitHub publication and other Git providers. GitHub import/review/publication is implemented; see CODING.md for measured evidence and limits. |
 | Advanced reasoning | Broader answer verification, measured task quality and model selection based on evaluation evidence. |
 | Long-term memory | Evaluated semantic consolidation and contradiction detection beyond reviewed direct facts and exact matches. |
 | Autonomous agents | MCP tools, direct database integrations and full multi-agent collaboration beyond bounded tasks, specialist calls and selected HTTPS read APIs. |
@@ -143,3 +143,10 @@ The clean release at `eb45949` passed all 31 lifecycle/restore checks. The produ
 zero known vulnerabilities. None of these checks proves the unresolved native research or server-side acceptance.
 The ignored workstation `.env` contains the owner-supplied hostname and `C:/models`; DATABASE_URL and APP_SECRET
 remain Nexus-managed deployment values, and hardware-specific limits remain automatic until server inspection.
+
+
+## Remote Git checkpoint (2026-11-29)
+
+GitHub source imports are pinned to an immutable commit and verified against Git blob hashes, including recovery of archive line-ending transformations. Studio can review cumulative changes and explicitly publish to the selected existing branch with GitHub's atomic expected-head check. Credentials remain encrypted/private; excluded remote files are protected. Public import of this repository passed with 237 files and 25 exclusions. Browser publication uses a controlled GitHub response, and a separate test applies the publication to real local Git. Live authenticated GitHub publication remains unverified.
+
+The complete 136-test suite, production build and type check passed; the production dependency audit reports zero vulnerabilities. The latest NVMe retry remained blocked at 6.2 GiB available versus the unchanged model/overhead requirement plus reserve. No native inference performance gain or larger-than-RAM result is claimed.

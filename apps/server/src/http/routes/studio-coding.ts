@@ -11,6 +11,53 @@ import {
 } from "../helpers";
 
 export function registerStudioCoding(app: FastifyInstance, ctx: AppContext) {
+  app.post("/api/studio/projects/:id/repository/github", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.codingRemotes.import(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      req.body,
+    );
+  });
+  app.get("/api/studio/coding/:id/remote", async (req) => {
+    const p = await requireUser(ctx, req);
+    return ctx.codingRemotes.info(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+  });
+  app.post("/api/studio/coding/:id/remote/preview", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.codingRemotes.preview(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+  });
+  app.post("/api/studio/coding/:id/remote/publish", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.codingRemotes.publish(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      req.body,
+    );
+  });
+  app.put("/api/studio/coding/:id/remote/credential", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.codingRemotes.credential(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      req.body,
+    );
+  });
   app.get("/api/studio/coding", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");

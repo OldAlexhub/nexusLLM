@@ -17,7 +17,9 @@ export interface CodeFile {
 }
 let active = 0;
 export async function parseRepository(
-  input: { zip: Buffer } | { files: { path: string; content: string }[] },
+  input:
+    | { zip: Buffer; stripRoot?: boolean; allowedPaths?: string[] }
+    | { files: { path: string; content: string }[] },
 ): Promise<{ files: CodeFile[]; skipped: number }> {
   if (active)
     throw AppError.unavailable(

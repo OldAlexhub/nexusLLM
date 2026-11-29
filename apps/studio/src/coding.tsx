@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { Action, Notice, useResource } from "./ui";
+import { GitHubImport, GitHubRemote } from "./coding-remote";
 
 type Diagnostic = { line: number; column: number; message: string };
 type Source = {
@@ -47,8 +48,8 @@ export function CodingWorkspace() {
         <div>
           <h1>Coding Workspace</h1>
           <p>
-            Explore source, propose changes, review patches and export them to
-            Git.
+            Explore source, review changes, and publish to GitHub or export a
+            Git patch.
           </p>
         </div>
       </div>
@@ -115,6 +116,21 @@ export function CodingWorkspace() {
             Import source
           </Action>
         </div>
+        <GitHubImport
+          projectId={projectId}
+          revision={
+            repositories.data?.find((r) => r.project_id === projectId)
+              ?.revision ?? 0
+          }
+          imported={async (id, files, skipped) => {
+            setRepositoryId("");
+            await repositories.refresh();
+            setRepositoryId(id);
+            setImported(
+              `Imported ${files} source files from the selected GitHub commit; skipped ${skipped} excluded entries. Review its files below.`,
+            );
+          }}
+        />
         <details>
           <summary>Create a project here</summary>
           <div className="coding-controls">
@@ -248,6 +264,7 @@ function RepositoryEditor({
             {error}
           </Notice>
         ))}
+      <GitHubRemote id={id} revision={revision} />
       <div className="coding-layout">
         <section className="panel coding-files">
           <h2>

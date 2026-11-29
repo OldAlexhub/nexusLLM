@@ -565,3 +565,5 @@ these durations overlap and must not be interpreted as elapsed I/O time. `wait_m
 Reports record `budget_bytes`, `budget_changes`, total staging bytes and the requested I/O depth. The paired
 harness alternates configuration order, verifies full logits against the pinned upstream comparator, and retains
 per-arm guards and resource sampling. Larger and longer controlled inference trials are still necessary.
+
+The 2026-11-29 11:26 EST retry on the existing NVMe copy was also refused, with 6.2 GiB available against the unchanged 5.9 GiB requirement plus 4 GiB reserve. No inference process started. [Raw retry](../benchmarks/results/2026-11-29T16-26-57-332Z-e4-stream-smoke.json). Platform development continued while this hardware gate remained closed.

@@ -8,6 +8,7 @@ import { Evaluation } from "./modules/evaluation";
 import { Attachments } from "./modules/attachments";
 import { SpecialistTasks } from "./modules/api-tasks";
 import { Coding } from "./modules/coding";
+import { CodingRemotes } from "./modules/coding/remotes";
 import { Integrations } from "./modules/integrations";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
@@ -50,6 +51,7 @@ export interface AppContext {
   attachments: Attachments;
   specialistTasks: SpecialistTasks;
   coding: Coding;
+  codingRemotes: CodingRemotes;
   integrations: Integrations;
   chat: ChatService;
   rateLimiter: RateLimiter;
@@ -221,6 +223,14 @@ export async function createContext(
     log,
   });
   const coding = new Coding({ db, jobs, chat, automation, tenants, audit });
+  const codingRemotes = new CodingRemotes({
+    db,
+    coding,
+    box,
+    audit,
+    rateLimiter,
+    automation,
+  });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
 
@@ -247,6 +257,7 @@ export async function createContext(
     attachments,
     specialistTasks,
     coding,
+    codingRemotes,
     integrations,
     chat,
     rateLimiter,

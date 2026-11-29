@@ -150,13 +150,31 @@ try {
     let entries = 0,
       expanded = 0;
     const names = new Set();
+    let archiveRoot;
+    const selected = workerData.allowedPaths
+      ? new Set(workerData.allowedPaths)
+      : null;
+    const sourcePath = (name) => {
+      const path = pathOf(name);
+      if (!workerData.stripRoot) return path;
+      const slash = path.indexOf("/");
+      if (slash < 1)
+        throw new Error("Remote archive must have one enclosing folder.");
+      const root = path.slice(0, slash);
+      archiveRoot ??= root;
+      if (root !== archiveRoot)
+        throw new Error("Remote archive has conflicting enclosing folders.");
+      return path.slice(slash + 1);
+    };
+    const included = (path) =>
+      allowed(path) && (!selected || selected.has(path));
     unzipSync(data, {
       filter(file) {
-        const path = pathOf(file.name);
+        const path = sourcePath(file.name);
         if (++entries > 5000)
           throw new Error("Repository ZIP has too many entries.");
-        if (path.endsWith("/")) return false;
-        if (!allowed(path)) {
+        if (!path || path.endsWith("/")) return false;
+        if (!included(path)) {
           skipped++;
           return false;
         }
@@ -179,7 +197,8 @@ try {
       },
     });
     const archive = unzipSync(data, {
-      filter: (file) => !file.name.endsWith("/") && allowed(pathOf(file.name)),
+      filter: (file) =>
+        !file.name.endsWith("/") && included(sourcePath(file.name)),
     });
     for (const [name, bytes] of Object.entries(archive)) {
       if (bytes.byteLength > MAX_FILE)
@@ -188,7 +207,7 @@ try {
         fatal: true,
         ignoreBOM: true,
       }).decode(bytes);
-      files.push(analyze(pathOf(name), content));
+      files.push(analyze(sourcePath(name), content));
     }
   } else {
     if (!Array.isArray(workerData.files) || workerData.files.length > 10)

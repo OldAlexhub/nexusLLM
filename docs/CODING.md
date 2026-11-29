@@ -2,7 +2,21 @@
 
 Studio's Coding Workspace stores a private source snapshot for each project. Upload a ZIP **of the repository contents**, select a file, search source, inspect JavaScript/TypeScript symbols and imports, edit the source, and review a patch before applying it. Folder names in the ZIP are preserved; remove a GitHub download's enclosing folder before creating a ZIP if you want patches relative to the repository root.
 
-Applying a patch updates the private database snapshot. Download the Git patch, run `git apply --check nexus-changes.patch` in the matching local checkout, then `git apply nexus-changes.patch`. Review the result and run the project's tests before committing. Nexus does not execute repository scripts, install its dependencies, run Git hooks, commit, push, or change host source files.
+Applying a patch updates the private database snapshot. Download the Git patch, run `git apply --check nexus-changes.patch` in the matching local checkout, then `git apply nexus-changes.patch`. Connected GitHub repositories can also publish a reviewed commit from Studio, as described below. Nexus does not execute repository scripts, install dependencies, run Git hooks, or change host source files.
+
+## Remote GitHub repositories
+
+Choose a project, expand **Import from GitHub**, and enter the owner, repository and existing branch (default `main`). Public repositories need no credential. Private repositories need a repository-scoped GitHub token with Contents read permission. Import resolves the branch to an immutable commit, checks the recursive Git tree and verifies every imported file against its Git blob hash. Archives with checkout-attribute conversions, such as CRLF PowerShell files, are repaired from verified immutable blobs (at most ten such files per import).
+
+The archive limit is 10 MiB, the Git tree limit is 5,000 entries, and the snapshot retains at most 1,000 files / 20 MiB of text. Individual remote files above 200,000 bytes, symlinks, submodules, generated folders and common secret files are excluded; Studio reports the skipped count. Excluded remote files remain protected from publication. ZIP uploads retain their existing strict oversized-file rejection. Importing a replacement checks the reviewed snapshot revision and detaches the previous remote connection atomically.
+
+After applying local source patches, use **Review remote changes** to see the combined diff against the imported commit. Enter a commit message, check the publication approval box, and select **Publish reviewed commit**. Publication needs Contents write permission and respects GitHub branch protection. It changes the selected existing branch; it does not create branches, force-push, or bypass reviews configured in GitHub. The [GitHub commit API](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch) atomically checks the expected branch head. A changed remote branch or stale local review stops publication. The [file-change input](https://docs.github.com/en/graphql/reference/git#filechanges) carries complete base64-encoded file bytes without newline normalization.
+
+One publication supports up to ten changed regular non-executable text files and 1 MiB of source. Existing executable files, symlinks, submodules, excluded paths and case-only collisions require patch export. New text files and deletions are supported. Local source, review metadata and GitHub baseline updates are serialized with snapshot changes. A lost remote response is reported as unconfirmed: check GitHub history before retrying. If the remote moved, export local patches and import its latest state into a separate project to reconcile changes; automatic conflict merging is not implemented.
+
+Tokens are encrypted with the application's secret key, never returned in listings, and private to their owner/workspace. Use **Repository access** to replace or remove the saved token. Deleting/replacing a snapshot removes its stored connection. Network calls are bounded and restricted to GitHub's API/archive hosts, with verified TLS, public DNS address pinning and repository/commit-specific archive redirects. Each owner can run one remote operation at a time, up to ten operations/minute.
+
+Validation includes owner isolation, encrypted credentials, hostile paths/redirects, archive/blob integrity, revision and remote-head races, uncertain responses, CSRF, a complete browser review/publish flow with a controlled GitHub response, and application of the proposed publication to real local Git. A [real read-only GitHub import](../benchmarks/results/2026-11-29-remote-git-import.json) imported 237 verified files from this repository and excluded 25 entries. Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/coding/remote-git-smoke.mjs`. **Live authenticated GitHub publication and SERVER-OAH execution remain unverified.** Other Git hosts and SSH remotes are not implemented.
 
 ## Analysis and review
 
@@ -29,6 +43,11 @@ All routes use the authenticated Studio session. Mutations require `X-Nexus-LLM:
 |---|---|
 | `GET /api/studio/coding` | List your snapshots |
 | `POST /api/studio/projects/:id/repository` | Import/replace a multipart ZIP |
+| `POST /api/studio/projects/:id/repository/github` | Import `{owner,name,branch,token?,expectedRevision,confirm:true}` |
+| `GET /api/studio/coding/:id/remote` | Read connection metadata without credentials |
+| `PUT /api/studio/coding/:id/remote/credential` | Replace/remove `{token:string|null}` |
+| `POST /api/studio/coding/:id/remote/preview` | Review cumulative changes against the imported GitHub commit |
+| `POST /api/studio/coding/:id/remote/publish` | Publish `{revision,reviewHash,message,confirm:true}` with an atomic expected-head check |
 | `GET /api/studio/coding/:id` | File metadata, symbols, dependencies, diagnostics |
 | `GET /api/studio/coding/:id/file?path=...` | Read source |
 | `GET /api/studio/coding/:id/search?q=...` | Literal source search, up to 50 matching lines |
@@ -39,4 +58,4 @@ All routes use the authenticated Studio session. Mutations require `X-Nexus-LLM:
 | `POST /api/studio/coding/:id/ask` | Queue `{instruction,paths,modelId?}`; poll owner-private Studio jobs |
 | `DELETE /api/studio/coding/:id` | Delete source, patches and associated tasks |
 
-Full autonomous debugging, sandboxed project test execution, remote Git hosting integration and larger-model coding quality remain incomplete. This feature is standard application engineering using TypeScript, PostgreSQL and llama.cpp; it is not an original inference optimization.
+Full autonomous debugging, sandboxed project test execution, other Git providers and larger-model coding quality remain incomplete. GitHub publication still needs live authenticated validation. These features are standard application engineering using TypeScript, PostgreSQL, GitHub APIs and llama.cpp; they are not original inference optimizations.

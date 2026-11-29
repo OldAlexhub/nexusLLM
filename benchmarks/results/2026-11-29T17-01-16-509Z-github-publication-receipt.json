@@ -1,0 +1,7 @@
+{
+  "kind": "live-github-publication-receipt",
+  "at": "2026-11-29T17:01:16.509Z",
+  "expectedParent": "570e6e0b1c7a04ab44bc2de089f9cb8c7c7f888b",
+  "scope": "One new evidence file published through Nexus coding review and GitHub's atomic expected-head commit API.",
+  "verification": "The separate acceptance report records the returned commit and verified remote blob hash."
+}

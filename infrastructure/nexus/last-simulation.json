@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T07:21:00.067Z",
-  "commit": "d5d81d97d41565f57e5d27ef3f7a32cf36eed7f4",
+  "at": "2026-11-29T15:00:45.229Z",
+  "commit": "eb45949f4dda519fa3255e226c234494223f6324",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,7 +56,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DVgJ2BTM.js",
+      "name": "Studio asset served: /assets/index-DnYBwZDF.js",
       "ok": true,
       "detail": ""
     },
@@ -67,6 +67,11 @@
     },
     {
       "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
       "ok": true,
       "detail": ""
     },
@@ -132,6 +137,16 @@
     },
     {
       "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains approved resource settings and undo history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored configuration can be undone through the compiled release",
       "ok": true,
       "detail": ""
     },

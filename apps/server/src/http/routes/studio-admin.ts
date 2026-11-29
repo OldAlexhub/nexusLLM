@@ -295,6 +295,7 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
         "training.run",
         "evaluation.run",
         "coding.propose",
+        "coding.test",
       ].includes(j.type) &&
       j.createdBy !== p.userId
     )

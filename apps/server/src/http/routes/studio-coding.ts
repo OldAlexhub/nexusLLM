@@ -11,6 +11,33 @@ import {
 } from "../helpers";
 
 export function registerStudioCoding(app: FastifyInstance, ctx: AppContext) {
+  app.delete("/api/studio/coding/:id/tests", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.coding.clearTests(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+  });
+  app.get("/api/studio/coding/:id/tests", async (req) => {
+    const p = await requireUser(ctx, req);
+    return ctx.coding.tests(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+  });
+  app.post("/api/studio/coding/:id/tests", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.coding.requestTests(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      req.body,
+    );
+  });
   app.post("/api/studio/projects/:id/repository/github", async (req) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

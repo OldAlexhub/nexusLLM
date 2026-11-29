@@ -2,7 +2,7 @@
 
 Studio's Coding Workspace stores a private source snapshot for each project. Upload a ZIP **of the repository contents**, select a file, search source, inspect JavaScript/TypeScript symbols and imports, edit the source, and review a patch before applying it. Folder names in the ZIP are preserved; remove a GitHub download's enclosing folder before creating a ZIP if you want patches relative to the repository root.
 
-Applying a patch updates the private database snapshot. Download the Git patch, run `git apply --check nexus-changes.patch` in the matching local checkout, then `git apply nexus-changes.patch`. Connected GitHub repositories can also publish a reviewed commit from Studio, as described below. Nexus does not execute repository scripts, install dependencies, run Git hooks, or change host source files.
+Applying a patch updates the private database snapshot. Download the Git patch, run `git apply --check nexus-changes.patch` in the matching local checkout, then `git apply nexus-changes.patch`. Connected GitHub repositories can also publish a reviewed commit from Studio, as described below. Isolated tests execute supported source inside WebAssembly. Nexus does not install repository dependencies, run Git hooks or change host source files.
 
 ## Remote GitHub repositories
 
@@ -22,13 +22,35 @@ Validation includes owner isolation, encrypted credentials, hostile paths/redire
 
 ## Analysis and review
 
-The fixed TypeScript parser extracts declarations, import/export/require references and syntax diagnostics for JS/TS variants. Relative dependencies resolve against included files using common extensions and index files; package aliases and project-specific resolution rules are not evaluated. JSON syntax is also checked. Other included text languages can be searched and edited without syntax validation. A syntactically valid patch can still contain type errors, functional defects or insecure code. **No project test runner is implemented.**
+The fixed TypeScript parser extracts declarations, import/export/require references and syntax diagnostics for JS/TS variants. Relative dependencies resolve against included files using common extensions and index files; package aliases and project-specific resolution rules are not evaluated. JSON syntax is also checked. Other included text languages can be searched and edited without syntax validation. A syntactically valid patch can still contain type errors, functional defects or insecure code. Supported JavaScript/TypeScript tests can execute in the isolated runner below.
 
 **Find related source** scans the snapshot for paths, symbols and source terms related to the instruction, then considers imports, dependents and affected test files. Studio shows why each file was selected and reports omitted files and unresolved relative imports. Selection keeps complete files within the chosen model's estimated context budget, at most three files / 12,000 characters. It checks available model memory without loading a worker. Changing the instruction, source revision, selected file or model invalidates the review. This is bounded lexical and dependency analysis, not whole-program type checking or proof that all relevant code was found.
 
 Each proposal records the source revision, original SHA-256 hashes and complete revised contents. Approval rechecks ownership, revision, hashes and syntax in a transaction. An import or another approved patch makes old proposals stale. Conflicting proposals cannot overwrite newer source. Rejected patches and applied patches remain exportable until their owner deletes the record. Deleting a patch record does not undo applied source changes.
 
 AI requests read saved source, not unsaved editor drafts. The browser defaults to the selected file and can use the reviewed related-source selection; the API accepts up to three files totaling 12,000 characters. Requests pin the chosen installed model and source revision. They run through the local inference worker with at most two generation attempts, at most 2,048 requested output tokens per attempt, and a three-minute deadline including queue time. Malformed JSON or syntax errors trigger one correction attempt. Attempts are reserved durably across job recovery. Context truncation is rejected. A final proposal with syntax errors can be inspected and exported but cannot be applied. Checkpoint recovery returns an already-saved proposal without repeating inference.
+
+## Isolated tests and verified correction
+
+Select a saved **Test entry** and choose **Run isolated tests**. Results retain the source revision, a SHA-256 fingerprint of the executable snapshot and entry list, assertion counts, failures and bounded output. Editing source makes earlier results historical. Test jobs are private to the owner/workspace; cancelling a run terminates its worker. Deleting the source snapshot removes its test jobs.
+
+Tests use a deliberately small synchronous API:
+
+```ts
+import { test, assert } from 'nexus:test';
+import { add } from './math.js';
+test('adds numbers', () => assert.equal(add(2, 3), 5));
+```
+
+`assert` supports `ok`, strict `equal`/`strictEqual`, recursive enumerable-key `deepEqual`/`deepStrictEqual` for ordinary JSON-like data, `throws` with an optional regular expression, and `fail`. Cyclic/deep comparisons remain subject to interpreter bounds. Small `node:test` and `node:assert/strict` aliases expose only these functions, not complete Node APIs. Every test must execute an assertion; caught failed assertions still fail the report. Empty suites and async work fail explicitly.
+
+The fixed TypeScript compiler transpiles source without reading repository configuration or loading plugins. Only `.ts`, `.js`, `.mjs`, `.cjs` and `.json` files are supplied to QuickJS 0.32.0 WebAssembly. Relative imports resolve within that immutable snapshot, including `.js` references to `.ts` files. No host callback or module loader is installed. The guest has no Node process, environment, filesystem, network, installed packages or native APIs. This is an interpreter sandbox, not a Docker/OS sandbox for arbitrary project commands. Python, npm scripts, DOM/framework runners, native dependencies and async tests remain unsupported.
+
+Limits are 100 supported files / 1 MiB source, ten entries, 100 named tests, 10,000 assertions, 4,000 output characters, 32 MiB QuickJS heap, 256 KiB interpreter stack and two seconds of guest execution. The trusted worker also has a 192 MiB V8 old-generation limit and a 30-second deadline, with a 384 MiB engine reservation and the existing system reserve. These individual limits are not a hard total-process RSS guarantee. One interpreter runs per application process; each owner can retain 500 runs and start at most six per minute. A queued job expires after five minutes.
+
+For an AI patch, select **Verify proposed patch**. The selected test entry is excluded from editable files. Nexus executes the candidate snapshot before saving the proposal. A failure supplies bounded test feedback to the one remaining correction attempt; a second failure stops the task. A passing proposal still requires review and explicit application. Tests are user-supplied evidence and can be incomplete or misleading; passing them does not prove security or general correctness. Other implementation files, including helpers used by tests, remain reviewable changes.
+
+Validation includes real interpreter execution, time/memory exhaustion, cancellation, import isolation, private PostgreSQL history, revision checks, and a real local-model browser flow from a failing function through candidate verification and approved retest. The reproducible six-task benchmark is `benchmarks/coding/verified-debugging.mjs`; a completed raw report is required before claiming a task score.
 
 ## Ownership and limits
 
@@ -60,7 +82,10 @@ All routes use the authenticated Studio session. Mutations require `X-Nexus-LLM:
 | `GET, DELETE /api/studio/coding/:id/changes/:changeId` | Read/delete a saved proposal |
 | `POST /api/studio/coding/:id/changes/:changeId/decision` | Review with `{apply:true}` or `{apply:false}` |
 | `GET /api/studio/coding/:id/changes/:changeId/diff` | Download a Git patch |
-| `POST /api/studio/coding/:id/ask` | Queue `{instruction,paths,modelId?,revision?}`; poll owner-private Studio jobs |
+| `POST /api/studio/coding/:id/ask` | Queue `{instruction,paths,modelId?,revision?,testEntries?}`; poll owner-private Studio jobs |
+| `GET, POST, DELETE /api/studio/coding/:id/tests` | List private results, queue `{revision,entries}`, or clear completed history while preserving source/active jobs |
 | `DELETE /api/studio/coding/:id` | Delete source, patches and associated tasks |
 
-Full autonomous debugging, sandboxed project test execution, other Git providers and larger-model coding quality remain incomplete. These features are standard application engineering using TypeScript, PostgreSQL, GitHub APIs and llama.cpp; they are not original inference optimizations.
+The real CPU coding study passed 6/6 small trials with Qwen3 4B Instruct 2507, including separate held-out tests and a two-file fix; 0.5B passed 0/6. Earlier resource failures led to idle inference-worker reclamation before test reservations, while active and queued requests remain protected. See [all runs and limits](BENCHMARKS.md#larger-model-coding-and-memory-admission-29-november-2026).
+
+General autonomous debugging, arbitrary project test environments, other Git providers and broad larger-model coding quality remain incomplete. These features are standard application engineering using TypeScript, QuickJS, PostgreSQL, GitHub APIs and llama.cpp; they are not original inference optimizations.

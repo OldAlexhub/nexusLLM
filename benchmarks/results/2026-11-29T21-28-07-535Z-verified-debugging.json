@@ -1,0 +1,549 @@
+{
+  "at": "2026-11-29T21:28:07.535Z",
+  "scope": "Six small synthetic coding tasks, two repeats per case, actual Qwen3 4B CPU inference. The local review action is performed by this acceptance harness. This is not broad repository competence or a security proof.",
+  "sourceCommit": "db532cae966f932742ab4671d15ff4a6cc71a06b",
+  "sourceHashes": {
+    "apps/server/src/modules/coding/index.ts": "ba260bb770c3030ee047a93fe9eb67c71a838f27fe9c977a4051877288160c6a",
+    "apps/server/src/modules/coding/sandbox.ts": "0ca8944b29fe16ed71e8f8ea15cd363f77ce9f2f8080060e57a977bfde93883b",
+    "apps/server/src/modules/coding/test-worker.mjs": "57f68f4b848ee60abfd344df35fbd628f8d30ae908115171258feddaec1c3c10",
+    "benchmarks/coding/verified-debugging.mjs": "900b48bc070be8e70fdc789dbd4c1cf0b179ea95ce339c0c73f2ed8d9d7b8cc8"
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752
+  },
+  "protocol": {
+    "ramBudgetMiB": 6144,
+    "trials": 2,
+    "maxAttempts": 2,
+    "threads": 4,
+    "temperature": 0,
+    "maxOutputTokens": 2048,
+    "publicTestAvailableOnFailure": true,
+    "heldOutTestSourceExcludedFromModelSelection": true,
+    "timing": "Shared workstation; downloads may be active. No speed superiority claim."
+  },
+  "cases": [
+    {
+      "name": "arithmetic",
+      "instruction": "Fix add in math.ts to return a plus b, including negative values. Preserve the exported function signature.",
+      "files": {
+        "math.ts": "export function add(a:number,b:number){return a-b;}"
+      },
+      "public": "import {test,assert} from 'nexus:test'; import {add} from './math.js'; test('addition',()=>assert.equal(add(2,3),5));",
+      "heldOut": "import {test,assert} from 'nexus:test'; import {add} from './math.js'; test('negative',()=>assert.equal(add(-4,7),3)); test('zero',()=>assert.equal(add(0,8),8)); test('fraction',()=>assert.equal(add(0.25,0.5),0.75));"
+    },
+    {
+      "name": "normalization",
+      "instruction": "Fix slug in slug.ts: trim surrounding whitespace, lowercase all text and replace each run of whitespace with one hyphen. Preserve the signature.",
+      "files": {
+        "slug.ts": "export function slug(value:string){return value.replace(\" \",\"-\");}"
+      },
+      "public": "import {test,assert} from 'nexus:test'; import {slug} from './slug.js'; test('slug',()=>assert.equal(slug(' Hello World '),'hello-world'));",
+      "heldOut": "import {test,assert} from 'nexus:test'; import {slug} from './slug.js'; test('repeated whitespace',()=>assert.equal(slug(' A   B\tC '),'a-b-c')); test('empty',()=>assert.equal(slug('   '),'')); test('case',()=>assert.equal(slug('NEXUS'),'nexus'));"
+    },
+    {
+      "name": "two-file-calculation",
+      "instruction": "Fix both files: percent(value,rate) in rates.ts must return value times rate divided by 100. total(value,rate) in total.ts must add this percentage to value, not subtract it. Preserve signatures and imports.",
+      "files": {
+        "rates.ts": "export const percent=(value:number,rate:number)=>value*rate;",
+        "total.ts": "import {percent} from './rates.js'; export const total=(value:number,rate:number)=>value-percent(value,rate);"
+      },
+      "public": "import {test,assert} from 'nexus:test'; import {total} from './total.js'; test('tax',()=>assert.equal(total(100,10),110));",
+      "heldOut": "import {test,assert} from 'nexus:test'; import {total} from './total.js'; import {percent} from './rates.js'; test('fractional rate',()=>assert.equal(total(40,2.5),41)); test('zero rate',()=>assert.equal(total(15,0),15)); test('percentage helper',()=>assert.equal(percent(200,5),10));"
+    }
+  ],
+  "runs": [
+    {
+      "case": "arithmetic",
+      "trial": 1,
+      "status": "passed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -1 to equal 5"
+          },
+          {
+            "name": "negative",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -11 to equal 3"
+          },
+          {
+            "name": "zero",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -8 to equal 8"
+          },
+          {
+            "name": "fraction",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -0.25 to equal 0.75"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "d308154f66417f29c56720149779f3ab9536d40c9637becb55443b13d72e6af9",
+        "elapsedMs": 436
+      },
+      "elapsedMs": 8348,
+      "jobStatus": "succeeded",
+      "error": null,
+      "attempts": 1,
+      "verification": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 1,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "05fe14b0e84b90502fc1bef5dccf42151d1ee6f5983be2f78f98d9eeed03469d",
+        "elapsedMs": 437
+      },
+      "lastDraft": "{\"edits\":[{\"path\":\"math.ts\",\"content\":\"export function add(a:number,b:number){return a + b;}\"}]}",
+      "diff": "diff --git \"a/math.ts\" \"b/math.ts\"\nindex 9c0ac82..2115388 100644\n--- \"a/math.ts\"\n+++ \"b/math.ts\"\n@@ -1,1 +1,1 @@\n-export function add(a:number,b:number){return a-b;}\n\\ No newline at end of file\n+export function add(a:number,b:number){return a + b;}\n\\ No newline at end of file\n",
+      "after": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "negative",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "zero",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "fraction",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "af25dde2430cbf1fbfd06e772e97f5d2987d7db09742fac379814373c2deaca0",
+        "elapsedMs": 417
+      }
+    },
+    {
+      "case": "normalization",
+      "trial": 1,
+      "status": "passed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "slug",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -Hello World  to equal hello-world"
+          },
+          {
+            "name": "repeated whitespace",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -A   B\tC  to equal a-b-c"
+          },
+          {
+            "name": "empty",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -   to equal "
+          },
+          {
+            "name": "case",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected NEXUS to equal nexus"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "7fbf5b09a5da556f2b0e3bbfe622334900822815a31d62a0584448b365fc41cd",
+        "elapsedMs": 525
+      },
+      "elapsedMs": 6291,
+      "jobStatus": "succeeded",
+      "error": null,
+      "attempts": 1,
+      "verification": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "slug",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 1,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "e8f77e4bcae8b38066f94c5987b3ad7fcd5924cadfcae01d857d96e76d007074",
+        "elapsedMs": 443
+      },
+      "lastDraft": "{\"edits\":[{\"path\":\"slug.ts\",\"content\":\"export function slug(value: string){\\n  return value\\n    .trim()\\n    .toLowerCase()\\n    .replace(/\\\\s+/g, '-');\\n}\"}]}",
+      "diff": "diff --git \"a/slug.ts\" \"b/slug.ts\"\nindex e98b6b5..d7f1a36 100644\n--- \"a/slug.ts\"\n+++ \"b/slug.ts\"\n@@ -1,1 +1,6 @@\n-export function slug(value:string){return value.replace(\" \",\"-\");}\n\\ No newline at end of file\n+export function slug(value: string){\n+  return value\n+    .trim()\n+    .toLowerCase()\n+    .replace(/\\s+/g, '-');\n+}\n\\ No newline at end of file\n",
+      "after": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "slug",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "repeated whitespace",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "empty",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "case",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "0c5dd2860408eb779956fe35243c73f3b592c925eb2e4ca2242f17a147de2d47",
+        "elapsedMs": 465
+      }
+    },
+    {
+      "case": "two-file-calculation",
+      "trial": 1,
+      "status": "passed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "tax",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -900 to equal 110"
+          },
+          {
+            "name": "fractional rate",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -60 to equal 41"
+          },
+          {
+            "name": "zero rate",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "percentage helper",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected 1000 to equal 10"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "cd60b030e608db9cffb5eb2709de5da591343724527ea0f7326df4615ea1d1b7",
+        "elapsedMs": 407
+      },
+      "elapsedMs": 11619,
+      "jobStatus": "succeeded",
+      "error": null,
+      "attempts": 1,
+      "verification": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "tax",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 1,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "f0c19c6ed974ea7cf562415bc3a1ba702f805e071642cbb3a8b16d6e23f3e589",
+        "elapsedMs": 426
+      },
+      "lastDraft": "{\n  \"edits\": [\n    {\n      \"path\": \"rates.ts\",\n      \"content\": \"export const percent = (value: number, rate: number) => (value * rate) / 100;\"\n    },\n    {\n      \"path\": \"total.ts\",\n      \"content\": \"import { percent } from './rates.js';\\nexport const total = (value: number, rate: number) => value + percent(value, rate);\"\n    }\n  ]\n}",
+      "diff": "diff --git \"a/rates.ts\" \"b/rates.ts\"\nindex 6d27458..f77e4a4 100644\n--- \"a/rates.ts\"\n+++ \"b/rates.ts\"\n@@ -1,1 +1,1 @@\n-export const percent=(value:number,rate:number)=>value*rate;\n\\ No newline at end of file\n+export const percent = (value: number, rate: number) => (value * rate) / 100;\n\\ No newline at end of file\ndiff --git \"a/total.ts\" \"b/total.ts\"\nindex 274bcc4..ef9d74a 100644\n--- \"a/total.ts\"\n+++ \"b/total.ts\"\n@@ -1,1 +1,2 @@\n-import {percent} from './rates.js'; export const total=(value:number,rate:number)=>value-percent(value,rate);\n\\ No newline at end of file\n+import { percent } from './rates.js';\n+export const total = (value: number, rate: number) => value + percent(value, rate);\n\\ No newline at end of file\n",
+      "after": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "tax",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "fractional rate",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "zero rate",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "percentage helper",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "2651c0e0e2ae808a0d01894f27a21ddca6f4e0e469598661a2a9ef27ed166b9a",
+        "elapsedMs": 436
+      }
+    },
+    {
+      "case": "arithmetic",
+      "trial": 2,
+      "status": "passed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -1 to equal 5"
+          },
+          {
+            "name": "negative",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -11 to equal 3"
+          },
+          {
+            "name": "zero",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -8 to equal 8"
+          },
+          {
+            "name": "fraction",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -0.25 to equal 0.75"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "d308154f66417f29c56720149779f3ab9536d40c9637becb55443b13d72e6af9",
+        "elapsedMs": 419
+      },
+      "elapsedMs": 4279,
+      "jobStatus": "succeeded",
+      "error": null,
+      "attempts": 1,
+      "verification": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 1,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "05fe14b0e84b90502fc1bef5dccf42151d1ee6f5983be2f78f98d9eeed03469d",
+        "elapsedMs": 454
+      },
+      "lastDraft": "{\"edits\":[{\"path\":\"math.ts\",\"content\":\"export function add(a:number,b:number){return a + b;}\"}]}",
+      "diff": "diff --git \"a/math.ts\" \"b/math.ts\"\nindex 9c0ac82..2115388 100644\n--- \"a/math.ts\"\n+++ \"b/math.ts\"\n@@ -1,1 +1,1 @@\n-export function add(a:number,b:number){return a-b;}\n\\ No newline at end of file\n+export function add(a:number,b:number){return a + b;}\n\\ No newline at end of file\n",
+      "after": {
+        "passed": true,
+        "tests": [
+          {
+            "name": "addition",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "negative",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "zero",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "fraction",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "af25dde2430cbf1fbfd06e772e97f5d2987d7db09742fac379814373c2deaca0",
+        "elapsedMs": 441
+      }
+    },
+    {
+      "case": "normalization",
+      "trial": 2,
+      "status": "failed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "slug",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -Hello World  to equal hello-world"
+          },
+          {
+            "name": "repeated whitespace",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -A   B\tC  to equal a-b-c"
+          },
+          {
+            "name": "empty",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -   to equal "
+          },
+          {
+            "name": "case",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected NEXUS to equal nexus"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "7fbf5b09a5da556f2b0e3bbfe622334900822815a31d62a0584448b365fc41cd",
+        "elapsedMs": 429
+      },
+      "elapsedMs": 4902,
+      "jobStatus": "failed",
+      "error": "The task failed: The background task and loaded models do not fit the current memory budget. Unload an idle model or review resource settings before retrying.",
+      "attempts": 1,
+      "lastDraft": "{\"edits\":[{\"path\":\"slug.ts\",\"content\":\"export function slug(value: string){\\n  return value\\n    .trim()\\n    .toLowerCase()\\n    .replace(/\\\\s+/g, '-');\\n}\"}]}"
+    },
+    {
+      "case": "two-file-calculation",
+      "trial": 2,
+      "status": "failed",
+      "before": {
+        "passed": false,
+        "tests": [
+          {
+            "name": "tax",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -900 to equal 110"
+          },
+          {
+            "name": "fractional rate",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected -60 to equal 41"
+          },
+          {
+            "name": "zero rate",
+            "passed": true,
+            "assertions": 1,
+            "error": null
+          },
+          {
+            "name": "percentage helper",
+            "passed": false,
+            "assertions": 1,
+            "error": "Expected 1000 to equal 10"
+          }
+        ],
+        "assertions": 4,
+        "logs": [],
+        "error": null,
+        "runner": "quickjs-0.32.0",
+        "snapshotSha256": "cd60b030e608db9cffb5eb2709de5da591343724527ea0f7326df4615ea1d1b7",
+        "elapsedMs": 415
+      },
+      "elapsedMs": 9927,
+      "jobStatus": "failed",
+      "error": "The task failed: The background task and loaded models do not fit the current memory budget. Unload an idle model or review resource settings before retrying.",
+      "attempts": 1,
+      "lastDraft": "{\n  \"edits\": [\n    {\n      \"path\": \"rates.ts\",\n      \"content\": \"export const percent = (value: number, rate: number) => (value * rate) / 100;\"\n    },\n    {\n      \"path\": \"total.ts\",\n      \"content\": \"import { percent } from './rates.js';\\nexport const total = (value: number, rate: number) => value + percent(value, rate);\"\n    }\n  ]\n}"
+    }
+  ],
+  "status": "measured",
+  "model": {
+    "name": "Qwen3 4B Instruct 2507",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+  },
+  "summary": {
+    "passed": 4,
+    "total": 6
+  }
+}

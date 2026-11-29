@@ -595,3 +595,33 @@ The application's bounded CPU probe completed twelve paired samples on Qwen2.5 0
 A fixed synthetic support-policy experiment trained rank-8 Qwen2.5 0.5B CPU LoRA for 240 steps on 48 questions, with 8 validation questions and 16 disjoint test questions. Held-out exact domain answers improved from 0/16 to 12/16, but unrelated controls fell from 8/8 to 2/8. Validation loss improved from 1.993192 to 0.027914; training took 164.406 seconds. The adapter is unsuitable as a general replacement. This demonstrates narrow domain adaptation and substantial regression, not overall intelligence improvement or support for larger architectures. [Raw answers, losses and hashes](../benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json); [protocol and reproduction](TRAINING.md#domain-adaptation-experiment-29-november-2026).
 
 The retained adapter subsequently ran through the application's new private pre-approval evaluation. Its eight general controls again fell from 8/8 to 2/8 using the application prompt and 512-token cap. The approval gate refused unacknowledged regressions and left the adapter unapproved. This verifies the review workflow with real inference, not a new training experiment or quality gain. [Raw answers and gate results](../benchmarks/results/2026-11-29T18-35-05-018Z-adapter-review.json).
+
+
+## GPU replay and retention study (29 November 2026)
+
+Actual Qwen2.5 0.5B training used the workstation RTX 5080, pinned CUDA PyTorch 2.14.0/Transformers 5.24.1, BF16 frozen base and float32 rank-8 query/value adapters. Three paired seeds (42/43/44) used 48 domain training questions and eight validation questions. Domain-only training ran 240 updates; replay plus KL ran 480, alternating the same domain examples with 48 approved general examples and retention weight 1. Both used learning rate 0.0002. This holds domain exposures constant, not compute, and does not isolate the effect of KL. Final inference used actual CPU Q4_K_M GGUF plus each private adapter.
+
+| Method | Domain exact answers /16 | General controls /16 |
+|---|---:|---:|
+| Base | 0 | 16 |
+| Base plus lexical policy retrieval | 11 | 16 |
+| Domain-only, seeds 42 / 43 / 44 | 5 / 3 / 6 | 3 / 10 / 8 |
+| Replay plus KL, seeds 42 / 43 / 44 | 0 / 8 / 7 | 0 / 12 / 14 |
+
+Domain-only mean domain accuracy was 29.17% (sample SD 9.55 percentage points); replay plus KL was 31.25% (SD 27.24 points). General-control accuracy was 43.75% (SD 22.53) and 54.17% (SD 47.32), respectively. None preserved all base-passing controls, and the large seed variation prevents a reliable retention-improvement claim. Every adapter remained private and unapproved. Retrieval was the strongest tested domain option in this small fixture. Sixteen convenience controls cannot establish general intelligence, and some were previously published; the study is not a broad independent capability benchmark. Background verified model downloads occurred during some trials, so wall times are not isolated GPU speed measurements.
+
+[All prompts, answers, hashes, losses, memory observations and paired trials](../benchmarks/results/2026-11-29T21-03-27-551Z-retention-training.json). Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/retention-training.mjs --base-0.5b`. No final test answers were used by the training worker.
+
+## Isolated coding task study (29 November 2026)
+
+The six-task Qwen2.5 0.5B CPU study (three synthetic cases, each repeated twice) completed **0/6** tasks within the existing two-generation budget. Cases covered arithmetic, whitespace normalization and a two-file percentage/total change. Public verification was available to correction; separate held-out tests were excluded from the model's source selection. Failed proposals were never applied. The same platform separately passed a simpler real-model browser fix, showing why a workflow acceptance test cannot stand in for general coding quality.
+
+[Raw tasks and failures](../benchmarks/results/2026-11-29T21-11-19-107Z-verified-debugging.json). Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/coding/verified-debugging.mjs`. A later diagnostic improvement retains the last unapproved draft and failed verification details; it does not retroactively supply missing draft text in this first report. The runner executes real JavaScript/TypeScript inside QuickJS WebAssembly; its unit cases also cover blocked host APIs, loops, allocation bounds, cancellation and failed assertions. This is not arbitrary host project execution or evidence of broad autonomous debugging.
+
+## Larger-model coding and memory admission (29 November 2026)
+
+The same three coding cases, each repeated twice, passed **6/6 with Qwen3 4B Instruct 2507 Q4_K_M** on actual CPU inference. Each candidate passed its public verification and three separate held-out tests, including the two-file percentage/total change. All successful drafts used the first generation. End-to-end task times ranged from 4.07 to 11.39 seconds. Configuration: pinned llama.cpp b12774 CPU, four threads, temperature 0, 2,048 output-token ceiling and a 6 GiB application memory budget. These six correlated observations cover only three handcrafted cases; they do not estimate broad coding accuracy or prove repeatable performance on arbitrary projects.
+
+Earlier runs are retained: [0/6 at a 4 GiB budget](../benchmarks/results/2026-11-29T21-26-20-383Z-verified-debugging.json) failed memory admission, and [4/6 at 6 GiB](../benchmarks/results/2026-11-29T21-28-07-535Z-verified-debugging.json) included two verification-resource refusals. These are operational failures, not six or two incorrect model answers. The final run follows an admission fix: a background memory reservation can evict an idle inference worker, with acquisition, pending requests and active leases serialized against eviction. The 1.5 GiB system reserve and job budgets remain enforced. This improves application resource coordination; it is not a native weight-streaming or larger-than-physical-RAM result.
+
+[Final tasks, drafts, patches, tests and elapsed times](../benchmarks/results/2026-11-29T21-32-55-782Z-verified-debugging.json). Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/coding/verified-debugging.mjs --base-qwen3-4b`. Reports retain their source commit and measured source hashes; these development runs include uncommitted source identified by those hashes.

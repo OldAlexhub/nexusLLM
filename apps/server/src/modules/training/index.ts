@@ -25,10 +25,21 @@ import { isInside } from "../nexus-adapter";
 import { AppError, newId, nowIso } from "../shared";
 import { can, type PlatformRole, type TenantRole } from "../security";
 import baseManifest from "../../../../../workers/training/base-model.json";
+import largerBaseManifest from "../../../../../workers/training/base-model-1.5b.json";
+import qwen3BaseManifest from "../../../../../workers/training/base-model-qwen3-4b.json";
 import { runPython, TrainingRuntime, trainingWorker } from "./runtime";
 import { adapterComparisons, type AnswerReview } from "./review";
 import { verifiedIdentity } from "../models/identity";
+export const trainingBases = [
+  baseManifest,
+  largerBaseManifest,
+  qwen3BaseManifest,
+];
 export const trainingConfigSchema = z.object({
+  device: z.enum(["cpu", "cuda"]).default("cpu"),
+  seed: z.number().int().min(0).max(2147483647).default(42),
+  retentionWeight: z.number().min(0).max(10).default(0),
+  vramBudgetMb: z.number().int().min(4096).max(12288).default(8192),
   rank: z.number().int().min(1).max(16).default(4),
   steps: z.number().int().min(1).max(2000).default(20),
   learningRate: z.number().min(0.000001).max(0.01).default(0.0002),
@@ -41,6 +52,15 @@ const recordSchema = z
     prompt: z.string().trim().min(1).max(8000),
     response: z.string().trim().min(1).max(8000),
     split: z.enum(["train", "validation"]).optional(),
+    purpose: z.enum(["domain", "replay"]).optional(),
+    source: z
+      .object({
+        documentId: z.string().min(1).max(100),
+        version: z.number().int().positive(),
+        sha256: z.string().regex(/^[a-f0-9]{64}$/),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 type Dataset = {
@@ -75,9 +95,11 @@ const sha = (data: string) => createHash("sha256").update(data).digest("hex");
 
 export class Training {
   readonly runtime: TrainingRuntime;
+  readonly gpuRuntime: TrainingRuntime;
   readonly basePath: string;
   constructor(private readonly ctx: Dependencies) {
     this.runtime = new TrainingRuntime(ctx.config.runtimeDir);
+    this.gpuRuntime = new TrainingRuntime(ctx.config.runtimeDir, "cuda");
     this.basePath = join(
       ctx.config.modelsDir,
       "training-base",
@@ -86,7 +108,13 @@ export class Training {
     ctx.jobs.register(
       "training.runtime.install",
       async (context) => {
-        await this.runtime.install(context);
+        const device = z
+          .enum(["cpu", "cuda"])
+          .default("cpu")
+          .parse(context.job.payload.device);
+        await (device === "cuda" ? this.gpuRuntime : this.runtime).install(
+          context,
+        );
         return { ready: true };
       },
       { concurrency: 1, resumable: true },
@@ -125,46 +153,78 @@ export class Training {
         "The owner no longer has training permission in this workspace.",
       );
   }
-  baseReady() {
+  private manifest(id: string) {
+    const selected = trainingBases.find((base) => base.id === id);
+    if (!selected)
+      throw AppError.invalid("Select a supported, pinned training base.");
+    return selected;
+  }
+  private pathFor(id: string) {
+    return join(
+      this.ctx.config.modelsDir,
+      "training-base",
+      this.manifest(id).id,
+    );
+  }
+  baseReady(id = baseManifest.id) {
+    const manifest = this.manifest(id),
+      path = this.pathFor(id);
     return (
-      existsSync(join(this.basePath, "verified.json")) &&
-      baseManifest.files.every(
+      existsSync(join(path, "verified.json")) &&
+      manifest.files.every(
         (file) =>
-          existsSync(join(this.basePath, file.name)) &&
-          statSync(join(this.basePath, file.name)).size === file.size,
+          existsSync(join(path, file.name)) &&
+          statSync(join(path, file.name)).size === file.size,
       )
     );
   }
   status() {
+    const bases = trainingBases.map((base) => ({
+      id: base.id,
+      name: base.name,
+      license: base.license,
+      licenseUrl: base.licenseUrl,
+      revision: base.revision,
+      ggufCatalogId: base.ggufCatalogId,
+      downloadBytes: base.files.reduce((sum, f) => sum + f.size, 0),
+      ready: this.baseReady(base.id),
+      estimatedRamMb: base.estimatedRamMb,
+      supportedDevices:
+        base.id === qwen3BaseManifest.id ? ["cuda"] : ["cpu", "cuda"],
+      minimumCpuRamMb: base.estimatedRamMb,
+      minimumCudaRamMb: base.id === baseManifest.id ? 4096 : 6144,
+      minimumVramMb: base.id === qwen3BaseManifest.id ? 10240 : 4096,
+    }));
     return {
       runtime: this.runtime.describe(),
-      base: {
-        id: baseManifest.id,
-        name: baseManifest.name,
-        license: baseManifest.license,
-        licenseUrl: baseManifest.licenseUrl,
-        revision: baseManifest.revision,
-        downloadBytes: baseManifest.files.reduce((sum, f) => sum + f.size, 0),
-        ready: this.baseReady(),
-        estimatedRamMb: baseManifest.estimatedRamMb,
-      },
-      supportedMethods: ["CPU LoRA supervised fine-tuning"],
-      unsupportedMethods: ["QLoRA/GPU training is unavailable in this worker"],
+      gpuRuntime: this.gpuRuntime.describe(),
+      base: bases[0],
+      bases,
+      supportedMethods: [
+        "CPU LoRA",
+        "Optional CUDA BF16 LoRA",
+        "Approved replay with optional frozen-base KL retention",
+      ],
+      unsupportedMethods: ["QLoRA and multi-GPU training"],
       disk: diskSpace(this.basePath),
     };
   }
   async installBase(context: JobContext) {
-    const total = baseManifest.files.reduce((sum, f) => sum + f.size, 0),
+    const manifest = this.manifest(
+        String(context.job.payload.baseId ?? baseManifest.id),
+      ),
+      path = this.pathFor(manifest.id),
+      total = manifest.files.reduce((sum, f) => sum + f.size, 0),
       free = diskSpace(this.ctx.config.modelsDir)?.freeBytes;
     if (free === undefined || free < total + 1024 ** 3)
       throw AppError.invalid(
-        "The training base needs approximately 1 GB plus 1 GB of disk headroom.",
+        `The training base needs ${Math.ceil(total / 1024 ** 2)} MB plus 1 GB of disk headroom.`,
       );
     let completeBytes = 0;
-    for (const file of baseManifest.files) {
+    for (const file of manifest.files) {
       await downloadVerified({
         ...file,
-        dest: join(this.basePath, file.name),
+        dest: join(path, file.name),
         signal: context.signal,
         onProgress: (p) =>
           context.progress({
@@ -177,11 +237,11 @@ export class Training {
       completeBytes += file.size;
     }
     writeFileSync(
-      join(this.basePath, "verified.json"),
+      join(path, "verified.json"),
       toJson({
-        revision: baseManifest.revision,
+        revision: manifest.revision,
         verifiedAt: nowIso(),
-        files: baseManifest.files.map((f) => ({
+        files: manifest.files.map((f) => ({
           name: f.name,
           sha256: f.sha256,
           size: f.size,
@@ -218,7 +278,7 @@ export class Training {
       const parsed = recordSchema.safeParse(raw);
       if (!parsed.success)
         throw AppError.invalid(
-          `Line ${index + 1} needs prompt, response and an optional train/validation split.`,
+          `Line ${index + 1} needs prompt, response, an optional train/validation split and an optional domain/replay purpose.`,
         );
       const key = parsed.data.prompt.toLowerCase().replace(/\s+/g, " ");
       if (seen.has(key))
@@ -228,6 +288,15 @@ export class Training {
       seen.add(key);
       return parsed.data;
     });
+    const sources = new Map(
+      rows
+        .filter((row) => row.source)
+        .map((row) => [JSON.stringify(row.source), row.source!]),
+    );
+    if (sources.size > 200)
+      throw AppError.invalid(
+        "Review at most 200 distinct document versions per dataset.",
+      );
     if (rows.some((row) => row.split) && rows.some((row) => !row.split))
       throw AppError.invalid(
         "Either label every example's split or let the application split all examples.",
@@ -249,24 +318,60 @@ export class Training {
     const id = newId("data"),
       path = this.privatePath(tenantId, "datasets", `${id}.jsonl`),
       text = rows.map((row) => JSON.stringify(row)).join("\n") + "\n";
-    mkdirSync(resolve(path, ".."), { recursive: true });
-    writeFileSync(path, text, { mode: 0o600 });
-    await this.ctx.db.run(
-      "INSERT INTO training_datasets (id,tenant_id,created_by,name,storage_path,sha256,train_examples,validation_examples,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-      [id, tenantId, by, name, path, sha(text), train, validation, nowIso()],
-    );
-    await this.ctx.audit.record({
-      tenantId,
-      actor: { type: "user", id: by },
-      action: "training.dataset.approve",
-      target: { type: "dataset", id },
-      details: {
-        trainExamples: train,
-        validationExamples: validation,
-        sha256: sha(text),
-      },
-    });
-    return { id, trainExamples: train, validationExamples: validation };
+    try {
+      return await this.ctx.db.transaction(async () => {
+        await this.authorize(tenantId, by);
+        for (const source of [...sources.values()].sort((a, b) =>
+          a.documentId.localeCompare(b.documentId),
+        )) {
+          const current = await this.ctx.db.get(
+            "SELECT id FROM documents WHERE id=? AND tenant_id=? AND version=? AND sha256=? AND status='indexed' AND (expires_at IS NULL OR expires_at>?) FOR SHARE",
+            [
+              source.documentId,
+              tenantId,
+              source.version,
+              source.sha256,
+              nowIso(),
+            ],
+          );
+          if (!current)
+            throw AppError.conflict(
+              "A reviewed source document changed, expired or is unavailable in this workspace. Review its current version before saving the dataset.",
+            );
+        }
+        mkdirSync(resolve(path, ".."), { recursive: true });
+        writeFileSync(path, text, { mode: 0o600 });
+        await this.ctx.db.run(
+          "INSERT INTO training_datasets (id,tenant_id,created_by,name,storage_path,sha256,train_examples,validation_examples,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+          [
+            id,
+            tenantId,
+            by,
+            name,
+            path,
+            sha(text),
+            train,
+            validation,
+            nowIso(),
+          ],
+        );
+        await this.ctx.audit.record({
+          tenantId,
+          actor: { type: "user", id: by },
+          action: "training.dataset.approve",
+          target: { type: "dataset", id },
+          details: {
+            trainExamples: train,
+            validationExamples: validation,
+            sha256: sha(text),
+          },
+        });
+        return { id, trainExamples: train, validationExamples: validation };
+      });
+    } catch (error) {
+      rmSync(path, { force: true });
+      throw error;
+    }
   }
   async datasets(tenantId: string, by: string) {
     return this.ctx.db.all(
@@ -341,6 +446,18 @@ export class Training {
   private async lockQueue(tenantId: string) {
     await this.ctx.db.get(
       "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+      ["training:installation"],
+    );
+    if (
+      await this.ctx.db.get(
+        "SELECT id FROM jobs WHERE type IN ('training.runtime.install','training.base.install') AND status IN ('queued','running') LIMIT 1",
+      )
+    )
+      throw AppError.conflict(
+        "Wait for the training installation to finish before starting or resuming a run.",
+      );
+    await this.ctx.db.get(
+      "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
       [`training:${tenantId}`],
     );
     if (
@@ -353,6 +470,56 @@ export class Training {
         "This workspace already has a training job queued or running.",
       );
   }
+  async queueInstallation(
+    component: "runtime" | "base",
+    input: Record<string, unknown>,
+    by: string,
+  ) {
+    const user = await this.ctx.db.get<{ platform_role: PlatformRole }>(
+      "SELECT platform_role FROM users WHERE id=? AND status='active'",
+      [by],
+    );
+    if (!user || !can(user.platform_role, null, "models.manage"))
+      throw AppError.forbidden(
+        "Training installation requires a platform administrator.",
+      );
+    const payload =
+      component === "runtime"
+        ? { device: z.enum(["cpu", "cuda"]).default("cpu").parse(input.device) }
+        : { baseId: this.manifest(String(input.baseId ?? baseManifest.id)).id };
+    return this.ctx.db.transaction(async () => {
+      await this.ctx.db.get(
+        "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+        ["training:installation"],
+      );
+      if (
+        await this.ctx.db.get(
+          "SELECT id FROM jobs WHERE type='training.run' AND status IN ('queued','running') LIMIT 1",
+        )
+      )
+        throw AppError.conflict(
+          "Wait for active training to finish before installing or updating its runtime or weights.",
+        );
+      const type = `training.${component}.install`,
+        existing = await this.ctx.jobs.list({ type, active: true });
+      const matching = existing.find((job) =>
+        Object.entries(payload).every(
+          ([key, value]) => job.payload[key] === value,
+        ),
+      );
+      return (
+        matching ??
+        this.ctx.jobs.enqueue(
+          type,
+          component === "runtime"
+            ? "Install selected training runtime"
+            : "Download verified training base",
+          payload,
+          { createdBy: by },
+        )
+      );
+    });
+  }
   async create(
     tenantId: string,
     by: string,
@@ -364,10 +531,6 @@ export class Training {
     },
   ) {
     await this.authorize(tenantId, by);
-    if (!this.runtime.describe().ready || !this.baseReady())
-      throw AppError.unavailable(
-        "Install the CPU training runtime and verified training base first.",
-      );
     const config = trainingConfigSchema.parse(input.configuration);
     const data = await this.ctx.db.get<Dataset>(
       "SELECT * FROM training_datasets WHERE id=? AND tenant_id=? AND created_by=?",
@@ -375,10 +538,53 @@ export class Training {
     );
     if (!data) throw AppError.notFound("Training dataset");
     const base = await this.ctx.models.require(input.baseModelId);
-    if (base.catalogId !== baseManifest.ggufCatalogId || !base.licenseVerified)
+    const manifest = trainingBases.find(
+      (m) => m.ggufCatalogId === base.catalogId,
+    );
+    if (!manifest || !base.licenseVerified)
       throw AppError.invalid(
-        "Select the verified Qwen2.5 0.5B Instruct GGUF as the deployment base.",
+        "Select a verified supported Qwen2.5 or Qwen3 training deployment base.",
       );
+    const runtime = config.device === "cuda" ? this.gpuRuntime : this.runtime;
+    if (!runtime.describe().ready || !this.baseReady(manifest.id))
+      throw AppError.unavailable(
+        "Install the selected training runtime and matching verified training base first.",
+      );
+    if (manifest.id === qwen3BaseManifest.id && config.device !== "cuda")
+      throw AppError.invalid(
+        "Qwen3 4B training requires the optional CUDA runtime. CPU training supports the smaller Qwen2.5 bases.",
+      );
+    if (manifest.id === qwen3BaseManifest.id && config.vramBudgetMb < 10240)
+      throw AppError.invalid(
+        "Qwen3 4B requires at least 10240 MB of GPU memory budget, plus the device reserve.",
+      );
+    const minimumRam =
+      config.device === "cuda"
+        ? manifest.id === baseManifest.id
+          ? 4096
+          : 6144
+        : manifest.estimatedRamMb;
+    if (config.ramBudgetMb < minimumRam)
+      throw AppError.invalid(
+        `This model and device require at least ${minimumRam} MB of host RAM budget, plus the system reserve.`,
+      );
+    if (config.retentionWeight > 0) {
+      const content = readFileSync(data.storage_path, "utf8");
+      if (sha(content) !== data.sha256)
+        throw AppError.invalid("The approved dataset checksum changed.");
+      if (
+        !content
+          .trim()
+          .split(/\r?\n/)
+          .some((line) => {
+            const row = recordSchema.parse(JSON.parse(line));
+            return row.split === "train" && row.purpose === "replay";
+          })
+      )
+        throw AppError.invalid(
+          "Retention regularization requires approved training examples marked with purpose replay.",
+        );
+    }
     return this.ctx.db.transaction(async () => {
       await this.lockQueue(tenantId);
       const id = newId("train"),
@@ -668,6 +874,16 @@ export class Training {
       );
       if (!claimed.changes) return { skipped: true };
       await this.authorize(tenantId, by);
+      const base = await this.ctx.models.require(run.base_model_id),
+        manifest = trainingBases.find(
+          (m) => m.ggufCatalogId === base.catalogId,
+        ),
+        runtime = config.device === "cuda" ? this.gpuRuntime : this.runtime;
+      if (!manifest || !base.licenseVerified || !runtime.describe().ready)
+        throw AppError.unavailable(
+          "The selected verified training base or runtime is unavailable.",
+        );
+      const basePath = this.pathFor(manifest.id);
       if (
         config.ramBudgetMb * 1024 ** 2 >
           budget.ramBytes - this.ctx.engine.pool.usedBytes() ||
@@ -679,13 +895,11 @@ export class Training {
       releaseBudget = await this.ctx.engine.reserveExternal(
         config.ramBudgetMb * 1024 ** 2,
       );
-      for (const file of baseManifest.files) {
+      for (const file of manifest.files) {
         context.signal.throwIfAborted();
         if (
-          (await sha256OfFile(
-            join(this.basePath, file.name),
-            context.signal,
-          )) !== file.sha256
+          (await sha256OfFile(join(basePath, file.name), context.signal)) !==
+          file.sha256
         )
           throw AppError.invalid(
             "The training base checksum changed. Reinstall its verified files.",
@@ -694,17 +908,21 @@ export class Training {
       const request = {
         ...config,
         threads: Math.min(4, budget.threads),
-        basePath: this.basePath,
+        basePath,
         datasetPath: data.storage_path,
         datasetSha256: data.sha256,
         outputPath: run.storage_path,
-        baseRepo: baseManifest.repo,
-        baseRevision: baseManifest.revision,
+        baseRepo: manifest.repo,
+        baseRevision: manifest.revision,
       };
       const file = join(run.storage_path, "request.json");
       writeFileSync(file, toJson(request), { mode: 0o600 });
-      await runPython(this.runtime.python, [trainingWorker, file], {
+      await runPython(runtime.python, [trainingWorker, file], {
         signal,
+        env:
+          config.device === "cuda"
+            ? { NXLLM_TRAINING_DEVICE: "cuda", CUDA_VISIBLE_DEVICES: "0" }
+            : {},
         timeoutMs: (config.timeoutSeconds + 30) * 1000,
         onEvent: (event) => {
           context.progress(event);

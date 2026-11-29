@@ -58,16 +58,14 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "nxllm_session",
-          value: session.token,
-          url: base,
-          httpOnly: true,
-        },
-      ]);
+    await page.context().addCookies([
+      {
+        name: "nxllm_session",
+        value: session.token,
+        url: base,
+        httpOnly: true,
+      },
+    ]);
     await page.goto(base);
     await page
       .getByRole("navigation")
@@ -171,6 +169,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     expect(run.output).toMatch(/17/);
     expect(JSON.stringify(run)).not.toContain(external.password);
     expect(JSON.stringify(run)).not.toContain("private-b");
+    await page.locator(".markdown p").filter({ hasText: /^17$/ }).waitFor();
     mkdirSync(".nxllm-dev/screenshots", { recursive: true });
     await page.screenshot({
       path: ".nxllm-dev/screenshots/database-tools.png",

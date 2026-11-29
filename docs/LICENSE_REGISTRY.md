@@ -20,8 +20,9 @@ folders (never committed).
 | fflate | 0.8.3 | MIT |
 | typescript | 5.9.3 | Apache-2.0 |
 | @modelcontextprotocol/sdk | 1.32.2 | MIT |
+| quickjs-emscripten | 0.32.0 | MIT |
 
-TypeScript is also a runtime dependency for the fixed source-analysis worker in Coding Workspace. Uploaded repository scripts and configuration are not executed.
+TypeScript is also a runtime dependency for the fixed source-analysis and test workers in Coding Workspace. Repository configuration is not executed. Selected supported test source runs inside QuickJS WebAssembly without host APIs; npm packages and scripts are not run on the server.
 The MCP SDK licence was checked from its installed manifest on 2026-11-29. It supplies the standard protocol client; provider schemas are interpreted by a bounded local validator.
 
 ## Build and test tooling (devDependencies)
@@ -57,11 +58,13 @@ Regenerate with `npm sbom --sbom-format cyclonedx`. Package metadata is inventor
 
 CPython 3.12.10 uses PSF-2.0; pip 25.3 uses MIT. The original Qwen2.5 0.5B Instruct weights at revision
 `c89bee90d9f811437d9735454613c35b4a3c4dc8` use Apache-2.0. All are acquired separately through pinned downloads.
-The 27 exact Windows CPU wheel URLs, versions, hashes and wheel-metadata licenses are recorded in
+The 46 exact Windows CPU wheel URLs, versions, hashes and wheel-metadata licenses are recorded in
 `workers/training/packages-win32.json` and [SBOM-training.cdx.json](SBOM-training.cdx.json). This includes
 PyTorch 2.14.0+cpu (its bundled components have the compound license expression recorded in the inventory),
-Transformers 4.57.6 (Apache-2.0), safetensors 0.8.0 (Apache-2.0), gguf 0.19.0 (MIT) and psutil 7.2.2 (BSD-3-Clause).
+Transformers 5.24.1 (Apache-2.0), safetensors 0.8.0 (Apache-2.0), gguf 0.19.0 (MIT), Accelerate 1.16.0 (Apache-2.0) and psutil 7.2.2 (BSD-3-Clause).
 The application retains wheel license files in the installed runtime. No GPU dependencies are required for this path.
+
+The optional GPU runtime uses the separately pinned `workers/training/packages-win32-cuda.json`, replacing the CPU torch wheel with `2.14.0+cu130`; the other 45 wheels match. Its PyTorch package metadata does not replace the separate NVIDIA license terms for bundled [CUDA 13.0](https://docs.nvidia.com/cuda/archive/13.0.0/eula/index.html), [cuDNN](https://docs.nvidia.com/deeplearning/cudnn/backend/latest/reference/eula.html) or the host driver. GPU operation is optional and does not make those vendor components Apache-licensed. The pinned original Qwen2.5 1.5B Instruct training weights at revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` are Apache-2.0 ([upstream model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/README.md)). The application itself remains Apache-2.0.
 
 ## Host and toolchain (not redistributed)
 
@@ -77,6 +80,7 @@ repository's model-card metadata on 2026-11-28; open-weight is not assumed to me
 |---|---|---|---|---|
 | Qwen2.5 0.5B / 1.5B Instruct | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
 | Qwen2.5 Coder 7B Instruct | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
+| Qwen3 4B Instruct 2507 | Qwen original `cdbee75`; unsloth GGUF `a06e946` | Apache-2.0 | Yes | Pinned training/inference catalogue; verification reported separately |
 | Qwen3 4B / 8B | Qwen/… (pinned) | Apache-2.0 | Yes | Catalogue |
 | Qwen3-30B-A3B | Qwen/Qwen3-30B-A3B-GGUF (`e4d4baf`) | Apache-2.0 | Yes | Research model (approved) |
 | Qwen3 Coder 30B-A3B | unsloth/… (`b17cb02`), community GGUF of an Apache-2.0 base | Apache-2.0 | Yes | Catalogue; community conversion |

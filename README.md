@@ -14,11 +14,11 @@ and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
 > and server verification are performed by the owner. Small-model CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
-> [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts, approved conversation suggestions and reviewed semantic consolidation with archived source history.
-> Agents can use [approved PostgreSQL lookups](docs/DATABASE_TOOLS.md) and [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation examples](docs/TRAINING.md).
+> [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, isolated JavaScript/TypeScript tests, verified correction, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts, approved conversation suggestions and reviewed semantic consolidation with archived source history.
+> Agents can use [approved PostgreSQL lookups](docs/DATABASE_TOOLS.md) and [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation and document examples](docs/TRAINING.md).
 > [MCP read tools](docs/MCP.md) support reviewed discovery and task-specific access. A live documentation search and a real CPU browser agent over MCP/TLS pass; private-network servers, write tools and general web browsing remain unsupported.
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
-> [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), and [research roadmap](docs/ROADMAP.md).
+> [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), [acceptance matrix](docs/ACCEPTANCE_MATRIX.md), [open items](docs/OPEN_ITEMS.md), [production checklist](docs/PRODUCTION_ACCEPTANCE.md), and [research roadmap](docs/ROADMAP.md).
 
 ## Benchmark results
 
@@ -111,7 +111,7 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The complete regression suite passes **172 tests across 31 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `cef8ff1` passed **46/46** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-cef8ff1.json)).
+The complete regression suite passes **196 tests across 36 files**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. The clean release at `cef8ff1` passed **46/46** local lifecycle and backup/restore checks using installed Nexus code ([raw report](benchmarks/results/2026-11-29-nexus-release-cef8ff1.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 
@@ -124,6 +124,12 @@ Memory candidate retrieval on a fixed **12-pair held-out fixture** measured **87
 Domain fine-tuning on a fixed synthetic support-policy fixture improved held-out exact answers from **0/16 to 12/16**, while general controls regressed from **8/8 to 2/8**. This adapter is unsuitable as a general replacement. [Raw answers and losses](benchmarks/results/2026-11-29T18-17-10-737Z-domain-training.json); [method and limits](docs/TRAINING.md#domain-adaptation-experiment-29-november-2026).
 
 [Private adapter evaluation](docs/TRAINING.md#private-candidates-and-approval-evidence) now compares trained candidates before approval and shows individual regressions. Re-evaluating the retained adapter reproduced six lost general checks; approval without acknowledgment was refused, and the candidate remained unapproved. [Raw evidence](benchmarks/results/2026-11-29T18-35-05-018Z-adapter-review.json).
+
+### GPU training and coding quality
+
+Six actual Qwen2.5 0.5B CUDA training trials on the RTX 5080 compared domain-only adapters with replay plus frozen-base KL retention. Across three seeds, domain-only scored **3-6/16** domain answers and **3-10/16** general controls; replay scored **0-8/16** and **0-14/16**. The base scored **0/16** and **16/16**; actual policy retrieval scored **11/16** and **16/16**. None of the adapters preserved all controls, so none was published. [All trials and negative results](benchmarks/results/2026-11-29T21-03-27-551Z-retention-training.json); [protocol and uncertainty](docs/BENCHMARKS.md#gpu-replay-and-retention-study-29-november-2026).
+
+The six-task CPU coding study scored **0/6 with Qwen2.5 0.5B** and **6/6 with Qwen3 4B Instruct 2507**, including a two-file change and separate held-out tests. Earlier 4B runs exposed memory admission failures; idle-worker reclamation resolved them while preserving active requests and memory reserves. This is a small synthetic fixture, not broad coding acceptance. [0.5B results](benchmarks/results/2026-11-29T21-11-19-107Z-verified-debugging.json); [4B results](benchmarks/results/2026-11-29T21-32-55-782Z-verified-debugging.json); [protocol and earlier failures](docs/BENCHMARKS.md#larger-model-coding-and-memory-admission-29-november-2026).
 
 ## Develop
 

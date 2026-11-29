@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { Action, Notice, useResource } from "./ui";
 import { GitHubImport, GitHubRemote } from "./coding-remote";
+import { CodingTests } from "./coding-tests";
 
 type Diagnostic = { line: number; column: number; message: string };
 type Source = {
@@ -235,6 +236,7 @@ function RepositoryEditor({
   >(null);
   const [instruction, setInstruction] = useState("");
   const [modelId, setModelId] = useState("");
+  const [testEntry, setTestEntry] = useState("");
   const [contextSelection, setContextSelection] =
     useState<ContextSelection | null>(null);
   const [jobId, setJobId] = useState("");
@@ -289,6 +291,12 @@ function RepositoryEditor({
           </Notice>
         ))}
       <GitHubRemote id={id} revision={revision} />
+      <CodingTests
+        key={id}
+        id={id}
+        revision={revision}
+        files={snapshot.data?.files ?? []}
+      />
       <div className="coding-layout">
         <section className="panel coding-files">
           <h2>
@@ -373,7 +381,7 @@ function RepositoryEditor({
                   "cjs",
                   "json",
                 ].includes(file.language)
-                  ? "Syntax checks only; type checking and project tests are not run."
+                  ? "Source analysis checks syntax. Run isolated tests separately; full project type checking is unavailable."
                   : "This language is searchable and editable; syntax and tests are not checked."}
               </p>
               {!!file.diagnostics.length && (
@@ -571,11 +579,14 @@ function RepositoryEditor({
                 run={async () => {
                   const next = await api(`${base}/ask`, "POST", {
                     instruction,
-                    paths: currentContext?.selected.map(
-                      (file) => file.path,
-                    ) ?? [path],
+                    paths: (
+                      currentContext?.selected.map((file) => file.path) ?? [
+                        path,
+                      ]
+                    ).filter((p) => p !== testEntry),
                     modelId: currentContext?.modelId ?? (modelId || null),
                     revision,
+                    testEntries: testEntry ? [testEntry] : [],
                   });
                   setJobId(next.id);
                   await jobs.refresh();
@@ -583,9 +594,67 @@ function RepositoryEditor({
               >
                 Propose AI patch
               </Action>
+              <label>
+                Verify proposed patch
+                <select
+                  aria-label="Verify proposed patch"
+                  value={testEntry}
+                  onChange={(e) => setTestEntry(e.target.value)}
+                >
+                  <option value="">Syntax checks only</option>
+                  {snapshot.data?.files
+                    .filter(
+                      (f) =>
+                        f.path !== path && /\.(?:[cm]?js|ts)$/.test(f.path),
+                    )
+                    .map((f) => (
+                      <option key={f.path} value={f.path}>
+                        {f.path}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {testEntry && (
+                <small>
+                  The chosen test file stays unchanged. A failing draft gets one
+                  correction attempt before the task stops. Review the final
+                  patch before applying it.
+                </small>
+              )}
               {job && (
                 <Notice>
                   {job.title}: {job.status}
+                  {job.result?.verification && (
+                    <p>
+                      Candidate verification:{" "}
+                      {job.result.verification.tests.length} isolated tests
+                      passed on the proposed source. Saved source changes only
+                      after approval.
+                    </p>
+                  )}
+                  {job.status === "failed" && job.progress?.verification && (
+                    <details>
+                      <summary>Failed verification</summary>
+                      {job.progress.verification.error && (
+                        <p>{job.progress.verification.error}</p>
+                      )}
+                      <ul>
+                        {job.progress.verification.tests.map(
+                          (test: any, i: number) => (
+                            <li key={i}>
+                              {test.name}: {test.error ?? "passed"}
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </details>
+                  )}
+                  {job.status === "failed" && job.progress?.draftPreview && (
+                    <details>
+                      <summary>Last unapproved draft</summary>
+                      <pre>{job.progress.draftPreview}</pre>
+                    </details>
+                  )}
                   {job.error
                     ? ` — ${typeof job.error === "string" ? job.error : JSON.stringify(job.error)}`
                     : ""}

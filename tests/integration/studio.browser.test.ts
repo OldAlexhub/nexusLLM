@@ -665,7 +665,7 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
       zipSync({
         "math.ts": strToU8(original),
         "math.test.ts": strToU8(
-          "import { strict as assert } from 'node:assert'; import { add } from './math.js'; assert.equal(add(2, 3), 5);\n",
+          "import { test, assert } from 'nexus:test'; import { add } from './math.js'; test('adds numbers', () => assert.equal(add(2, 3), 5));\n",
         ),
         "README.md": strToU8("# Test source"),
       }),
@@ -675,6 +675,15 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
     .getByRole("button", { name: "Import source", exact: true })
     .click();
   await page.getByRole("button", { name: "math.ts", exact: true }).click();
+  await page
+    .getByLabel("Test entry", { exact: true })
+    .selectOption("math.test.ts");
+  await page
+    .getByRole("button", { name: "Run isolated tests", exact: true })
+    .click();
+  await page
+    .getByRole("heading", { name: "Revision 1: Tests failed", exact: true })
+    .waitFor();
   await page
     .getByLabel("Source editor", { exact: true })
     .fill("// Adds two numbers.\n" + original);
@@ -725,6 +734,9 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
       .waitFor();
     await page.locator("li").filter({ hasText: "math.test.ts" }).waitFor();
     await page
+      .getByLabel("Verify proposed patch", { exact: true })
+      .selectOption("math.test.ts");
+    await page
       .getByRole("button", { name: "Propose AI patch", exact: true })
       .click();
     await page
@@ -749,6 +761,25 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
       (await env.ctx.coding.file(tenant.id, user.id, repository!.id, "math.ts"))
         .content,
     ).toMatch(/a\s*\+\s*b/);
+    await page
+      .getByRole("button", { name: "Run isolated tests", exact: true })
+      .click();
+    await page
+      .getByRole("heading", { name: "Revision 3: Tests passed", exact: true })
+      .waitFor();
+    const history = await env.ctx.coding.tests(
+      tenant.id,
+      user.id,
+      repository!.id,
+    );
+    expect(history.runs[0]!.result).toMatchObject({
+      passed: true,
+      assertions: 1,
+    });
+    expect(history.runs[1]!.result).toMatchObject({
+      passed: false,
+      assertions: 1,
+    });
   }
   const download = page.waitForEvent("download");
   await page
@@ -788,7 +819,7 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
   expect(await env.ctx.coding.list(tenant.id, user.id)).toEqual([]);
   expect(
     await env.ctx.db.all(
-      "SELECT id FROM jobs WHERE type='coding.propose' AND tenant_id=? AND created_by=?",
+      "SELECT id FROM jobs WHERE type IN ('coding.propose','coding.test') AND tenant_id=? AND created_by=?",
       [tenant.id, user.id],
     ),
   ).toEqual([]);
@@ -962,7 +993,9 @@ it("prepares corrected private conversation examples with review, deduplication 
     .getByRole("button", { name: "Training Center", exact: true })
     .click();
   await page
-    .getByText("Prepare a dataset from reviewed conversations", { exact: true })
+    .getByText("Prepare a dataset from reviewed conversations or documents", {
+      exact: true,
+    })
     .click();
   const select = page.getByLabel("Source conversation", { exact: true });
   await select.selectOption(conversation.id);
@@ -1068,6 +1101,118 @@ it("prepares corrected private conversation examples with review, deduplication 
       .evaluate((el) => el.scrollWidth <= window.innerWidth),
   ).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
+  expect(failures).toEqual([]);
+});
+
+it("prepares reviewed company-document examples and saves their source versions without training", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Training Center", exact: true })
+    .click();
+  const builder = page
+    .locator("details")
+    .filter({
+      has: page.locator("summary").filter({
+        hasText: "Prepare a dataset from reviewed conversations or documents",
+      }),
+    })
+    .first();
+  if ((await builder.getAttribute("open")) === null)
+    await page
+      .getByText("Prepare a dataset from reviewed conversations or documents", {
+        exact: true,
+      })
+      .click();
+  await page.getByLabel("Training examples", { exact: true }).fill("");
+  await page
+    .getByLabel("Example source", { exact: true })
+    .selectOption("document");
+  await page
+    .getByLabel("Source knowledge collection", { exact: true })
+    .selectOption({ label: "Company policies" });
+  await page.getByLabel("Find source passages", { exact: true }).fill("refund");
+  await page
+    .getByRole("button", { name: "Find document passages", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Review this passage", exact: true })
+    .first()
+    .waitFor();
+  const questions = [
+    "What refund window does Browser Company allow?",
+    "What receipt must accompany a Browser Company refund?",
+    "How many days are allowed for a Browser Company refund?",
+    "State Browser Company's refund conditions.",
+    "Can a Browser Company customer request a refund after ten days with a receipt?",
+    "Which proof is needed for a Browser Company refund within thirty days?",
+  ];
+  for (const prompt of questions) {
+    await page
+      .getByRole("button", { name: "Review this passage", exact: true })
+      .first()
+      .click();
+    await page
+      .getByLabel("Standalone training prompt", { exact: true })
+      .fill(prompt);
+    await page
+      .getByLabel("Corrected training response", { exact: true })
+      .fill(
+        "Customers may request a refund within 30 days with their original receipt.",
+      );
+    const add = page.getByRole("button", {
+      name: "Add approved example",
+      exact: true,
+    });
+    expect(await add.isDisabled()).toBe(true);
+    await page
+      .getByRole("checkbox", {
+        name: "I reviewed this response and approve it as a training example.",
+      })
+      .check();
+    await add.click();
+  }
+  await page
+    .getByRole("button", {
+      name: "Add reviewed examples to dataset",
+      exact: true,
+    })
+    .click();
+  const rows = (
+    await page.getByLabel("Training examples", { exact: true }).inputValue()
+  )
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  expect(rows).toHaveLength(6);
+  expect(
+    rows.every(
+      (row) => row.source?.version === 1 && row.source?.sha256?.length === 64,
+    ),
+  ).toBe(true);
+  await page
+    .getByLabel("Dataset name", { exact: true })
+    .fill("Reviewed company policy examples");
+  await page
+    .getByRole("checkbox", {
+      name: "These examples are approved and I am authorized to use them for training.",
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Validate and save dataset", exact: true })
+    .click();
+  await expect
+    .poll(
+      async () =>
+        !!(await env.ctx.db.get(
+          "SELECT id FROM training_datasets WHERE name=?",
+          ["Reviewed company policy examples"],
+        )),
+    )
+    .toBe(true);
+  await page.screenshot({
+    path: ".nxllm-dev/screenshots/document-training-examples.png",
+    fullPage: true,
+  });
   expect(failures).toEqual([]);
 });
 

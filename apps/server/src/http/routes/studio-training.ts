@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
-import { trainingConfigSchema } from "../../modules/training";
+import { trainingConfigSchema, trainingBases } from "../../modules/training";
 import { answerReviewSchema } from "../../modules/training/review";
 import {
   parse,
@@ -18,8 +18,10 @@ export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
       datasets: await ctx.training.datasets(p.tenantId, p.userId),
       runs: await ctx.training.list(p.tenantId, p.userId),
       baseModels: (await ctx.models.list())
-        .filter((m) => m.catalogId === "qwen2.5-0.5b-instruct-q4km")
-        .map((m) => ({ id: m.id, name: m.name })),
+        .filter((m) =>
+          trainingBases.some((b) => b.ggufCatalogId === m.catalogId),
+        )
+        .map((m) => ({ id: m.id, name: m.name, catalogId: m.catalogId })),
       jobs: await ctx.jobs.list({
         tenantId: p.tenantId,
         includePlatform: !!p.platformRole,
@@ -52,19 +54,27 @@ export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
       requireStudioHeader(req);
       const p = await requireUser(ctx, req);
       requirePerm(p, "models.manage");
-      const type = `training.${component}.install`,
-        existing = await ctx.jobs.list({ type, active: true });
+      const payload =
+        component === "runtime"
+          ? parse(
+              z
+                .object({ device: z.enum(["cpu", "cuda"]).default("cpu") })
+                .strict(),
+              req.body ?? {},
+            )
+          : parse(
+              z
+                .object({
+                  baseId: z
+                    .string()
+                    .refine((id) => trainingBases.some((b) => b.id === id))
+                    .default(trainingBases[0]!.id),
+                })
+                .strict(),
+              req.body ?? {},
+            );
       return {
-        job:
-          existing[0] ??
-          (await ctx.jobs.enqueue(
-            type,
-            component === "runtime"
-              ? "Install CPU training runtime"
-              : "Download verified training base",
-            {},
-            { createdBy: p.userId },
-          )),
+        job: await ctx.training.queueInstallation(component, payload, p.userId),
       };
     });
   app.post(
@@ -110,6 +120,10 @@ export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
           maxLength: 128,
           ramBudgetMb: 4096,
           timeoutSeconds: 1800,
+          device: "cpu",
+          seed: 42,
+          retentionWeight: 0,
+          vramBudgetMb: 8192,
         }),
       }),
       req.body,

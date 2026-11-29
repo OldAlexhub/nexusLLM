@@ -32,28 +32,28 @@ downloaded until the owner approves it after the smaller-model results.
 | Capability | Today | Next |
 |---|---|---|
 | Knowledge (RAG) | Tested e2e: PostgreSQL full-text + local vectors, citations, versioning, tenant isolation | PDF/DOCX/XLSX parsing and bounded private attachments tested; reranking and retrieval evaluation pending |
-| Long-term memory | Private scopes, exact consolidation, opt-in reviewed suggestions and contradiction replacement tested | General semantic consolidation and retrieval quality evaluation |
+| Long-term memory | Scoped/versioned records, approved suggestions, real embedding candidate review, semantic consolidation and retained lineage | General contradiction quality remains poor in the small fixture; broader independent retrieval studies |
 | Reasoning | Profiles, budgets, bounded task planning and deterministic arithmetic tool | Broader verification and measured reasoning quality |
-| Coding | Private source snapshots, JS/TS/JSON syntax and symbol/import indexing, bounded AI correction, explicit patch review and real Git patch validation | Sandboxed project test execution and remote Git integration |
-| Training | Tested CPU LoRA on pinned Qwen2.5 0.5B: real parameter updates, held-out loss, checkpoint recovery and approved GGUF adapter inference | Broader supported architectures, GPU/QLoRA workers and domain-quality studies |
+| Coding | Verified GitHub import/publication, snapshot-wide dependency context, multi-file review, isolated synchronous JS/TS tests and one test-driven correction | General coding quality, full project environments and other Git hosts; 0.5B benchmark scored 0/6 |
+| Training | Real CPU and optional CUDA LoRA, checkpoint recovery, private adapter comparison/approval, reviewed conversation/document examples, replay/KL trials | Larger-model execution pending; six 0.5B GPU trials did not preserve all general controls |
 | Evaluation | Saved expected-answer suites, two-target comparisons, persisted pass/fail evidence and browser-tested real inference | Semantic grading, broader task suites and controlled quality studies |
-| Agents | Bounded tasks, selected private HTTPS read APIs, approval gates, schedules and checkpoint recovery tested | MCP, direct database integrations, broader collaboration and retrieval/verification quality evaluation |
-| Intelligent model selection | Default = largest model that fits | Route by measured task accuracy × speed from Evaluation |
+| Agents | Bounded persisted tasks, approved HTTPS/MCP reads, real scoped PostgreSQL lookups, specialist delegation, schedules, approvals and recovery | Broader protocols/write tools, general collaboration and measured task success |
+| Intelligent model selection | Explicit routing by completed private accuracy checks, latency and eligible resources, with history | Comparative gain across several eligible models and representative independent suites |
 
 ## Track U — Product usability
 
 React Studio now connects setup, chat, models, projects, knowledge, memory, specialists, keys, clients, activity
 and diagnostics to the backend. Browser tests exercise setup, document indexing, publication and real streamed CPU
 inference. Agents and automations have a working builder and local CPU/tool execution tests. Training and Evaluation now have working browser screens; CPU LoRA, checkpoint recovery, approved adapter inference and real answer evaluation have local tests.
-The administrative assistant provides measured checks and local AI explanations in System Settings. Coding and private attachments have browser acceptance tests. Reviewed CPU configuration and undo now work through the browser. Next: measured automatic tuning, richer source workflows and production validation.
+The administrative assistant provides measured checks and local AI explanations in System Settings. Coding and private attachments have browser acceptance tests. Reviewed CPU configuration and undo now work through the browser. Measured CPU tuning now has reviewed apply/undo and real browser acceptance. Broader tuning and production validation remain open.
 
 ## Track N — Nexus compatibility
 
 | Item | Status |
 |---|---|
 | Source-level compatibility report | Done ([NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md)) |
-| Nexus's own analyzer on this repository | **Tested: 15/15 checks pass** (`npm run nexus:preflight`) |
-| Release simulation (copy rules, `npm ci --include=dev`, build, isolated env, health, forced kill, overlap, rollback) | 31/31 passed at eb45949 with PostgreSQL, Studio, coding snapshots, encrypted API configuration, guided resource settings/undo and a separate-database restore; earlier SQLite evidence remains historical |
+| Nexus's own analyzer on this repository | 18/18 source checks; installed server 17/18 with one Python-helper warning; see NEXUS_COMPATIBILITY.md |
+| Release simulation (copy/install/build, PostgreSQL lifecycle, restore) | 46/46 passed at cef8ff1; the current database lookup and isolated-test extensions require a new committed-release rehearsal |
 | Deploy from clean checkout only (Nexus copies `.nxllm-dev/` otherwise) | Tested: preflight warns |
 | Native engine distribution (prebuilt, checksum-pinned, like the llama.cpp releases) | Planned with E1 |
 | Live deployment on a Nexus host | Owner will deploy from `main` after implementation and validation |
@@ -62,8 +62,7 @@ The administrative assistant provides measured checks and local AI explanations 
 
 Done and tested: scrypt, TOTP, sessions with CSRF header, API-key lifecycle, tenant isolation (unit and e2e),
 hash-chained audit, rate limits, login throttling, private-by-default management surface. Next: security test
-suite (cross-tenant fuzzing of every route), dependency vulnerability scan, untrusted-code sandbox (required before
-coding agents execute anything), backup/restore drill through Nexus.
+suite (cross-tenant fuzzing of every route), dependency vulnerability scan, broader execution isolation beyond the implemented QuickJS sandbox, backup/restore drill through Nexus.
 
 ## Explicitly deferred
 

@@ -73,6 +73,10 @@ cpSync(
   join(root, "apps/server/dist/repository-worker.mjs"),
 );
 cpSync(
+  join(root, "apps/server/src/modules/coding/test-worker.mjs"),
+  join(root, "apps/server/dist/test-worker.mjs"),
+);
+cpSync(
   join(root, "apps/server/src/modules/db/migrations"),
   join(root, "apps/server/dist/migrations"),
   { recursive: true },
@@ -87,6 +91,7 @@ for (const file of [
   "apps/server/dist/migrate.js",
   "apps/server/dist/validate-config.js",
   "apps/server/dist/repository-worker.mjs",
+  "apps/server/dist/test-worker.mjs",
   "apps/studio/dist/index.html",
 ])
   if (!existsSync(join(root, file)))

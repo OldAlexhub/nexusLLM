@@ -322,17 +322,15 @@ it("corrects syntax once, checkpoints the reviewed patch and preserves the durab
   vi.spyOn(ctx.chat, "chooseModel").mockResolvedValue({
     id: "test-model",
   } as any);
-  const prepare = vi
-    .spyOn(ctx.chat, "prepare")
-    .mockImplementation(
-      async (input) =>
-        ({
-          lease: { release },
-          model: { name: "Test model" },
-          params: { messages: input.history },
-          droppedMessages: 0,
-        }) as any,
-    );
+  const prepare = vi.spyOn(ctx.chat, "prepare").mockImplementation(
+    async (input) =>
+      ({
+        lease: { release },
+        model: { name: "Test model" },
+        params: { messages: input.history },
+        droppedMessages: 0,
+      }) as any,
+  );
   const answer = vi
     .spyOn(inference, "complete")
     .mockResolvedValueOnce({
@@ -396,6 +394,162 @@ it("corrects syntax once, checkpoints the reviewed patch and preserves the durab
   expect(
     await ctx.coding.changes(tenant.id, user.id, repository.id),
   ).toHaveLength(1);
+});
+
+it("keeps isolated test jobs private, binds them to revisions and deletes their history with the snapshot", async () => {
+  const { ctx, tenant, user, other, repository } = await fixture();
+  const added = await ctx.coding.propose(
+    tenant.id,
+    user.id,
+    repository.id,
+    1,
+    "Add verification",
+    [
+      {
+        path: "src/math.test.ts",
+        beforeSha: null,
+        content: `import {test,assert} from 'nexus:test'; import {add} from './math.js'; test('addition',()=>assert.equal(add(2,3),5));`,
+      },
+    ],
+  );
+  await ctx.coding.decide(tenant.id, user.id, repository.id, added.id, true);
+  await expect(
+    ctx.coding.requestTests(tenant.id, other.id, repository.id, {
+      revision: 2,
+      entries: ["src/math.test.ts"],
+    }),
+  ).rejects.toThrow(/not found/);
+  await expect(
+    ctx.coding.requestTests(tenant.id, user.id, repository.id, {
+      revision: 1,
+      entries: ["src/math.test.ts"],
+    }),
+  ).rejects.toThrow(/changed/);
+  const job = await ctx.coding.requestTests(tenant.id, user.id, repository.id, {
+    revision: 2,
+    entries: ["src/math.test.ts"],
+  });
+  expect(
+    await ctx.jobs.list({ tenantId: tenant.id, privateUserId: other.id }),
+  ).toEqual([]);
+  await expect(
+    ctx.coding.tests(tenant.id, other.id, repository.id),
+  ).rejects.toThrow(/not found/);
+  await expect(
+    ctx.coding.requestTests(tenant.id, user.id, repository.id, {
+      revision: 2,
+      entries: ["src/math.test.ts"],
+    }),
+  ).rejects.toThrow(/already/);
+  ctx.jobs.start(25);
+  await vi.waitFor(
+    async () =>
+      expect((await ctx.jobs.require(job.id)).status).toBe("succeeded"),
+    { timeout: 15000 },
+  );
+  expect((await ctx.jobs.require(job.id)).result).toMatchObject({
+    passed: false,
+    assertions: 1,
+    revision: 2,
+    stale: false,
+  });
+  expect(
+    (await ctx.coding.tests(tenant.id, user.id, repository.id)).runs,
+  ).toHaveLength(1);
+  await expect(
+    ctx.coding.clearTests(tenant.id, other.id, repository.id),
+  ).rejects.toThrow(/not found/);
+  const active = await ctx.coding.requestTests(
+    tenant.id,
+    user.id,
+    repository.id,
+    { revision: 2, entries: ["src/math.test.ts"] },
+  );
+  const deleted = await ctx.coding.clearTests(
+    tenant.id,
+    user.id,
+    repository.id,
+  );
+  expect(deleted.deleted).toBe(1);
+  expect(await ctx.jobs.require(active.id)).toBeTruthy();
+  expect(
+    (await ctx.coding.file(tenant.id, user.id, repository.id, "src/math.ts"))
+      .content,
+  ).toContain("a - b");
+  await ctx.coding.remove(tenant.id, user.id, repository.id);
+  await expect(ctx.jobs.require(job.id)).rejects.toThrow(/not found/);
+});
+
+it("uses real failing test feedback for one correction and preserves reviewed test entries", async () => {
+  const { ctx, tenant, user, repository } = await fixture();
+  const added = await ctx.coding.propose(
+    tenant.id,
+    user.id,
+    repository.id,
+    1,
+    "Add verification",
+    [
+      {
+        path: "src/math.test.ts",
+        beforeSha: null,
+        content: `import {test,assert} from 'nexus:test'; import {add} from './math.js'; test('addition',()=>assert.equal(add(2,3),5));`,
+      },
+    ],
+  );
+  await ctx.coding.decide(tenant.id, user.id, repository.id, added.id, true);
+  vi.spyOn(ctx.chat, "chooseModel").mockResolvedValue({
+    id: "test-model",
+  } as any);
+  const prepare = vi.spyOn(ctx.chat, "prepare").mockImplementation(
+    async (input) =>
+      ({
+        lease: { release() {} },
+        model: { name: "Test model" },
+        params: { messages: input.history },
+        droppedMessages: 0,
+      }) as any,
+  );
+  const answer = vi.spyOn(inference, "complete");
+  for (const expression of ["a*b", "a+b"])
+    answer.mockResolvedValueOnce({
+      content: JSON.stringify({
+        edits: [
+          {
+            path: "src/math.ts",
+            content: `export const add=(a:number,b:number)=>${expression};`,
+          },
+        ],
+      }),
+      usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 },
+    } as any);
+  await expect(
+    ctx.coding.request(tenant.id, user.id, repository.id, {
+      instruction: "Fix addition",
+      paths: ["src/math.ts", "src/math.test.ts"],
+      testEntries: ["src/math.test.ts"],
+    }),
+  ).rejects.toThrow(/unchanged/);
+  const job = await ctx.coding.request(tenant.id, user.id, repository.id, {
+    instruction: "Fix addition",
+    paths: ["src/math.ts"],
+    testEntries: ["src/math.test.ts"],
+  });
+  ctx.jobs.start(25);
+  await vi.waitFor(
+    async () =>
+      expect((await ctx.jobs.require(job.id)).status).toBe("succeeded"),
+    { timeout: 15000 },
+  );
+  expect(answer).toHaveBeenCalledTimes(2);
+  expect(prepare.mock.calls[1]![0].query).toContain("Expected 6 to equal 5");
+  expect((await ctx.jobs.require(job.id)).result).toMatchObject({
+    attempts: 2,
+    verification: { passed: true, assertions: 1 },
+  });
+  expect(
+    (await ctx.coding.file(tenant.id, user.id, repository.id, "src/math.ts"))
+      .content,
+  ).toContain("a - b");
 });
 
 it("does not run expired coding tasks or exceed the two-attempt recovery budget", async () => {

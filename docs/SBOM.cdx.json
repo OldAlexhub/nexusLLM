@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:5afe18f3-ac7e-480d-8833-e88ec33151a3",
+  "serialNumber": "urn:uuid:***",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T17:19:55.696Z",
+    "timestamp": "2026-11-29T21:07:14.356Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -15,7 +15,7 @@
       {
         "vendor": "npm",
         "name": "cli",
-        "version": "11.19.1"
+        "version": "11.6.4"
       }
     ],
     "component": {
@@ -812,6 +812,175 @@
         {
           "license": {
             "id": "BlueOak-1.0.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@jitl/quickjs-ffi-types@0.32.0",
+      "type": "library",
+      "name": "@jitl/quickjs-ffi-types",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "purl": "pkg:npm/%40jitl/quickjs-ffi-types@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@jitl/quickjs-ffi-types/-/quickjs-ffi-types-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bfd4fe190a66938dd50c9eddef6b1fd0d7b1864f80aefb548a15b6eddcbb96a025d3304e6c52ad4810489b94418f022113c570b0f3e6f4f36ebcfbcda8b59412"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@jitl/quickjs-wasmfile-debug-asyncify@0.32.0",
+      "type": "library",
+      "name": "@jitl/quickjs-wasmfile-debug-asyncify",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "description": "Variant of quickjs library: Variant with separate .WASM file. Supports browser ESM, NodeJS ESM, and NodeJS CommonJS.",
+      "purl": "pkg:npm/%40jitl/quickjs-wasmfile-debug-asyncify@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@jitl/quickjs-wasmfile-debug-asyncify/-/quickjs-wasmfile-debug-asyncify-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "117f336d7c06a8280013beb833eaaf907b725c38bf154a0c05e6b4267112eef08cdcfedadbe10e64e8c6bfce70b59dac261235a09fa77a49aaa4e38314363e87"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@jitl/quickjs-wasmfile-debug-sync@0.32.0",
+      "type": "library",
+      "name": "@jitl/quickjs-wasmfile-debug-sync",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "description": "Variant of quickjs library: Variant with separate .WASM file. Supports browser ESM, NodeJS ESM, and NodeJS CommonJS.",
+      "purl": "pkg:npm/%40jitl/quickjs-wasmfile-debug-sync@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@jitl/quickjs-wasmfile-debug-sync/-/quickjs-wasmfile-debug-sync-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2de616acf182d6e3424c15af89ba3764b263d02495358517bc9a573029ae43949aa76702002737baf1af615e21a261c7040cdfc396a4a13a8c312e18151b70f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@jitl/quickjs-wasmfile-release-asyncify@0.32.0",
+      "type": "library",
+      "name": "@jitl/quickjs-wasmfile-release-asyncify",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "description": "Variant of quickjs library: Variant with separate .WASM file. Supports browser ESM, NodeJS ESM, and NodeJS CommonJS.",
+      "purl": "pkg:npm/%40jitl/quickjs-wasmfile-release-asyncify@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@jitl/quickjs-wasmfile-release-asyncify/-/quickjs-wasmfile-release-asyncify-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "de84b03df8dad76202cf86886e5079f1cb98f09944ab94f1b7c0aeb7854ba3e2c7e3b40dfa6cc29d28276c1d37856ce0d4b05c73e572c88f5439a83b6b5345f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@jitl/quickjs-wasmfile-release-sync@0.32.0",
+      "type": "library",
+      "name": "@jitl/quickjs-wasmfile-release-sync",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "description": "Variant of quickjs library: Variant with separate .WASM file. Supports browser ESM, NodeJS ESM, and NodeJS CommonJS.",
+      "purl": "pkg:npm/%40jitl/quickjs-wasmfile-release-sync@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@jitl/quickjs-wasmfile-release-sync/-/quickjs-wasmfile-release-sync-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "04a34323f4cf05f1a52cd198a4bae1703197988938c479b8311022b0e0673b3a57567f47656b1f98c01cf56301ac01e3bef76ce873a290a79a38129d3dda55ae"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
           }
         }
       ]
@@ -11436,6 +11605,72 @@
       ]
     },
     {
+      "bom-ref": "quickjs-emscripten@0.32.0",
+      "type": "library",
+      "name": "quickjs-emscripten",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "purl": "pkg:npm/quickjs-emscripten@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/quickjs-emscripten/-/quickjs-emscripten-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4a8d12ab0f3af72fd2da813736e734b93dc386a82fb23f054abc0176cb93a2c56c1bc304e7f39cb9d5351b1b2b205745001832d7b1879d354ef53615fdb2d070"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "quickjs-emscripten-core@0.32.0",
+      "type": "library",
+      "name": "quickjs-emscripten-core",
+      "version": "0.32.0",
+      "scope": "required",
+      "author": "Jake Teton-Landis",
+      "purl": "pkg:npm/quickjs-emscripten-core@0.32.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/quickjs-emscripten-core/-/quickjs-emscripten-core-0.32.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/justjake/quickjs-emscripten"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4059cf7e315ecbc12a9274ab4b17b5859adfd7ff33effeacd50cc63a62a8ebefb4dabed04515fb668c8d69987b26e5635ac556f3b2a742b6d9aa71e4380cd4ca"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "range-parser@1.3.0",
       "type": "library",
       "name": "range-parser",
@@ -15110,6 +15345,7 @@
         "mammoth@1.13.0",
         "pdfjs-dist@6.5.438",
         "pg@8.23.1",
+        "quickjs-emscripten@0.32.0",
         "typescript@5.9.3",
         "zod@4.6.7",
         "@playwright/test@1.65.1",
@@ -15256,6 +15492,34 @@
     {
       "ref": "@isaacs/nonrecursive-glob-match@1.1.0",
       "dependsOn": []
+    },
+    {
+      "ref": "@jitl/quickjs-ffi-types@0.32.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@jitl/quickjs-wasmfile-debug-asyncify@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-ffi-types@0.32.0"
+      ]
+    },
+    {
+      "ref": "@jitl/quickjs-wasmfile-debug-sync@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-ffi-types@0.32.0"
+      ]
+    },
+    {
+      "ref": "@jitl/quickjs-wasmfile-release-asyncify@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-ffi-types@0.32.0"
+      ]
+    },
+    {
+      "ref": "@jitl/quickjs-wasmfile-release-sync@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-ffi-types@0.32.0"
+      ]
     },
     {
       "ref": "@jridgewell/resolve-uri@3.1.3",
@@ -16989,6 +17253,22 @@
     {
       "ref": "quick-format-unescaped@4.0.4",
       "dependsOn": []
+    },
+    {
+      "ref": "quickjs-emscripten@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-wasmfile-debug-asyncify@0.32.0",
+        "@jitl/quickjs-wasmfile-debug-sync@0.32.0",
+        "@jitl/quickjs-wasmfile-release-asyncify@0.32.0",
+        "@jitl/quickjs-wasmfile-release-sync@0.32.0",
+        "quickjs-emscripten-core@0.32.0"
+      ]
+    },
+    {
+      "ref": "quickjs-emscripten-core@0.32.0",
+      "dependsOn": [
+        "@jitl/quickjs-ffi-types@0.32.0"
+      ]
     },
     {
       "ref": "range-parser@1.3.0",

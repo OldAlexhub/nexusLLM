@@ -1,11 +1,11 @@
-# CPU training and evaluation
+# Local training and evaluation
 
-Training Center performs real supervised LoRA training on the pinned original **Qwen2.5 0.5B Instruct** weights. The worker freezes the base model and optimizes low-rank parameters on the attention query/value projections. Knowledge uploads and instructions remain separate specialization mechanisms.
+Training Center performs supervised LoRA training on pinned original **Qwen2.5 0.5B/1.5B Instruct or Qwen3 4B Instruct 2507** weights. The worker freezes the base model and optimizes low-rank parameters on the attention query/value projections. CPU float32 remains the default for the smaller Qwen2.5 bases; an optional, separate CUDA runtime supports bfloat16 base weights and float32 adapters. Qwen3 4B requires CUDA and uses activation checkpointing. Knowledge uploads and instructions remain separate specialization mechanisms.
 
 ## Workflow
 
 1. Install the training runtime and original training weights from Training Center. Windows x64 is supported. No system Python, administrator installation, remote account or paid API is required. Downloads require internet access; training and inference then operate locally.
-2. Import the matching verified Qwen2.5 0.5B Instruct Q4_K_M GGUF in Model Manager. The original training weights are shared under the configured model directory; the GGUF is the inference base.
+2. Import the matching verified Qwen2.5 0.5B/1.5B Instruct or Qwen3 4B Instruct 2507 Q4_K_M GGUF in Model Manager. Select the separate GPU runtime for Qwen3 4B. The original training weights are shared under the configured model directory; the GGUF is the inference base. Larger original weights are an additional download; the existing server GGUF files are preserved.
 3. Save 6–10,000 approved JSONL records, no more than 8 MB. Each has `prompt` and `response` strings. Optional `split` values must label every row as `train` or `validation`; otherwise a deterministic split reserves 20%, with at least two held-out records. Duplicate normalized prompts are refused. No uploaded code runs.
 4. Name an adapter, select the dataset and deployment base, and start a short run. Rank 4, 20 steps, 128-token sequences and learning rate 0.0002 are starting settings, not a quality guarantee. Overlong examples fail instead of silently truncating approved responses.
 5. Inspect progress, failures and held-out loss. Cancellation retains the latest complete checkpoint (every five steps and at completion). Resume reuses the immutable dataset and settings. Redeployment/shutdown recovery uses durable jobs, lease checks and an OS file lock to prevent two workers writing the same checkpoint.
@@ -20,9 +20,9 @@ Example record:
 
 Private datasets, optimizer checkpoints and adapters are stored below the application's persistent `training/<tenant>/` directory and belong in its Nexus backup. User-specific dataset/run history is private to its creator. Adapter approval makes the named adapter available to that workspace's specialists; it does not expose training examples or files through an API.
 
-## Preparing examples from reviewed conversations
+## Preparing examples from reviewed conversations and documents
 
-In Training Center, open **Prepare a dataset from reviewed conversations**. Select one of your own private
+In Training Center, open **Prepare a dataset from reviewed conversations or documents**. Select one of your own private
 conversations and a completed question-and-answer pair. Failed, cancelled and replaced answers are excluded.
 Edit the prompt so it stands alone, correct the response, remove sensitive details and approve that example.
 Every edit clears its approval checkbox. Repeat across conversations, then add the reviewed examples to the
@@ -38,13 +38,28 @@ This supports controlled learning from human-reviewed corrections. It does not h
 factual correctness automatically or train on unreviewed AI output. Add independent evaluation cases to check
 that a resulting adapter improves useful behavior rather than memorizing these examples.
 
+For company documents, choose the knowledge collection, search for a passage, and select **Review this passage**. Write a standalone question, correct the response and approve it. Source document ID, version and SHA-256 remain attached to the example. Saving checks that each source is still indexed, unexpired, in the same workspace and unchanged; concurrent source edits cannot approve stale provenance. The approved dataset is an independent copy, so later deletion of its source does not remove it. A checkbox marks general skill examples for replay. No background training or model-generated approval occurs.
+
 ## Resource and dependency boundaries
 
-- Only the pinned small Qwen architecture is supported. GPU and QLoRA training are not implemented.
-- Each job requires at least 4 GB of available application RAM budget plus a 1.5 GB system reserve. The worker uses at most four CPU threads and respects a lower configured thread limit. The queue runs one training job at a time.
+- Only the pinned Qwen2.5 0.5B/1.5B and Qwen3 4B Instruct 2507 architectures are supported. Qwen3 requires at least 6 GiB host budget and 10 GiB VRAM budget plus the unchanged reserves; CPU training of 4B, QLoRA and multi-GPU are unavailable. Catalogue support alone does not establish successful training; see recorded measurements.
+- CPU training requires a host RAM budget of at least 4 GiB for 0.5B or 8 GiB for 1.5B, plus a 1.5 GiB system reserve. CUDA requires at least 4/6 GiB of host budget respectively and an explicit 4–12 GiB GPU budget, plus 2 GiB free device reserve. Both are checked before execution; the GPU allocator is capped and checked during steps. These minima do not guarantee that every rank/sequence configuration fits.
+- The worker uses at most four CPU threads and respects a lower configured thread limit. The queue runs one training job at a time per runner; the engine's external reservation accounts for host training memory alongside inference.
 - The parent monitors process memory, available system memory, job ownership and owner authorization. The Python worker also checks its memory/time limits. These are monitored limits, not an operating-system memory sandbox.
-- CPython, pip, the training base and all 27 Python wheels have pinned URLs and SHA-256 checks. Dependencies install in the application-managed runtime directory. Training disables remote model code, telemetry and Hugging Face network access; application/database/Nexus secrets are excluded from the worker environment.
+- CPython, pip, the training base and all 46 Python wheels have pinned URLs and SHA-256 checks. Dependencies install in the application-managed runtime directory. Training disables remote model code, telemetry and Hugging Face network access; application/database/Nexus secrets are excluded from the worker environment. Installations and training share a database lifecycle lock: an installation cannot replace dependencies while training is queued/running, and training cannot start during an installation. Readiness binds the complete wheel-lock hash.
 - The current implementation trains LoRA directly with PyTorch and exports PEFT-compatible safetensors plus a GGUF LoRA adapter. It does not require the PEFT package.
+
+## Optional GPU installation and replay
+
+Install the optional GPU runtime in Training Center only on a host with a compatible NVIDIA GPU. It uses a separate `training-cuda` directory and pinned PyTorch `2.14.0+cu130` wheel. Installation checks an actual CUDA tensor operation; each training run also requires bfloat16 support and rechecks available VRAM. The installer needs 12 GiB disk headroom. The application does not install a GPU driver or silently fall back to CPU. SERVER-OAH's CPU configuration does not imply GPU availability there. NVIDIA vendor component terms apply separately; see [license inventory](LICENSE_REGISTRY.md).
+
+Approved JSONL examples may include `"purpose":"domain"` or `"purpose":"replay"`. Omitted purpose preserves the existing dataset format. Both kinds train on the approved response; interleave general replay with domain examples to rehearse existing skills. With **Replay retention strength** above zero, replay steps additionally minimize KL divergence from the frozen base distribution on the approved assistant-token positions. The base teacher is run locally with the adapters disabled. This is a bounded retention method, not a guarantee against forgetting. It does not inspect or learn from the final test answers.
+
+Use disjoint held-out domain and general checks. Keep all paired runs, seeds, answers and regressions. The explicit random seed defaults to 42; old default CPU checkpoints retain their configuration identity. CUDA kernels are not forced deterministic. The seed/device/retention setting is bound into new checkpoint identities, and changing it cannot resume an incompatible checkpoint. Weights remain private until the existing answer-review approval workflow is completed.
+
+The fixed three-seed experiment is [retention-training.mjs](../benchmarks/reasoning/retention-training.mjs), with explicit model selection. It compares base, domain-only LoRA, replay plus KL LoRA, and actual lexical document retrieval. Replay uses twice as many updates with equal domain-example exposures; it is not an equal-compute comparison or an isolated KL ablation. Sixteen narrow general controls cannot establish general capability preservation. Only a completed raw report establishes that a run occurred.
+
+The November 29 dependency audit found advisories in the previous Transformers/setuptools pins. Both locks now use Transformers 5.24.1 and setuptools 84.2.1; the updated 46-version OSV query returned no matching known advisories. This is an advisory lookup, not a proof that binaries, CUDA or drivers are vulnerability-free. Both installed runtimes pass `pip check`. A [real retained CPU checkpoint](../benchmarks/results/2026-11-29T20-51-30-426Z-checkpoint-upgrade.json) created under Transformers 4.57.6 resumed under 5.24.1, completed step 10 and exported its adapter. The tokenizer API change was handled explicitly to preserve legacy token sequences.
 
 ## Recorded acceptance
 

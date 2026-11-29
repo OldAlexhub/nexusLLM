@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-29T20:51:30.426Z",
+  "scope": "Real 0.5B CPU checkpoint written with Transformers 4.57.6 and resumed with the patched runtime; not a domain accuracy experiment.",
+  "legacy": {
+    "at": "2026-11-29T20:38:58.392Z",
+    "runtime": {
+      "ready": true,
+      "python": "3.12.10",
+      "device": "cpu",
+      "packages": {
+        "torch": "2.14.0+cpu",
+        "transformers": "4.57.6",
+        "safetensors": "0.8.0",
+        "gguf": "0.19.0",
+        "psutil": "7.2.2"
+      },
+      "installedAt": "2026-11-29T04:24:03.951Z"
+    },
+    "checkpoint": {
+      "step": 5,
+      "signature": "2a332368ecb362d6ef2b85da68bc7c3c21e3d206d4b29f739a728f854f861b83",
+      "weights": "checkpoint-5.safetensors",
+      "optimizer": "optimizer-5.pt",
+      "baselineLoss": 1.8177970573306084
+    }
+  },
+  "runtime": {
+    "ready": true,
+    "python": "3.12.10",
+    "device": "cpu",
+    "gpuName": null,
+    "packages": {
+      "torch": "2.14.0+cpu",
+      "transformers": "5.24.1",
+      "safetensors": "0.8.0",
+      "gguf": "0.19.0",
+      "psutil": "7.2.2",
+      "setuptools": "84.2.1",
+      "accelerate": "1.16.0"
+    },
+    "lockSha256": "adbc564ec6f67ec8bce1a6b920f4485f3d08d72c1bc5de21a1cc784910303d85",
+    "installedAt": "2026-11-29T20:47:51.606Z"
+  },
+  "metrics": {
+    "baselineValidationLoss": 1.8177970573306084,
+    "adapterValidationLoss": 1.148234635591507,
+    "validationDelta": -0.6695624217391014,
+    "trainingLoss": 0.9815640449523926,
+    "steps": 10,
+    "trainExamples": 4,
+    "validationExamples": 2,
+    "trainableParameters": 135168,
+    "adapterNorm": 0.287535066940506,
+    "datasetSha256": "a82894e0789f9fea2e539c79ea7798aec0a1f94d1bfc13df3d99a4dd66e11718",
+    "baseRevision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+    "device": "cpu",
+    "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+    "seed": 42,
+    "retentionWeight": 0,
+    "replayExamples": 0,
+    "peakHostBytes": 2542088192,
+    "torchVersion": "2.14.0+cpu",
+    "transformersVersion": "5.24.1",
+    "peakVramBytes": 0,
+    "dtype": "float32"
+  },
+  "adapterSha256": "5047fc4c9ec23ef90f036d6d6223d5fba42560f535b6551facb28df68592ac8b"
+}

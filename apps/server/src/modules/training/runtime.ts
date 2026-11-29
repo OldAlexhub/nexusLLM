@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 import manifest from "../../../../../workers/training/runtime-manifest.json";
 import packages from "../../../../../workers/training/packages-win32.json";
+import cudaPackages from "../../../../../workers/training/packages-win32-cuda.json";
 import { diskSpace, downloadVerified } from "../engine";
 import { AppError } from "../shared";
 
@@ -117,8 +119,19 @@ export class TrainingRuntime {
   readonly root: string;
   readonly python: string;
   private installing: Promise<void> | null = null;
-  constructor(runtimeDir: string) {
-    this.root = join(runtimeDir, "training");
+  private lockHash() {
+    return createHash("sha256")
+      .update(JSON.stringify(this.device === "cuda" ? cudaPackages : packages))
+      .digest("hex");
+  }
+  constructor(
+    runtimeDir: string,
+    readonly device: "cpu" | "cuda" = "cpu",
+  ) {
+    this.root = join(
+      runtimeDir,
+      device === "cuda" ? "training-cuda" : "training",
+    );
     this.python = join(
       this.root,
       `python-${manifest.python.version}`,
@@ -137,6 +150,8 @@ export class TrainingRuntime {
     return {
       ready:
         existsSync(this.python) &&
+        installed?.lockSha256 === this.lockHash() &&
+        installed?.device === this.device &&
         installed?.python === manifest.python.version &&
         Object.entries(manifest.requirements).every(
           ([name, version]) =>
@@ -144,7 +159,7 @@ export class TrainingRuntime {
         ),
       installing: !!this.installing,
       supported: process.platform === "win32" && process.arch === "x64",
-      device: "cpu",
+      device: this.device,
       pythonVersion: manifest.python.version,
       installed,
     };
@@ -155,7 +170,7 @@ export class TrainingRuntime {
   }) {
     if (this.installing) return this.installing;
     if (this.describe().ready) {
-      context.progress({ phase: "ready", device: "cpu" });
+      context.progress({ phase: "ready", device: this.device });
       return;
     }
     if (!this.describe().supported)
@@ -205,9 +220,12 @@ export class TrainingRuntime {
   }) {
     mkdirSync(join(this.root, "cache"), { recursive: true });
     const free = diskSpace(this.root)?.freeBytes;
-    if (free === undefined || free < 3 * 1024 ** 3)
+    if (
+      free === undefined ||
+      free < (this.device === "cuda" ? 12 : 3) * 1024 ** 3
+    )
       throw AppError.unavailable(
-        "Training runtime installation requires at least 3 GB of free disk space.",
+        `Training runtime installation requires at least ${this.device === "cuda" ? 12 : 3} GB of free disk space.`,
       );
     for (const item of [manifest.python, manifest.pip]) {
       const archive = join(this.root, "cache", item.file.name);
@@ -234,7 +252,9 @@ export class TrainingRuntime {
       join(dirname(this.python), "python312._pth"),
       "python312.zip\n.\nLib/site-packages\nimport site\n",
     );
-    context.progress({ phase: "installing CPU training dependencies" });
+    context.progress({
+      phase: `installing ${this.device.toUpperCase()} training dependencies`,
+    });
     const common = [
       "-m",
       "pip",
@@ -248,7 +268,7 @@ export class TrainingRuntime {
     const lock = join(this.root, "requirements.lock");
     writeFileSync(
       lock,
-      packages
+      (this.device === "cuda" ? cudaPackages : packages)
         .map(
           (item) => `${item.name} @ ${item.url} --hash=sha256:${item.sha256}`,
         )
@@ -270,7 +290,12 @@ export class TrainingRuntime {
     );
     const output = await runPython(this.python, [trainingWorker, "--check"], {
       signal: context.signal,
-      timeoutMs: 60000,
+      timeoutMs: this.device === "cuda" ? 300000 : 60000,
+      onEvent: context.progress,
+      env:
+        this.device === "cuda"
+          ? { NXLLM_TRAINING_DEVICE: "cuda", CUDA_VISIBLE_DEVICES: "0" }
+          : {},
     });
     const info = output
       .trim()
@@ -290,11 +315,15 @@ export class TrainingRuntime {
     writeFileSync(
       join(this.root, "installed.json"),
       JSON.stringify(
-        { ...info, installedAt: new Date().toISOString() },
+        {
+          ...info,
+          lockSha256: this.lockHash(),
+          installedAt: new Date().toISOString(),
+        },
         null,
         2,
       ),
     );
-    context.progress({ phase: "ready", device: "cpu" });
+    context.progress({ phase: "ready", device: this.device });
   }
 }

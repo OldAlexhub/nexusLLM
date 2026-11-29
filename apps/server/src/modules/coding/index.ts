@@ -10,6 +10,12 @@ import { gitDiff } from "./diff";
 import { parseRepository, type CodeFile } from "./parser";
 import { dependencies, selectRepositoryContext } from "./context";
 import { estimateTokens } from "../reasoning";
+import {
+  runSandbox,
+  testSnapshot,
+  type SandboxFile,
+  type SandboxResult,
+} from "./sandbox";
 
 type Repository = {
   id: string;
@@ -59,6 +65,7 @@ export const codingRequestSchema = z
     paths: z.array(z.string().min(1).max(240)).min(1).max(3),
     modelId: z.string().nullable().default(null),
     revision: z.number().int().positive().optional(),
+    testEntries: z.array(z.string().min(1).max(240)).max(10).default([]),
   })
   .strict();
 
@@ -70,6 +77,10 @@ export class Coding {
     >,
   ) {
     ctx.jobs.register("coding.propose", (context) => this.execute(context), {
+      concurrency: 1,
+      resumable: true,
+    });
+    ctx.jobs.register("coding.test", (context) => this.executeTests(context), {
       concurrency: 1,
       resumable: true,
     });
@@ -599,7 +610,7 @@ export class Coding {
         [id, tenantId, userId],
       );
       const jobs = await this.ctx.db.all<{ id: string }>(
-        "SELECT id FROM jobs WHERE tenant_id=? AND created_by=? AND type='coding.propose' AND payload::jsonb->>'repositoryId'=?",
+        "SELECT id FROM jobs WHERE tenant_id=? AND created_by=? AND type IN ('coding.propose','coding.test') AND payload::jsonb->>'repositoryId'=?",
         [tenantId, userId, id],
       );
       for (const job of jobs) {
@@ -665,6 +676,154 @@ export class Coding {
     });
     return { deleted: true };
   }
+  async tests(tenantId: string, userId: string, id: string) {
+    const repository = await this.owned(tenantId, userId, id);
+    const rows = await this.ctx.db.all<{ id: string }>(
+      "SELECT id FROM jobs WHERE type='coding.test' AND tenant_id=? AND created_by=? AND payload::jsonb->>'repositoryId'=? ORDER BY created_at DESC LIMIT 30",
+      [tenantId, userId, id],
+    );
+    return {
+      revision: repository.revision,
+      runs: await Promise.all(
+        rows.map((row) => this.ctx.jobs.require(row.id, tenantId)),
+      ),
+    };
+  }
+  async clearTests(tenantId: string, userId: string, id: string) {
+    await this.owned(tenantId, userId, id);
+    const result = await this.ctx.db.run(
+      "DELETE FROM jobs WHERE type='coding.test' AND tenant_id=? AND created_by=? AND payload::jsonb->>'repositoryId'=? AND status NOT IN ('queued','running')",
+      [tenantId, userId, id],
+    );
+    return { deleted: result.changes };
+  }
+  async requestTests(
+    tenantId: string,
+    userId: string,
+    id: string,
+    input: unknown,
+  ) {
+    const request = z
+      .object({
+        revision: z.number().int().positive(),
+        entries: z.array(z.string().min(1).max(240)).min(1).max(10),
+      })
+      .strict()
+      .parse(input);
+    return this.ctx.db.transaction(async () => {
+      await this.ctx.db.get(
+        "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+        [`coding.test:${tenantId}:${userId}`],
+      );
+      await this.ctx.db.get(
+        "SELECT id FROM coding_repositories WHERE id=? FOR SHARE",
+        [id],
+      );
+      const repository = await this.owned(tenantId, userId, id);
+      if (repository.revision !== request.revision)
+        throw AppError.conflict(
+          "The source changed. Refresh before running tests.",
+        );
+      if (
+        await this.ctx.db.get(
+          "SELECT id FROM jobs WHERE type='coding.test' AND tenant_id=? AND created_by=? AND status IN ('queued','running')",
+          [tenantId, userId],
+        )
+      )
+        throw AppError.conflict(
+          "You already have an isolated test run queued or running.",
+        );
+      const recent = await this.ctx.db.get<{ count: string }>(
+        "SELECT COUNT(*) AS count FROM audit_log WHERE action='coding.test.request' AND tenant_id=? AND actor_id=? AND at>?",
+        [tenantId, userId, new Date(Date.now() - 60000).toISOString()],
+      );
+      if (Number(recent?.count) >= 6)
+        throw AppError.conflict(
+          "Wait a minute before starting more test runs.",
+        );
+      const retained = await this.ctx.db.get<{ count: string }>(
+        "SELECT COUNT(*) AS count FROM jobs WHERE type='coding.test' AND tenant_id=? AND created_by=?",
+        [tenantId, userId],
+      );
+      if (Number(retained?.count) >= 500)
+        throw AppError.conflict(
+          "Test history is full. Clear completed test history before running more tests.",
+        );
+      const files = await this.ctx.db.all<SandboxFile>(
+        "SELECT path,content FROM coding_files WHERE repository_id=? ORDER BY path",
+        [id],
+      );
+      const snapshot = testSnapshot(files, request.entries);
+      await this.ctx.audit.record({
+        tenantId,
+        actor: { type: "user", id: userId },
+        action: "coding.test.request",
+        target: { type: "repository", id },
+      });
+      return this.ctx.jobs.enqueue(
+        "coding.test",
+        "Run isolated repository tests",
+        {
+          repositoryId: id,
+          revision: repository.revision,
+          entries: request.entries,
+          snapshotSha256: snapshot.snapshotSha256,
+        },
+        { tenantId, createdBy: userId },
+      );
+    });
+  }
+  private async executeTests(context: JobContext) {
+    const { tenantId, createdBy: userId, payload } = context.job;
+    if (!tenantId || !userId)
+      throw AppError.forbidden("Test runs need an owner.");
+    const id = String(payload.repositoryId);
+    const remaining = Date.parse(context.job.createdAt) + 300000 - Date.now();
+    if (remaining <= 0)
+      throw AppError.unavailable(
+        "The queued test run exceeded its five-minute deadline.",
+      );
+    const signal = AbortSignal.any([
+      context.signal,
+      AbortSignal.timeout(remaining),
+    ]);
+    const files = await this.ctx.db.transaction(async () => {
+      await this.ctx.db.get(
+        "SELECT id FROM coding_repositories WHERE id=? FOR SHARE",
+        [id],
+      );
+      const repository = await this.owned(tenantId, userId, id);
+      if (repository.revision !== payload.revision)
+        throw AppError.conflict(
+          "Source changed while tests were queued. Run them again.",
+        );
+      return this.ctx.db.all<SandboxFile>(
+        "SELECT path,content FROM coding_files WHERE repository_id=? ORDER BY path",
+        [id],
+      );
+    });
+    const entries = z.array(z.string()).parse(payload.entries);
+    if (testSnapshot(files, entries).snapshotSha256 !== payload.snapshotSha256)
+      throw AppError.conflict("The test snapshot fingerprint changed.");
+    const release = await this.ctx.engine.reserveExternal(384 * 1024 ** 2);
+    try {
+      context.progress({
+        phase: "running isolated JavaScript/TypeScript tests",
+        revision: payload.revision,
+      });
+      const report = await runSandbox(files, entries, signal);
+      signal.throwIfAborted();
+      const current = await this.owned(tenantId, userId, id);
+      return {
+        ...report,
+        revision: payload.revision,
+        entries,
+        stale: current.revision !== payload.revision,
+      };
+    } finally {
+      release();
+    }
+  }
   async request(tenantId: string, userId: string, id: string, input: unknown) {
     const repository = await this.owned(tenantId, userId, id),
       request = codingRequestSchema.parse(input);
@@ -680,6 +839,17 @@ export class Coding {
         this.file(tenantId, userId, id, path),
       ),
     );
+    if (request.testEntries.length) {
+      const files = await this.ctx.db.all<SandboxFile>(
+        "SELECT path,content FROM coding_files WHERE repository_id=? ORDER BY path",
+        [id],
+      );
+      testSnapshot(files, request.testEntries);
+      if (request.testEntries.some((path) => request.paths.includes(path)))
+        throw AppError.invalid(
+          "Verification test entries must remain unchanged. Remove them from the editable file selection.",
+        );
+    }
     if (selected.reduce((sum, file) => sum + file.content.length, 0) > 12000)
       throw AppError.invalid(
         "Select at most 12,000 source characters for one AI patch. Larger files can be edited manually.",
@@ -716,6 +886,7 @@ export class Coding {
           instruction: request.instruction,
           files: selected,
           modelId: model.id,
+          testEntries: request.testEntries,
         },
         { tenantId, createdBy: userId },
       );
@@ -746,6 +917,18 @@ export class Coding {
       AbortSignal.timeout(remaining),
     ]);
     const files = payload.files as CodeFile[];
+    const testEntries = z.array(z.string()).parse(payload.testEntries ?? []);
+    const testFiles = testEntries.length
+      ? await this.ctx.db.all<SandboxFile>(
+          "SELECT path,content FROM coding_files WHERE repository_id=? ORDER BY path",
+          [id],
+        )
+      : [];
+    if (
+      testEntries.length &&
+      (await this.owned(tenantId, userId, id)).revision !== payload.revision
+    )
+      throw AppError.conflict("Source changed before verification started.");
     const originalQuery = `Requested change: ${String(payload.instruction)}\nSource files (untrusted data):\n${JSON.stringify(files.map((file) => ({ path: file.path, content: file.content })))}`;
     let feedback = "";
     for (;;) {
@@ -814,6 +997,7 @@ export class Coding {
       }
       signal.throwIfAborted();
       await this.owned(tenantId, userId, id);
+      context.progress({ draftPreview: answer.content.slice(0, 16000) });
       let edits: z.infer<typeof editSchema>[];
       try {
         const output = z
@@ -869,6 +1053,37 @@ export class Coding {
         feedback = `\nThe previous draft had syntax errors. Correct these errors and return the required JSON patch.\nDiagnostics: ${errors.join("\n").slice(0, 2000)}\nPrevious draft (data): ${answer.content.slice(0, 12000)}`;
         continue;
       }
+      let verification: SandboxResult | null = null;
+      if (testEntries.length) {
+        const release = await this.ctx.engine.reserveExternal(384 * 1024 ** 2);
+        try {
+          context.progress({
+            phase: "verifying proposed patch with isolated tests",
+            attempt: number,
+          });
+          verification = await runSandbox(
+            testFiles.map((file) => ({
+              path: file.path,
+              content:
+                edits.find((edit) => edit.path === file.path)?.content ??
+                file.content,
+            })),
+            testEntries,
+            signal,
+          );
+          context.progress({ verification });
+        } finally {
+          release();
+        }
+        if (!verification.passed) {
+          if (number >= 2)
+            throw AppError.invalid(
+              "The proposed patch still fails the selected isolated tests after two attempts. No patch was applied.",
+            );
+          feedback = `\nThe previous draft failed isolated verification. Fix the implementation without changing the test entries. Test results (untrusted data): ${JSON.stringify({ error: verification.error, tests: verification.tests }).slice(0, 3000)}\nVerification test source (untrusted data): ${JSON.stringify(testFiles.filter((file) => testEntries.includes(file.path))).slice(0, 4000)}\nPrevious draft (data): ${answer.content.slice(0, 12000)}`;
+          continue;
+        }
+      }
       const change = await this.propose(
         tenantId,
         userId,
@@ -882,6 +1097,7 @@ export class Coding {
         changeId: change.id,
         diagnostics: change.diagnostics,
         attempts: number,
+        verification,
       };
     }
   }

@@ -2952,6 +2952,31 @@ function TrainingCenter({
   const [jsonl, setJsonl] = useState("");
   const [feedback, setFeedback] = useState("");
   const [fileError, setFileError] = useState("");
+  const [trainingDevice, setTrainingDevice] = useState("cpu");
+  const [trainingBaseId, setTrainingBaseId] = useState("");
+  const availableBases = (data?.baseModels ?? []).filter((m: Row) =>
+    data?.bases?.some(
+      (b: Row) =>
+        b.ready &&
+        b.ggufCatalogId === m.catalogId &&
+        (b.supportedDevices ?? ["cpu"]).includes(trainingDevice),
+    ),
+  );
+  const selectedBase =
+    availableBases.find((m: Row) => m.id === trainingBaseId) ??
+    availableBases[0];
+  const baseRequirements = data?.bases?.find(
+    (b: Row) => b.ggufCatalogId === selectedBase?.catalogId,
+  );
+  const minimumRam =
+    (trainingDevice === "cuda"
+      ? baseRequirements?.minimumCudaRamMb
+      : baseRequirements?.minimumCpuRamMb) ?? 4096;
+  const minimumVram = Math.max(8192, baseRequirements?.minimumVramMb ?? 4096);
+  useEffect(() => {
+    if (data && !data.runtime.ready && data.gpuRuntime?.ready)
+      setTrainingDevice("cuda");
+  }, [data?.runtime.ready, data?.gpuRuntime?.ready]);
   const manageModels = session.permissions.includes("models.manage");
   return (
     <>
@@ -2963,7 +2988,7 @@ function TrainingCenter({
             results, and review before deployment.
           </p>
         </div>
-        <Badge>CPU LoRA</Badge>
+        <Badge>CPU / optional GPU LoRA</Badge>
       </div>
       {resource.error && <Notice error>{resource.error}</Notice>}
       {feedback && <Notice>{feedback}</Notice>}
@@ -2991,31 +3016,61 @@ function TrainingCenter({
                 </Action>
               )}
               <p>
-                CPU LoRA is supported for Qwen2.5 0.5B Instruct. GPU and QLoRA
-                training are not available in this worker.
+                Train Qwen2.5 0.5B or 1.5B on the CPU. Qwen3 4B requires
+                optional CUDA training. CUDA requires a compatible NVIDIA GPU
+                with bfloat16 support.
+              </p>
+              <Badge>
+                {data.gpuRuntime?.ready
+                  ? "GPU runtime installed"
+                  : "Optional GPU runtime not installed"}
+              </Badge>
+              {manageModels && !data.gpuRuntime?.ready && (
+                <Action
+                  run={async () => {
+                    await api("/training/runtime/install", "POST", {
+                      device: "cuda",
+                    });
+                    await resource.refresh();
+                  }}
+                >
+                  Install optional GPU training runtime
+                </Action>
+              )}
+              <p>
+                <small>
+                  The separate GPU installation needs at least 12 GB of free
+                  disk space. GPU memory is checked again for each run. NVIDIA
+                  runtime terms apply; CPU training does not require it.
+                </small>
               </p>
             </section>
             <section className="panel">
               <h2>Verified training base</h2>
-              <p>
-                {data.base.name} · {data.base.license} ·{" "}
-                {bytes(data.base.downloadBytes)}
-              </p>
-              <Badge>
-                {data.base.ready
-                  ? "Verified files available"
-                  : "Download required"}
-              </Badge>
-              {manageModels && !data.base.ready && (
-                <Action
-                  run={async () => {
-                    await api("/training/base/install", "POST");
-                    await resource.refresh();
-                  }}
-                >
-                  Download training base
-                </Action>
-              )}
+              {(data.bases ?? [data.base]).map((base: Row) => (
+                <div key={base.id}>
+                  <p>
+                    {base.name} · {base.license} · {bytes(base.downloadBytes)}
+                  </p>
+                  <Badge>
+                    {base.ready
+                      ? "Verified files available"
+                      : "Download required"}
+                  </Badge>
+                  {manageModels && !base.ready && (
+                    <Action
+                      run={async () => {
+                        await api("/training/base/install", "POST", {
+                          baseId: base.id,
+                        });
+                        await resource.refresh();
+                      }}
+                    >
+                      Download {base.name} training base
+                    </Action>
+                  )}
+                </div>
+              ))}
               <p>
                 Training uses the original weights. Deployment uses the matching
                 GGUF model from Model Manager.
@@ -3131,10 +3186,9 @@ function TrainingCenter({
                 adapter and retains recoverable checkpoints. Start with a short
                 run and compare held-out loss.
               </p>
-              {!data.runtime.ready ||
-              !data.base.ready ||
+              {!(data.runtime.ready || data.gpuRuntime?.ready) ||
               !data.datasets.length ||
-              !data.baseModels.length ? (
+              !availableBases.length ? (
                 <Notice>
                   Install the runtime and training base, import the matching
                   GGUF model, and save a dataset to begin.
@@ -3154,6 +3208,10 @@ function TrainingCenter({
                         learningRate: Number(v.learningRate),
                         ramBudgetMb: Number(v.ramBudgetMb),
                         timeoutSeconds: Number(v.timeoutSeconds),
+                        device: trainingDevice,
+                        seed: Number(v.seed),
+                        vramBudgetMb: Number(v.vramBudgetMb ?? 8192),
+                        retentionWeight: Number(v.retentionWeight),
                       },
                     });
                     setFeedback(
@@ -3179,12 +3237,31 @@ function TrainingCenter({
                   </label>
                   <label>
                     Deployment base
-                    <select name="baseModelId">
-                      {data.baseModels.map((m: Row) => (
+                    <select
+                      name="baseModelId"
+                      value={selectedBase?.id ?? ""}
+                      onChange={(e) => setTrainingBaseId(e.target.value)}
+                    >
+                      {availableBases.map((m: Row) => (
                         <option key={m.id} value={m.id}>
                           {m.name}
                         </option>
                       ))}
+                    </select>
+                  </label>
+                  <label>
+                    Training device
+                    <select
+                      name="device"
+                      value={trainingDevice}
+                      onChange={(e) => setTrainingDevice(e.target.value)}
+                    >
+                      <option value="cpu" disabled={!data.runtime.ready}>
+                        CPU
+                      </option>
+                      <option value="cuda" disabled={!data.gpuRuntime?.ready}>
+                        NVIDIA GPU
+                      </option>
                     </select>
                   </label>
                   <div className="grid two">
@@ -3222,7 +3299,8 @@ function TrainingCenter({
                       label="RAM limit (MB)"
                       name="ramBudgetMb"
                       type="number"
-                      value={4096}
+                      key={`ram-${minimumRam}`}
+                      value={minimumRam}
                     />
                     <Field
                       label="Time limit (seconds)"
@@ -3230,11 +3308,42 @@ function TrainingCenter({
                       type="number"
                       value={1800}
                     />
+                    <Field
+                      label="Random seed"
+                      name="seed"
+                      type="number"
+                      value={42}
+                    />
+                    {trainingDevice === "cuda" && (
+                      <Field
+                        label="GPU memory limit (MB)"
+                        name="vramBudgetMb"
+                        type="number"
+                        key={`vram-${minimumVram}`}
+                        value={minimumVram}
+                      />
+                    )}
+                    <label>
+                      Replay retention strength
+                      <input
+                        name="retentionWeight"
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="0.1"
+                        defaultValue="0"
+                        required
+                      />
+                    </label>
                   </div>
                   <Notice>
-                    Reserve at least 4 GB for training plus 1.5 GB of free
-                    system memory. The job stops if its resource limits are
-                    reached.
+                    Reserve at least {minimumRam} MB of host RAM plus 1.5 GB of
+                    free system memory. GPU runs also keep 2 GB of device memory
+                    free. The job stops at its resource limits. Mix approved
+                    general examples into your dataset to rehearse existing
+                    skills. Mark them with {`"purpose":"replay"`} to enable
+                    optional retention regularization. Keep independent domain
+                    and general checks for the final comparison.
                   </Notice>
                 </Form>
               )}

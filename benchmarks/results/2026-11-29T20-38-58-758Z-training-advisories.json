@@ -1,0 +1,243 @@
+{
+  "at": "2026-11-29T20:38:58.758Z",
+  "provider": "https://api.osv.dev/v1/querybatch",
+  "scope": "Known advisories for pinned Python package versions. Local wheel build tags normalized for PyPI queries; no binary analysis, CUDA/driver audit or proof of absence of vulnerabilities.",
+  "locks": {
+    "workers/training/packages-win32.json": "e352aea4639ae5dfe707263db8c91fa169abb36d3f012257cfc530768e1c3dc7",
+    "workers/training/packages-win32-cuda.json": "39cf730fed20815bcf3eead7ff2dd741e516da2ee90f41625fd32c07ca8a9d7d"
+  },
+  "results": [
+    {
+      "name": "accelerate",
+      "version": "1.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "vulnerabilities": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.16.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "2.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.25",
+      "vulnerabilities": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.23.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "torch",
+      "version": "2.14.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "transformers",
+      "version": "5.24.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typer",
+      "version": "0.29.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "vulnerabilities": []
+    }
+  ],
+  "status": "queried",
+  "packagesWithAdvisories": 0
+}

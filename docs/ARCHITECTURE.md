@@ -4,7 +4,7 @@ Current implementation, 2026-11-29. This supersedes the original SQLite design. 
 
 ## Runtime and ownership
 
-Nexus supervises one Node.js application. Fastify serves the compiled React Studio and APIs from one origin. PostgreSQL holds application records. The server starts bounded, authenticated loopback llama.cpp workers for local CPU inference and a separate Python process for approved CPU training. Fixed document and repository parsers use worker threads. Nexus retains responsibility for HTTPS, service supervision, deployment, database provisioning and backups.
+Nexus supervises one Node.js application. Fastify serves the compiled React Studio and APIs from one origin. PostgreSQL holds application records. The server starts bounded, authenticated loopback llama.cpp workers for local CPU inference and a separate Python process for approved CPU or optional CUDA training. Fixed document/repository parsers and the isolated QuickJS test interpreter use worker threads. Nexus retains responsibility for HTTPS, service supervision, deployment, database provisioning and backups.
 
 The application uses `DATABASE_URL`, Nexus-provided `APP_SECRET`, `HOST` and `PORT`, and its own `NXLLM_*` settings. Startup validates the existing encryption-key fingerprint and refuses a changed secret. Initial setup requires a one-time code from the application logs. `/live` checks the process; `/ready` checks database/schema, storage, model directory and compiled Studio. Successful inference is reported separately.
 
@@ -27,8 +27,9 @@ Core tables cover identity/memberships/sessions, settings, model registrations, 
 | `memory` | Scoped facts, expiry/archive/export, duplicate consolidation and opt-in reviewed direct-statement suggestions |
 | `agents`, `api-tasks` | Specialist configuration/publication, key-scoped APIs and durable asynchronous requests |
 | `automation` | Bounded tool-using tasks, persisted steps, permission checks, memory approval and recurring schedules |
-| `coding` | Private ZIP snapshots, TypeScript syntax/symbol analysis, search, reviewed edits, bounded AI correction and Git patch export |
-| `training`, `evaluation` | Approved datasets, CPU LoRA, checkpoint/resume, adapter approval and reproducible expected-answer checks |
+| `coding` | Private ZIP/GitHub snapshots, TypeScript syntax/symbol analysis, dependency context, reviewed multi-file edits, isolated JS/TS verification, bounded correction, Git patch export and reviewed atomic GitHub publication |
+| `training`, `evaluation` | Reviewed conversation/document datasets, CPU/optional CUDA LoRA, replay/KL retention experiments, checkpoint/resume, private answer comparison, explicit adapter approval and reproducible expected-answer checks |
+| `api-tools`, `mcp`, `database-tools` | Private approved HTTPS reads, public HTTPS MCP read tools and reviewed PostgreSQL column/filter lookups with encrypted credentials and bounded execution |
 | `jobs` | Durable queue, leader lease, cancellation, recovery and completion fencing |
 | `diagnostics`, `nexus-adapter` | Configuration/readiness checks and Nexus integration |
 
@@ -36,7 +37,7 @@ Core tables cover identity/memberships/sessions, settings, model registrations, 
 
 A request chooses an explicitly pinned chat model or the installed default. A missing/disabled explicit model fails; it does not silently switch models. The worker pool admits loads using weight/context/buffer estimates, RAM reserve, thread limits, cross-process leases and bounded queues. Idle workers can be unloaded. These estimates are not a hard OS memory sandbox.
 
-Chat assembles permitted knowledge, memory and history within the model's context budget, streams local output, propagates cancellation and records usage. Profiles set context/output/thinking budgets; they do not prove answer correctness or implement an advanced automatic model selector. Arithmetic tools, immutable evaluation cases and coding syntax checks provide specific verifiers.
+Chat assembles permitted knowledge, memory and history within the model's context budget, streams local output, propagates cancellation and records usage. Profiles set context/output/thinking budgets. Explicit evaluation-based routing ranks eligible verified models by recorded task accuracy, then latency, while checking resources. It is only as representative as its selected checks. Arithmetic, immutable evaluation cases, coding syntax and isolated tests provide specific verifiers; general answer correctness remains model-dependent.
 
 Durable jobs enforce per-type concurrency and ownership leases. Handlers define their own checkpoints and recovery bounds. Specialist tasks freeze publication/configuration/model selection; coding tasks freeze source and reserve generation attempts; automation records tool steps and token budgets; training resumes retained checkpoints. Queued and running work remains subject to cancellation and authorization checks.
 
@@ -44,7 +45,9 @@ Durable jobs enforce per-type concurrency and ownership leases. Handlers define 
 
 Private Nexus/loopback surfaces expose Studio. Public surfaces expose health and authenticated model/specialist APIs; public Studio requires the explicit setting and TOTP. Studio mutations require `X-Nexus-LLM: studio` in addition to the authenticated SameSite session. Studio API responses are not cached.
 
-Uploaded source is data. The coding worker parses syntax without importing modules, evaluating repository configuration, installing dependencies or running project tests. Applying an approved patch changes the private snapshot; a Git patch is exported for the owner's checkout. There is no host shell or arbitrary-code execution tool. External API/database/MCP integrations and full multi-agent collaboration remain incomplete. See [Coding Workspace](CODING.md), [Memory](MEMORY.md), [Training](TRAINING.md) and [current agent capabilities](DEVELOPMENT_STATUS.md) for their supported behavior and limits.
+The source parser does not evaluate uploaded modules or repository configuration. Explicit test jobs transpile supported source with fixed compiler settings and execute it in QuickJS WebAssembly without host callbacks, filesystem, credentials, network or installed packages. Interpreter memory/stack/time limits and an outer cancellable worker deadline bound execution. This is not a host shell or arbitrary project test environment. A test-verified AI candidate still needs review before it changes the saved source. GitHub publication is a separate reviewed action.
+
+Approved external tools have fixed endpoints or reviewed schemas, private credentials, selected task scope and execution/output budgets. PostgreSQL tools allow parameterized read-only lookups with fixed workspace filters and column grants, not model-generated SQL. Specialist delegation is bounded; broader tool protocols, writes and general autonomous collaboration remain incomplete. See [Coding Workspace](CODING.md), [Memory](MEMORY.md), [Training](TRAINING.md), [MCP](MCP.md), [database tools](DATABASE_TOOLS.md) and [current agent capabilities](DEVELOPMENT_STATUS.md) for evidence and limits.
 
 ## Storage and release
 

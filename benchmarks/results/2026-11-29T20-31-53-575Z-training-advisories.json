@@ -1,0 +1,214 @@
+{
+  "at": "2026-11-29T20:31:53.575Z",
+  "provider": "https://api.osv.dev/v1/querybatch",
+  "scope": "Known advisories for pinned Python package versions. Local wheel build tags normalized for PyPI queries; no binary analysis, CUDA/driver audit or proof of absence of vulnerabilities.",
+  "locks": {
+    "workers/training/packages-win32.json": "d956df6e442b3f0981e5fbeac8c73d602d1cfe204150e072f5a7ff4bc9f27a76",
+    "workers/training/packages-win32-cuda.json": "cd7bfcc8975dd120ab20a9f79e78c159da6954c957d45f41e5bd586316145679"
+  },
+  "results": [
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "vulnerabilities": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "0.36.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.25",
+      "vulnerabilities": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "setuptools",
+      "version": "78.1.0",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-5rjg-fvgr-3xxf",
+          "modified": "2026-09-10T03:50:24.253527Z"
+        },
+        {
+          "id": "GHSA-h35f-9h28-mq5c",
+          "modified": "2026-09-10T03:50:52.323347Z"
+        },
+        {
+          "id": "GHSA-xmj3-9gf7-h52w",
+          "modified": "2026-10-23T22:00:03.739009Z"
+        },
+        {
+          "id": "PYSEC-2025-49",
+          "modified": "2026-05-11T00:26:34.671259Z"
+        },
+        {
+          "id": "PYSEC-2026-3447",
+          "modified": "2026-07-14T10:56:37.948360Z"
+        }
+      ]
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "torch",
+      "version": "2.14.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "transformers",
+      "version": "4.57.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-29pf-2h5f-8g72",
+          "modified": "2026-09-10T03:50:45.254378Z"
+        },
+        {
+          "id": "GHSA-69w3-r845-3855",
+          "modified": "2026-09-10T03:50:43.300048Z"
+        },
+        {
+          "id": "GHSA-fgcw-684q-jj6r",
+          "modified": "2026-09-10T03:50:49.345942Z"
+        },
+        {
+          "id": "GHSA-x9r9-c232-4q39",
+          "modified": "2026-10-01T17:55:55.397425Z"
+        },
+        {
+          "id": "GHSA-xrqw-3rrv-vx5w",
+          "modified": "2026-09-10T12:25:36.528730Z"
+        },
+        {
+          "id": "PYSEC-2025-217",
+          "modified": "2026-05-21T15:00:24.271970Z"
+        },
+        {
+          "id": "PYSEC-2026-2288",
+          "modified": "2026-07-13T16:45:06.516869Z"
+        },
+        {
+          "id": "PYSEC-2026-2289",
+          "modified": "2026-07-13T16:45:06.535860Z"
+        },
+        {
+          "id": "PYSEC-2026-2290",
+          "modified": "2026-07-23T15:00:26.322865Z"
+        },
+        {
+          "id": "PYSEC-2026-3929",
+          "modified": "2026-09-10T12:15:13.263552Z"
+        },
+        {
+          "id": "PYSEC-2026-4174",
+          "modified": "2026-10-01T17:45:18.547440Z"
+        }
+      ]
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "vulnerabilities": []
+    }
+  ],
+  "status": "queried",
+  "packagesWithAdvisories": 2
+}

@@ -1,8 +1,22 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Notice, useResource } from "./ui";
+import { api } from "./api";
 
 type Message = { id: string; role: string; content: string; status: string };
-type Example = { prompt: string; response: string };
+type Example = {
+  prompt: string;
+  response: string;
+  purpose?: "replay";
+  source?: { documentId: string; version: number; sha256: string };
+};
+type Hit = {
+  chunkId: string;
+  documentId: string;
+  kbId: string;
+  title: string;
+  version: number;
+  text: string;
+};
 const key = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
 
 export function ReviewedExamples({
@@ -24,6 +38,24 @@ export function ReviewedExamples({
   const [reviewed, setReviewed] = useState<Example[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [sourceKind, setSourceKind] = useState("conversation");
+  const collections = useResource<{
+    knowledgeBases: { id: string; name: string }[];
+  }>(sourceKind === "document" ? "/knowledge" : null);
+  const [collection, setCollection] = useState("");
+  const documents = useResource<{
+    knowledgeBase: { id: string };
+    documents: { id: string; version: number; sha256: string }[];
+  }>(
+    collection && sourceKind === "document"
+      ? `/knowledge/${encodeURIComponent(collection)}`
+      : null,
+  );
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<Hit[]>([]);
+  const [excerpt, setExcerpt] = useState("");
+  const [searching, setSearching] = useState(false);
+  const searchGeneration = useRef(0);
   const candidates: (Example & { id: string })[] = [];
   const messages =
     history.data?.id === conversation ? history.data.messages : [];
@@ -58,67 +90,209 @@ export function ReviewedExamples({
   };
   return (
     <details className="panel">
-      <summary>Prepare a dataset from reviewed conversations</summary>
+      <summary>
+        Prepare a dataset from reviewed conversations or documents
+      </summary>
       <p>
         Choose your own completed responses, correct mistakes and make each
         prompt understandable on its own. Remove private details you do not want
         in a trained model. Nothing is trained automatically.
       </p>
-      {conversations.error && <Notice error>{conversations.error}</Notice>}
       <label>
-        Source conversation
+        Example source
         <select
-          aria-label="Source conversation"
-          value={conversation}
+          aria-label="Example source"
+          value={sourceKind}
           onChange={(e) => {
-            setConversation(e.target.value);
-            setSelected("");
+            setSourceKind(e.target.value);
             setDraft(null);
             setApproved(false);
+            setSelected("");
+            searchGeneration.current++;
+            setSearching(false);
           }}
         >
-          <option value="">Choose a conversation</option>
-          {(conversations.data ?? []).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
+          <option value="conversation">My conversations</option>
+          <option value="document">Company documents</option>
         </select>
       </label>
-      {history.error && <Notice error>{history.error}</Notice>}
-      {history.data && (
-        <label>
-          Completed response
-          <select
-            aria-label="Completed response"
-            value={selected}
-            onChange={(e) => {
-              setSelected(e.target.value);
-              const candidate = candidates.find((c) => c.id === e.target.value);
-              setDraft(
-                candidate
-                  ? { prompt: candidate.prompt, response: candidate.response }
-                  : null,
-              );
-              setApproved(false);
+      {sourceKind === "conversation" && (
+        <>
+          {conversations.error && <Notice error>{conversations.error}</Notice>}
+          <label>
+            Source conversation
+            <select
+              aria-label="Source conversation"
+              value={conversation}
+              onChange={(e) => {
+                setConversation(e.target.value);
+                setSelected("");
+                setDraft(null);
+                setApproved(false);
+              }}
+            >
+              <option value="">Choose a conversation</option>
+              {(conversations.data ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          {history.error && <Notice error>{history.error}</Notice>}
+          {history.data && (
+            <label>
+              Completed response
+              <select
+                aria-label="Completed response"
+                value={selected}
+                onChange={(e) => {
+                  setSelected(e.target.value);
+                  const candidate = candidates.find(
+                    (c) => c.id === e.target.value,
+                  );
+                  setDraft(
+                    candidate
+                      ? {
+                          prompt: candidate.prompt,
+                          response: candidate.response,
+                        }
+                      : null,
+                  );
+                  setApproved(false);
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                <option value="">Choose a response to review</option>
+                {candidates.map((c, i) => (
+                  <option key={c.id} value={c.id}>
+                    {i + 1}. {c.prompt.slice(0, 100)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {history.data && !candidates.length && (
+            <Notice>
+              This conversation has no completed question-and-answer pairs.
+              Cancelled and failed responses are excluded.
+            </Notice>
+          )}
+        </>
+      )}
+      {sourceKind === "document" && (
+        <>
+          <p>
+            Find an excerpt from current company knowledge, write a standalone
+            question and correct its answer. Saving checks the source version; a
+            saved dataset is an independent approved copy.
+          </p>
+          {collections.error && <Notice error>{collections.error}</Notice>}
+          {documents.error && <Notice error>{documents.error}</Notice>}
+          <label>
+            Source knowledge collection
+            <select
+              aria-label="Source knowledge collection"
+              value={collection}
+              onChange={(e) => {
+                setCollection(e.target.value);
+                setHits([]);
+                setExcerpt("");
+                setDraft(null);
+                setApproved(false);
+                searchGeneration.current++;
+                setSearching(false);
+              }}
+            >
+              <option value="">Choose a collection</option>
+              {(collections.data?.knowledgeBases ?? []).map((kb) => (
+                <option key={kb.id} value={kb.id}>
+                  {kb.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const generation = ++searchGeneration.current;
+              setSearching(true);
               setError("");
-              setNotice("");
+              setHits([]);
+              setDraft(null);
+              setExcerpt("");
+              setApproved(false);
+              try {
+                const result = await api("/knowledge/search", "POST", {
+                  kbIds: [collection],
+                  query,
+                  k: 6,
+                });
+                if (searchGeneration.current === generation)
+                  setHits(result.hits);
+              } catch (error) {
+                if (searchGeneration.current === generation)
+                  setError((error as Error).message);
+              } finally {
+                if (searchGeneration.current === generation)
+                  setSearching(false);
+              }
             }}
           >
-            <option value="">Choose a response to review</option>
-            {candidates.map((c, i) => (
-              <option key={c.id} value={c.id}>
-                {i + 1}. {c.prompt.slice(0, 100)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {history.data && !candidates.length && (
-        <Notice>
-          This conversation has no completed question-and-answer pairs.
-          Cancelled and failed responses are excluded.
-        </Notice>
+            <label>
+              Find source passages
+              <input
+                value={query}
+                maxLength={2000}
+                required
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <button disabled={!collection || !query.trim() || searching}>
+              {searching ? "Finding passages…" : "Find document passages"}
+            </button>
+          </form>
+          {hits.map((hit) => {
+            const current =
+              documents.data?.knowledgeBase.id === collection
+                ? documents.data.documents.find(
+                    (d) => d.id === hit.documentId && d.version === hit.version,
+                  )
+                : null;
+            return (
+              <section className="panel compact" key={hit.chunkId}>
+                <b>
+                  {hit.title} · version {hit.version}
+                </b>
+                <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  {hit.text}
+                </p>
+                <button
+                  disabled={!current}
+                  onClick={() => {
+                    if (!current) return;
+                    setExcerpt(hit.text);
+                    setDraft({
+                      prompt: "",
+                      response: hit.text,
+                      source: {
+                        documentId: hit.documentId,
+                        version: current.version,
+                        sha256: current.sha256,
+                      },
+                    });
+                    setApproved(false);
+                    setError("");
+                    setNotice("");
+                  }}
+                >
+                  Review this passage
+                </button>
+              </section>
+            );
+          })}
+        </>
       )}
       {draft && (
         <form
@@ -132,6 +306,8 @@ export function ReviewedExamples({
               const example = {
                 prompt: draft.prompt.trim(),
                 response: draft.response.trim(),
+                ...(draft.source ? { source: draft.source } : {}),
+                ...(draft.purpose ? { purpose: draft.purpose } : {}),
               };
               if (
                 !example.prompt ||
@@ -163,6 +339,16 @@ export function ReviewedExamples({
             }
           }}
         >
+          {draft.source && (
+            <details>
+              <summary>
+                Reviewed source excerpt · version {draft.source.version}
+              </summary>
+              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                {excerpt}
+              </p>
+            </details>
+          )}
           <label>
             Standalone training prompt
             <textarea
@@ -188,6 +374,20 @@ export function ReviewedExamples({
                 setApproved(false);
               }}
             />
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.purpose === "replay"}
+              onChange={(e) => {
+                setDraft({
+                  ...draft,
+                  purpose: e.target.checked ? "replay" : undefined,
+                });
+                setApproved(false);
+              }}
+            />
+            General skill replay example
           </label>
           <label className="check">
             <input

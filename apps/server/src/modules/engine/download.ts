@@ -8,7 +8,8 @@ import {
   statSync,
 } from "node:fs";
 import { open } from "node:fs/promises";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { AppError } from "../shared";
 
 export interface DownloadProgress {
@@ -76,7 +77,44 @@ export async function sha256OfFile(
  * Downloads with resume, size check and SHA-256 verification. Nothing is written to `dest` unless the hash matches.
  * Only HTTPS hosts on the allow-list are contacted (including redirect targets).
  */
+class InterruptedDownload extends Error {}
+const activeDownloads = new Set<string>();
 export async function downloadVerified(spec: DownloadSpec): Promise<void> {
+  const key =
+    process.platform === "win32"
+      ? resolve(spec.dest).toLowerCase()
+      : resolve(spec.dest);
+  if (activeDownloads.has(key))
+    throw AppError.conflict("This file is already being downloaded.");
+  activeDownloads.add(key);
+  try {
+    for (let attempt = 0; ; attempt++) {
+      spec.signal?.throwIfAborted();
+      try {
+        await downloadAttempt(spec);
+        return;
+      } catch (error) {
+        spec.signal?.throwIfAborted();
+        const transient =
+          error instanceof InterruptedDownload ||
+          (error instanceof TypeError &&
+            /fetch failed|terminated/.test(error.message));
+        if (!transient || attempt >= 3) {
+          if (transient)
+            throw AppError.unavailable(
+              "The download was interrupted after four attempts. Partial progress is retained for retry; nothing is installed until its full checksum matches.",
+            );
+          throw error;
+        }
+        await delay(1000 * 2 ** attempt, undefined, { signal: spec.signal });
+      }
+    }
+  } finally {
+    activeDownloads.delete(key);
+  }
+}
+
+async function downloadAttempt(spec: DownloadSpec): Promise<void> {
   const allow = spec.allowHosts ?? DEFAULT_ALLOWED_HOSTS;
   if (!hostAllowed(spec.url, allow))
     throw AppError.invalid(
@@ -112,11 +150,11 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       url = new URL(res.headers.get("location")!, url).toString();
+      await res.body?.cancel();
       if (!hostAllowed(url, allow))
         throw AppError.invalid(
           `The download redirected to an unapproved host (${new URL(url).hostname}).`,
         );
-      await res.body?.cancel();
       continue;
     }
     break;
@@ -126,14 +164,44 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
     await res.body?.cancel();
   } else if (res.status === 200 && offset > 0) {
     // Server ignored the range: start over.
+    await res.body?.cancel();
     offset = 0;
     rmSync(part, { force: true });
-    return await downloadVerified(spec);
+    return await downloadAttempt(spec);
   } else if (res.status !== 200 && res.status !== 206) {
     await res.body?.cancel();
+    if ([408, 429, 500, 502, 503, 504].includes(res.status))
+      throw new InterruptedDownload("Temporary download source failure.");
     throw AppError.unavailable(
       `The download source answered ${res.status}. Check the internet connection and try again.`,
     );
+  }
+  if (res.status === 206) {
+    const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(
+      res.headers.get("content-range") ?? "",
+    );
+    if (
+      !range ||
+      Number(range[1]) !== offset ||
+      Number(range[2]) < offset ||
+      Number(range[2]) >= Number(range[3]) ||
+      (spec.size && Number(range[3]) !== spec.size)
+    ) {
+      await res.body?.cancel();
+      throw AppError.invalid(
+        "The download source returned an unexpected byte range; partial progress was not appended.",
+      );
+    }
+  }
+  const length = res.headers.get("content-length");
+  if (
+    res.status !== 416 &&
+    spec.size &&
+    length &&
+    Number(length) + offset > spec.size
+  ) {
+    await res.body?.cancel();
+    throw AppError.invalid("The download source exceeds the pinned file size.");
   }
 
   const totalBytes =
@@ -146,8 +214,23 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
   try {
     if (res.body && res.status !== 416) {
       for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+        if (spec.size && received + chunk.byteLength > spec.size)
+          throw AppError.invalid(
+            "The download source exceeds the pinned file size.",
+          );
+        // FileHandle.write may perform a short write; never hash bytes that were not saved.
+        let written = 0;
+        while (written < chunk.byteLength) {
+          const result = await fh.write(
+            chunk,
+            written,
+            chunk.byteLength - written,
+          );
+          if (!result.bytesWritten)
+            throw new Error("The download file could not be written.");
+          written += result.bytesWritten;
+        }
         hash.update(chunk);
-        await fh.write(chunk);
         received += chunk.byteLength;
         const now = Date.now();
         if (now - lastReport > 500) {
@@ -166,7 +249,7 @@ export async function downloadVerified(spec: DownloadSpec): Promise<void> {
   }
   spec.onProgress?.({ receivedBytes: received, totalBytes, bytesPerSecond: 0 });
   if (spec.size && received !== spec.size)
-    throw AppError.unavailable(
+    throw new InterruptedDownload(
       `The download stopped early (${received} of ${spec.size} bytes). It will resume when retried.`,
     );
   const digest = hash.digest("hex");

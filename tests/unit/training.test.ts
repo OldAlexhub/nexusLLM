@@ -141,6 +141,239 @@ it("serializes concurrent training requests and prevents duplicate resumes", asy
     await ctx.jobs.list({ type: "training.run", active: true }),
   ).toHaveLength(1);
 });
+it("rejects stale, expired and cross-tenant document provenance before approving a dataset", async () => {
+  const { ctx, user, tenant } = await environment();
+  const kb = await ctx.knowledge.create(tenant.id, "Policy source", "");
+  const { document } = await ctx.knowledge.addDocument(tenant.id, kb.id, {
+    filename: "policy.txt",
+    mime: "text/plain",
+    data: Buffer.from("Approved policy: refunds within thirty days."),
+  });
+  await ctx.db.run("UPDATE documents SET status='indexed' WHERE id=?", [
+    document.id,
+  ]);
+  const source = {
+    documentId: document.id,
+    version: document.version,
+    sha256: document.sha256,
+  };
+  const sourced = examples
+    .split("\n")
+    .map((line) => JSON.stringify({ ...JSON.parse(line), source }))
+    .join("\n");
+  expect(
+    (
+      await ctx.training.addDataset(
+        tenant.id,
+        user.id,
+        "Source reviewed",
+        sourced,
+        true,
+      )
+    ).id,
+  ).toBeTruthy();
+  const other = await ctx.tenants.create("Other company");
+  await expect(
+    ctx.training.addDataset(other.id, user.id, "Not mine", sourced, true),
+  ).rejects.toThrow(/source document/);
+  await ctx.db.run("UPDATE documents SET version=2 WHERE id=?", [document.id]);
+  await expect(
+    ctx.training.addDataset(tenant.id, user.id, "Stale", sourced, true),
+  ).rejects.toThrow(/source document/);
+  await ctx.db.run("UPDATE documents SET version=1,expires_at=? WHERE id=?", [
+    "2000-01-01T00:00:00Z",
+    document.id,
+  ]);
+  await expect(
+    ctx.training.addDataset(tenant.id, user.id, "Expired", sourced, true),
+  ).rejects.toThrow(/source document/);
+});
+it("fences installation against training and resume across the platform", async () => {
+  const { ctx, user, tenant } = await environment();
+  await registeredBase(ctx);
+  const dataset = await ctx.training.addDataset(
+    tenant.id,
+    user.id,
+    "Approved",
+    examples,
+    true,
+  );
+  const input = {
+    name: "Concurrent installation",
+    datasetId: dataset.id,
+    baseModelId: "mdl_train",
+    configuration: {},
+  };
+  const results = await Promise.allSettled([
+    ctx.training.create(tenant.id, user.id, input),
+    ctx.training.queueInstallation("runtime", { device: "cuda" }, user.id),
+  ]);
+  expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  for (const job of await ctx.jobs.list({ active: true }))
+    await ctx.jobs.cancel(job.id);
+  await ctx.db.run(
+    "UPDATE training_runs SET status='cancelled' WHERE tenant_id=?",
+    [tenant.id],
+  );
+  const install = await ctx.training.queueInstallation(
+    "runtime",
+    { device: "cuda" },
+    user.id,
+  );
+  expect(
+    (
+      await ctx.training.queueInstallation(
+        "runtime",
+        { device: "cuda" },
+        user.id,
+      )
+    ).id,
+  ).toBe(install.id);
+  await expect(ctx.training.create(tenant.id, user.id, input)).rejects.toThrow(
+    /installation/,
+  );
+  await expect(
+    ctx.training.queueInstallation(
+      "runtime",
+      { device: "cuda" },
+      "another-user",
+    ),
+  ).rejects.toThrow(/administrator/);
+});
+it("requires the selected runtime, larger-model RAM and approved replay before queueing retention training", async () => {
+  const { ctx, user, tenant } = await environment();
+  await registeredBase(ctx);
+  const dataset = await ctx.training.addDataset(
+    tenant.id,
+    user.id,
+    "Domain",
+    examples,
+    true,
+  );
+  const input = {
+    name: "Retention",
+    datasetId: dataset.id,
+    baseModelId: "mdl_train",
+    configuration: { retentionWeight: 1 },
+  };
+  await expect(ctx.training.create(tenant.id, user.id, input)).rejects.toThrow(
+    /replay/,
+  );
+  await expect(
+    ctx.training.create(tenant.id, user.id, {
+      ...input,
+      configuration: { device: "cuda" },
+    }),
+  ).rejects.toThrow(/runtime/);
+  await ctx.db.run(
+    "UPDATE models SET catalog_id='qwen2.5-1.5b-instruct-q4km' WHERE id='mdl_train'",
+  );
+  await expect(
+    ctx.training.create(tenant.id, user.id, { ...input, configuration: {} }),
+  ).rejects.toThrow(/8192/);
+  vi.spyOn(ctx.training.gpuRuntime, "describe").mockReturnValue({
+    ready: true,
+    installing: false,
+    supported: true,
+    device: "cuda",
+    pythonVersion: "test",
+    installed: {},
+  });
+  await expect(
+    ctx.training.create(tenant.id, user.id, {
+      ...input,
+      configuration: { device: "cuda" },
+    }),
+  ).rejects.toThrow(/6144/);
+  const replay = await ctx.training.addDataset(
+    tenant.id,
+    user.id,
+    "Reviewed replay",
+    examples
+      .split("\n")
+      .map((line, index) =>
+        JSON.stringify({
+          ...JSON.parse(line),
+          split: index < 6 ? "train" : "validation",
+          purpose: index % 2 ? "replay" : "domain",
+        }),
+      )
+      .join("\n"),
+    true,
+  );
+  const run = await ctx.training.create(tenant.id, user.id, {
+    ...input,
+    datasetId: replay.id,
+    configuration: {
+      device: "cuda",
+      ramBudgetMb: 6144,
+      retentionWeight: 1,
+      seed: 43,
+    },
+  });
+  expect(run.id).toBeTruthy();
+  expect(
+    (await ctx.training.list(tenant.id, user.id))[0]?.configuration,
+  ).toMatchObject({ device: "cuda", seed: 43, retentionWeight: 1 });
+});
+it("requires CUDA and explicit host/device budgets for the pinned Qwen3 4B base", async () => {
+  const { ctx, user, tenant } = await environment();
+  await registeredBase(ctx);
+  await ctx.db.run(
+    "UPDATE models SET catalog_id='qwen3-4b-instruct-2507-q4km' WHERE id='mdl_train'",
+  );
+  vi.spyOn(ctx.training.gpuRuntime, "describe").mockReturnValue({
+    ready: true,
+    installing: false,
+    supported: true,
+    device: "cuda",
+    pythonVersion: "test",
+    installed: {},
+  });
+  const dataset = await ctx.training.addDataset(
+    tenant.id,
+    user.id,
+    "Approved Qwen3 examples",
+    examples,
+    true,
+  );
+  const input = {
+    name: "Qwen3",
+    datasetId: dataset.id,
+    baseModelId: "mdl_train",
+  };
+  await expect(
+    ctx.training.create(tenant.id, user.id, { ...input, configuration: {} }),
+  ).rejects.toThrow(/CUDA/);
+  await expect(
+    ctx.training.create(tenant.id, user.id, {
+      ...input,
+      configuration: { device: "cuda", ramBudgetMb: 6144 },
+    }),
+  ).rejects.toThrow(/10240/);
+  await expect(
+    ctx.training.create(tenant.id, user.id, {
+      ...input,
+      configuration: { device: "cuda", vramBudgetMb: 10240 },
+    }),
+  ).rejects.toThrow(/6144/);
+  expect(
+    (
+      await ctx.training.create(tenant.id, user.id, {
+        ...input,
+        configuration: {
+          device: "cuda",
+          ramBudgetMb: 6144,
+          vramBudgetMb: 10240,
+        },
+      })
+    ).id,
+  ).toBeTruthy();
+  expect(
+    ctx.training.status().bases.find((b) => b.id === "qwen3-4b-instruct-2507"),
+  ).toMatchObject({ supportedDevices: ["cuda"], minimumVramMb: 10240 });
+});
+
 it("requires measured results, explicit regression approval, tenant matching and unchanged adapter bytes", async () => {
   const { ctx, user, tenant } = await environment();
   await registeredBase(ctx);

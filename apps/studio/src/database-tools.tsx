@@ -236,7 +236,7 @@ function LookupCard({
               Result truncated by the approved row or field limits.
             </Notice>
           )}
-          <div style={{ overflowX: "auto" }}>
+          <div className="markdown" style={{ overflowX: "auto" }}>
             <table>
               <thead>
                 <tr>

@@ -450,6 +450,18 @@ try {
       (await candidates.json()).length === 0 &&
       (await request(a, "/api/studio/training/candidates")).status === 401,
   );
+  const trainingStatus = await (
+    await request(a, "/api/studio/training", { headers: { cookie } })
+  ).json();
+  assert(
+    "compiled training release includes three pinned bases and isolated optional GPU runtime",
+    trainingStatus.bases?.length === 3 &&
+      trainingStatus.bases.some(
+        (base) => base.id === "qwen2.5-1.5b-instruct",
+      ) &&
+      trainingStatus.gpuRuntime?.device === "cuda" &&
+      trainingStatus.gpuRuntime?.ready === false,
+  );
   const routingList = await request(a, "/api/studio/chat/routing", {
     headers: { cookie },
   });
@@ -485,6 +497,90 @@ try {
       !storedTool.credential.includes(toolSecret) &&
       !JSON.stringify(listedTools).includes(toolSecret) &&
       !JSON.stringify(listedTools).includes(storedTool.credential),
+  );
+  // A real independent source database in the disposable cluster, with column-level read grants.
+  const lookupPassword = randomBytes(24).toString("hex");
+  await admin.query(
+    `CREATE ROLE nxllm_lookup_reader LOGIN PASSWORD '${lookupPassword}'`,
+  );
+  await admin.query("CREATE DATABASE nxllm_lookup");
+  const sourceAdminUrl = new URL(process.env.NXLLM_TEST_DATABASE_URL);
+  sourceAdminUrl.pathname = "/nxllm_lookup";
+  const sourceDb = new pg.Client({ connectionString: sourceAdminUrl.href });
+  await sourceDb.connect();
+  try {
+    await sourceDb.query(
+      "CREATE TABLE inventory(company text,sku text,stock integer,private_note text)",
+    );
+    await sourceDb.query(
+      "INSERT INTO inventory VALUES('A','fixture',17,'private'),('B','fixture',42,'private')",
+    );
+    await sourceDb.query("REVOKE ALL ON SCHEMA public FROM PUBLIC");
+    await sourceDb.query("GRANT USAGE ON SCHEMA public TO nxllm_lookup_reader");
+    await sourceDb.query(
+      "GRANT SELECT(company,sku,stock) ON inventory TO nxllm_lookup_reader",
+    );
+  } finally {
+    await sourceDb.end();
+  }
+  const lookupUrl = new URL(sourceAdminUrl);
+  lookupUrl.username = "nxllm_lookup_reader";
+  lookupUrl.password = lookupPassword;
+  const lookupResponse = await request(a, "/api/studio/database-tools", {
+    method: "POST",
+    headers: studioHeaders,
+    body: JSON.stringify({
+      name: "Release inventory",
+      description: "Read only company A inventory",
+      connectionUrl: lookupUrl.href,
+      transport: "loopback",
+      approved: true,
+      lookup: {
+        schema: "public",
+        table: "inventory",
+        columns: ["sku", "stock"],
+        filterColumns: ["sku"],
+        fixedFilters: { company: "A" },
+        maxRows: 5,
+      },
+    }),
+  });
+  const lookup = await lookupResponse.json();
+  const listLookups = async (instance) =>
+    (
+      await request(instance, "/api/studio/database-tools", {
+        headers: { cookie },
+      })
+    ).json();
+  const readLookup = async (instance) =>
+    (
+      await request(instance, `/api/studio/database-tools/${lookup.id}/test`, {
+        method: "POST",
+        headers: studioHeaders,
+        body: JSON.stringify({ query: { sku: "fixture" } }),
+      })
+    ).json();
+  const lookedUp = await readLookup(a),
+    listedLookups = await listLookups(a);
+  const storedLookup = (
+    await appDb.query("SELECT credential FROM database_tools WHERE id=$1", [
+      lookup.id,
+    ])
+  ).rows[0];
+  assert(
+    "compiled database lookup applies fixed scope using a real restricted PostgreSQL login",
+    lookupResponse.status === 200 &&
+      lookedUp.rows?.length === 1 &&
+      lookedUp.rows[0].stock === "17",
+  );
+  assert(
+    "compiled database lookup encrypts its connection and keeps it out of listings",
+    listedLookups.length === 1 &&
+      !!storedLookup?.credential &&
+      !storedLookup.credential.includes(lookupPassword) &&
+      !JSON.stringify(listedLookups).includes(lookupPassword) &&
+      !JSON.stringify(listedLookups).includes(storedLookup.credential) &&
+      (await request(a, "/api/studio/database-tools")).status === 401,
   );
   const listMcp = async (instance) =>
     (
@@ -618,7 +714,14 @@ try {
   const form = new FormData();
   form.append(
     "file",
-    new Blob([zipSync({ "math.ts": strToU8(snapshotSource) })]),
+    new Blob([
+      zipSync({
+        "math.ts": strToU8(snapshotSource),
+        "math.test.ts": strToU8(
+          "import {test,assert} from 'nexus:test'; import {add} from './math.js'; test('addition',()=>assert.equal(add(2,3),5));",
+        ),
+      }),
+    ]),
     "source.zip",
   );
   const imported = await request(
@@ -635,6 +738,41 @@ try {
     imported.status === 200,
   );
   const repository = await imported.json();
+  const testHistory = async (instance) =>
+    (
+      await request(instance, `/api/studio/coding/${repository.id}/tests`, {
+        headers: { cookie },
+      })
+    ).json();
+  async function executeTests(instance, revision) {
+    const queued = await request(
+      instance,
+      `/api/studio/coding/${repository.id}/tests`,
+      {
+        method: "POST",
+        headers: studioHeaders,
+        body: JSON.stringify({ revision, entries: ["math.test.ts"] }),
+      },
+    );
+    if (queued.status !== 200)
+      throw new Error("Compiled test submission failed");
+    const job = await queued.json();
+    for (let i = 0; i < 160; i++) {
+      const run = (await testHistory(instance)).runs.find(
+        (r) => r.id === job.id,
+      );
+      if (run && !["queued", "running"].includes(run.status)) return run;
+      await pause(250);
+    }
+    throw new Error("Compiled isolated test job timed out");
+  }
+  const failedTest = await executeTests(a, 1);
+  assert(
+    "compiled WebAssembly test runner records a real assertion failure",
+    failedTest.status === "succeeded" &&
+      failedTest.result?.passed === false &&
+      failedTest.result?.assertions === 1,
+  );
   const readSource = async (instance) =>
     (
       await request(
@@ -669,6 +807,13 @@ try {
   assert(
     "compiled release applies a reviewed source patch",
     approval.status === 200 && (await readSource(a)).content === revised,
+  );
+  const passedTest = await executeTests(a, 2);
+  assert(
+    "compiled WebAssembly tests pass only after the reviewed fix",
+    passedTest.result?.passed === true &&
+      passedTest.result?.assertions === 1 &&
+      passedTest.result?.snapshotSha256 !== failedTest.result?.snapshotSha256,
   );
   writeFileSync(join(storage, "persistence-probe.txt"), "release persistence");
   await pause(1800);
@@ -741,8 +886,45 @@ try {
     (await readSource(restored)).content === revised,
   );
   const restoredTools = await listTools(restored);
+  const restoredTests = await testHistory(restored);
+  assert(
+    "restored database retains private revision-bound isolated test evidence",
+    restoredTests.runs.length === 2 &&
+      restoredTests.runs[0].result?.passed === true &&
+      restoredTests.runs[1].result?.passed === false,
+  );
   const restoredMcp = await listMcp(restored);
   const restoredMemory = await memoryHistory(restored);
+  const restoredLookups = await listLookups(restored),
+    restoredLookupResult = await readLookup(restored);
+  assert(
+    "restored database lookup retains encrypted credentials, approved scope and real source access",
+    restoredLookups[0]?.id === lookup.id &&
+      restoredLookupResult.rows?.length === 1 &&
+      restoredLookupResult.rows[0].stock === "17" &&
+      !JSON.stringify(restoredLookups).includes(lookupPassword),
+  );
+  const revokedLookup = await request(
+    restored,
+    `/api/studio/database-tools/${lookup.id}`,
+    { method: "DELETE", headers: studioHeaders },
+  );
+  assert(
+    "restored database lookup can be revoked and no longer used",
+    revokedLookup.status === 200 &&
+      (await listLookups(restored)).length === 0 &&
+      (
+        await request(
+          restored,
+          `/api/studio/database-tools/${lookup.id}/test`,
+          {
+            method: "POST",
+            headers: studioHeaders,
+            body: JSON.stringify({ query: {} }),
+          },
+        )
+      ).status === 404,
+  );
   assert(
     "restored database retains memory reconciliation and archived source history",
     restoredMemory[0]?.memory.id === reconciled.memory?.id &&

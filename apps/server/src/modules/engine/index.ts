@@ -42,7 +42,7 @@ const GB = 1024 ** 3;
 export class Engine {
   readonly runtime: EngineRuntime;
   readonly pool: WorkerPool;
-  private externalReserved=0;
+  private externalReserved = 0;
 
   constructor(
     private readonly config: AppConfig,
@@ -69,13 +69,16 @@ export class Engine {
     };
   }
 
-  async budget(): Promise<ResourceBudget> {
+  async budget(): Promise<ResourceBudget & { capacityBytes: number }> {
     const s = await this.resourceSettings();
     const total = os.totalmem();
     const held = this.pool ? this.pool.usedBytes() : 0;
     const available = Math.max(0, os.freemem() + held - 1.5 * GB);
     const auto = Math.min(total * 0.5, available);
     const configured = s.ramBudgetMb ?? this.config.limits.ramBudgetMb;
+    const capacityBytes = Math.floor(
+      configured ? Math.min(configured * 1024 * 1024, available) : auto,
+    );
     const logical = os.availableParallelism();
     const threads = Math.max(
       1,
@@ -87,9 +90,8 @@ export class Engine {
       ),
     );
     return {
-      ramBytes: Math.floor(
-        Math.max(0,(configured ? Math.min(configured * 1024 * 1024, available) : auto)-this.externalReserved),
-      ),
+      capacityBytes,
+      ramBytes: Math.max(0, capacityBytes - this.externalReserved),
       threads,
       idleUnloadMs:
         (s.idleUnloadMinutes ?? this.config.limits.idleUnloadMinutes) * 60_000,
@@ -99,11 +101,33 @@ export class Engine {
       allowOversized: s.allowOversized,
     };
   }
-  async reserveExternal(bytes:number):Promise<()=>void>{
-    this.externalReserved+=bytes;
-    try{const budget=await this.budget();if(this.pool.usedBytes()>budget.ramBytes||os.freemem()<bytes+1.5*GB)throw new Error("The training memory reservation no longer fits. Retry when the server has more free memory.");}
-    catch(error){this.externalReserved-=bytes;throw error;}
-    let released=false;return()=>{if(!released){released=true;this.externalReserved-=bytes;}};
+  async reserveExternal(bytes: number): Promise<() => void> {
+    if (!Number.isSafeInteger(bytes) || bytes <= 0)
+      throw new Error("Invalid background memory reservation.");
+    this.externalReserved += bytes;
+    try {
+      const fits = await this.pool.trimIdleUntil(async () => {
+        const budget = await this.budget();
+        return (
+          this.pool.usedBytes() + this.externalReserved <=
+            budget.capacityBytes && os.freemem() >= bytes + 1.5 * GB
+        );
+      });
+      if (!fits)
+        throw new Error(
+          "The background task and loaded models do not fit the current memory budget. Unload an idle model or review resource settings before retrying.",
+        );
+    } catch (error) {
+      this.externalReserved -= bytes;
+      throw error;
+    }
+    let released = false;
+    return () => {
+      if (!released) {
+        released = true;
+        this.externalReserved -= bytes;
+      }
+    };
   }
 
   async status() {
@@ -112,7 +136,12 @@ export class Engine {
       engine: this.runtime.describe(),
       variants: this.runtime.variants(),
       installing: this.runtime.busy,
-      budget: { ...b, usedBytes: this.pool.usedBytes(), trainingReservedBytes:this.externalReserved },
+      budget: {
+        ...b,
+        usedBytes: this.pool.usedBytes(),
+        trainingReservedBytes: this.externalReserved,
+        externalReservedBytes: this.externalReserved,
+      },
       workers: this.pool.status(),
       hardware: hardwareSnapshot(),
     };

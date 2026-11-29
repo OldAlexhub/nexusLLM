@@ -89,6 +89,7 @@ interface Worker {
   state: WorkerStatus["state"];
   ready: Promise<void>;
   inflight: number;
+  pending: number;
   queue: Waiter[];
   startedAt: number;
   lastUsedAt: number;
@@ -345,11 +346,16 @@ export class WorkerPool {
         existing && existing.state !== "failed" && existing.state !== "stopping"
           ? existing
           : await this.spawnWorker(model);
+      w.pending++;
     } finally {
       unlock();
     }
-    await w.ready;
-    await this.takeSlot(w, opts.queueTimeoutMs ?? 120_000, opts.signal);
+    try {
+      await w.ready;
+      await this.takeSlot(w, opts.queueTimeoutMs ?? 120_000, opts.signal);
+    } finally {
+      w.pending--;
+    }
     w.requests++;
     w.lastUsedAt = Date.now();
     let released = false;
@@ -457,6 +463,7 @@ export class WorkerPool {
         ([key, w]) =>
           key !== k &&
           w.inflight === 0 &&
+          w.pending === 0 &&
           w.queue.length === 0 &&
           w.state === "ready",
       )
@@ -529,7 +536,7 @@ export class WorkerPool {
           ]
         : []),
       ...(this.opts.extraArgs?.(model) ?? []),
-      ...(model.adapterPath ? ["--lora",model.adapterPath] : []),
+      ...(model.adapterPath ? ["--lora", model.adapterPath] : []),
     ];
 
     const w: Worker = {
@@ -542,6 +549,7 @@ export class WorkerPool {
       state: "starting",
       ready: Promise.resolve(),
       inflight: 0,
+      pending: 0,
       queue: [],
       startedAt: Date.now(),
       lastUsedAt: Date.now(),
@@ -673,7 +681,9 @@ export class WorkerPool {
   }
 
   async unload(modelId: string): Promise<void> {
-    for(const [key,worker]of [...this.workers])if(worker.model.id===modelId||worker.model.baseModelId===modelId)await this.stopWorker(key);
+    for (const [key, worker] of [...this.workers])
+      if (worker.model.id === modelId || worker.model.baseModelId === modelId)
+        await this.stopWorker(key);
   }
 
   async unloadIdle(now = Date.now()): Promise<void> {
@@ -682,6 +692,7 @@ export class WorkerPool {
       if (
         w.state === "ready" &&
         w.inflight === 0 &&
+        w.pending === 0 &&
         w.queue.length === 0 &&
         now - w.lastUsedAt > idleUnloadMs
       ) {
@@ -691,6 +702,36 @@ export class WorkerPool {
         });
         await this.stopWorker(k);
       }
+    }
+  }
+
+  /** Serialize with admission; reclaim only unused workers, never active/queued acquisitions. */
+  async trimIdleUntil(fits: () => Promise<boolean>): Promise<boolean> {
+    let unlock!: () => void;
+    const previous = this.loading;
+    this.loading = new Promise<void>((resolve) => {
+      unlock = resolve;
+    });
+    await previous;
+    try {
+      if (await fits()) return true;
+      const candidates = [...this.workers.entries()].sort(
+        (a, b) => a[1].lastUsedAt - b[1].lastUsedAt,
+      );
+      for (const [key, worker] of candidates) {
+        if (
+          worker.state !== "ready" ||
+          worker.inflight ||
+          worker.pending ||
+          worker.queue.length
+        )
+          continue;
+        await this.stopWorker(key);
+        if (await fits()) return true;
+      }
+      return false;
+    } finally {
+      unlock();
     }
   }
 
@@ -704,7 +745,7 @@ export class WorkerPool {
   status(): WorkerStatus[] {
     return [...this.workers.values()].map((w) => ({
       id: w.id,
-      modelId: w.model.baseModelId??w.model.id,
+      modelId: w.model.baseModelId ?? w.model.id,
       modelName: w.model.name,
       kind: w.model.kind,
       state: w.state,

@@ -9,6 +9,7 @@ import { testContext } from "../../tests/helpers.ts";
 import { newId, nowIso } from "../../apps/server/src/modules/shared/index.ts";
 import { GithubRepository } from "../../apps/server/src/modules/coding/github.ts";
 import { gitBlobHash } from "../../apps/server/src/modules/coding/remotes.ts";
+import { gitDiff } from "../../apps/server/src/modules/coding/diff.ts";
 
 assert.equal(
   process.env.NODE_ENV,
@@ -154,7 +155,7 @@ try {
   assert.equal(review.files, 1);
   assert.equal(review.baseCommit, expectedParent);
   assert.equal(review.authenticated, true);
-  assert.ok(review.diff.includes(`+++ b/${path}`));
+  assert.equal(review.diff, gitDiff(path, null, content));
   assert.equal(
     (await ctx.coding.file(tenant.id, user.id, imported.id, path)).content,
     content,

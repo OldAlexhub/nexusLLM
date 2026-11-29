@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T17:00:24.815Z",
+  "sourceCommit": "069bb2f280b7958cf9d4e9990fd1f34c24ef452a",
+  "repository": "OldAlexhub/nexusLLM",
+  "branch": "main",
+  "path": "benchmarks/results/2026-11-29T17-00-24-815Z-github-publication-receipt.json",
+  "result": {
+    "status": "failed",
+    "phase": "snapshot-proposal-and-review",
+    "publicationMayHaveOccurred": false
+  }
+}

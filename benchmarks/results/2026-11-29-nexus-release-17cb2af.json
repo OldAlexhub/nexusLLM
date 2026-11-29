@@ -1,0 +1,239 @@
+{
+  "at": "2026-11-29T18:14:28.997Z",
+  "commit": "17cb2afee1ad670764211e00f3add508b520dd96",
+  "node": "v24.22.2",
+  "database": "postgresql",
+  "nexusContract": {
+    "kind": "installed-source-map",
+    "path": "\\\\SERVER-OAH\\c\\Program Files\\Nexus Server\\app\\server\\main.mjs.map",
+    "sha256": "af8cb236809a665ecf8a3da4dac47a9276e5c00f96bb93695b132fa09f045db9"
+  },
+  "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
+  "results": [
+    {
+      "name": "dedicated database uses restricted application login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Nexus detects automatic npm migrations in the clean source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean Git release excludes models, credentials and development data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean dependency installation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "build rejects missing Studio source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "build rejects invalid PostgreSQL migrations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "complete production build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm migration rejects missing DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm migration rejects empty DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm migration rejects whitespace DATABASE_URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rejected migrations leave the database untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "detected npm migrations run with Nexus wiring and restricted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "configuration validation succeeds with injected environment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "readiness verifies PostgreSQL, schema, storage and Studio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio HTML references compiled assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-DjqsAaBP.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Studio asset served: /assets/index-Ca8vmv6j.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "administrator setup succeeds in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled CPU tuning exposes only authenticated diagnostics before measurement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled measured-routing choices require authentication and start empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled API configuration encrypts credentials and omits them from listings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled MCP integration starts with a private empty listing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled MCP approval preserves private credential and reviewed definition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled memory reconciliation records approved fact and archives its sources",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "private coding project created in the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled repository parser and runtime TypeScript dependency work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled release applies a reviewed source patch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first release owns the scheduler lease",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overlapping releases share one job leader",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replacement release takes over after process-tree stop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "forced restart preserves users and private storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prior release restarts against the migrated database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PostgreSQL backup restores into a separate database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains initialized workspace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private source and approved changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains memory reconciliation and archived source history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deleting an archived memory removes its text from reconciliation history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains approved MCP tools without exposing credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored MCP connection can be revoked through the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains approved resource settings and undo history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored configuration can be undone through the compiled release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored database retains private API configuration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored API configuration can be revoked through the compiled release",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T18:01:42.305Z",
-  "commit": "4084b3dca65ed65eb9d3a790555b822546df8278",
+  "at": "2026-11-29T18:14:28.997Z",
+  "commit": "17cb2afee1ad670764211e00f3add508b520dd96",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-UDawvgCj.js",
+      "name": "Studio asset served: /assets/index-DjqsAaBP.js",
       "ok": true,
       "detail": ""
     },
@@ -102,6 +102,11 @@
     },
     {
       "name": "compiled guided configuration applies reviewed CPU settings and preserves undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled CPU tuning exposes only authenticated diagnostics before measurement",
       "ok": true,
       "detail": ""
     },

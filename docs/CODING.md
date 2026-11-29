@@ -22,9 +22,11 @@ Validation includes owner isolation, encrypted credentials, hostile paths/redire
 
 The fixed TypeScript parser extracts declarations, import/export/require references and syntax diagnostics for JS/TS variants. Relative dependencies resolve against included files using common extensions and index files; package aliases and project-specific resolution rules are not evaluated. JSON syntax is also checked. Other included text languages can be searched and edited without syntax validation. A syntactically valid patch can still contain type errors, functional defects or insecure code. **No project test runner is implemented.**
 
+**Find related source** scans the snapshot for paths, symbols and source terms related to the instruction, then considers imports, dependents and affected test files. Studio shows why each file was selected and reports omitted files and unresolved relative imports. Selection keeps complete files within the chosen model's estimated context budget, at most three files / 12,000 characters. It checks available model memory without loading a worker. Changing the instruction, source revision, selected file or model invalidates the review. This is bounded lexical and dependency analysis, not whole-program type checking or proof that all relevant code was found.
+
 Each proposal records the source revision, original SHA-256 hashes and complete revised contents. Approval rechecks ownership, revision, hashes and syntax in a transaction. An import or another approved patch makes old proposals stale. Conflicting proposals cannot overwrite newer source. Rejected patches and applied patches remain exportable until their owner deletes the record. Deleting a patch record does not undo applied source changes.
 
-AI requests read saved source, not unsaved editor drafts. The browser selects one file; the API accepts up to three files totaling 12,000 characters. Requests pin the chosen installed model and source revision. They run through the local inference worker with at most two generation attempts, at most 2,048 requested output tokens per attempt, and a three-minute deadline including queue time. Malformed JSON or syntax errors trigger one correction attempt. Attempts are reserved durably across job recovery. Context truncation is rejected. A final proposal with syntax errors can be inspected and exported but cannot be applied. Checkpoint recovery returns an already-saved proposal without repeating inference.
+AI requests read saved source, not unsaved editor drafts. The browser defaults to the selected file and can use the reviewed related-source selection; the API accepts up to three files totaling 12,000 characters. Requests pin the chosen installed model and source revision. They run through the local inference worker with at most two generation attempts, at most 2,048 requested output tokens per attempt, and a three-minute deadline including queue time. Malformed JSON or syntax errors trigger one correction attempt. Attempts are reserved durably across job recovery. Context truncation is rejected. A final proposal with syntax errors can be inspected and exported but cannot be applied. Checkpoint recovery returns an already-saved proposal without repeating inference.
 
 ## Ownership and limits
 
@@ -51,11 +53,12 @@ All routes use the authenticated Studio session. Mutations require `X-Nexus-LLM:
 | `GET /api/studio/coding/:id` | File metadata, symbols, dependencies, diagnostics |
 | `GET /api/studio/coding/:id/file?path=...` | Read source |
 | `GET /api/studio/coding/:id/search?q=...` | Literal source search, up to 50 matching lines |
+| `POST /api/studio/coding/:id/context` | Review related files for `{instruction,paths?,modelId?}` within the model context budget |
 | `GET, POST /api/studio/coding/:id/changes` | List summaries or propose `{revision,instruction,edits:[{path,beforeSha,content}]}` |
 | `GET, DELETE /api/studio/coding/:id/changes/:changeId` | Read/delete a saved proposal |
 | `POST /api/studio/coding/:id/changes/:changeId/decision` | Review with `{apply:true}` or `{apply:false}` |
 | `GET /api/studio/coding/:id/changes/:changeId/diff` | Download a Git patch |
-| `POST /api/studio/coding/:id/ask` | Queue `{instruction,paths,modelId?}`; poll owner-private Studio jobs |
+| `POST /api/studio/coding/:id/ask` | Queue `{instruction,paths,modelId?,revision?}`; poll owner-private Studio jobs |
 | `DELETE /api/studio/coding/:id` | Delete source, patches and associated tasks |
 
 Full autonomous debugging, sandboxed project test execution, other Git providers and larger-model coding quality remain incomplete. GitHub publication still needs live authenticated validation. These features are standard application engineering using TypeScript, PostgreSQL, GitHub APIs and llama.cpp; they are not original inference optimizations.

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { posix } from "node:path";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { agentConfigSchema } from "../agents";
@@ -9,6 +8,8 @@ import type { JobContext } from "../jobs";
 import { AppError, newId, nowIso } from "../shared";
 import { gitDiff } from "./diff";
 import { parseRepository, type CodeFile } from "./parser";
+import { dependencies, selectRepositoryContext } from "./context";
+import { estimateTokens } from "../reasoning";
 
 type Repository = {
   id: string;
@@ -57,6 +58,7 @@ export const codingRequestSchema = z
     instruction: z.string().trim().min(4).max(3000),
     paths: z.array(z.string().min(1).max(240)).min(1).max(3),
     modelId: z.string().nullable().default(null),
+    revision: z.number().int().positive().optional(),
   })
   .strict();
 
@@ -64,7 +66,7 @@ export class Coding {
   constructor(
     private readonly ctx: Pick<
       AppContext,
-      "db" | "jobs" | "chat" | "automation" | "tenants" | "audit"
+      "db" | "jobs" | "chat" | "automation" | "tenants" | "audit" | "engine"
     >,
   ) {
     ctx.jobs.register("coding.propose", (context) => this.execute(context), {
@@ -252,32 +254,81 @@ export class Coding {
       files: files.map(({ content, ...file }) => ({
         ...file,
         bytes: Buffer.byteLength(content),
-        dependencies: file.imports.map((specifier) => {
-          if (!specifier.startsWith("."))
-            return { specifier, path: null, external: true };
-          const path = posix.normalize(
-            posix.join(posix.dirname(file.path), specifier),
-          );
-          const candidates = [
-            path,
-            ...[
-              ".ts",
-              ".tsx",
-              ".js",
-              ".jsx",
-              ".mjs",
-              "/index.ts",
-              "/index.js",
-            ].map((suffix) => path + suffix),
-            path.replace(/\.js$/, ".ts"),
-          ];
-          return {
-            specifier,
-            path: candidates.find((value) => paths.has(value)) ?? null,
-            external: false,
-          };
-        }),
+        dependencies: dependencies(file, paths),
       })),
+    };
+  }
+  async context(tenantId: string, userId: string, id: string, input: unknown) {
+    const repository = await this.owned(tenantId, userId, id);
+    const body = z
+      .object({
+        instruction: z.string().trim().min(4).max(3000),
+        paths: z.array(z.string().min(1).max(240)).max(3).default([]),
+        modelId: z.string().nullable().default(null),
+      })
+      .strict()
+      .parse(input);
+    const files = (
+      await this.ctx.db.all<FileRow>(
+        "SELECT * FROM coding_files WHERE repository_id=? ORDER BY path",
+        [id],
+      )
+    ).map(fileFromRow);
+    for (const path of body.paths)
+      if (!files.some((file) => file.path === path))
+        throw AppError.notFound("Selected source file");
+    const model = await this.ctx.chat.chooseModel(body.modelId);
+    const preview = await this.ctx.engine.pool.preview(model);
+    if (!preview.fits || !preview.plan)
+      throw AppError.conflict(
+        preview.reason ??
+          "The selected model does not fit the current memory budget.",
+      );
+    const loaded = this.ctx.engine.pool
+      .status()
+      .find(
+        (worker) => worker.modelId === model.id && worker.state === "ready",
+      );
+    const context = loaded?.ctxPerSlot ?? preview.plan.ctxPerSlot;
+    // Match the coding task's fast profile, reserve its instructions/JSON overhead, and keep whole files.
+    const promptTokens = Math.floor(
+      (context - Math.min(2048, Math.floor(context * 0.5)) - 64) * 0.5,
+    );
+    const maxChars = Math.min(
+      12000,
+      Math.max(
+        0,
+        Math.floor(
+          (promptTokens - 400 - estimateTokens(body.instruction)) * 2.5,
+        ),
+      ),
+    );
+    const selected = selectRepositoryContext(
+      files,
+      body.instruction,
+      body.paths,
+      maxChars,
+    );
+    if (
+      !selected.selected.length ||
+      body.paths.some(
+        (path) => !selected.selected.some((file) => file.path === path),
+      )
+    )
+      throw AppError.invalid(
+        "The selected source does not fit the model's estimated context budget. Use a shorter instruction, a larger configured context or smaller source files.",
+      );
+    if (
+      (await this.owned(tenantId, userId, id)).revision !== repository.revision
+    )
+      throw AppError.conflict(
+        "Source changed while selecting context. Retry against the current revision.",
+      );
+    return {
+      revision: repository.revision,
+      modelId: model.id,
+      contextTokens: context,
+      ...selected,
     };
   }
   async file(tenantId: string, userId: string, id: string, path: string) {
@@ -617,6 +668,13 @@ export class Coding {
   async request(tenantId: string, userId: string, id: string, input: unknown) {
     const repository = await this.owned(tenantId, userId, id),
       request = codingRequestSchema.parse(input);
+    if (
+      request.revision !== undefined &&
+      request.revision !== repository.revision
+    )
+      throw AppError.conflict(
+        "The reviewed source context changed. Find related files again before requesting a patch.",
+      );
     const selected = await Promise.all(
       [...new Set(request.paths)].map((path) =>
         this.file(tenantId, userId, id, path),

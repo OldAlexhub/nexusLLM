@@ -591,6 +591,9 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
     buffer: Buffer.from(
       zipSync({
         "math.ts": strToU8(original),
+        "math.test.ts": strToU8(
+          "import { strict as assert } from 'node:assert'; import { add } from './math.js'; assert.equal(add(2, 3), 5);\n",
+        ),
         "README.md": strToU8("# Test source"),
       }),
     ),
@@ -641,6 +644,13 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
       .fill(
         "Fix add: it must return a + b instead of a - b. Preserve the comment.",
       );
+    await page
+      .getByRole("button", { name: "Find related source", exact: true })
+      .click();
+    await page
+      .getByText(/Scanned 3 files; selected 2 complete files/)
+      .waitFor();
+    await page.locator("li").filter({ hasText: "math.test.ts" }).waitFor();
     await page
       .getByRole("button", { name: "Propose AI patch", exact: true })
       .click();

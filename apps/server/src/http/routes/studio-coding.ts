@@ -193,6 +193,16 @@ export function registerStudioCoding(app: FastifyInstance, ctx: AppContext) {
       parse(codingRequestSchema, req.body),
     );
   });
+  app.post("/api/studio/coding/:id/context", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    return ctx.coding.context(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+      req.body,
+    );
+  });
   app.delete("/api/studio/coding/:id", async (req) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

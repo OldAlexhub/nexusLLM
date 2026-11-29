@@ -33,6 +33,20 @@ type Patch = {
   edits: { path: string; content: string | null; analyzed: Source | null }[];
 };
 type Draft = { content: string; beforeSha: string; revision: number };
+type ContextSelection = {
+  revision: number;
+  modelId: string;
+  scannedFiles: number;
+  sourceCharacters: number;
+  maxSourceCharacters: number;
+  selected: { path: string; reasons: string[]; test: boolean }[];
+  omitted: { path: string; reason: string }[];
+  affectedDependents: { path: string; test: boolean }[];
+  unresolvedImports: { path: string; specifier: string }[];
+  instruction: string;
+  anchor: string;
+  modelChoice: string;
+};
 
 export function CodingWorkspace() {
   const projects = useResource<{ id: string; name: string }[]>("/projects");
@@ -221,6 +235,8 @@ function RepositoryEditor({
   >(null);
   const [instruction, setInstruction] = useState("");
   const [modelId, setModelId] = useState("");
+  const [contextSelection, setContextSelection] =
+    useState<ContextSelection | null>(null);
   const [jobId, setJobId] = useState("");
   const completed = useRef("");
   const job = jobs.data?.find((j) => j.id === jobId);
@@ -239,6 +255,14 @@ function RepositoryEditor({
   const meta = snapshot.data?.files.find((f) => f.path === path);
   const draft = drafts[path];
   const revision = snapshot.data?.repository.revision;
+  const currentContext =
+    contextSelection &&
+    contextSelection.revision === revision &&
+    contextSelection.instruction === instruction &&
+    contextSelection.anchor === path &&
+    contextSelection.modelChoice === modelId
+      ? contextSelection
+      : null;
   const stale =
     !!draft &&
     (draft.beforeSha !== file?.sha256 || draft.revision !== revision);
@@ -452,8 +476,10 @@ function RepositoryEditor({
               </details>
               <h3>Ask for a patch</h3>
               <p>
-                The model reads the saved version of this file. Review your
-                manual edits first. AI proposals require your approval.
+                The model reads saved source. Find related files to include
+                dependencies and affected tests, then review the selection.
+                Manual edits must be applied first. AI proposals require your
+                approval.
               </p>
               <label>
                 Coding model
@@ -483,12 +509,73 @@ function RepositoryEditor({
                 />
               </label>
               <Action
+                disabled={instruction.trim().length < 4 || !!working}
+                run={async () => {
+                  const selection = await api(`${base}/context`, "POST", {
+                    instruction,
+                    paths: [path],
+                    modelId: modelId || null,
+                  });
+                  setContextSelection({
+                    ...selection,
+                    instruction,
+                    anchor: path,
+                    modelChoice: modelId,
+                  });
+                }}
+              >
+                Find related source
+              </Action>
+              {currentContext && (
+                <Notice>
+                  <p>
+                    Scanned {currentContext.scannedFiles} files; selected{" "}
+                    {currentContext.selected.length} complete files (
+                    {currentContext.sourceCharacters}/
+                    {currentContext.maxSourceCharacters} estimated source
+                    characters).
+                  </p>
+                  <ul>
+                    {currentContext.selected.map((file) => (
+                      <li key={file.path}>
+                        <code>{file.path}</code>
+                        {file.test ? " (test)" : ""} — {file.reasons.join("; ")}
+                      </li>
+                    ))}
+                  </ul>
+                  {!!currentContext.affectedDependents.length && (
+                    <p>
+                      Other affected dependents:{" "}
+                      {currentContext.affectedDependents
+                        .map((file) => file.path)
+                        .join(", ")}
+                    </p>
+                  )}
+                  {!!currentContext.omitted.length && (
+                    <details>
+                      <summary>Files outside this request</summary>
+                      {currentContext.omitted.map((file) => (
+                        <p key={file.path}>
+                          {file.path}: {file.reason}
+                        </p>
+                      ))}
+                    </details>
+                  )}
+                  {!!currentContext.unresolvedImports.length && (
+                    <p>Some imports could not be resolved from the snapshot.</p>
+                  )}
+                </Notice>
+              )}
+              <Action
                 disabled={!!working || !!draft || instruction.trim().length < 4}
                 run={async () => {
                   const next = await api(`${base}/ask`, "POST", {
                     instruction,
-                    paths: [path],
-                    modelId: modelId || null,
+                    paths: currentContext?.selected.map(
+                      (file) => file.path,
+                    ) ?? [path],
+                    modelId: currentContext?.modelId ?? (modelId || null),
+                    revision,
                   });
                   setJobId(next.id);
                   await jobs.refresh();

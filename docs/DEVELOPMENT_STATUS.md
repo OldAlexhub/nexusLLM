@@ -59,7 +59,7 @@ prefill-only gains and changes outputs.
 | Administrative assistant | Read-only measured checks and bounded local AI explanations in System Settings. Role/CSRF isolation, secret exclusion, lease cleanup and concurrent-request guards tested; a real CPU browser explanation passes. Reviewed CPU starting settings and transactional undo are browser-tested. Measured tuning and general autonomous administration remain incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Latest full regression: **136 passed, 21 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
+Latest full regression: **139 passed, 22 files**, including real PostgreSQL, thirteen browser workflows, CPU inference, tool-using agents,
 reviewed conversation datasets, HTTPS API tasks, real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
 migrations, document/repository/training workers and configuration validation. Nexus source-checkout preflight passes 18/18 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
@@ -152,3 +152,5 @@ GitHub source imports are pinned to an immutable commit and verified against Git
 The complete 136-test suite, production build and type check passed; the production dependency audit reports zero vulnerabilities. The latest NVMe retry remained blocked at 6.2 GiB available versus the unchanged model/overhead requirement plus reserve. No native inference performance gain or larger-than-RAM result is claimed.
 
 The clean release at `e6643e0` also passed all **36/36** migration, readiness, restart and separate-database backup/restore checks using the installed Nexus code. [Raw release evidence](../benchmarks/results/2026-11-29-nexus-release-e6643e0.json). This remains a local disposable rehearsal, not SERVER-OAH acceptance.
+
+Repository context selection now ranks paths, symbols, source terms, imports and affected tests across the saved snapshot. Studio shows the complete files selected within the model's estimated context budget and invalidates stale reviews. The full **139-test suite** passes, including a real CPU coding request with implementation and test source. This does not execute project tests or establish whole-program understanding.

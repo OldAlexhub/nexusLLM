@@ -222,7 +222,7 @@ export async function createContext(
     audit,
     log,
   });
-  const coding = new Coding({ db, jobs, chat, automation, tenants, audit });
+  const coding = new Coding({ db, jobs, chat, automation, tenants, audit, engine });
   const codingRemotes = new CodingRemotes({
     db,
     coding,

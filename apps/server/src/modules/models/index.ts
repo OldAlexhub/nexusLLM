@@ -370,6 +370,15 @@ export class ModelRegistry {
     const m = await this.require(id);
     if (
       await this.db.get(
+        "SELECT id FROM jobs WHERE type='coding.propose' AND payload::jsonb->>'modelId'=? AND status IN ('queued','running') LIMIT 1",
+        [id],
+      )
+    )
+      throw AppError.conflict(
+        "This model is reserved by a queued or running coding task.",
+      );
+    if (
+      await this.db.get(
         "SELECT t.job_id FROM specialist_tasks t JOIN jobs j ON j.id=t.job_id WHERE t.config::jsonb ->> 'modelId'=? AND j.status IN ('queued','running') LIMIT 1",
         [id],
       )

@@ -1,6 +1,6 @@
 # Development Status
 
-Updated 2026-11-28. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
+Updated 2026-11-29. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
 **Implemented** = code exists and compiles, not yet exercised by tests · **Partial** · **Experimental** ·
 **Planned** · **Blocked**.
 
@@ -41,7 +41,8 @@ prefill-only gains and changes outputs.
 | PostgreSQL client, transactional/checksummed migrations, concurrent startup, native full-text search | Tested on real PostgreSQL 18; no SQLite fallback. |
 | Nexus analyzer | 15/15 checks against G:\Smart Windows Server Platform, commit c58d8da. |
 | React Studio | Browser-tested setup/login, dashboard, model import, streaming chat, company knowledge, specialist publication and all navigation routes; desktop/mobile inspected. |
-| Projects | Implemented: private projects, instructions and conversation grouping; ownership enforced in the database and routes. |
+| Projects | Private projects, instructions and conversation grouping; ownership enforced in the database and routes. Coding source and project-memory deletion preserve conversations. |
+| Coding Workspace | Private ZIP snapshots, source/symbol/import search, JS/TS/JSON syntax checks, manual and local-model patches, bounded correction, revision/hash checks and explicit application to the snapshot. Real Git applies exports byte-for-byte; a real CPU browser test fixes a small TypeScript function. Host project test execution and remote Git integration remain incomplete; see CODING.md. |
 | Conversation attachments | Private owner-scoped uploads, bounded document parsing, relevant excerpts/citations, downloads, deletion and branch-point copying. Tested through real browser inference and cross-user/workspace checks. |
 | Security | Tested: password/TOTP, sessions/CSRF, role checks, audit chain, API-key lifecycle and two-company isolation. Startup refuses a changed APP_SECRET. |
 | Real inference | Browser streams Qwen2.5 0.5B CPU output. API e2e also exercises embeddings, two specialists, separate policies, key revocation and updated knowledge. Workstation evidence only. |
@@ -56,9 +57,9 @@ prefill-only gains and changes outputs.
 | Asynchronous specialist API | Durable key-private tasks, frozen published configuration, idempotent submission, polling/results/deletion, queue/output/deadline bounds, cancellation, revocation/unpublish checks, checkpoint recovery and generated OpenAPI documentation. Real CPU answer and isolation/recovery tests pass. External tool execution is separate and remains incomplete. |
 | Original native inference optimization | Experimental research only; no measured native improvement. |
 
-Current suite: **102 passed, 16 files**, including real PostgreSQL, eight browser workflows, CPU inference, tool-using agents,
+Current suite: **110 passed, 17 files**, including real PostgreSQL, nine browser workflows, CPU inference, tool-using agents,
 real LoRA checkpoint recovery and browser training/approval/adapter selection. Build includes backend, Studio assets,
-migrations, document/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
+migrations, document/repository/training workers and configuration validation. Nexus analyzer passes 15/15 checks. The locked
 27-wheel Python dependency installation passed hash-verifying pip resolution and `pip check`; `npm audit --omit=dev`
 reported zero vulnerabilities. These checks do not establish general model quality or replace production verification.
 
@@ -70,13 +71,13 @@ The current application has not been verified on SERVER-OAH. Database provisioni
 mapping/access, production models, HTTPS routing, backup restore and Nexus rollback remain unverified.
 
 The designated model share was readable/writable, with approximately 850 GB free before transfer. On 2026-11-29,
-Qwen2.5 0.5B and Nomic Embed Text v1.5 were copied to `\\Server-oah\c\models` and their SHA-256 hashes verified
-from the destination. Transfer of the already-downloaded OLMoE and Qwen3 research models is in progress.
+Qwen2.5 0.5B, Nomic Embed Text v1.5 and OLMoE were copied to `\\Server-oah\c\models` and their SHA-256 hashes verified
+from the destination. Transfer of the already-downloaded Qwen3 research model is in progress.
 Destination files do not establish service-account access or successful server inference. Retained SQLite/WAL
 files were left untouched. See the compatibility report.
 
 The original 15/15 release simulation at 44cd353 tested SQLite and is historical evidence only. It does not establish
-PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `8d53d00`, including automation/training/evaluation and the asynchronous specialist API,
+PostgreSQL release readiness. The updated simulation passed **21/21 checks** again at commit `d23c1d6`, including automation/training/evaluation, reviewed memory and the asynchronous specialist API,
 using a disposable PostgreSQL cluster, a restricted application login, clean Git builds, compiled Studio,
 process overlap/restart and a separate-database backup/restore drill. See `infrastructure/nexus/last-simulation.json`.
 

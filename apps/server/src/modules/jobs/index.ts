@@ -207,7 +207,7 @@ export class Jobs {
     if (opts.privateUserId) {
       where.push("type <> 'specialist.task'");
       where.push(
-        "(type NOT IN ('agents.run','training.run','evaluation.run') OR created_by=?)",
+        "(type NOT IN ('agents.run','training.run','evaluation.run','coding.propose') OR created_by=?)",
       );
       params.push(opts.privateUserId);
     }

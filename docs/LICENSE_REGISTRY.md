@@ -18,12 +18,14 @@ folders (never committed).
 | exceljs | 4.4.0 | MIT |
 | pdfjs-dist | 6.5.438 | Apache-2.0 |
 | fflate | 0.8.3 | MIT |
+| typescript | 5.9.3 | Apache-2.0 |
+
+TypeScript is also a runtime dependency for the fixed source-analysis worker in Coding Workspace. Uploaded repository scripts and configuration are not executed.
 
 ## Build and test tooling (devDependencies)
 
 | Package | Version | Licence |
 |---|---|---|
-| typescript | 5.9.3 | Apache-2.0 |
 | esbuild | 0.28.2 | MIT |
 | vite | 8.3.8 | MIT |
 | @vitejs/plugin-react | 6.3.0 | MIT |

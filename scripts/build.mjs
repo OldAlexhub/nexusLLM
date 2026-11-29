@@ -61,7 +61,14 @@ cpSync(
   join(root, "apps/server/src/modules/knowledge/document-worker.mjs"),
   join(root, "apps/server/dist/document-worker.mjs"),
 );
-cpSync(join(root,"apps/server/src/modules/training/training-worker.py"),join(root,"apps/server/dist/training-worker.py"));
+cpSync(
+  join(root, "apps/server/src/modules/training/training-worker.py"),
+  join(root, "apps/server/dist/training-worker.py"),
+);
+cpSync(
+  join(root, "apps/server/src/modules/coding/repository-worker.mjs"),
+  join(root, "apps/server/dist/repository-worker.mjs"),
+);
 cpSync(
   join(root, "apps/server/src/modules/db/migrations"),
   join(root, "apps/server/dist/migrations"),
@@ -76,6 +83,7 @@ for (const file of [
   "apps/server/dist/main.js",
   "apps/server/dist/migrate.js",
   "apps/server/dist/validate-config.js",
+  "apps/server/dist/repository-worker.mjs",
   "apps/studio/dist/index.html",
 ])
   if (!existsSync(join(root, file)))

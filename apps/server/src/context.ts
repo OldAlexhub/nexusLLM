@@ -7,6 +7,7 @@ import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
 import { Attachments } from "./modules/attachments";
 import { SpecialistTasks } from "./modules/api-tasks";
+import { Coding } from "./modules/coding";
 import { ChatService } from "./modules/chat";
 import { Db, schemaMigrations } from "./modules/db";
 import { Engine } from "./modules/engine";
@@ -47,6 +48,7 @@ export interface AppContext {
   evaluation: Evaluation;
   attachments: Attachments;
   specialistTasks: SpecialistTasks;
+  coding: Coding;
   chat: ChatService;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
@@ -214,6 +216,7 @@ export async function createContext(
     audit,
     log,
   });
+  const coding = new Coding({ db, jobs, chat, automation, tenants, audit });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
 
@@ -239,6 +242,7 @@ export async function createContext(
     evaluation,
     attachments,
     specialistTasks,
+    coding,
     chat,
     rateLimiter,
     loginGuard: new LoginGuard(),

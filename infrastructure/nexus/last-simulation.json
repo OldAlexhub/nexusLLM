@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T05:10:19.536Z",
-  "commit": "8d53d003f38e3b823063672441c7437f26050d38",
+  "at": "2026-11-29T05:28:22.562Z",
+  "commit": "d23c1d65413d86297fe2ac32d6aae3b2faadeb4b",
   "node": "v24.22.2",
   "database": "postgresql",
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
@@ -56,12 +56,12 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DgxeVW6Z.js",
+      "name": "Studio asset served: /assets/index-B4yiWCtz.js",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-BY7Fb6I4.css",
+      "name": "Studio asset served: /assets/index-DBx5cwyA.css",
       "ok": true,
       "detail": ""
     },

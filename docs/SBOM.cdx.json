@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:5dfdd679-4a9e-402a-86ff-06c8a3a476ef",
+  "serialNumber": "urn:uuid:a98ed310-f1c4-43c4-b3c8-c3d77cff3c0c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T03:33:32.732Z",
+    "timestamp": "2026-11-29T05:56:37.155Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -12367,12 +12367,7 @@
       "author": "Microsoft Corp.",
       "description": "TypeScript is a language for application scale JavaScript development",
       "purl": "pkg:npm/typescript@5.9.3",
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        }
-      ],
+      "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
@@ -13233,6 +13228,7 @@
         "mammoth@1.13.0",
         "pdfjs-dist@6.5.438",
         "pg@8.23.1",
+        "typescript@5.9.3",
         "zod@4.6.7",
         "@playwright/test@1.65.1",
         "@types/node@24.19.2",
@@ -13248,7 +13244,6 @@
         "react@19.3.1",
         "react-dom@19.3.1",
         "tsx@4.23.15",
-        "typescript@5.9.3",
         "vite@8.3.8",
         "vitest@5.1.0"
       ]

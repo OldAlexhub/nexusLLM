@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { buildServer } from "../../apps/server/src/http/server";
 import { testContext } from "../helpers";
 import { Training } from "../../apps/server/src/modules/training";
+import { zipSync, strToU8 } from "fflate";
 
 let env: Awaited<ReturnType<typeof testContext>>;
 let app: Awaited<ReturnType<typeof buildServer>>;
@@ -123,6 +124,7 @@ it("sets up an owner, indexes knowledge, publishes a specialist, and opens every
     "Activity",
     "System Settings",
     "Projects",
+    "Coding Workspace",
     "Training Center",
     "Agents",
     "Automations",
@@ -425,15 +427,13 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       .click();
     await page.getByLabel("Specialist", { exact: true }).selectOption("");
     await page.locator("summary").filter({ hasText: "Attached files" }).click();
-    await page
-      .getByLabel("Attach file", { exact: true })
-      .setInputFiles({
-        name: "support-code.txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from(
-          "The current support code is NEXUS-314159. This is the only approved support code.",
-        ),
-      });
+    await page.getByLabel("Attach file", { exact: true }).setInputFiles({
+      name: "support-code.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        "The current support code is NEXUS-314159. This is the only approved support code.",
+      ),
+    });
     await page
       .getByRole("link", { name: "support-code.txt", exact: true })
       .waitFor();
@@ -564,3 +564,161 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     expect(failures).toEqual([]);
   },
 );
+
+it("imports source, reviews manual and real-model patches, and exports a Git patch from Studio", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Coding Workspace", exact: true })
+    .click();
+  await page.getByText("Create a project here", { exact: true }).click();
+  await page
+    .getByLabel("New project name", { exact: true })
+    .fill("Browser coding project");
+  await page
+    .getByRole("button", { name: "Create coding project", exact: true })
+    .click();
+  await viWaitUntil(async () =>
+    expect(
+      await page.getByLabel("Project", { exact: true }).inputValue(),
+    ).not.toBe(""),
+  );
+  const original = "export const add = (a: number, b: number) => a - b;\n";
+  await page.getByLabel("Repository ZIP", { exact: true }).setInputFiles({
+    name: "source.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from(
+      zipSync({
+        "math.ts": strToU8(original),
+        "README.md": strToU8("# Test source"),
+      }),
+    ),
+  });
+  await page
+    .getByRole("button", { name: "Import source", exact: true })
+    .click();
+  await page.getByRole("button", { name: "math.ts", exact: true }).click();
+  await page
+    .getByLabel("Source editor", { exact: true })
+    .fill("// Adds two numbers.\n" + original);
+  await page
+    .getByRole("button", { name: "Review edited file", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Apply to snapshot", exact: true })
+    .waitFor();
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().endsWith("/decision") && r.request().method() === "POST",
+    ),
+    page
+      .getByRole("button", { name: "Apply to snapshot", exact: true })
+      .click(),
+  ]);
+  await page
+    .getByRole("button", { name: "Propose AI patch", exact: true })
+    .waitFor();
+  const tenant = (await env.ctx.tenants.list())[0]!;
+  const user = (await env.ctx.db.get<{ id: string }>(
+    "SELECT id FROM users WHERE username='browser-owner'",
+  ))!;
+  const [repository] = await env.ctx.coding.list(tenant.id, user.id);
+  expect(
+    (await env.ctx.coding.file(tenant.id, user.id, repository!.id, "math.ts"))
+      .content,
+  ).toContain("// Adds two numbers.");
+  if (existsSync(runtime) && existsSync(model)) {
+    // Use existing local CPU weights without downloading test assets.
+    if (!(await env.ctx.models.list()).some((m) => m.kind === "chat"))
+      await env.ctx.models.importLocal(
+        model,
+        "reference",
+        "Browser coding model",
+      );
+    await page
+      .getByLabel("Requested code change", { exact: true })
+      .fill(
+        "Fix add: it must return a + b instead of a - b. Preserve the comment.",
+      );
+    await page
+      .getByRole("button", { name: "Propose AI patch", exact: true })
+      .click();
+    await page
+      .getByText("Propose repository patch: succeeded", { exact: false })
+      .waitFor({ timeout: 120000 });
+    await page
+      .getByRole("button", { name: "Apply to snapshot", exact: true })
+      .waitFor();
+    expect(
+      (await env.ctx.coding.file(tenant.id, user.id, repository!.id, "math.ts"))
+        .content,
+    ).toContain("a - b");
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().endsWith("/decision") && r.request().method() === "POST",
+      ),
+      page
+        .getByRole("button", { name: "Apply to snapshot", exact: true })
+        .click(),
+    ]);
+    expect(
+      (await env.ctx.coding.file(tenant.id, user.id, repository!.id, "math.ts"))
+        .content,
+    ).toMatch(/a\s*\+\s*b/);
+  }
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("link", { name: "Download Git patch", exact: true })
+    .click();
+  expect((await download).suggestedFilename()).toBe("nexus-changes.patch");
+  await page.screenshot({
+    path: ".nxllm-dev/screenshots/studio-coding.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => el.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  expect(failures).toEqual([]);
+  const conversation = await env.ctx.chat.createConversation(
+    tenant.id,
+    user.id,
+    {},
+  );
+  await env.ctx.db.run("UPDATE conversations SET project_id=? WHERE id=?", [
+    repository!.project_id,
+    conversation.id,
+  ]);
+  const removed = await page.request.delete(
+    new URL(`/api/studio/projects/${repository!.project_id}`, page.url()).href,
+    { headers: { "x-nexus-llm": "studio" } },
+  );
+  expect(removed.status()).toBe(200);
+  expect(
+    (await env.ctx.chat.conversation(tenant.id, user.id, conversation.id))
+      .projectId,
+  ).toBeNull();
+  expect(await env.ctx.coding.list(tenant.id, user.id)).toEqual([]);
+  expect(
+    await env.ctx.db.all(
+      "SELECT id FROM jobs WHERE type='coding.propose' AND tenant_id=? AND created_by=?",
+      [tenant.id, user.id],
+    ),
+  ).toEqual([]);
+});
+
+async function viWaitUntil(check: () => Promise<void>) {
+  const end = Date.now() + 10000;
+  for (;;) {
+    try {
+      await check();
+      return;
+    } catch (error) {
+      if (Date.now() > end) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+}

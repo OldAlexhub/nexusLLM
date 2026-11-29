@@ -290,7 +290,12 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     if (j?.type === "specialist.task") throw AppError.notFound("Task");
     if (
       j &&
-      ["agents.run", "training.run", "evaluation.run"].includes(j.type) &&
+      [
+        "agents.run",
+        "training.run",
+        "evaluation.run",
+        "coding.propose",
+      ].includes(j.type) &&
       j.createdBy !== p.userId
     )
       throw AppError.notFound("Task");

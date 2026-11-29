@@ -1,114 +1,61 @@
-# Nexus LLM — Architecture
+# Nexus LLM architecture
 
-> Build once. Own forever. Specialize repeatedly. Deploy freely.
+Current implementation, 2026-11-29. This supersedes the original SQLite design. See [development status](DEVELOPMENT_STATUS.md) for verification evidence and remaining work, and [Nexus compatibility](NEXUS_COMPATIBILITY.md) for infrastructure boundaries.
 
-This document records the architecture and the decisions behind it. Compatibility constraints come from
-[NEXUS_COMPATIBILITY.md](NEXUS_COMPATIBILITY.md); every decision below that mentions Nexus cites a finding there.
+## Runtime and ownership
 
-## 1. System context
+Nexus supervises one Node.js application. Fastify serves the compiled React Studio and APIs from one origin. PostgreSQL holds application records. The server starts bounded, authenticated loopback llama.cpp workers for local CPU inference and a separate Python process for approved CPU training. Fixed document and repository parsers use worker threads. Nexus retains responsibility for HTTPS, service supervision, deployment, database provisioning and backups.
 
-```
-             ┌──────────── Nexus Server (existing, unchanged) ─────────────┐
- Browser ──▶ │ Caddy HTTPS gateway ─▶ 127.0.0.1:<PORT>                       │
- API client ─▶│                      Nexus LLM server  (one supervised app)  │
-             │  WinSW service · supervision · releases · backups · logs     │
-             └──────────────────────────────────────────────────────────────┘
-                                      │ child processes (die with the tree)
-                    ┌─────────────────┼───────────────────────┐
-              llama-server (chat)  llama-server (embed)   python worker (Phase 6)
-              127.0.0.1:<ephemeral> + per-worker API key
-```
+The application uses `DATABASE_URL`, Nexus-provided `APP_SECRET`, `HOST` and `PORT`, and its own `NXLLM_*` settings. Startup validates the existing encryption-key fingerprint and refuses a changed secret. Initial setup requires a one-time code from the application logs. `/live` checks the process; `/ready` checks database/schema, storage, model directory and compiled Studio. Successful inference is reported separately.
 
-Nexus Server manages infrastructure; Nexus LLM manages AI. Nexus LLM does not run its own reverse proxy,
-certificate manager, Windows service wrapper, backup engine or process supervisor for itself.
+## Data and isolation
 
-## 2. Decisions (ADR summary)
+PostgreSQL uses an asynchronous connection pool, checked forward-only SQL migrations and transactional advisory locks. There is no SQLite fallback. Retained legacy SQLite files are not automatically migrated. Knowledge retrieval combines PostgreSQL full-text ranking with cosine similarity over stored float32 BYTEA vectors; no separate vector service is required.
 
-| # | Decision | Rationale |
-|---|---|---|
-| D1 | **Modular monolith** in one Node.js 24 / TypeScript server, plus native and Python worker processes | Nexus supervises exactly one app process per registration; a monolith keeps RAM overhead low on a shared 32 GB host. |
-| D2 | **Module folders, not 17 npm packages** (`apps/server/src/modules/<module>/index.ts`) | Nexus builds with one `npm ci && npm run build`; one dependency tree makes deploys reproducible. Boundaries are enforced by each module exporting a single interface from `index.ts`; cross-module imports go through it. Can be split into packages later without API changes. |
-| D3 | **llama.cpp `llama-server` as the initial native inference engine** (pinned build, SHA-256 verified) | Mature C/C++ CPU inference (AVX2/AVX-512 runtime dispatch, quantization, mmap, MoE, LoRA, speculative decoding). Original work targets what it lacks: memory budgeting, multi-tenant routing, expert-cache research (Phase 7). Replaced or patched only when profiling shows a measurable gain. |
-| D4 | **SQLite via built-in `node:sqlite`** (WAL, FTS5 verified on Node 24, SQLite 3.53) | No native npm modules to compile on the server; Nexus backs SQLite up with its online-backup API. |
-| D5 | **Embedded vector search** (float32 BLOBs, brute-force cosine) + FTS5 BM25, fused with reciprocal-rank fusion | Sufficient to ~10⁵ chunks per tenant on this CPU; zero extra services. Qdrant remains an optional adapter behind `VectorIndex`. |
-| D6 | **Register with Nexus as `internet`; enforce all auth in Nexus LLM** | Nexus access modes are per site (R6). Studio is served only on private surfaces unless explicitly enabled with MFA. |
-| D7 | **Settings prefix `NXLLM_`**; master key from Nexus-generated `APP_SECRET` | Nexus rejects `NEXUS_*` settings (R5); `APP_SECRET` is generated and vault-held by Nexus. |
-| D8 | **Lazy model loading, idle unloading, mmap, RAM budget** | Startup must not depend on model loading (90 s port timeout); update overlap must not double RAM (R2); other Nexus apps must stay responsive. |
-| D9 | **Durable job queue in SQLite with a leader lease** | Nexus force-kills processes (R4) and runs two instances during updates (R2). |
-| D10 | **Models and runtimes outside backed-up folders** | R8/R9. Irreplaceable data (DB, documents, adapters, datasets) lives in `NEXUS_STORAGE_DIR`. |
-| D11 | **React + Vite SPA served by the same server** | One origin, one cookie, one deployment; works through the Nexus gateway, the WireGuard network and `*.nexus.localhost`. |
-| D12 | **Fastify + zod** | Same stack as Nexus Server (shared skills, proven on this host); schema validation at every boundary. |
-| D13 | **Untrusted code execution disabled** until a real sandbox is configured | Apps run as LocalSystem without OS isolation (R11). |
+Tenant identity comes from an authenticated session or API key. Tenant-owned queries include tenant scope. Personal conversations, attachments, project memories, source snapshots, coding patches, training runs, evaluations and autonomous tasks additionally enforce their owner's identity. Specialist API task results belong to the originating key. Scoped foreign keys and transactions protect ownership across updates and deletion. Platform administrators do not automatically receive another user's private task/source history.
 
-## 3. Module map
+Core tables cover identity/memberships/sessions, settings, model registrations, jobs/leases/workers, conversations/messages/projects/attachments, specialists and published versions, knowledge/documents/chunks, memories and reviewed suggestions, training datasets/runs/adapters, evaluation suites/runs/results, automation runs/steps/workflows, specialist API tasks, coding repositories/files/changes, usage and audit history. See the SQL migrations for the exact schema.
 
-| Module | Folder | Responsibility | Status |
-|---|---|---|---|
-| Shared | `modules/shared` | Errors, logger, ids, time, validation helpers | Phase 1 |
-| Database | `modules/db` | SQLite connection, forward-only migrations, transactions | Phase 1 |
-| Security | `modules/security` | scrypt passwords, sessions, TOTP, API keys, RBAC, AES-GCM secret box, rate limits, hash-chained audit | Phase 1 |
-| Tenancy | `modules/tenancy` | Tenants (clients), memberships, roles | Phase 1 |
-| Nexus Adapter | `modules/nexus-adapter` | Nexus environment detection, path derivation, Nexus app-API client, surface classification | Phase 1 |
-| Engine | `modules/engine` | Hardware probe, GGUF metadata parser, runtime installer, worker pool with RAM budget, idle unload, orphan reaping | Phase 1 |
-| Model Manager | `modules/models` | Curated catalog (verified licenses), resumable verified downloads, local import, registry | Phase 1 |
-| Jobs / Scheduler | `modules/jobs` | Durable queue, leader lease, progress, cancellation | Phase 1 (schedules: Phase 4) |
-| Router | `modules/router` | Model selection by capability, availability and budget; inference profiles | Phase 1 |
-| Reasoning | `modules/reasoning` | Effort → token/time/iteration budgets; deterministic calculator; verification loop | Phase 1 budgets, Phase 5 orchestration |
-| Chat | `modules/chat` | Conversations, messages, branching, prompt assembly, streaming | Phase 1 |
-| Knowledge | `modules/knowledge` | Ingestion, parsing, chunking, embeddings, hybrid retrieval, citations, versioning | Phase 2 |
-| Memory | `modules/memory` | Scoped long-term memory, retrieval, correction, deletion, export | Phase 2 |
-| Agents | `modules/agents` | Specialist definitions, versions, templates, publication, wizard drafts | Phase 3 |
-| Gateway | `http/gateway` | OpenAI-compatible and agent-specific APIs, usage accounting | Phase 1/3 |
-| Tools | `modules/tools` | Tool registry, permissions, approval gates | Phase 4 |
-| Coder | `modules/coder` | Repository intelligence (Tree-sitter), coding workspace | Phase 5 |
-| Trainer | `workers/training` + `modules/trainer` | Datasets, LoRA training jobs, evaluation, adapter deployment | Phase 6 |
-| Evaluation | `modules/evaluation` | Datasets, runs, comparisons, promotion gates | Phase 3 basic, Phase 6 full |
-| Studio | `apps/studio` | Web application | Phase 1+ |
+## Main modules
 
-## 4. Request surfaces
+| Module | Responsibility |
+|---|---|
+| `db`, `security`, `tenancy` | PostgreSQL, identity/RBAC, encrypted secrets, sessions/TOTP, API keys, rate limits, audit chain and workspaces |
+| `engine`, `models` | Hardware/GGUF inspection, pinned runtime and model installation, integrity checks, worker admission/queues, idle unload and safe removal |
+| `chat`, `reasoning` | Streaming/history/branching, explicit/default model choice, bounded context/output profiles, deterministic arithmetic |
+| `knowledge`, `attachments` | Document parsing/retrieval, citations and private conversation uploads |
+| `memory` | Scoped facts, expiry/archive/export, duplicate consolidation and opt-in reviewed direct-statement suggestions |
+| `agents`, `api-tasks` | Specialist configuration/publication, key-scoped APIs and durable asynchronous requests |
+| `automation` | Bounded tool-using tasks, persisted steps, permission checks, memory approval and recurring schedules |
+| `coding` | Private ZIP snapshots, TypeScript syntax/symbol analysis, search, reviewed edits, bounded AI correction and Git patch export |
+| `training`, `evaluation` | Approved datasets, CPU LoRA, checkpoint/resume, adapter approval and reproducible expected-answer checks |
+| `jobs` | Durable queue, leader lease, cancellation, recovery and completion fencing |
+| `diagnostics`, `nexus-adapter` | Configuration/readiness checks and Nexus integration |
 
-| Surface | Host header | Routes served |
-|---|---|---|
-| **Private** | `*.nexus.localhost`, `localhost`, IP literals (WireGuard, loopback) | Everything |
-| **Public** | Any other DNS name (arrives only via Nexus public site blocks) | `/health`, `/v1/*`, `/agents/<slug>/v1/*`; Studio only if `publicStudio` is enabled **and** the signing-in user has TOTP |
+## Inference and background work
 
-Studio API calls must send `X-Nexus-LLM: studio` on state-changing requests (CSRF defence in addition to
-`SameSite=Strict` cookies).
+A request chooses an explicitly pinned chat model or the installed default. A missing/disabled explicit model fails; it does not silently switch models. The worker pool admits loads using weight/context/buffer estimates, RAM reserve, thread limits, cross-process leases and bounded queues. Idle workers can be unloaded. These estimates are not a hard OS memory sandbox.
 
-## 5. Data model (core tables)
+Chat assembles permitted knowledge, memory and history within the model's context budget, streams local output, propagates cancellation and records usage. Profiles set context/output/thinking budgets; they do not prove answer correctness or implement an advanced automatic model selector. Arithmetic tools, immutable evaluation cases and coding syntax checks provide specific verifiers.
 
-`tenants`, `users`, `memberships`, `sessions`, `audit_log` (hash chain), `settings`, `models`, `jobs`, `leases`,
-`workers`, `conversations`, `messages`, `agents`, `agent_versions`, `knowledge_bases`, `documents`, `chunks`
-(+ `chunks_fts`), `memories` (+ `memories_fts`), `api_keys`, `usage_events`.
+Durable jobs enforce per-type concurrency and ownership leases. Handlers define their own checkpoints and recovery bounds. Specialist tasks freeze publication/configuration/model selection; coding tasks freeze source and reserve generation attempts; automation records tool steps and token budgets; training resumes retained checkpoints. Queued and running work remains subject to cancellation and authorization checks.
 
-Every tenant-owned row carries `tenant_id`. Repository functions take a `TenantScope` derived from the
-authenticated principal (session membership or API key) — never from request bodies.
+## Studio and execution boundary
 
-## 6. Inference path
+Private Nexus/loopback surfaces expose Studio. Public surfaces expose health and authenticated model/specialist APIs; public Studio requires the explicit setting and TOTP. Studio mutations require `X-Nexus-LLM: studio` in addition to the authenticated SameSite session. Studio API responses are not cached.
 
-1. Router picks a model (agent pin → capability match → installed default) and an inference profile.
-2. `WorkerPool.acquire(model, kind)` returns a running worker or starts one if the estimated RAM
-   (`weights + KV cache + overhead`) fits the budget, evicting idle least-recently-used workers first.
-3. The request is queued per worker (bounded; overflow → HTTP 429 with `Retry-After`).
-4. Tokens stream from llama-server (SSE) through Nexus LLM to the client; cancellation aborts upstream.
-5. Usage, latency and tokens/s are recorded.
+Uploaded source is data. The coding worker parses syntax without importing modules, evaluating repository configuration, installing dependencies or running project tests. Applying an approved patch changes the private snapshot; a Git patch is exported for the owner's checkout. There is no host shell or arbitrary-code execution tool. External API/database/MCP integrations and full multi-agent collaboration remain incomplete. See [Coding Workspace](CODING.md), [Memory](MEMORY.md), [Training](TRAINING.md) and [current agent capabilities](DEVELOPMENT_STATUS.md) for their supported behavior and limits.
 
-Inference profiles (Fast, Balanced, Deep, Maximum, Experimental) set context size, max output tokens,
-reasoning budget tokens, thread count and verification passes — measurable budgets, not prompt wording.
+## Storage and release
 
-## 7. Storage layout
+- PostgreSQL contains records, source snapshots, patches, vectors and job state. Nexus must back up the linked database.
+- `NEXUS_STORAGE_DIR` (or `NXLLM_DATA_PATH` standalone) contains irreplaceable private document/attachment files, datasets, training checkpoints/adapters and secret-key metadata.
+- `NXLLM_MODELS_PATH`, normally `C:\models` on the target server, holds replaceable GGUF/base weights outside the release and application backup directory.
+- `NXLLM_RUNTIME_PATH` holds pinned inference binaries, isolated training dependencies, download staging and worker tracking outside the release.
+- Clean Git release builds include the server, Studio assets, SQL migrations, parser/training workers and configuration validator. Development models, caches and credentials are excluded from Git. Deploy from a clean checkout, not the development working folder.
 
-```
-NEXUS_STORAGE_DIR (backed up)          NXLLM_MODELS_PATH (not backed up)   NXLLM_RUNTIME_PATH (not backed up)
-  nexus-llm.db (+ -wal, -shm)            <model files>.gguf                  llama.cpp/<build>-<variant>/
-  knowledge/<tenant>/<doc>/<file>        manifests (in DB)                   downloads/*.part
-  adapters/<tenant>/<adapter>/           (Phase 6)                           python-train/ (Phase 6)
-  exports/                                                                   workers.json (orphan reaping)
-  master.key  (standalone only; with Nexus the key comes from APP_SECRET)
-```
+The owner handles SERVER-OAH deployment and live acceptance. Share-level model copies do not prove service-account access, server inference, HTTPS routing or backup/rollback success. Follow the [deployment guide](DEPLOYMENT_GUIDE.md).
 
-## 8. Security architecture
+## Research boundary
 
-See [SECURITY_MODEL.md](SECURITY_MODEL.md). Highlights: scrypt passwords, TOTP, `SameSite=Strict` sessions,
-HMAC-free 256-bit API keys stored as SHA-256 digests, tenant scope from identity, worker API keys, retrieved
-content treated as untrusted data, management private by default, no telemetry.
+Production inference currently uses pinned upstream llama.cpp b12774. Native routing instrumentation, predictor analysis and cache-policy simulations are research artifacts, not a validated original optimization. Explicit bounded expert streaming, an adaptive memory controller and successful inference beyond available RAM remain open research work. [Benchmark results](BENCHMARKS.md) distinguish measured runs, simulation estimates and unverified claims.

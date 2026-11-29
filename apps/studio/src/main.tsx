@@ -11,12 +11,15 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { api, stream, bytes } from "./api";
 import "./style.css";
+import { useResource, Notice, Action } from "./ui";
+import { CodingWorkspace } from "./coding";
 
 type Row = Record<string, any>;
 const nav = [
   "Home",
   "AI Workspace",
   "Projects",
+  "Coding Workspace",
   "Specialists",
   "Knowledge Bases",
   "Memory",
@@ -34,6 +37,7 @@ const symbols = [
   "◈",
   "✦",
   "▣",
+  "</>",
   "◇",
   "▤",
   "◎",
@@ -47,49 +51,6 @@ const symbols = [
   "≡",
   "⚙",
 ];
-function useResource<T = any>(path: string | null, poll = 0) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const generation = useRef(0);
-  const refresh = useCallback(async () => {
-    if (!path) return;
-    const request = ++generation.current;
-    try {
-      const result = await api<T>(path);
-      if (request !== generation.current) return;
-      setData(result);
-      setError("");
-    } catch (e) {
-      if (request === generation.current) setError((e as Error).message);
-    }
-  }, [path]);
-  useEffect(() => {
-    setData(null);
-    void refresh();
-    const timer = poll ? setInterval(() => void refresh(), poll) : undefined;
-    return () => {
-      generation.current++;
-      clearInterval(timer);
-    };
-  }, [refresh, poll]);
-  return { data, error, refresh };
-}
-function Notice({
-  children,
-  error = false,
-}: {
-  children: ReactNode;
-  error?: boolean;
-}) {
-  return (
-    <div
-      className={`notice ${error ? "error" : ""}`}
-      role={error ? "alert" : "status"}
-    >
-      {children}
-    </div>
-  );
-}
 function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="empty">
@@ -112,46 +73,6 @@ function Markdown({ text }: { text: string }) {
         ),
       }}
     />
-  );
-}
-function Action({
-  children,
-  run,
-  className = "secondary",
-  disabled = false,
-}: {
-  children: ReactNode;
-  run: () => unknown | Promise<unknown>;
-  className?: string;
-  disabled?: boolean;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  return (
-    <span className="action">
-      <button
-        className={className}
-        disabled={busy || disabled}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          try {
-            await run();
-          } catch (e) {
-            setError((e as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {busy ? "Working…" : children}
-      </button>
-      {error && (
-        <span role="alert" className="inline-error">
-          {error}
-        </span>
-      )}
-    </span>
   );
 }
 function Form({
@@ -1963,7 +1884,7 @@ function Projects({ navigate }: { navigate: (page: string) => void }) {
                 run={async () => {
                   if (
                     window.confirm(
-                      "Remove this project and its project memories? Its conversations will be kept.",
+                      "Remove this project, its memories, source snapshot and saved patches? Its conversations will be kept.",
                     )
                   ) {
                     await api(`/projects/${selected.id}`, "DELETE");
@@ -3649,7 +3570,9 @@ function App() {
         <nav aria-label="Main navigation">
           {nav.map((item, i) => (
             <React.Fragment key={item}>
-              {i === 10 && <div className="nav-divider">MANAGE</div>}
+              {item === "API Center" && (
+                <div className="nav-divider">MANAGE</div>
+              )}
               <button
                 className={page === item ? "active" : ""}
                 onClick={() => navigate(item)}
@@ -3702,6 +3625,8 @@ function App() {
             <Home navigate={navigate} session={s} />
           ) : page === "AI Workspace" ? (
             <Workspace />
+          ) : page === "Coding Workspace" ? (
+            <CodingWorkspace />
           ) : page === "Projects" ? (
             <Projects navigate={navigate} />
           ) : page === "Model Manager" ? (

@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import net from "node:net";
 import pg from "pg";
 import { build } from "esbuild";
+import { zipSync, strToU8 } from "fflate";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const argv = process.argv.slice(2);
@@ -318,6 +319,81 @@ try {
     "administrator setup succeeds in the compiled release",
     setup.status === 200,
   );
+  const cookie = setup.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const studioHeaders = {
+    cookie,
+    "x-nexus-llm": "studio",
+    "content-type": "application/json",
+  };
+  const projectResponse = await request(a, "/api/studio/projects", {
+    method: "POST",
+    headers: studioHeaders,
+    body: JSON.stringify({ name: "Release source" }),
+  });
+  assert(
+    "private coding project created in the compiled release",
+    projectResponse.status === 200,
+  );
+  const project = await projectResponse.json();
+  const source = "export const add = (a:number,b:number) => a - b;\n";
+  const form = new FormData();
+  form.append(
+    "file",
+    new Blob([zipSync({ "math.ts": strToU8(source) })]),
+    "source.zip",
+  );
+  const imported = await request(
+    a,
+    `/api/studio/projects/${project.id}/repository`,
+    {
+      method: "POST",
+      headers: { cookie, "x-nexus-llm": "studio" },
+      body: form,
+    },
+  );
+  assert(
+    "compiled repository parser and runtime TypeScript dependency work",
+    imported.status === 200,
+  );
+  const repository = await imported.json();
+  const readSource = async (instance) =>
+    (
+      await request(
+        instance,
+        `/api/studio/coding/${repository.id}/file?path=math.ts`,
+        { headers: { cookie } },
+      )
+    ).json();
+  const before = await readSource(a);
+  const revised = source.replace("a - b", "a + b");
+  const proposal = await (
+    await request(a, `/api/studio/coding/${repository.id}/changes`, {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({
+        revision: 1,
+        edits: [
+          { path: "math.ts", beforeSha: before.sha256, content: revised },
+        ],
+      }),
+    })
+  ).json();
+  const approval = await request(
+    a,
+    `/api/studio/coding/${repository.id}/changes/${proposal.id}/decision`,
+    {
+      method: "POST",
+      headers: studioHeaders,
+      body: JSON.stringify({ apply: true }),
+    },
+  );
+  assert(
+    "compiled release applies a reviewed source patch",
+    approval.status === 200 && (await readSource(a)).content === revised,
+  );
   writeFileSync(join(storage, "persistence-probe.txt"), "release persistence");
   await pause(1800);
   const ownerA = await owner();
@@ -383,6 +459,10 @@ try {
     "restored database retains initialized workspace",
     !(await (await request(restored, "/api/studio/session")).json())
       .setupRequired,
+  );
+  assert(
+    "restored database retains private source and approved changes",
+    (await readSource(restored)).content === revised,
   );
   await stop(restored.p);
 } catch (error) {

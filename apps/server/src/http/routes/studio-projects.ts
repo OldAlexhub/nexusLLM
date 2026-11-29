@@ -78,7 +78,11 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
+    requirePerm(p, "chat.use");
     await ctx.db.transaction(async () => {
+      await ctx.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
+        `coding:${p.tenantId}:${p.userId}`,
+      ]);
       if (
         !(await ctx.db.get(
           "SELECT id FROM projects WHERE id=? AND tenant_id=? AND user_id=? FOR UPDATE",
@@ -90,6 +94,12 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
         "UPDATE conversations SET project_id=NULL WHERE project_id=? AND tenant_id=? AND user_id=?",
         [id, p.tenantId, p.userId],
       );
+      const repository = await ctx.db.get<{ id: string }>(
+        "SELECT id FROM coding_repositories WHERE project_id=? AND tenant_id=? AND user_id=?",
+        [id, p.tenantId, p.userId],
+      );
+      if (repository)
+        await ctx.coding.remove(p.tenantId, p.userId, repository.id);
       await ctx.db.run(
         "DELETE FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
         [id, p.tenantId, p.userId],

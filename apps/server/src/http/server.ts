@@ -18,6 +18,7 @@ import { registerStudioAutomation } from "./routes/studio-automation";
 import { registerStudioTraining } from "./routes/studio-training";
 import { registerStudioEvaluation } from "./routes/studio-evaluation";
 import { registerStudioAttachments } from "./routes/studio-attachments";
+import { registerStudioCoding } from "./routes/studio-coding";
 import { registerStudioKnowledge } from "./routes/studio-knowledge";
 import { registerStudioMemory } from "./routes/studio-memory";
 import { registerStudioModels } from "./routes/studio-models";
@@ -179,6 +180,7 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioTraining(app, ctx);
   registerStudioEvaluation(app, ctx);
   registerStudioAttachments(app, ctx);
+  registerStudioCoding(app, ctx);
   registerStudioProjects(app, ctx);
   registerStudioKnowledge(app, ctx);
   registerStudioMemory(app, ctx);

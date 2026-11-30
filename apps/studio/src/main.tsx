@@ -20,6 +20,20 @@ import { McpIntegrations, type McpServer } from "./mcp";
 import { SemanticMemory } from "./memory-semantic";
 import { AdapterReview } from "./adapter-review";
 import { DatabaseIntegrations, type DatabaseLookup } from "./database-tools";
+import {
+  ProjectList,
+  CreateProject,
+  ManagedProject,
+  ProjectMemory,
+} from "./projects";
+import {
+  FileResults,
+  SkillRunner,
+  SkillsCenter,
+  SkillSchedule,
+  ExportMessage,
+  Reminders,
+} from "./skills";
 
 type Row = Record<string, any>;
 const nav = [
@@ -372,7 +386,10 @@ function Home({
   );
 }
 
-function Workspace() {
+function Workspace({
+  project,
+  navigate,
+}: { project?: Row; navigate?: (page: string) => void } = {}) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const history = useResource<Row[]>(
@@ -382,7 +399,11 @@ function Workspace() {
   const agents = useResource<Row[]>("/agents");
   const knowledge = useResource<{ knowledgeBases: Row[] }>("/knowledge");
   const routing = useResource<Row[]>("/chat/routing");
-  const [id, setId] = useState(sessionStorage.getItem("conversation") || "");
+  const [id, setId] = useState(
+    sessionStorage.getItem(
+      project ? `project-conversation:${project.id}` : "conversation",
+    ) || "",
+  );
   const [attachmentRevision, setAttachmentRevision] = useState(0);
   const attachments = useResource<Row[]>(
     id
@@ -393,7 +414,7 @@ function Workspace() {
   const [messages, setMessages] = useState<Row[]>([]);
   const [text, setText] = useState("");
   const [modelId, setModel] = useState("");
-  const [agentId, setAgent] = useState("");
+  const [agentId, setAgent] = useState(project?.agent_id ?? "");
   const [profile, setProfile] = useState("balanced");
   const [kbIds, setKbIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -408,7 +429,10 @@ function Workspace() {
   useEffect(() => {
     let active = true;
     if (id) {
-      sessionStorage.setItem("conversation", id);
+      sessionStorage.setItem(
+        project ? `project-conversation:${project.id}` : "conversation",
+        id,
+      );
       if (busy) return;
       api(`/conversations/${id}`)
         .then((data) => {
@@ -421,7 +445,9 @@ function Workspace() {
         });
     } else {
       setMessages([]);
-      sessionStorage.removeItem("conversation");
+      sessionStorage.removeItem(
+        project ? `project-conversation:${project.id}` : "conversation",
+      );
     }
     return () => {
       active = false;
@@ -440,11 +466,13 @@ function Workspace() {
         throw new Error("Attachments are limited to 5 MB each.");
       let current = id;
       if (!current) {
-        const conversation = await api("/conversations", "POST", {
-          title: file.name,
-          agentId: agentId || null,
-          profile,
-        });
+        const conversation = project
+          ? await api(`/projects/${project.id}/playground`, "POST")
+          : await api("/conversations", "POST", {
+              title: file.name,
+              agentId: agentId || null,
+              profile,
+            });
         current = conversation.id;
         setId(current);
       }
@@ -472,11 +500,13 @@ function Workspace() {
     let replyDetails: Row = {};
     try {
       if (!current) {
-        const c = await api("/conversations", "POST", {
-          title: prompt.slice(0, 80),
-          agentId: agentId || null,
-          profile,
-        });
+        const c = project
+          ? await api(`/projects/${project.id}/playground`, "POST")
+          : await api("/conversations", "POST", {
+              title: prompt.slice(0, 80),
+              agentId: agentId || null,
+              profile,
+            });
         current = c.id;
         setId(current);
       }
@@ -538,7 +568,7 @@ function Workspace() {
     }
   }
   return (
-    <div className="workspace">
+    <div className={`workspace ${project ? "project-workspace" : ""}`}>
       <aside className="conversation-list">
         <button
           className="primary"
@@ -554,23 +584,26 @@ function Workspace() {
           onChange={(e) => setQuery(e.target.value)}
         />
         {history.error && <Notice error>{history.error}</Notice>}
-        {history.data?.map((c) => (
-          <button
-            className={`conversation ${id === c.id ? "selected" : ""}`}
-            disabled={busy || uploading}
-            key={c.id}
-            onClick={() => setId(c.id)}
-          >
-            <b>{c.title}</b>
-            <small>{new Date(c.updatedAt).toLocaleDateString()}</small>
-          </button>
-        ))}
+        {history.data
+          ?.filter((c) => !project || c.projectId === project.id)
+          .map((c) => (
+            <button
+              className={`conversation ${id === c.id ? "selected" : ""}`}
+              disabled={busy || uploading}
+              key={c.id}
+              onClick={() => setId(c.id)}
+            >
+              <b>{c.title}</b>
+              <small>{new Date(c.updatedAt).toLocaleDateString()}</small>
+            </button>
+          ))}
       </aside>
       <section className="chat">
         <div className="chat-options">
           <select
             aria-label="Model"
-            value={modelId}
+            disabled={!!project}
+            value={project?.agent?.draft?.modelId ?? modelId}
             onChange={(e) => setModel(e.target.value)}
           >
             <option value="">Automatic model</option>
@@ -592,7 +625,7 @@ function Workspace() {
           <select
             aria-label="Specialist"
             value={agentId}
-            disabled={!!id}
+            disabled={!!id || !!project}
             onChange={(e) => {
               setAgent(e.target.value);
               if (modelId.startsWith("evaluation:")) setModel("");
@@ -637,11 +670,13 @@ function Workspace() {
               <h1>What’s on your mind?</h1>
               <p>Your models. Your knowledge. A little more room to think.</p>
               <div className="suggestions">
-                {[
-                  "Help me plan a project",
-                  "Explain a difficult concept",
-                  "Review a piece of code",
-                ].map((s) => (
+                {(
+                  project?.agent?.draft?.evaluationPrompts ?? [
+                    "What is today's date?",
+                    "Calculate 18% of 250",
+                    "Analyze the spreadsheet I attached",
+                  ]
+                ).map((s: string) => (
                   <button
                     className="secondary"
                     key={s}
@@ -667,6 +702,22 @@ function Workspace() {
                   )}
                 </div>
                 <Markdown text={m.content} />
+                <FileResults files={m.meta?.files} />
+                {m.meta?.nextAction && (
+                  <button
+                    className="text-button"
+                    onClick={() => navigate?.(m.meta.nextAction.page)}
+                  >
+                    {m.meta.nextAction.label}
+                  </button>
+                )}
+                {m.role === "assistant" && m.content && !m.temporary && (
+                  <ExportMessage
+                    text={m.content}
+                    conversationId={id}
+                    projectId={project?.id}
+                  />
+                )}
                 {m.meta?.routing && (
                   <small className="citation">
                     Measured selection: {m.meta.routing.modelName} ·{" "}
@@ -678,8 +729,18 @@ function Workspace() {
                 )}
                 {m.meta?.citations?.map((c: Row, j: number) => (
                   <small className="citation" key={j}>
-                    [{c.index ?? j + 1}] {c.title} ·{" "}
-                    {c.section || c.heading || "Source document"}
+                    [{c.index ?? j + 1}]{" "}
+                    {c.url ? (
+                      <a href={c.url} target="_blank" rel="noreferrer">
+                        {c.title}
+                      </a>
+                    ) : (
+                      c.title
+                    )}
+                    {c.retrievedAt
+                      ? ` ? Retrieved ${new Date(c.retrievedAt).toLocaleString()}`
+                      : ""}{" "}
+                    · {c.section || c.heading || "Source document"}
                   </small>
                 ))}
                 {m.content && (
@@ -715,6 +776,14 @@ function Workspace() {
         <div className="composer-area">
           {error && <Notice error>{error}</Notice>}
           {attachments.error && <Notice error>{attachments.error}</Notice>}
+          <details className="knowledge-picker">
+            <summary>Skills and file creation</summary>
+            <SkillRunner
+              conversationId={id || undefined}
+              projectId={project?.id}
+              enabled={project?.agent?.draft?.tools}
+            />
+          </details>
           <details className="knowledge-picker">
             <summary>
               Attached files
@@ -772,22 +841,26 @@ function Workspace() {
             <summary>
               Knowledge sources{kbIds.length ? ` (${kbIds.length})` : ""}
             </summary>
-            {knowledge.data?.knowledgeBases.map((k) => (
-              <label className="check" key={k.id}>
-                <input
-                  type="checkbox"
-                  checked={kbIds.includes(k.id)}
-                  onChange={(e) =>
-                    setKbIds((prev) =>
-                      e.target.checked
-                        ? [...prev, k.id]
-                        : prev.filter((x) => x !== k.id),
-                    )
-                  }
-                />
-                {k.name}
-              </label>
-            ))}
+            {project && (
+              <p>Sources are controlled in this project's Knowledge tab.</p>
+            )}
+            {!project &&
+              knowledge.data?.knowledgeBases.map((k) => (
+                <label className="check" key={k.id}>
+                  <input
+                    type="checkbox"
+                    checked={kbIds.includes(k.id)}
+                    onChange={(e) =>
+                      setKbIds((prev) =>
+                        e.target.checked
+                          ? [...prev, k.id]
+                          : prev.filter((x) => x !== k.id),
+                      )
+                    }
+                  />
+                  {k.name}
+                </label>
+              ))}
           </details>
           <form
             className="composer"
@@ -1348,9 +1421,9 @@ function MemoryReview({ changed }: { changed: () => Promise<unknown> }) {
   );
 }
 
-function Memory() {
-  const [scope, setScope] = useState("user");
-  const [projectId, setProjectId] = useState("");
+function Memory({ initialProjectId = "" }: { initialProjectId?: string } = {}) {
+  const [scope, setScope] = useState(initialProjectId ? "project" : "user");
+  const [projectId, setProjectId] = useState(initialProjectId);
   const [status, setStatus] = useState("active");
   const [notice, setNotice] = useState("");
   const projects = useResource<Row[]>("/projects");
@@ -1961,7 +2034,7 @@ function Projects({ navigate }: { navigate: (page: string) => void }) {
   );
 }
 
-function ApiCenter() {
+function ApiCenter({ agentId = "" }: { agentId?: string } = {}) {
   const resource = useResource("/keys");
   const agents = useResource<Row[]>("/agents");
   const [key, setKey] = useState("");
@@ -2003,7 +2076,7 @@ function ApiCenter() {
             <Field name="name" label="Key name" />
             <label>
               Access
-              <select name="agentId">
+              <select name="agentId" defaultValue={agentId}>
                 <option value="">Direct model access (administrator)</option>
                 {agents.data?.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -2028,40 +2101,42 @@ function ApiCenter() {
       {resource.error && <Notice error>{resource.error}</Notice>}
       <section className="panel">
         <h2>Access keys</h2>
-        {resource.data?.keys.map((k: Row) => (
-          <div className="list-row" key={k.id}>
-            <div className="grow">
-              <b>{k.name}</b>
-              <small>
-                {k.prefix}… · {k.agentNames.join(", ") || "Direct models"}
-              </small>
-            </div>
-            <Badge>{k.revokedAt ? "Revoked" : "Active"}</Badge>
-            {!k.revokedAt && (
-              <>
-                <Action
-                  run={async () => {
-                    const r = await api(`/keys/${k.id}/rotate`, "POST");
-                    setKey(r.key);
-                    await resource.refresh();
-                  }}
-                >
-                  Rotate
-                </Action>
-                <Action
-                  run={async () => {
-                    if (window.confirm(`Revoke ${k.name} immediately?`)) {
-                      await api(`/keys/${k.id}`, "DELETE");
+        {resource.data?.keys
+          .filter((k: Row) => !agentId || k.agentIds.includes(agentId))
+          .map((k: Row) => (
+            <div className="list-row" key={k.id}>
+              <div className="grow">
+                <b>{k.name}</b>
+                <small>
+                  {k.prefix}… · {k.agentNames.join(", ") || "Direct models"}
+                </small>
+              </div>
+              <Badge>{k.revokedAt ? "Revoked" : "Active"}</Badge>
+              {!k.revokedAt && (
+                <>
+                  <Action
+                    run={async () => {
+                      const r = await api(`/keys/${k.id}/rotate`, "POST");
+                      setKey(r.key);
                       await resource.refresh();
-                    }
-                  }}
-                >
-                  Revoke
-                </Action>
-              </>
-            )}
-          </div>
-        ))}
+                    }}
+                  >
+                    Rotate
+                  </Action>
+                  <Action
+                    run={async () => {
+                      if (window.confirm(`Revoke ${k.name} immediately?`)) {
+                        await api(`/keys/${k.id}`, "DELETE");
+                        await resource.refresh();
+                      }
+                    }}
+                  >
+                    Revoke
+                  </Action>
+                </>
+              )}
+            </div>
+          ))}
       </section>
       <Notice>
         Specialist-specific integration examples are available in Specialists →
@@ -2755,6 +2830,12 @@ function Tasks({
         </div>
         <Badge>LOCAL EXECUTION</Badge>
       </div>
+      {workflow && (
+        <>
+          <Reminders />
+          <SkillSchedule />
+        </>
+      )}
       <div className="two-column">
         <TaskBuilder
           workflow={workflow}
@@ -2957,9 +3038,11 @@ function Tasks({
 function TrainingCenter({
   session,
   navigate,
+  project,
 }: {
   session: Row;
   navigate: (page: string) => void;
+  project?: Row;
 }) {
   const resource = useResource("/training", 2000),
     data = resource.data;
@@ -3113,7 +3196,12 @@ function TrainingCenter({
           <div className="grid two">
             <section className="panel">
               <h2>1. Prepare examples</h2>
-              <ReviewedExamples jsonl={jsonl} append={setJsonl} />
+              <ReviewedExamples
+                jsonl={jsonl}
+                append={setJsonl}
+                projectId={project?.id}
+                knowledgeBaseId={project?.knowledge_base_id}
+              />
               <p>
                 Upload 6–10,000 approved prompt/response pairs as JSONL. A
                 deterministic split reserves at least two examples for
@@ -3139,41 +3227,48 @@ function TrainingCenter({
                   name="name"
                   placeholder="Approved support examples"
                 />
-                <label>
-                  JSONL file
-                  <input
-                    type="file"
-                    accept=".jsonl,.txt"
-                    onChange={async (e) => {
-                      try {
-                        setFileError("");
-                        const f = e.target.files?.[0];
-                        if (f) {
-                          if (f.size > 8 * 1024 ** 2)
-                            throw new Error(
-                              "The maximum dataset size is 8 MB.",
-                            );
-                          setJsonl(await f.text());
+                <details open={!project}>
+                  <summary>Advanced dataset import or editing</summary>
+                  <label>
+                    JSONL file
+                    <input
+                      type="file"
+                      accept=".jsonl,.txt"
+                      onChange={async (e) => {
+                        try {
+                          setFileError("");
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            if (f.size > 8 * 1024 ** 2)
+                              throw new Error(
+                                "The maximum dataset size is 8 MB.",
+                              );
+                            setJsonl(await f.text());
+                          }
+                        } catch (err) {
+                          setFileError((err as Error).message);
                         }
-                      } catch (err) {
-                        setFileError((err as Error).message);
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Examples
+                    <textarea
+                      aria-label="Training examples"
+                      rows={5}
+                      required
+                      value={jsonl}
+                      onChange={(e) => setJsonl(e.target.value)}
+                      placeholder={
+                        '{"prompt":"How do I contact support?","response":"Email our support team."}'
                       }
-                    }}
-                  />
-                </label>
-                <label>
-                  Examples
-                  <textarea
-                    aria-label="Training examples"
-                    rows={5}
-                    required
-                    value={jsonl}
-                    onChange={(e) => setJsonl(e.target.value)}
-                    placeholder={
-                      '{"prompt":"How do I contact support?","response":"Email our support team."}'
-                    }
-                  />
-                </label>
+                    />
+                  </label>
+                </details>
+                <p>
+                  {jsonl.split(/\r?\n/).filter(Boolean).length} examples
+                  prepared for validation.
+                </p>
                 {fileError && <Notice error>{fileError}</Notice>}
                 <label className="check">
                   <input type="checkbox" name="approved" required />
@@ -3459,7 +3554,7 @@ function TrainingCenter({
   );
 }
 
-function Evaluations({ session }: { session: Row }) {
+function Evaluations({ session, project }: { session: Row; project?: Row }) {
   const resource = useResource("/evaluation", 2000),
     models = useResource("/models"),
     agents = useResource<Row[]>("/agents"),
@@ -3675,7 +3770,12 @@ function Evaluations({ session }: { session: Row }) {
               </label>
               <label>
                 First model or specialist
-                <select name="first">
+                <select
+                  name="first"
+                  defaultValue={
+                    project?.agent_id ? `agent:${project.agent_id}` : undefined
+                  }
+                >
                   {options.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -3832,12 +3932,48 @@ function Unavailable({ page }: { page: string }) {
   );
 }
 
+function IntegrationSettings({ session }: { session: Row }) {
+  const rest = useResource<ApiIntegration[]>(
+      session.permissions.includes("agents.write") ? "/integrations" : null,
+    ),
+    mcp = useResource<McpServer[]>(
+      session.permissions.includes("agents.write") ? "/mcp" : null,
+    ),
+    database = useResource<DatabaseLookup[]>(
+      session.permissions.includes("models.manage") ? "/database-tools" : null,
+    );
+  return (
+    <>
+      {session.permissions.includes("agents.write") && (
+        <>
+          <ApiIntegrations items={rest.data ?? []} refresh={rest.refresh} />
+          <McpIntegrations servers={mcp.data ?? []} refresh={mcp.refresh} />
+        </>
+      )}
+      {session.permissions.includes("models.manage") && (
+        <DatabaseIntegrations
+          items={database.data ?? []}
+          refresh={database.refresh}
+        />
+      )}
+    </>
+  );
+}
 function App() {
   const session = useResource<Row>("/session");
-  const [page, setPage] = useState("Home");
+  const [page, setPage] = useState(
+    () => decodeURIComponent(location.hash.slice(1)) || "Home",
+  );
+  useEffect(() => {
+    const change = () =>
+      setPage(decodeURIComponent(location.hash.slice(1)) || "Home");
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
   const [mobile, setMobile] = useState(false);
   function navigate(next: string) {
     setPage(next);
+    location.hash = encodeURIComponent(next);
     setMobile(false);
   }
   if (session.error)
@@ -3862,6 +3998,40 @@ function App() {
   if (session.data.setupRequired || !session.data.user)
     return <Auth session={session.data} refresh={session.refresh} />;
   const s = session.data;
+  const renderFeature = (name: string, p: Row): ReactNode =>
+    name === "AI Workspace" ? (
+      <Workspace project={p} navigate={navigate} />
+    ) : name === "Coding Workspace" ? (
+      <CodingWorkspace initialProjectId={p.id} />
+    ) : name === "Training Center" ? (
+      <TrainingCenter
+        session={s}
+        navigate={(name) =>
+          navigate(
+            name === "Evaluation"
+              ? `Project:${p.id}:Evaluation`
+              : name === "Specialists"
+                ? `Project:${p.id}:Model & Training`
+                : name,
+          )
+        }
+        project={p}
+      />
+    ) : name === "API Center" ? (
+      <ApiCenter agentId={p.agent_id} />
+    ) : name === "Memory" ? (
+      <ProjectMemory project={p} userId={s.user.id} />
+    ) : name === "Evaluation" ? (
+      <Evaluations session={s} project={p} />
+    ) : null;
+  const projectRoute = /^(Project|Build):([^:]+):(.+)$/.exec(page);
+  const primary = [
+    "AI Workspace",
+    "My Projects",
+    "Automations",
+    "Skills & Integrations",
+    "Administration",
+  ];
   return (
     <div className={`shell ${mobile ? "nav-open" : ""}`}>
       <aside className="sidebar">
@@ -3896,21 +4066,41 @@ function App() {
             ))}
           </select>
         </div>
+        <button
+          className="primary create-project"
+          onClick={() => navigate("Create AI Project")}
+        >
+          Create AI Project
+        </button>
         <nav aria-label="Main navigation">
-          {nav.map((item, i) => (
-            <React.Fragment key={item}>
-              {item === "API Center" && (
-                <div className="nav-divider">MANAGE</div>
-              )}
-              <button
-                className={page === item ? "active" : ""}
-                onClick={() => navigate(item)}
-              >
-                <span aria-hidden="true">{symbols[i]}</span>
-                {item}
-              </button>
-            </React.Fragment>
+          {primary.map((item) => (
+            <button
+              key={item}
+              className={
+                page === item || (item === "My Projects" && !!projectRoute)
+                  ? "active"
+                  : ""
+              }
+              aria-current={page === item ? "page" : undefined}
+              onClick={() => navigate(item)}
+            >
+              {item}
+            </button>
           ))}
+          <details className="advanced-navigation">
+            <summary>Workspace tools</summary>
+            {nav
+              .filter((item) => !primary.includes(item))
+              .map((item) => (
+                <button
+                  key={item}
+                  className={page === item ? "active" : ""}
+                  onClick={() => navigate(item)}
+                >
+                  {item}
+                </button>
+              ))}
+          </details>
         </nav>
         <div className="sidebar-footer">
           <span className="avatar">{s.user.displayName.slice(0, 1)}</span>
@@ -3939,7 +4129,10 @@ function App() {
             ☰
           </button>
           <span>
-            Studio <span className="breadcrumb">/ {page}</span>
+            Studio{" "}
+            <span className="breadcrumb">
+              / {projectRoute ? `AI Project / ${projectRoute[3]}` : page}
+            </span>
           </span>
           <div>
             <Badge>LOCAL AI</Badge>
@@ -3950,10 +4143,57 @@ function App() {
           className={`content ${page === "AI Workspace" ? "workspace-content" : ""}`}
           key={s.tenant.id + page}
         >
-          {page === "Home" ? (
+          <Reminders compact />
+          {projectRoute ? (
+            <ManagedProject
+              id={projectRoute[2]!}
+              tab={projectRoute[3]!}
+              builder={projectRoute[1] === "Build"}
+              navigate={navigate}
+              renderFeature={renderFeature}
+            />
+          ) : page === "Create AI Project" ? (
+            <CreateProject navigate={navigate} />
+          ) : page === "My Projects" ? (
+            <ProjectList navigate={navigate} />
+          ) : page === "Skills & Integrations" ? (
+            <SkillsCenter integrations={<IntegrationSettings session={s} />} />
+          ) : page === "Administration" ? (
+            <>
+              <div className="page-heading">
+                <div>
+                  <h1>Administration</h1>
+                  <p>Models, hardware, clients and application health.</p>
+                </div>
+              </div>
+              <div className="grid three">
+                {[
+                  "Model Manager",
+                  "System Settings",
+                  "Clients",
+                  "API Center",
+                  "Activity",
+                  "Training Center",
+                  "Evaluation",
+                ].map((name) => (
+                  <button
+                    className="panel"
+                    key={name}
+                    onClick={() => navigate(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <SystemAssistant
+                navigate={navigate}
+                onConfigured={session.refresh}
+              />
+            </>
+          ) : page === "Home" ? (
             <Home navigate={navigate} session={s} />
           ) : page === "AI Workspace" ? (
-            <Workspace />
+            <Workspace navigate={navigate} />
           ) : page === "Coding Workspace" ? (
             <CodingWorkspace />
           ) : page === "Projects" ? (
@@ -3979,7 +4219,9 @@ function App() {
           ) : page === "Activity" ? (
             <Activity />
           ) : page === "Agents" || page === "Automations" ? (
-            <Tasks session={s} workflow={page === "Automations"} />
+            <>
+              <Tasks session={s} workflow={page === "Automations"} />
+            </>
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
           ) : page === "Evaluation" ? (

@@ -1,3 +1,4 @@
+import { openWorkspaceTools } from "../browser-navigation";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterEach, expect, it, vi } from "vitest";
 import { existsSync, mkdirSync } from "node:fs";
@@ -95,6 +96,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       },
     ]);
     await page.goto(base);
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Memory", exact: true })

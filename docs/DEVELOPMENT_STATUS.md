@@ -9,7 +9,18 @@ research contribution.
 
 ## Current validated checkpoint
 
-Application source `b44716d` passes **206/206 tests in 37 files**, type checking, the production build and **54/54** clean-release checks against the installed Nexus source map. The database-agent regression found in the preceding full run was fixed and the full suite repeated without weakening assertions. [Complete validation](../benchmarks/results/2026-11-29-final-validation.json).
+The unified workspace follow-up passes **229/229 tests in 39 files**, including
+seven new browser acceptance tests, the production build/type checks and an npm
+audit with zero known vulnerabilities. The five primary areas, twelve-template
+project builder, shared permissioned skills, data exports, reviewed reminders and
+schedules are implemented. The embedded training flow executes real CPU training
+and publishes an approved adapter; the small four-question trial remains 3/4
+before and after training. Live public-page extraction succeeds, while the tested
+public SearXNG search providers return HTTP 429. [Workflow evidence and exact
+remaining limits](UNIFIED_EXPERIENCE.md). Clean-release rehearsal evidence is
+recorded after validating the committed source.
+
+Earlier application source `b44716d` passed **206/206 tests in 37 files**, type checking, the production build and **54/54** clean-release checks against the installed Nexus source map. The database-agent regression found in the preceding full run was fixed and the full suite repeated without weakening assertions. [Historical validation](../benchmarks/results/2026-11-29-final-validation.json).
 
 Actual NVMe Q2/Q4 streaming now has exact token/logit comparisons, two cache budgets and a frequency-based cache follow-up, but remains slower than upstream. Six Qwen3 4B GPU trials demonstrate narrow policy adaptation and retention; all adapters remain private. The 4B coding fixture passes 6/6, paired final routing scores 7/12 versus 2/12, advisory conflict precision is 52.17%, and composed delegation studies remain 0/6. [Benchmark report and limitations](BENCHMARK_REPORT.md).
 

@@ -15,10 +15,29 @@ import { AppError, newId, nowIso } from "../shared";
 
 export const taskConfigSchema = z.object({
   objective: z.string().trim().min(4).max(6000),
+  directSkill: z
+    .object({
+      id: z.enum([
+        "time",
+        "calculate",
+        "knowledge",
+        "research",
+        "export",
+        "http",
+        "mcp",
+        "database",
+      ]),
+      input: z.record(z.string(), z.unknown()).default({}),
+    })
+    .optional(),
+  allowResearch: z.boolean().default(false),
   modelId: z.string().nullable().default(null),
   tools: z
     .array(
       z.enum([
+        "time",
+        "research",
+        "export",
         "calculate",
         "knowledge",
         "memory",
@@ -128,6 +147,19 @@ export class Automation {
   ): Promise<TaskConfig> {
     await this.authorize(tenantId, by);
     const config = taskConfigSchema.parse(input);
+    if (
+      !config.directSkill &&
+      config.tools.some((t) => ["time", "research", "export"].includes(t))
+    )
+      throw AppError.invalid(
+        "Use a reviewed direct-skill workflow for clock, research or file exports. External queries must be reviewed explicitly; the planner cannot invent them from private context.",
+      );
+    if (config.directSkill && !config.tools.includes(config.directSkill.id))
+      throw AppError.invalid("Enable the selected skill before scheduling it.");
+    if (config.directSkill?.id === "research" && !config.allowResearch)
+      throw AppError.invalid(
+        "Review external research permission before scheduling a search.",
+      );
     if (config.tools.includes("remember"))
       await this.authorize(tenantId, by, "memory.write");
     for (const id of config.knowledgeBaseIds)
@@ -542,6 +574,55 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
       true,
     );
     try {
+      if (config.directSkill) {
+        await this.validate(tenantId, initial.created_by, config);
+        const result = await this.ctx.chat.directReply(
+          {
+            tenantId,
+            userId: initial.created_by,
+            config: agentConfigSchema.parse({
+              ...config,
+              instructions: "Execute only the reviewed skill inputs.",
+              memory: "none",
+              skillOwnerId: initial.created_by,
+            }),
+            kbIds: config.knowledgeBaseIds,
+            allowResearch: config.allowResearch,
+            signal,
+          },
+          config.objective,
+          config.directSkill,
+        );
+        if (!result) throw AppError.invalid("This skill returned no result.");
+        await this.checkpoint(context, id, async () => {
+          await this.ctx.db.run(
+            "INSERT INTO agent_steps(run_id,ordinal,action,status,result,created_at,completed_at) VALUES(?,1,?,'complete',?,?,?) ON CONFLICT(run_id,ordinal) DO UPDATE SET result=excluded.result,status='complete',completed_at=excluded.completed_at",
+            [
+              id,
+              toJson({
+                tool: config.directSkill!.id,
+                input: config.objective,
+                summary: "Execute the reviewed skill inputs",
+              }),
+              toJson(result),
+              nowIso(),
+              nowIso(),
+            ],
+          );
+          await this.ctx.db.run(
+            "UPDATE agent_runs SET status='succeeded',output=?,tokens_used=?,updated_at=? WHERE id=?",
+            [result.text, result.usage?.completion_tokens ?? 0, nowIso(), id],
+          );
+          await this.ctx.audit.record({
+            tenantId,
+            actor: { type: "system" },
+            action: "agent.run.finish",
+            target: { type: "run", id },
+            details: { skill: config.directSkill!.id },
+          });
+        });
+        return { runId: id };
+      }
       for (;;) {
         signal.throwIfAborted();
         await this.authorize(tenantId, initial.created_by);
@@ -756,36 +837,24 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
                 [reserved, id],
               ),
             );
-            const prepared = await this.ctx.chat.prepare({
-              tenantId,
-              config: published,
-              history: [{ role: "user", content: action.input }],
-              query: action.input,
-              memoryAccess: null,
-              signal,
-              maxTokens: reserved,
-            });
-            try {
-              const answer = await complete(
-                prepared.lease,
-                {
-                  ...prepared.params,
-                  maxTokens: Math.min(reserved, prepared.params.maxTokens),
-                },
+            const direct = await this.ctx.chat.directReply(
+              {
+                tenantId,
+                userId: initial.created_by,
+                agentId: specialist.id,
+                config: published,
+                memoryAccess: null,
                 signal,
-              );
+              },
+              action.input,
+            );
+            if (direct) {
               result = {
                 specialist: specialist.name,
-                answer: answer.content,
-                citations: prepared.citations,
-                finishReason: answer.finishReason,
-                truncated: answer.finishReason === "length",
-                ...(answer.finishReason === "length"
-                  ? {
-                      limitation:
-                        "The specialist reached its output limit. This is a partial answer; do not assume missing conclusions. Ask a narrower question if more evidence is needed.",
-                    }
-                  : {}),
+                answer: direct.text,
+                citations: direct.citations ?? [],
+                finishReason: "stop",
+                truncated: false,
               };
               await this.checkpoint(context, id, () =>
                 this.ctx.db.run(
@@ -793,16 +862,61 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
                   [
                     Math.max(
                       0,
-                      reserved -
-                        (answer.usage?.completion_tokens ??
-                          Math.ceil(answer.content.length / 3)),
+                      reserved - (direct.usage?.completion_tokens ?? 0),
                     ),
                     id,
                   ],
                 ),
               );
-            } finally {
-              prepared.lease.release();
+            } else {
+              const prepared = await this.ctx.chat.prepare({
+                tenantId,
+                config: published,
+                history: [{ role: "user", content: action.input }],
+                query: action.input,
+                memoryAccess: null,
+                signal,
+                maxTokens: reserved,
+              });
+              try {
+                const answer = await complete(
+                  prepared.lease,
+                  {
+                    ...prepared.params,
+                    maxTokens: Math.min(reserved, prepared.params.maxTokens),
+                  },
+                  signal,
+                );
+                result = {
+                  specialist: specialist.name,
+                  answer: answer.content,
+                  citations: prepared.citations,
+                  finishReason: answer.finishReason,
+                  truncated: answer.finishReason === "length",
+                  ...(answer.finishReason === "length"
+                    ? {
+                        limitation:
+                          "The specialist reached its output limit. This is a partial answer; do not assume missing conclusions. Ask a narrower question if more evidence is needed.",
+                      }
+                    : {}),
+                };
+                await this.checkpoint(context, id, () =>
+                  this.ctx.db.run(
+                    "UPDATE agent_runs SET tokens_used=tokens_used-? WHERE id=?",
+                    [
+                      Math.max(
+                        0,
+                        reserved -
+                          (answer.usage?.completion_tokens ??
+                            Math.ceil(answer.content.length / 3)),
+                      ),
+                      id,
+                    ],
+                  ),
+                );
+              } finally {
+                prepared.lease.release();
+              }
             }
           }
         } catch (error) {
@@ -864,7 +978,14 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
   }
   async workflows(tenantId: string, by: string) {
     return (
-      await this.ctx.db.all<{ configuration: string }>(
+      await this.ctx.db.all<{
+        id: string;
+        name: string;
+        enabled: number;
+        interval_minutes: number | null;
+        next_run_at: number | null;
+        configuration: string;
+      }>(
         "SELECT * FROM workflows WHERE tenant_id=? AND created_by=? ORDER BY created_at DESC",
         [tenantId, by],
       )

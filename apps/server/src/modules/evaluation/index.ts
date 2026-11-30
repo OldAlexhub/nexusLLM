@@ -254,6 +254,26 @@ export class Evaluation {
       }
     };
     await checkIdentity();
+    if (target.agentId) {
+      const direct = await this.ctx.chat.directReply(
+        {
+          tenantId,
+          userId: by,
+          agentId: target.agentId,
+          config: target.config,
+          memoryAccess: null,
+          signal,
+        },
+        test.prompt,
+      );
+      if (direct)
+        return {
+          answer: direct.text,
+          tokens: direct.usage?.completion_tokens ?? 0,
+          modelId: direct.model ?? `Nexus skill: ${direct.skill ?? "project"}`,
+          adapterId: direct.adapterId ?? null,
+        };
+    }
     const prepared = await this.ctx.chat.prepare({
       tenantId,
       config: target.config,

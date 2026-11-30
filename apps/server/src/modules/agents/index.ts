@@ -4,6 +4,7 @@ import { fromJson, toJson } from "../db";
 import type { ProfileId } from "../reasoning";
 import { AppError, newId, nowIso, SLUG_PATTERN, slugify } from "../shared";
 import { template, TEMPLATES } from "./templates";
+import { boundariesSchema } from "./boundaries";
 
 export * from "./templates";
 export * from "./docs";
@@ -30,6 +31,12 @@ export const agentConfigSchema = z.object({
   /** Level 0 advisory … Level 4 recurring autonomous (Phase 4 enforces actions; today agents only answer). */
   autonomyLevel: z.number().int().min(0).max(4).default(0),
   tools: z.array(z.string()).default([]),
+  boundaries: boundariesSchema.nullable().optional(),
+  skillOwnerId: z.string().nullable().optional(),
+  integrationIds: z.array(z.string()).max(8).default([]),
+  mcpToolIds: z.array(z.string()).max(8).default([]),
+  databaseToolIds: z.array(z.string()).max(8).default([]),
+  specialistIds: z.array(z.string()).max(8).default([]),
   evaluationPrompts: z.array(z.string().max(2000)).max(100).default([]),
 });
 
@@ -189,6 +196,11 @@ export class Agents {
       instructions: tpl.instructions("our organisation"),
       ...input.config,
     });
+    if (config.skillOwnerId && config.skillOwnerId !== by)
+      throw AppError.forbidden(
+        "A specialist can only use its configuring user's private integrations.",
+      );
+    config.skillOwnerId ??= by;
     await this.checkKnowledgeBases(tenantId, config.knowledgeBaseIds);
     await this.checkAdapter(tenantId, config);
     const id = newId("agt");
@@ -272,12 +284,29 @@ export class Agents {
       description?: string;
       config?: Partial<AgentConfig>;
     },
+    by?: string,
   ): Promise<Agent> {
     const a = await this.require(tenantId, id);
     const config = agentConfigSchema.parse({
       ...a.draft,
       ...(patch.config ?? {}),
     });
+    if (patch.config?.skillOwnerId && patch.config.skillOwnerId !== by)
+      throw AppError.forbidden(
+        "A specialist can only use its configuring user's private integrations.",
+      );
+    if (
+      by &&
+      patch.config &&
+      [
+        "tools",
+        "integrationIds",
+        "mcpToolIds",
+        "databaseToolIds",
+        "specialistIds",
+      ].some((key) => Object.hasOwn(patch.config!, key))
+    )
+      config.skillOwnerId = by;
     await this.checkKnowledgeBases(tenantId, config.knowledgeBaseIds);
     await this.checkAdapter(tenantId, config);
     await this.db.run(

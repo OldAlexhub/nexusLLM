@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { AppError, isAppError } from "../../modules/shared";
+import { invocationSchema } from "../../modules/skills";
 import {
   disconnectSignal,
   openSse,
@@ -129,6 +130,8 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         modelId: z.string().nullable().optional(),
         evaluationRunId: z.string().max(100).nullable().optional(),
         kbIds: z.array(z.string()).max(10).default([]),
+        skill: invocationSchema.optional(),
+        allowResearch: z.boolean().optional(),
       }),
       req.body,
     );
@@ -175,6 +178,10 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         routing,
         kbIds: body.kbIds,
         agentConfig,
+        ...(body.skill ? { skill: body.skill } : {}),
+        ...(body.allowResearch !== undefined
+          ? { allowResearch: body.allowResearch }
+          : {}),
         signal: ctl.signal,
       })) {
         sse.event(ev.event, ev.data);

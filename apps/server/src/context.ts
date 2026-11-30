@@ -30,6 +30,7 @@ import {
 } from "./modules/security";
 import type { Logger } from "./modules/shared";
 import { Settings, Tenants } from "./modules/tenancy";
+import { Skills } from "./modules/skills";
 
 export interface AppContext {
   config: AppConfig;
@@ -60,6 +61,7 @@ export interface AppContext {
   databaseTools: DatabaseTools;
   mcp: McpTools;
   chat: ChatService;
+  skills: Skills;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
   startedAt: number;
@@ -267,6 +269,25 @@ export async function createContext(
   });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
+  const skills = new Skills({
+    db,
+    settings,
+    audit,
+    rateLimiter,
+    knowledge,
+    memory,
+    attachments,
+    integrations,
+    mcp,
+    databaseTools,
+    coding,
+    automation,
+    agents,
+    chat,
+    models,
+    engine,
+  });
+  chat.connectSkills(skills);
 
   return {
     config,
@@ -297,6 +318,7 @@ export async function createContext(
     integrations,
     databaseTools,
     chat,
+    skills,
     rateLimiter,
     loginGuard: new LoginGuard(),
     startedAt: Date.now(),

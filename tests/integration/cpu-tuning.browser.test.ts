@@ -1,3 +1,4 @@
+import { openWorkspaceTools } from "../browser-navigation";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterEach, expect, it, vi } from "vitest";
 import { existsSync, mkdirSync } from "node:fs";
@@ -56,17 +57,16 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
     page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "nxllm_session",
-          value: session.token,
-          url: base,
-          httpOnly: true,
-        },
-      ]);
+    await page.context().addCookies([
+      {
+        name: "nxllm_session",
+        value: session.token,
+        url: base,
+        httpOnly: true,
+      },
+    ]);
     await page.goto(base);
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "System Settings", exact: true })

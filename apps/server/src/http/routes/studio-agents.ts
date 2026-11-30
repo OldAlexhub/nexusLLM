@@ -141,6 +141,7 @@ export function registerStudioAgents(app: FastifyInstance, ctx: AppContext) {
       p.tenantId,
       (req.params as { id: string }).id,
       body,
+      p.userId,
     );
   });
 

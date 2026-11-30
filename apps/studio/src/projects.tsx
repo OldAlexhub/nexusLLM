@@ -1,0 +1,1260 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { api } from "./api";
+import { Action, Notice, useResource } from "./ui";
+import { RichText, SkillRunner } from "./skills";
+type Row = Record<string, any>;
+type Navigate = (page: string) => void;
+const steps = [
+  "Purpose",
+  "Knowledge",
+  "Boundaries",
+  "Learning",
+  "Test",
+  "Publish",
+];
+const tabs = [
+  "Overview",
+  "Chat",
+  "Instructions",
+  "Knowledge",
+  "Skills",
+  "Memory",
+  "Model & Training",
+  "Evaluation",
+  "API",
+  "Activity & Usage",
+  "Settings & Versions",
+];
+const defaults = {
+  name: "",
+  company: "",
+  description: "",
+  responsibilities: "",
+  audience: "",
+  language: "English",
+  templateId: "custom",
+  learning: "knowledge",
+};
+function TextField({
+  label,
+  value,
+  onChange,
+  large = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (s: string) => void;
+  large?: boolean;
+}) {
+  return (
+    <label>
+      {label}
+      {large ? (
+        <textarea
+          rows={4}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <input value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </label>
+  );
+}
+function Purpose({ value, change }: { value: Row; change: (v: Row) => void }) {
+  return (
+    <div className="form">
+      {Object.entries({
+        name: "Project name",
+        company: "Company or organization",
+        description: "What should this AI help with?",
+        responsibilities: "Responsibilities",
+        audience: "Who will use it?",
+        language: "Response language",
+      }).map(([key, name]) => (
+        <TextField
+          key={key}
+          label={name}
+          value={value[key]}
+          large={["description", "responsibilities"].includes(key)}
+          onChange={(text) => change({ ...value, [key]: text })}
+        />
+      ))}
+    </div>
+  );
+}
+export function ProjectList({ navigate }: { navigate: Navigate }) {
+  const r = useResource<Row[]>("/projects"),
+    [query, setQuery] = useState("");
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>My Projects</h1>
+          <p>
+            Build, test and publish an AI with its knowledge, tools and
+            boundaries in one place.
+          </p>
+        </div>
+        <button
+          className="primary"
+          onClick={() => navigate("Create AI Project")}
+        >
+          Create AI Project
+        </button>
+      </div>
+      <label>
+        Find a project
+        <input value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {r.error && <Notice error>{r.error}</Notice>}
+      {r.data?.length === 0 && (
+        <section className="panel">
+          <h2>Your first AI project starts here</h2>
+          <p>
+            Choose a purpose, add sources, review its permissions and test
+            before publishing.
+          </p>
+        </section>
+      )}
+      <div className="grid two">
+        {r.data
+          ?.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
+          .map((p) => (
+            <section className="panel" key={p.id}>
+              <h2>{p.name}</h2>
+              <p>{p.description}</p>
+              <p>
+                {p.conversations} conversations · Updated{" "}
+                {new Date(p.updated_at).toLocaleString()}
+              </p>
+              <button
+                className="primary"
+                onClick={() => navigate(`Project:${p.id}:Overview`)}
+              >
+                Open {p.name}
+              </button>
+              {!p.agent_id && (
+                <p>
+                  Existing project · Conversations and coding work are
+                  preserved.
+                </p>
+              )}
+            </section>
+          ))}
+      </div>
+    </>
+  );
+}
+export function CreateProject({ navigate }: { navigate: Navigate }) {
+  const r = useResource("/project-builder/templates"),
+    [purpose, setPurpose] = useState<Row>(defaults),
+    [recommendation, setRecommendation] = useState<Row | null>(null),
+    [savedConfig, setSavedConfig] = useState<Row | null>(null);
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Create AI Project</h1>
+          <p>
+            1. Purpose → 2. Knowledge → 3. Boundaries → 4. Learning → 5. Test →
+            6. Publish
+          </p>
+        </div>
+      </div>
+      <section className="panel">
+        <h2>Choose a starting point</h2>
+        {r.error && <Notice error>{r.error}</Notice>}
+        <div className="template-grid">
+          {r.data?.builtIn.map((t: Row) => (
+            <button
+              aria-pressed={purpose.templateId === t.id}
+              className={
+                purpose.templateId === t.id ? "template selected" : "template"
+              }
+              key={t.id}
+              onClick={() => {
+                setPurpose({ ...purpose, templateId: t.id });
+                setRecommendation(null);
+                setSavedConfig(null);
+              }}
+            >
+              <b>{t.name}</b>
+              <small>{t.summary}</small>
+            </button>
+          ))}
+        </div>
+        {!!r.data?.saved.length && (
+          <label>
+            Your saved templates
+            <select
+              defaultValue=""
+              onChange={(e) => {
+                const t = r.data.saved.find(
+                  (x: Row) => x.id === e.target.value,
+                );
+                if (t) {
+                  setPurpose({
+                    ...defaults,
+                    ...t.configuration.purpose,
+                    name: "",
+                  });
+                  setSavedConfig(t.configuration.config);
+                  setRecommendation(null);
+                }
+              }}
+            >
+              <option value="">Choose a saved template</option>
+              {r.data.saved.map((t: Row) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Define the purpose</h2>
+        <Purpose
+          value={purpose}
+          change={(v) => {
+            setPurpose(v);
+            setRecommendation(null);
+          }}
+        />
+        <Action
+          className="primary"
+          run={async () => {
+            const x = await api("/project-builder/recommend", "POST", purpose);
+            setRecommendation({
+              ...x,
+              config: { ...x.config, ...savedConfig },
+            });
+          }}
+        >
+          Review suggested instructions
+        </Action>
+      </section>
+      {recommendation && (
+        <section className="panel">
+          <h2>Review before creating</h2>
+          <TextField
+            label="Instructions for this AI"
+            value={recommendation.config.instructions}
+            large
+            onChange={(instructions) =>
+              setRecommendation({
+                ...recommendation,
+                config: { ...recommendation.config, instructions },
+              })
+            }
+          />
+          {recommendation.advice.map((a: string) => (
+            <p key={a}>{a}</p>
+          ))}
+          <Action
+            className="primary"
+            run={async () => {
+              const project = await api("/projects/build", "POST", {
+                purpose,
+                config: recommendation.config,
+              });
+              navigate(`Build:${project.id}:Knowledge`);
+            }}
+          >
+            Create project and add knowledge
+          </Action>
+        </section>
+      )}
+    </>
+  );
+}
+export function ProjectKnowledge({ id }: { id: string }) {
+  const [history, setHistory] = useState(false),
+    r = useResource(`/knowledge/${id}${history ? "?history=true" : ""}`, 2000),
+    [notice, setNotice] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [replace, setReplace] = useState(""),
+    [query, setQuery] = useState(""),
+    [hits, setHits] = useState<Row[]>([]),
+    [title, setTitle] = useState(""),
+    [text, setText] = useState("");
+  async function upload(files: File[]) {
+    setBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      if (replace) form.append("replaces", replace);
+      for (const file of files) form.append("files", file);
+      const result = await api(`/knowledge/${id}/documents`, "POST", form),
+        failed = result.results.filter((x: Row) => !x.ok);
+      await r.refresh();
+      if (failed.length)
+        throw new Error(
+          failed.map((x: Row) => `${x.filename}: ${x.error}`).join("; "),
+        );
+      setNotice(
+        "Upload accepted. Indexing status is shown below; only ready current sources are retrieved.",
+      );
+      setReplace("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel">
+      <h2>Project knowledge</h2>
+      <p>
+        Sources are indexed for retrieval; uploading documents does not train
+        model weights. Workspace members with knowledge permission can access
+        these collections. Use separate client workspaces for confidential
+        client data.
+      </p>
+      {(error || r.error) && <Notice error>{error || r.error}</Notice>}
+      {notice && <Notice>{notice}</Notice>}
+      <div
+        className="drop-zone"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (!busy) void upload(Array.from(e.dataTransfer.files));
+        }}
+      >
+        <label>
+          Drop files here or choose documents
+          <input
+            aria-label="Project documents"
+            type="file"
+            multiple={!replace}
+            disabled={busy}
+            onChange={(e) => {
+              if (e.target.files?.length)
+                void upload(Array.from(e.target.files));
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <small>
+          PDF, Word, Excel, CSV, Markdown, text and supported source files.
+          Large or unsupported files return an actionable error.
+        </small>
+      </div>
+      {replace && (
+        <Notice>
+          Replacing a document with a new version.{" "}
+          <button onClick={() => setReplace("")}>Cancel replacement</button>
+        </Notice>
+      )}
+      {busy && <Notice>Uploading documents…</Notice>}
+      <details>
+        <summary>Add text or a policy</summary>
+        <TextField label="Source title" value={title} onChange={setTitle} />
+        <TextField
+          label="Source content"
+          value={text}
+          onChange={setText}
+          large
+        />
+        <Action
+          run={async () => {
+            await api(`/knowledge/${id}/text`, "POST", {
+              title,
+              text,
+              ...(replace ? { replaces: replace } : {}),
+            });
+            setText("");
+            setTitle("");
+            setReplace("");
+            await r.refresh();
+          }}
+        >
+          Add source
+        </Action>
+      </details>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={history}
+          onChange={(e) => setHistory(e.target.checked)}
+        />
+        Show source version history
+      </label>
+      {r.data?.documents?.map((d: Row) => (
+        <div className="list-row" key={d.id}>
+          <div className="grow">
+            <b>{d.title}</b>
+            <small>
+              Version {d.version} · {d.status} · {d.chunkCount} passages{" "}
+              {d.error ?? ""}
+            </small>
+          </div>
+          <button
+            onClick={() => {
+              setReplace(d.id);
+              setNotice(`Choose the replacement file for ${d.title}.`);
+            }}
+          >
+            Replace
+          </button>
+          <Action
+            run={async () => {
+              if (
+                window.confirm(
+                  `Remove ${d.title} and its source versions from retrieval?`,
+                )
+              ) {
+                await api(`/knowledge/${id}/documents/${d.id}`, "DELETE");
+                await r.refresh();
+              }
+            }}
+          >
+            Remove
+          </Action>
+        </div>
+      ))}
+      <label>
+        Search this project's sources
+        <input value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <Action
+        run={async () =>
+          setHits(
+            (await api("/knowledge/search", "POST", { kbIds: [id], query }))
+              .hits,
+          )
+        }
+      >
+        Search sources
+      </Action>
+      {hits.map((h, i) => (
+        <blockquote key={i}>
+          <b>
+            {h.title} · version {h.version}
+          </b>
+          <p>{h.text}</p>
+        </blockquote>
+      ))}
+    </section>
+  );
+}
+function Boundaries({
+  config,
+  change,
+}: {
+  config: Row;
+  change: (v: Row) => void;
+}) {
+  const b = config.boundaries ?? {},
+    set = (key: string, value: unknown) =>
+      change({ ...config, boundaries: { ...b, [key]: value } });
+  return (
+    <section className="panel">
+      <h2>Instructions and boundaries</h2>
+      <TextField
+        label="Core instructions"
+        value={config.instructions}
+        large
+        onChange={(instructions) => change({ ...config, instructions })}
+      />
+      <label>
+        Knowledge mode
+        <select
+          value={b.mode ?? "hybrid"}
+          onChange={(e) => set("mode", e.target.value)}
+        >
+          <option value="strict">
+            Strict · approved source excerpts and permitted tools
+          </option>
+          <option value="hybrid">
+            Hybrid · local reasoning grounded in approved sources
+          </option>
+          <option value="general">
+            General · broad local assistant with these controls
+          </option>
+        </select>
+      </label>
+      <p>
+        Strict answers quote retrieved current sources without generated policy
+        claims. Hybrid and general responses can contain model errors. Topic
+        controls below match phrases; they are not a universal semantic
+        classifier.
+      </p>
+      {[
+        "responsibilities",
+        "strictInstructions",
+        "tone",
+        "responseFormat",
+        "outOfScopeResponse",
+        "missingInformationResponse",
+        "escalationInstructions",
+      ].map((k) => (
+        <TextField
+          key={k}
+          label={k
+            .replace(/([A-Z])/g, " $1")
+            .replace(/^./, (s) => s.toUpperCase())}
+          value={b[k]}
+          large={k !== "tone"}
+          onChange={(v) => set(k, v)}
+        />
+      ))}
+      {["allowedSubjects", "prohibitedSubjects", "prohibitedActions"].map(
+        (k) => (
+          <TextField
+            key={k}
+            label={`${k.replace(/([A-Z])/g, " $1")} (one phrase per line)`}
+            value={(b[k] ?? []).join("\n")}
+            large
+            onChange={(v) => set(k, v.split("\n").filter(Boolean))}
+          />
+        ),
+      )}
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={b.requireCitations ?? true}
+          onChange={(e) => set("requireCitations", e.target.checked)}
+        />
+        Require source citations
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={b.allowExternalResearch ?? false}
+          onChange={(e) => set("allowExternalResearch", e.target.checked)}
+        />
+        Allow explicit public queries through the configured web research
+        provider
+      </label>
+    </section>
+  );
+}
+function ProjectSkills({
+  project,
+  config,
+  change,
+}: {
+  project: Row;
+  config: Row;
+  change: (v: Row) => void;
+}) {
+  const r = useResource("/skills"),
+    integrations = useResource<Row[]>("/integrations"),
+    mcp = useResource<Row[]>("/mcp"),
+    databases = useResource<Row[]>("/database-tools"),
+    agents = useResource<Row[]>("/agents");
+  const toggle = (key: string, id: string, yes: boolean) =>
+    change({
+      ...config,
+      [key]: yes
+        ? [...new Set([...(config[key] ?? []), id])]
+        : (config[key] ?? []).filter((x: string) => x !== id),
+    });
+  return (
+    <section className="panel">
+      <h2>Project skills and permissions</h2>
+      <p>
+        Only enabled skills and explicitly selected connections are available to
+        this project and its published API. Connection owners must retain
+        permission.
+      </p>
+      <div className="grid two">
+        {r.data?.skills.map((s: Row) => (
+          <label className="check" key={s.id}>
+            <input
+              type="checkbox"
+              disabled={
+                !s.inputSchema ||
+                s.availability === "unavailable" ||
+                s.availability === "not_authorized"
+              }
+              checked={(config.tools ?? []).includes(s.id)}
+              onChange={(e) => toggle("tools", s.id, e.target.checked)}
+            />
+            <span>
+              <b>{s.name}</b>
+              <small>
+                {s.availability.replace(/_/g, " ")} · {s.description}
+              </small>
+            </span>
+          </label>
+        ))}
+      </div>
+      {[
+        ["integrationIds", "REST connections", integrations.data],
+        [
+          "mcpToolIds",
+          "MCP tools",
+          mcp.data?.flatMap((s: Row) =>
+            (s.tools ?? []).map((t: Row) => ({
+              ...t,
+              name: `${s.name}: ${t.name}`,
+            })),
+          ),
+        ],
+        ["databaseToolIds", "Database lookups", databases.data],
+        [
+          "specialistIds",
+          "Published collaborators",
+          agents.data?.filter(
+            (a) => a.status === "published" && a.id !== project.agent_id,
+          ),
+        ],
+      ].map(([key, title, list]) => (
+        <details key={key as string}>
+          <summary>{title as string}</summary>
+          {Array.isArray(list) ? (
+            list.map((c: Row) => (
+              <label className="check" key={c.id}>
+                <input
+                  type="checkbox"
+                  checked={(config[key as string] ?? []).includes(c.id)}
+                  onChange={(e) =>
+                    toggle(key as string, c.id, e.target.checked)
+                  }
+                />
+                {c.name}
+              </label>
+            ))
+          ) : (
+            <p>Configure connections in Skills &amp; Integrations first.</p>
+          )}
+        </details>
+      ))}
+    </section>
+  );
+}
+function ProjectAPI({
+  project,
+  refresh,
+  renderFeature,
+}: {
+  project: Row;
+  refresh: () => Promise<void>;
+  renderFeature: (name: string, p: Row) => ReactNode;
+}) {
+  const [publication, setPublication] = useState<Row | null>(null),
+    [note, setNote] = useState(""),
+    [key, setKey] = useState(""),
+    [prompt, setPrompt] = useState("What do the approved sources say?"),
+    [answer, setAnswer] = useState(""),
+    docs = useResource(`/agents/${project.agent_id}/docs`);
+  const url =
+    docs.data?.baseUrl ?? `${location.origin}/agents/${project.agent?.slug}/v1`;
+  return (
+    <>
+      <section className="panel">
+        <h2>Publish and connect</h2>
+        <p>
+          Publishing freezes the saved draft as a version. API keys are scoped
+          to this specialist. Test its restrictions before using it with
+          customers.
+        </p>
+        <TextField label="Release note" value={note} onChange={setNote} />
+        <Action
+          className="primary"
+          run={async () => {
+            const p = await api(`/agents/${project.agent_id}/publish`, "POST", {
+              note,
+              createKey: project.agent.status !== "published",
+            });
+            setPublication(p);
+            if (p.key) setKey(p.key);
+            await refresh();
+            await docs.refresh();
+          }}
+        >
+          Publish saved project
+        </Action>
+        {project.agent.status === "published" && (
+          <Action
+            run={async () => {
+              await api(`/agents/${project.agent_id}/unpublish`, "POST");
+              await refresh();
+            }}
+          >
+            Unpublish
+          </Action>
+        )}
+        {publication && (
+          <Notice>
+            <b>Published version {publication.version}</b>
+            <p>{publication.baseUrl}</p>
+            {publication.key && (
+              <>
+                <p>Copy this secret now. It is shown only once.</p>
+                <code className="secret">{publication.key}</code>
+                <Action
+                  run={() => navigator.clipboard.writeText(publication.key)}
+                >
+                  Copy project key
+                </Action>
+              </>
+            )}
+            <button
+              onClick={() => {
+                setPublication(null);
+                setKey("");
+              }}
+            >
+              Dismiss publication details
+            </button>
+          </Notice>
+        )}
+        <p>
+          API base URL: <code>{url}</code>
+        </p>
+        <details>
+          <summary>Integration examples and API reference</summary>
+          {docs.data && <RichText text={docs.data.markdown} />}
+          <p>
+            To explicitly request an enabled skill, add <code>nexus_skill</code>{" "}
+            with <code>id</code> and <code>input</code> to the chat request.
+            Source citations and downloadable artifacts are returned under{" "}
+            <code>nexus</code>. Download artifacts using the same API key.
+          </p>
+        </details>
+      </section>
+      <section className="panel">
+        <h2>Test the published API</h2>
+        <label>
+          Scoped API key
+          <input
+            type="password"
+            autoComplete="off"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+        </label>
+        <TextField
+          label="API test question"
+          value={prompt}
+          onChange={setPrompt}
+        />
+        <Action
+          disabled={!key || project.agent.status !== "published"}
+          run={async () => {
+            const response = await fetch(
+              `/agents/${encodeURIComponent(project.agent.slug)}/v1/chat/completions`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${key}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  model: project.agent.slug,
+                  messages: [{ role: "user", content: prompt }],
+                }),
+              },
+            );
+            const data = await response.json();
+            if (!response.ok)
+              throw new Error(data.error?.message ?? `HTTP ${response.status}`);
+            setAnswer(data.choices[0].message.content);
+          }}
+        >
+          Send API test
+        </Action>
+        {answer && <RichText text={answer} />}
+      </section>
+      {renderFeature("API Center", project)}
+    </>
+  );
+}
+function ProjectActivity({ id }: { id: string }) {
+  const r = useResource(`/projects/${id}/activity`, 5000);
+  return (
+    <section className="panel">
+      <h2>Activity &amp; Usage</h2>
+      {r.error && <Notice error>{r.error}</Notice>}
+      <p>
+        Actual recorded requests. Deterministic calculations and source excerpts
+        use zero model tokens.
+      </p>
+      {r.data?.usage.map((u: Row, i: number) => (
+        <p key={i}>
+          {new Date(u.at).toLocaleString()} · {u.endpoint} · HTTP {u.status} ·{" "}
+          {u.prompt_tokens} input / {u.completion_tokens} output tokens ·{" "}
+          {u.latency_ms} ms
+        </p>
+      ))}
+      {r.data?.skills.map((s: Row, i: number) => (
+        <p key={i}>
+          {s.skill_id} · {s.status} · {s.error ?? s.summary}
+        </p>
+      ))}
+    </section>
+  );
+}
+export function ProjectMemory({
+  project,
+  userId,
+}: {
+  project: Row;
+  userId: string;
+}) {
+  const mode = project.agent.draft.memory,
+    customerRef = `studio:${userId}`,
+    r = useResource<Row[]>(
+      mode !== "none"
+        ? `/memory?scope=${mode}&agentId=${encodeURIComponent(project.agent_id)}${mode === "customer" ? `&customerRef=${encodeURIComponent(customerRef)}` : ""}`
+        : null,
+    ),
+    [text, setText] = useState("");
+  if (mode === "none")
+    return (
+      <Notice>
+        Memory is disabled. Review the scope above and save the project draft
+        before adding approved information.
+      </Notice>
+    );
+  return (
+    <section className="panel">
+      <h2>
+        Approved {mode === "agent" ? "shared specialist" : "personal project"}{" "}
+        memories
+      </h2>
+      <p>
+        {mode === "agent"
+          ? "These facts are shared with every caller of this specialist. Only save information approved for that audience."
+          : "This view contains only your Studio customer scope. API customers have separate identifiers and cannot read these memories."}{" "}
+        Knowledge documents are managed separately.
+      </p>
+      {r.error && <Notice error>{r.error}</Notice>}
+      <TextField
+        label="Reviewed information to remember"
+        value={text}
+        onChange={setText}
+        large
+      />
+      <Action
+        disabled={!text.trim()}
+        run={async () => {
+          await api("/memory", "POST", {
+            content: text,
+            scope: mode,
+            agentId: project.agent_id,
+            ...(mode === "customer" ? { customerRef } : {}),
+          });
+          setText("");
+          await r.refresh();
+        }}
+      >
+        Save approved project memory
+      </Action>
+      {r.data?.map((m) => (
+        <div className="list-row" key={m.id}>
+          <p className="grow">{m.content}</p>
+          <Action
+            run={async () => {
+              await api(`/memory/${m.id}`, "PATCH", { status: "archived" });
+              await r.refresh();
+            }}
+          >
+            Archive memory
+          </Action>
+        </div>
+      ))}
+    </section>
+  );
+}
+export function ManagedProject({
+  id,
+  tab,
+  builder,
+  navigate,
+  renderFeature,
+}: {
+  id: string;
+  tab: string;
+  builder: boolean;
+  navigate: Navigate;
+  renderFeature: (name: string, p: Row) => ReactNode;
+}) {
+  const r = useResource(`/projects/${id}`),
+    [config, setConfig] = useState<Row | null>(null),
+    [purpose, setPurpose] = useState<Row | null>(null),
+    [notice, setNotice] = useState(""),
+    [copyName, setCopyName] = useState("");
+  const models = useResource("/models"),
+    adapters = useResource<Row[]>("/training/adapters");
+  useEffect(() => {
+    if (r.data) {
+      setConfig(r.data.agent?.draft ?? null);
+      setPurpose({
+        ...defaults,
+        ...r.data.configuration,
+        name: r.data.name,
+        description: r.data.description,
+      });
+      setCopyName(`${r.data.name} copy`);
+    }
+  }, [r.data]);
+  if (r.error) return <Notice error>{r.error}</Notice>;
+  if (!r.data || !purpose) return <Notice>Opening project…</Notice>;
+  const p = r.data;
+  async function save() {
+    await api(`/projects/${id}/configuration`, "PUT", { purpose, config });
+    await r.refresh();
+    setNotice("Draft saved. Test it before publishing a new version.");
+  }
+  const go = async (next: string) => {
+      try {
+        if (
+          JSON.stringify(config) !== JSON.stringify(p.agent?.draft) ||
+          JSON.stringify(purpose) !==
+            JSON.stringify({
+              ...defaults,
+              ...p.configuration,
+              name: p.name,
+              description: p.description,
+            })
+        )
+          await save();
+        navigate(`${builder ? "Build" : "Project"}:${id}:${next}`);
+      } catch (e) {
+        setNotice((e as Error).message);
+      }
+    },
+    at = steps.indexOf(tab),
+    feature = { ...p, agent: { ...p.agent, draft: config } };
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <button
+            className="text-button"
+            onClick={() => navigate("My Projects")}
+          >
+            ← My Projects
+          </button>
+          <h1>{p.name}</h1>
+          <p>
+            {p.agent?.status ?? "Existing project"}
+            {p.agent?.publishedVersion
+              ? ` · Published version ${p.agent.publishedVersion}`
+              : " · Draft"}
+          </p>
+        </div>
+        <button
+          onClick={() =>
+            navigate(
+              `${builder ? "Project" : "Build"}:${id}:${builder ? "Overview" : "Purpose"}`,
+            )
+          }
+        >
+          {builder ? "Project overview" : "Guided setup"}
+        </button>
+      </div>
+      {!p.agent_id ? (
+        <section className="panel">
+          <h2>Continue this existing project</h2>
+          <p>
+            Add an AI specialist and a source collection while retaining
+            conversations and imported repositories.
+          </p>
+          <Action
+            className="primary"
+            run={async () => {
+              await api(`/projects/${id}/convert`, "POST");
+              await r.refresh();
+            }}
+          >
+            Enable guided AI setup
+          </Action>
+          {renderFeature("Coding Workspace", p)}
+        </section>
+      ) : (
+        config && (
+          <>
+            <div
+              className="project-tabs"
+              role="tablist"
+              aria-label={builder ? "Project setup steps" : "Project sections"}
+            >
+              {(builder ? steps : tabs).map((name, i) => (
+                <button
+                  role="tab"
+                  aria-selected={tab === name}
+                  key={name}
+                  onClick={() => go(name)}
+                >
+                  {builder ? `${i + 1}. ` : ""}
+                  {name}
+                </button>
+              ))}
+            </div>
+            {notice && <Notice>{notice}</Notice>}
+            {tab === "Overview" && (
+              <section className="panel">
+                <h2>Project readiness</h2>
+                <p>{p.description}</p>
+                <ul>
+                  <li>
+                    {
+                      p.documents.filter((d: Row) => d.status === "indexed")
+                        .length
+                    }{" "}
+                    ready current sources
+                  </li>
+                  <li>{config.boundaries?.mode ?? "General"} knowledge mode</li>
+                  <li>{config.tools.length} enabled skills</li>
+                  <li>
+                    {p.agent.publishedVersion
+                      ? `Published version ${p.agent.publishedVersion}`
+                      : "Not published"}
+                  </li>
+                </ul>
+                <div className="button-row">
+                  <button onClick={() => go("Knowledge")}>Add knowledge</button>
+                  <button onClick={() => go("Chat")}>Test this AI</button>
+                  <button onClick={() => go("API")}>Publish and connect</button>
+                </div>
+                <h3>Purpose</h3>
+                <Purpose value={purpose} change={setPurpose} />
+              </section>
+            )}
+            {tab === "Purpose" && (
+              <section className="panel">
+                <h2>Purpose</h2>
+                <Purpose value={purpose} change={setPurpose} />
+                <TextField
+                  label="Instructions for this AI"
+                  value={config.instructions}
+                  large
+                  onChange={(instructions) =>
+                    setConfig({ ...config, instructions })
+                  }
+                />
+              </section>
+            )}
+            {tab === "Knowledge" && p.knowledge_base_id && (
+              <ProjectKnowledge id={p.knowledge_base_id} />
+            )}
+            {["Boundaries", "Instructions"].includes(tab) && (
+              <Boundaries config={config} change={setConfig} />
+            )}
+            {["Boundaries", "Skills"].includes(tab) && (
+              <ProjectSkills project={p} config={config} change={setConfig} />
+            )}
+            {["Learning", "Model & Training"].includes(tab) && (
+              <>
+                <section className="panel">
+                  <h2>How this project learns</h2>
+                  <label>
+                    Learning method
+                    <select
+                      value={purpose.learning}
+                      onChange={(e) =>
+                        setPurpose({ ...purpose, learning: e.target.value })
+                      }
+                    >
+                      <option value="knowledge">
+                        Knowledge retrieval · recommended for changing documents
+                      </option>
+                      <option value="training">
+                        Actual model fine-tuning · reviewed examples
+                      </option>
+                      <option value="combined">
+                        Both retrieval and fine-tuning
+                      </option>
+                    </select>
+                  </label>
+                  <p>
+                    Retrieval uses current documents immediately. Fine-tuning
+                    changes model weights and needs compatible training weights,
+                    resources, held-out tests and approval. Every adapter
+                    remains reversible.
+                  </p>
+                  <label>
+                    Chat model
+                    <select
+                      aria-label="Chat model"
+                      value={config.modelId ?? ""}
+                      onChange={(e) =>
+                        setConfig({
+                          ...config,
+                          modelId: e.target.value || null,
+                          adapterId: null,
+                        })
+                      }
+                    >
+                      <option value="">Server default</option>
+                      {models.data?.installed
+                        .filter((m: Row) => m.kind === "chat" && m.enabled)
+                        .map((m: Row) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    Approved adapter
+                    <select
+                      aria-label="Approved adapter"
+                      value={config.adapterId ?? ""}
+                      onChange={(e) =>
+                        setConfig({
+                          ...config,
+                          adapterId: e.target.value || null,
+                        })
+                      }
+                    >
+                      <option value="">Base model</option>
+                      {adapters.data
+                        ?.filter((a) => a.base_model_id === config.modelId)
+                        .map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </section>
+                {purpose.learning !== "knowledge" &&
+                  renderFeature("Training Center", feature)}
+              </>
+            )}
+            {["Test", "Chat"].includes(tab) && (
+              <>
+                <Notice>
+                  The playground uses the saved draft. Save changes before
+                  testing; publishing is a separate step.
+                </Notice>
+                {renderFeature("AI Workspace", feature)}
+              </>
+            )}
+            {tab === "Skills" && (
+              <SkillRunner projectId={id} enabled={p.agent.draft.tools} />
+            )}
+            {tab === "Memory" && (
+              <>
+                <section className="panel">
+                  <h2>Memory policy</h2>
+                  <label>
+                    Memory scope
+                    <select
+                      value={config.memory}
+                      onChange={(e) =>
+                        setConfig({ ...config, memory: e.target.value })
+                      }
+                    >
+                      <option value="none">Disabled</option>
+                      <option value="customer">
+                        Separate memory for each API customer / Studio user
+                      </option>
+                      <option value="agent">
+                        Shared within this specialist
+                      </option>
+                    </select>
+                  </label>
+                  <p>
+                    API customers require a stable customer identifier. Only
+                    reviewed information should be used for ongoing learning.
+                  </p>
+                </section>
+                {renderFeature("Memory", feature)}
+              </>
+            )}
+            {tab === "Evaluation" && renderFeature("Evaluation", feature)}
+            {["Publish", "API"].includes(tab) && (
+              <ProjectAPI
+                project={p}
+                refresh={r.refresh}
+                renderFeature={renderFeature}
+              />
+            )}
+            {tab === "Activity & Usage" && <ProjectActivity id={id} />}
+            {tab === "Settings & Versions" && (
+              <section className="panel">
+                <h2>Reuse and version history</h2>
+                <TextField
+                  label="Copy or template name"
+                  value={copyName}
+                  onChange={setCopyName}
+                />
+                <div className="button-row">
+                  <Action
+                    run={async () => {
+                      const x = await api(`/projects/${id}/duplicate`, "POST", {
+                        name: copyName,
+                      });
+                      navigate(`Project:${x.id}:Overview`);
+                    }}
+                  >
+                    Duplicate project
+                  </Action>
+                  <Action
+                    run={async () => {
+                      await api(`/projects/${id}/template`, "POST", {
+                        name: copyName,
+                      });
+                      setNotice(
+                        "Template saved. Select it when creating a project.",
+                      );
+                    }}
+                  >
+                    Save as template
+                  </Action>
+                </div>
+                <p>
+                  Copies start with independent sources and no borrowed
+                  connection credentials. Published versions preserve
+                  configuration; current document versions remain managed in
+                  Knowledge.
+                </p>
+                {p.versions.map((v: Row) => (
+                  <div className="list-row" key={v.version}>
+                    <div className="grow">
+                      Version {v.version} · {v.note || v.createdAt}
+                    </div>
+                    <Action
+                      run={async () => {
+                        await api(`/agents/${p.agent_id}/rollback`, "POST", {
+                          version: v.version,
+                        });
+                        await r.refresh();
+                        setNotice(
+                          `Published configuration restored to version ${v.version}.`,
+                        );
+                      }}
+                    >
+                      Restore version {v.version}
+                    </Action>
+                  </div>
+                ))}
+              </section>
+            )}
+            {config.tools.includes("coding") &&
+              ["Overview", "Chat"].includes(tab) && (
+                <details className="panel">
+                  <summary>Coding workspace for this project</summary>
+                  {renderFeature("Coding Workspace", feature)}
+                </details>
+              )}
+            <div className="project-save">
+              <Action run={save}>Save project draft</Action>
+              {builder && at < steps.length - 1 && (
+                <Action
+                  className="primary"
+                  run={async () => {
+                    await save();
+                    go(steps[at + 1]!);
+                  }}
+                >
+                  Save and continue to {steps[at + 1]}
+                </Action>
+              )}
+            </div>
+          </>
+        )
+      )}
+    </>
+  );
+}

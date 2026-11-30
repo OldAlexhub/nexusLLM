@@ -35,6 +35,7 @@ function checkOffice() {
 }
 try {
   let text = "";
+  const tables = [];
   if (ext === ".docx") {
     checkOffice();
     const { default: mammoth } = await import("mammoth");
@@ -50,7 +51,18 @@ try {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(data);
     let count = 0;
+    let cellCount = 0;
     for (const sheet of workbook.worksheets) {
+      const table = { name: sheet.name, rows: [], warnings: [] };
+      if (
+        workerData.tables &&
+        (sheet.columnCount > 256 ||
+          sheet.rowCount > 50000 ||
+          workbook.worksheets.length > 30)
+      )
+        throw new Error(
+          "Analysis supports at most 30 sheets, 256 columns and 50,000 rows per workbook.",
+        );
       text += `\n# ${sheet.name}\n`;
       sheet.eachRow((row) => {
         if (++count > 50000)
@@ -61,9 +73,46 @@ try {
         row.eachCell({ includeEmpty: false }, (cell) =>
           cells.push(`${cell.address}: ${cell.text}`),
         );
+        if (workerData.tables) {
+          const values = [];
+          for (let col = 1; col <= sheet.columnCount; col++) {
+            if (++cellCount > 100000)
+              throw new Error(
+                "Workbook analysis is limited to 100,000 cells. Split the workbook first.",
+              );
+            const cell = row.getCell(col);
+            let value = cell.value;
+            if (
+              value &&
+              typeof value === "object" &&
+              ("formula" in value || "sharedFormula" in value)
+            ) {
+              if (
+                !table.warnings.includes(
+                  "Formula cells use saved results; formulas and external links are never executed.",
+                )
+              )
+                table.warnings.push(
+                  "Formula cells use saved results; formulas and external links are never executed.",
+                );
+              value = value.result ?? null;
+            }
+            values.push(
+              value == null
+                ? null
+                : typeof value === "number" ||
+                    typeof value === "boolean" ||
+                    typeof value === "string"
+                  ? value
+                  : cell.text,
+            );
+          }
+          table.rows.push(values);
+        }
         text += `${cells.join("; ")}\n`;
         bounded(text);
       });
+      if (workerData.tables) tables.push(table);
     }
   } else if (ext === ".pdf") {
     const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -105,6 +154,7 @@ try {
   parentPort.postMessage({
     text: bounded(text),
     format: ext === ".xlsx" ? "table" : "text",
+    ...(workerData.tables ? { tables } : {}),
   });
 } catch (error) {
   parentPort.postMessage({

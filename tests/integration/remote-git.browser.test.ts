@@ -1,3 +1,4 @@
+import { openWorkspaceTools } from "../browser-navigation";
 import { chromium, type Browser } from "@playwright/test";
 import { afterEach, expect, it, vi } from "vitest";
 import { mkdirSync } from "node:fs";
@@ -83,6 +84,7 @@ it("imports a remote branch, reviews a source fix and publishes an explicitly ap
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Coding Workspace", exact: true })

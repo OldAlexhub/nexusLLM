@@ -1,0 +1,1130 @@
+import { z } from "zod";
+import type { AppContext } from "../../context";
+import type { AgentConfig } from "../agents";
+import { boundaryRefusal } from "../agents/boundaries";
+import type { Citation } from "../chat";
+import { complete } from "../chat/inference";
+import { fromJson, toJson } from "../db";
+import { extractRememberRequest, type MemoryAccess } from "../memory";
+import {
+  can,
+  type Permission,
+  type PlatformRole,
+  type TenantRole,
+} from "../security";
+import { AppError, newId, nowIso } from "../shared";
+import {
+  clockContext,
+  dateTool,
+  localIntent,
+  mathInput,
+  mathTool,
+  timeInput,
+  validTimeZone,
+} from "./local";
+import {
+  providerSchema,
+  providerUrl,
+  research,
+  researchInput,
+  type ResearchProvider,
+} from "./web";
+import { analysisMarkdown, analyzeTable, chartSvg, readTables } from "./data";
+import { exportInput, renderFile, storeFile } from "./files";
+
+export interface SkillScope {
+  tenantId: string;
+  userId?: string | null;
+  apiKeyId?: string | null;
+  agentId?: string | null;
+  projectId?: string | null;
+  conversationId?: string | null;
+  config?: AgentConfig | null;
+  kbIds?: string[];
+  memoryAccess?: MemoryAccess | null;
+  /** Trusted request-layer confirmation, never read from model-proposed arguments. */
+  approved?: boolean;
+  allowResearch?: boolean;
+  signal: AbortSignal;
+}
+export type SkillFile = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  sha256: string;
+  url: string;
+};
+export interface SkillResult {
+  text: string;
+  data?: unknown;
+  citations?: Citation[];
+  files?: SkillFile[];
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+  } | null;
+  model?: string;
+  adapterId?: string | null;
+  status?: "complete" | "needs_review";
+  nextAction?: { page: string; label: string };
+  runId?: string;
+  skill?: string;
+}
+type Definition = {
+  id: string;
+  name: string;
+  description: string;
+  schema: z.ZodType;
+  permissions: Permission[];
+  configuration: string[];
+  timeoutMs: number;
+  approval: string;
+  run: (input: any, scope: SkillScope) => Promise<SkillResult>;
+};
+type Dependencies = Pick<
+  AppContext,
+  | "db"
+  | "settings"
+  | "audit"
+  | "rateLimiter"
+  | "knowledge"
+  | "memory"
+  | "attachments"
+  | "integrations"
+  | "mcp"
+  | "databaseTools"
+  | "coding"
+  | "automation"
+  | "agents"
+  | "chat"
+  | "models"
+  | "engine"
+>;
+const objectInput = z.object({ query: z.string().max(6000).default("") });
+const artifactSchema = exportInput
+  .omit({ format: true })
+  .extend({ format: exportInput.shape.format.exclude(["svg"]) });
+export const invocationSchema = z.object({
+  id: z.string().max(80),
+  input: z.record(z.string(), z.unknown()).default({}),
+});
+export const preferencesSchema = z.object({
+  timeZone: z.string().max(100),
+  researchEnabled: z.boolean().default(false),
+});
+const CORE = [
+  "time",
+  "calculate",
+  "knowledge",
+  "documents",
+  "data",
+  "export",
+  "memory",
+  "communication",
+  "coding",
+  "automation",
+  "administration",
+  "research",
+  "http",
+  "mcp",
+  "database",
+  "specialist",
+];
+
+/** Registered application code only. No uploaded JavaScript, shell, arbitrary SQL or executable plugins. */
+export class Skills {
+  private definitions = new Map<string, Definition>();
+  private active = new Map<string, number>();
+  constructor(private readonly ctx: Dependencies) {
+    const register = (
+      d: Omit<
+        Definition,
+        "timeoutMs" | "approval" | "configuration" | "permissions"
+      > &
+        Partial<
+          Pick<
+            Definition,
+            "timeoutMs" | "approval" | "configuration" | "permissions"
+          >
+        >,
+    ) =>
+      this.register({
+        timeoutMs: 30000,
+        approval: "Read-only; no sensitive side effects",
+        configuration: [],
+        permissions: ["chat.use"],
+        ...d,
+      });
+    register({
+      id: "time",
+      name: "Date and time",
+      description:
+        "Server clock, configured time zones, date arithmetic and calendar calculations.",
+      schema: timeInput,
+      run: async (input, s) => {
+        const result = dateTool(
+          input,
+          (await this.preferences(s.tenantId, s.userId)).timeZone,
+        );
+        return { text: result.text, data: result };
+      },
+    });
+    register({
+      id: "calculate",
+      name: "Mathematics",
+      description:
+        "Bounded arithmetic, percentages, unit conversions and descriptive statistics.",
+      schema: mathInput,
+      run: async (input) => {
+        const result = mathTool(input);
+        return { text: result.text, data: result };
+      },
+    });
+    register({
+      id: "research",
+      name: "Web research and current information",
+      description:
+        "SearXNG search, public page excerpts and source comparison with URLs and retrieval times.",
+      schema: researchInput,
+      configuration: [
+        "Enabled SearXNG provider",
+        "Explicit permission to send the query or URL",
+      ],
+      run: async (input, s) => {
+        if (
+          !s.allowResearch ||
+          s.config?.boundaries?.allowExternalResearch === false
+        )
+          throw AppError.forbidden(
+            "External research is disabled for this conversation or project. Review its research permission first.",
+          );
+        const result = await research(await this.provider(), input, s.signal);
+        return {
+          text: result.text,
+          data: result,
+          citations: result.sources.map((source, i) => ({
+            index: i + 1,
+            documentId: `web:${i + 1}`,
+            title: source.title,
+            section: source.kind,
+            version: 1,
+            excerpt: source.excerpt.slice(0, 280),
+            url: source.url,
+            retrievedAt: source.retrievedAt,
+          })),
+        };
+      },
+    });
+    register({
+      id: "knowledge",
+      name: "Company knowledge",
+      description:
+        "Search only authorized document collections with source versions and citations.",
+      schema: objectInput,
+      permissions: ["chat.use", "knowledge.read"],
+      run: async (input, s) => {
+        const ids = s.config?.knowledgeBaseIds ?? s.kbIds ?? [];
+        const hits = await this.ctx.knowledge.search(
+          s.tenantId,
+          ids,
+          input.query,
+          6,
+          s.signal,
+        );
+        return {
+          text: hits.length
+            ? hits
+                .map(
+                  (h, i) =>
+                    `[${i + 1}] ${h.title} (version ${h.version})\n\n${h.text}`,
+                )
+                .join("\n\n")
+            : "No matching approved source was found.",
+          citations: hits.map((h, i) => ({
+            index: i + 1,
+            documentId: h.documentId,
+            title: h.title,
+            section: h.heading,
+            version: h.version,
+            excerpt: h.text.slice(0, 280),
+          })),
+        };
+      },
+    });
+    register({
+      id: "documents",
+      name: "Documents",
+      description:
+        "Read, search and compare the current conversation's uploaded documents.",
+      schema: objectInput,
+      configuration: ["Attachments in this conversation"],
+      run: async (input, s) => {
+        this.privateConversation(s);
+        const hits = await this.ctx.attachments.search(
+          s.tenantId,
+          s.userId!,
+          s.conversationId!,
+          input.query,
+          8,
+        );
+        return {
+          text: hits.length
+            ? hits
+                .map((h, i) => `[${i + 1}] ${h.title}\n\n${h.text}`)
+                .join("\n\n")
+            : "Attach a supported document to this conversation first.",
+          citations: hits.map((h, i) => ({
+            index: i + 1,
+            documentId: h.documentId,
+            title: h.title,
+            section: h.heading,
+            version: h.version,
+            excerpt: h.text.slice(0, 280),
+          })),
+        };
+      },
+    });
+    register({
+      id: "data",
+      name: "Data analytics and charts",
+      description:
+        "Measure actual CSV/TSV/Excel cells, missing values, duplicates, statistics and frequency charts.",
+      schema: z.object({
+        attachmentId: z.string().max(100).optional(),
+        sheet: z.number().int().min(0).max(29).default(0),
+        column: z.number().int().min(0).max(255).optional(),
+        chart: z.boolean().default(true),
+      }),
+      configuration: ["A CSV, TSV or XLSX attachment"],
+      run: async (input, s) => {
+        this.privateConversation(s);
+        const files = await this.ctx.attachments.list(
+          s.tenantId,
+          s.userId!,
+          s.conversationId!,
+        );
+        const id =
+          input.attachmentId ??
+          files.find((f) => /\.(csv|tsv|xlsx)$/i.test(f.filename))?.id;
+        if (!id)
+          throw AppError.invalid(
+            "Attach a CSV, TSV or Excel .xlsx file before analyzing data.",
+          );
+        const file = await this.ctx.attachments.download(
+          s.tenantId,
+          s.userId!,
+          s.conversationId!,
+          id,
+        );
+        const tables = await readTables(file.filename, file.content),
+          table = tables[input.sheet];
+        if (!table)
+          throw AppError.invalid("That workbook sheet is not available.");
+        const analysis = analyzeTable(table),
+          artifacts: SkillFile[] = [];
+        if (
+          input.chart &&
+          analysis.rows &&
+          analysis.columns.some((c) => c.top.length)
+        )
+          artifacts.push(
+            await storeFile(this.ctx.db, s, {
+              name: "data-frequency-chart.svg",
+              mime: "image/svg+xml",
+              content: Buffer.from(chartSvg(analysis, input.column)),
+            }),
+          );
+        return {
+          text: analysisMarkdown(analysis),
+          data: {
+            analysis,
+            source: { id, filename: file.filename, sha256: file.sha256 },
+            sheets: tables.map((t) => t.name),
+          },
+          files: artifacts,
+          citations: [
+            {
+              index: 1,
+              documentId: id,
+              title: file.filename,
+              section: table.name,
+              version: 1,
+              excerpt: `Computed from ${analysis.rows} data rows; source SHA-256 ${file.sha256}.`,
+            },
+          ],
+        };
+      },
+    });
+    register({
+      id: "export",
+      name: "Create files",
+      description:
+        "Download PDF, Word, Excel, CSV, PowerPoint, text, Markdown, JSON and code files. Files are generated locally, never executed.",
+      schema: artifactSchema,
+      timeoutMs: 30000,
+      approval: "Creates a private downloadable file; no external publication",
+      run: async (input, s) => {
+        const file = await storeFile(
+          this.ctx.db,
+          s,
+          await renderFile(input, s.signal),
+        );
+        return {
+          text: `Created **${file.filename}** (${file.size.toLocaleString("en-US")} bytes).`,
+          files: [file],
+        };
+      },
+    });
+    register({
+      id: "memory",
+      name: "Approved memory",
+      description:
+        "Retrieve approved information. Saving, editing and consolidation use the reviewed Memory workflow.",
+      schema: objectInput,
+      permissions: ["chat.use", "memory.read"],
+      run: async (input, s) => {
+        if (s.config?.memory === "none")
+          throw AppError.forbidden("Memory is disabled for this project.");
+        const access =
+          s.memoryAccess ??
+          (!s.apiKeyId && s.userId
+            ? {
+                tenantId: s.tenantId,
+                userId: s.userId,
+                projectId: s.projectId ?? null,
+              }
+            : null);
+        if (!access)
+          throw AppError.forbidden(
+            "No authorized memory scope is attached to this request.",
+          );
+        const memories = await this.ctx.memory.retrieve(
+          access,
+          input.query,
+          8,
+          s.signal,
+        );
+        return {
+          text: memories.length
+            ? memories.map((m) => `- ${m.content}`).join("\n")
+            : "No matching approved memory was found.",
+          data: memories.map((m) => ({ id: m.id, content: m.content })),
+          nextAction: {
+            page: "Memory",
+            label: "Review or update approved memories",
+          },
+        };
+      },
+    });
+    for (const [id, name, key] of [
+      ["http", "REST API integrations", "integrationIds"],
+      ["mcp", "MCP tools", "mcpToolIds"],
+      ["database", "Authorized database lookups", "databaseToolIds"],
+    ] as const) {
+      register({
+        id,
+        name,
+        description:
+          id === "database"
+            ? "Run an approved, scoped, read-only database lookup. No arbitrary SQL."
+            : "Use an explicitly approved connection with its existing scope, credential and request limits.",
+        schema: z.object({
+          target: z.string().max(100),
+          arguments: z.record(z.string(), z.unknown()).default({}),
+        }),
+        permissions: ["agents.write"],
+        configuration: [
+          "An approved connection selected for this project or request",
+        ],
+        run: async (input, s) => {
+          if (!s.userId)
+            throw AppError.forbidden(
+              "An authorized integration owner is required.",
+            );
+          if (s.config && !s.config[key].includes(input.target))
+            throw AppError.forbidden(
+              "This connection is not enabled for the published project.",
+            );
+          const service =
+            id === "http"
+              ? this.ctx.integrations
+              : id === "mcp"
+                ? this.ctx.mcp
+                : this.ctx.databaseTools;
+          const data = await service.invoke(
+            s.tenantId,
+            s.userId,
+            input.target,
+            input.arguments,
+            s.signal,
+          );
+          return {
+            text: `${name} result:\n\n\`\`\`json\n${toJson(data).slice(0, 14000)}\n\`\`\``,
+            data,
+          };
+        },
+      });
+    }
+    register({
+      id: "coding",
+      name: "Software development",
+      description:
+        "Inspect imported repositories and use reviewed coding, isolated JavaScript/TypeScript tests and GitHub publication workflows.",
+      schema: z.object({ repositoryId: z.string().max(100).optional() }),
+      configuration: ["An imported repository"],
+      run: async (input, s) => {
+        if (!s.userId || (s.apiKeyId && !s.projectId))
+          throw AppError.forbidden(
+            "Repository access needs an authorized project owner and project scope.",
+          );
+        const repositories = (
+          await this.ctx.coding.list(s.tenantId, s.userId)
+        ).filter((r) => !s.projectId || r.project_id === s.projectId);
+        const id = input.repositoryId ?? repositories[0]?.id;
+        if (!id || !repositories.some((r) => r.id === id))
+          return {
+            text: "Import a repository in this project's Coding Workspace to inspect source and prepare a reviewed change.",
+            status: "needs_review",
+            nextAction: {
+              page: "Coding Workspace",
+              label: "Open the coding workflow",
+            },
+          };
+        const result = await this.ctx.coding.files(s.tenantId, s.userId, id);
+        return {
+          text: result.files
+            .map(
+              (f) =>
+                `- ${f.path}: ${f.bytes} bytes; ${f.diagnostics.length} diagnostic(s)`,
+            )
+            .join("\n"),
+          data: result,
+          nextAction: {
+            page: "Coding Workspace",
+            label: "Review a fix or run isolated tests",
+          },
+        };
+      },
+    });
+    register({
+      id: "automation",
+      name: "Automations and reminders",
+      description:
+        "Inspect scheduled workflows and create or change schedules through an explicit reviewed workflow.",
+      schema: objectInput,
+      permissions: ["agents.write"],
+      approval:
+        "Schedule creation, changes and cancellation require explicit review",
+      run: async (_input, s) => {
+        if (!s.userId || s.apiKeyId)
+          throw AppError.forbidden(
+            "Schedule management requires an interactive authorized session.",
+          );
+        const workflows = await this.ctx.automation.workflows(
+          s.tenantId,
+          s.userId,
+        );
+        return {
+          text: workflows.length
+            ? workflows
+                .map(
+                  (w) =>
+                    `- ${w.name}: ${w.enabled ? "scheduled" : "paused or manual"}`,
+                )
+                .join("\n")
+            : "No saved automations yet. Choose a task, its authorized skills and a schedule in Automations.",
+          data: workflows,
+          nextAction: {
+            page: "Automations",
+            label: "Create or review a schedule",
+          },
+        };
+      },
+    });
+    register({
+      id: "administration",
+      name: "Administrative diagnostics",
+      description:
+        "Explain installed models and measured runtime availability. Configuration changes remain reviewed operations.",
+      schema: objectInput,
+      permissions: ["models.manage"],
+      run: async (_input, s) => {
+        if (s.apiKeyId)
+          throw AppError.forbidden(
+            "Administrative diagnostics require an interactive administrator session.",
+          );
+        const models = (await this.ctx.models.list()).map((m) => ({
+          name: m.name,
+          kind: m.kind,
+          enabled: m.enabled,
+        }));
+        const data = {
+          runtimeInstalled: !!this.ctx.engine.runtime.serverPath(),
+          models,
+        };
+        return {
+          text: `Inference runtime: ${data.runtimeInstalled ? "installed" : "not installed"}.\n\n${models.map((m) => `- ${m.name}: ${m.kind}, ${m.enabled ? "enabled" : "disabled"}`).join("\n") || "No models installed."}`,
+          data,
+          nextAction: {
+            page: "System Settings",
+            label: "Review diagnostics and guided configuration",
+          },
+        };
+      },
+    });
+    register({
+      id: "communication",
+      name: "Communication drafts",
+      description:
+        "Draft messages and professional text using local inference. Sending is not performed.",
+      schema: z.object({ request: z.string().min(4).max(6000) }),
+      timeoutMs: 120000,
+      run: async (input, s) => {
+        const p = await this.ctx.chat.prepare({
+          tenantId: s.tenantId,
+          config: s.config ?? null,
+          query: input.request,
+          history: [
+            {
+              role: "user",
+              content: `Draft the requested communication. Do not send it or claim that it was sent.\n\n${input.request}`,
+            },
+          ],
+          memoryAccess: s.memoryAccess ?? null,
+          signal: s.signal,
+          maxTokens: 800,
+        });
+        try {
+          const answer = await complete(p.lease, p.params, s.signal);
+          return {
+            text: answer.content,
+            citations: p.citations,
+            usage: answer.usage,
+            model: p.model.id,
+            adapterId: p.adapterId,
+          };
+        } finally {
+          p.lease.release();
+        }
+      },
+    });
+    register({
+      id: "specialist",
+      name: "Specialist collaboration",
+      description:
+        "Delegate one bounded question to an explicitly selected published specialist. No recursive delegation.",
+      schema: z.object({
+        target: z.string().max(100),
+        question: z.string().min(1).max(4000),
+      }),
+      permissions: ["agents.read"],
+      timeoutMs: 120000,
+      configuration: [
+        "A published specialist explicitly selected for this project",
+      ],
+      run: async (input, s) => {
+        if (!s.config?.specialistIds.includes(input.target))
+          throw AppError.forbidden(
+            "This specialist is not enabled for delegation.",
+          );
+        const agent = await this.ctx.agents.require(s.tenantId, input.target),
+          config = await this.ctx.agents.publishedConfig(agent);
+        if (!config)
+          throw AppError.invalid("The selected specialist is not published.");
+        const direct = await this.respond(
+          {
+            ...s,
+            agentId: agent.id,
+            config: {
+              ...config,
+              tools: config.tools.filter((t) => t !== "specialist"),
+              specialistIds: [],
+            },
+            memoryAccess: null,
+          },
+          input.question,
+        );
+        if (direct) return direct;
+        const p = await this.ctx.chat.prepare({
+          tenantId: s.tenantId,
+          config,
+          query: input.question,
+          history: [{ role: "user", content: input.question }],
+          memoryAccess: null,
+          signal: s.signal,
+          maxTokens: 800,
+        });
+        try {
+          const answer = await complete(p.lease, p.params, s.signal);
+          return {
+            text: answer.content,
+            citations: p.citations,
+            usage: answer.usage,
+            model: p.model.id,
+            adapterId: p.adapterId,
+          };
+        } finally {
+          p.lease.release();
+        }
+      },
+    });
+  }
+  register(definition: Definition) {
+    if (this.definitions.has(definition.id))
+      throw new Error(`Duplicate skill: ${definition.id}`);
+    this.definitions.set(definition.id, definition);
+  }
+  private privateConversation(s: SkillScope) {
+    if (!s.userId || !s.conversationId || s.apiKeyId)
+      throw AppError.forbidden(
+        "This skill requires the current user's conversation attachments.",
+      );
+  }
+  async preferences(tenantId: string, userId?: string | null) {
+    const row = userId
+      ? await this.ctx.db.get<{ configuration: string }>(
+          "SELECT configuration FROM skill_settings WHERE tenant_id=? AND user_id=?",
+          [tenantId, userId],
+        )
+      : undefined;
+    return preferencesSchema.parse(
+      fromJson(row?.configuration, {
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        researchEnabled: false,
+      }),
+    );
+  }
+  async savePreferences(tenantId: string, userId: string, input: unknown) {
+    const p = preferencesSchema.parse(input);
+    p.timeZone = validTimeZone(p.timeZone);
+    await this.ctx.db.run(
+      "INSERT INTO skill_settings(tenant_id,user_id,configuration,updated_at) VALUES(?,?,?,?) ON CONFLICT(tenant_id,user_id) DO UPDATE SET configuration=excluded.configuration,updated_at=excluded.updated_at",
+      [tenantId, userId, toJson(p), nowIso()],
+    );
+    return p;
+  }
+  async provider() {
+    return providerSchema.parse(
+      await this.ctx.settings.get("skills.research.provider", {}),
+    );
+  }
+  async configureProvider(input: unknown) {
+    const config = providerSchema.parse(input);
+    if (config.url) providerUrl(config);
+    else if (config.enabled)
+      throw AppError.invalid(
+        "Enter the SearXNG endpoint before enabling research.",
+      );
+    await this.ctx.settings.set("skills.research.provider", config);
+    return config;
+  }
+  private async principal(s: SkillScope) {
+    if (!s.userId) return null;
+    return this.ctx.db.get<{
+      platform_role: PlatformRole | null;
+      role: TenantRole | null;
+    }>(
+      "SELECT u.platform_role,m.role FROM users u JOIN tenants t ON t.id=? AND t.status='active' LEFT JOIN memberships m ON m.user_id=u.id AND m.tenant_id=t.id WHERE u.id=? AND u.status='active'",
+      [s.tenantId, s.userId],
+    );
+  }
+  async catalog(tenantId: string, userId: string) {
+    const p = await this.principal({
+        tenantId,
+        userId,
+        signal: AbortSignal.timeout(5000),
+      }),
+      provider = await this.provider();
+    const catalog = [...this.definitions.values()].map((d) => ({
+      id: d.id,
+      name: d.name,
+      description: d.description,
+      inputSchema: z.toJSONSchema(d.schema),
+      outputSchema: {
+        type: "object",
+        required: ["text"],
+        properties: {
+          text: { type: "string" },
+          data: {},
+          citations: { type: "array" },
+          files: { type: "array" },
+          status: { enum: ["complete", "needs_review"] },
+        },
+      },
+      permissions: d.permissions,
+      configurationRequirements: d.configuration,
+      availability:
+        !p ||
+        d.permissions.some(
+          (permission) => !can(p.platform_role, p.role, permission),
+        )
+          ? "not_authorized"
+          : d.id === "research" && !provider.enabled
+            ? "needs_setup"
+            : "available",
+      executionLimits: {
+        timeoutMs: d.timeoutMs,
+        concurrentPerOwner: 2,
+        requestsPerMinute: 30,
+      },
+      approval: d.approval,
+    }));
+    return [
+      ...catalog,
+      ...[
+        "OCR",
+        "Image understanding",
+        "Speech recognition",
+        "Text-to-speech",
+        "Python execution",
+        "R execution",
+      ].map((name) => ({
+        id: name.toLowerCase().replace(/\W+/g, "_"),
+        name,
+        description:
+          "No verified runtime is installed for this optional capability. Text-only models and the isolated JavaScript/TypeScript runner do not provide it.",
+        inputSchema: { type: "object" },
+        outputSchema: { type: "object" },
+        permissions: [],
+        configurationRequirements: [
+          "A compatible, bounded and verified extension runtime",
+        ],
+        availability: "unavailable",
+        executionLimits: {
+          timeoutMs: 0,
+          concurrentPerOwner: 0,
+          requestsPerMinute: 0,
+        },
+        approval: "Extension installation and review required",
+      })),
+    ];
+  }
+  async runtime(
+    tenantId: string,
+    userId?: string | null,
+    config?: AgentConfig | null,
+  ) {
+    const settings = await this.preferences(
+      tenantId,
+      userId ?? config?.skillOwnerId,
+    );
+    const p = await this.principal({
+      tenantId,
+      userId: userId ?? config?.skillOwnerId,
+      signal: AbortSignal.timeout(5000),
+    });
+    const researchEnabled =
+      (config
+        ? config.boundaries?.allowExternalResearch === true
+        : settings.researchEnabled) && (await this.provider()).enabled;
+    const skills = (config ? config.tools : CORE).filter((id) => {
+      const d = this.definitions.get(id);
+      if (!d || (id === "research" && !researchEnabled)) return false;
+      return (
+        ["time", "calculate"].includes(id) ||
+        (!!p &&
+          d.permissions.every((permission) =>
+            can(p.platform_role, p.role, permission),
+          ))
+      );
+    });
+    return { clock: clockContext(settings.timeZone), skills, researchEnabled };
+  }
+  async execute(id: string, raw: unknown, s: SkillScope): Promise<SkillResult> {
+    const d = this.definitions.get(id);
+    if (!d) throw AppError.invalid("That skill is unavailable.");
+    if (s.config && !s.config.tools.includes(id))
+      throw AppError.forbidden(
+        "This skill is not enabled in the project's configuration.",
+      );
+    const p = await this.principal(s);
+    // API callers may use only published, explicitly enabled skills. Private resources remain owned by the configured author.
+    if (
+      s.apiKeyId &&
+      !s.config &&
+      !["time", "calculate", "export"].includes(id)
+    )
+      throw AppError.forbidden(
+        "Use a published specialist with explicitly enabled skills for this API capability.",
+      );
+    const apiCore =
+      s.apiKeyId &&
+      [
+        "time",
+        "calculate",
+        "export",
+        ...(s.config ? ["knowledge"] : []),
+      ].includes(id);
+    if (
+      !apiCore &&
+      (!p ||
+        d.permissions.some(
+          (permission) => !can(p.platform_role, p.role, permission),
+        ))
+    )
+      throw AppError.forbidden("You do not have permission to use this skill.");
+    const input = d.schema.parse(raw),
+      owner = `${s.tenantId}:${s.apiKeyId ?? s.userId}`;
+    if (Buffer.byteLength(toJson(input)) > 600000)
+      throw AppError.invalid("Skill input exceeds the safe size limit.");
+    const wait = this.ctx.rateLimiter.take(`skills:${owner}`, 30);
+    if (wait > 0)
+      throw new AppError("rate_limited", "Skill request limit reached.", {
+        retryAfterSeconds: wait,
+      });
+    if (
+      (this.active.get(owner) ?? 0) >= 2 ||
+      [...this.active.values()].reduce((a, b) => a + b, 0) >= 8
+    )
+      throw AppError.unavailable(
+        "The skill execution limit is reached. Wait for an active task to finish.",
+      );
+    this.active.set(owner, (this.active.get(owner) ?? 0) + 1);
+    const runId = newId("skl"),
+      signal = AbortSignal.any([s.signal, AbortSignal.timeout(d.timeoutMs)]);
+    try {
+      await this.ctx.db.run(
+        "INSERT INTO skill_runs(id,tenant_id,user_id,agent_id,skill_id,status,created_at) VALUES(?,?,?,?,?,'running',?)",
+        [
+          runId,
+          s.tenantId,
+          s.apiKeyId ? null : (s.userId ?? null),
+          s.agentId ?? null,
+          id,
+          nowIso(),
+        ],
+      );
+      signal.throwIfAborted();
+      const result = await d.run(input, { ...s, signal });
+      signal.throwIfAborted();
+      await this.ctx.db.run(
+        "UPDATE skill_runs SET status=?,summary=?,completed_at=? WHERE id=?",
+        [
+          result.status ?? "complete",
+          `${d.name} completed${result.files?.length ? `; ${result.files.length} file(s)` : ""}.`,
+          nowIso(),
+          runId,
+        ],
+      );
+      await this.ctx.audit.record({
+        tenantId: s.tenantId,
+        actor: {
+          type: s.apiKeyId ? "api_key" : "user",
+          id: s.apiKeyId ?? s.userId ?? "system",
+        },
+        action: "skill.execute",
+        target: { type: "skill_run", id: runId },
+        details: { skill: id, status: result.status ?? "complete" },
+      });
+      return { ...result, skill: id, runId };
+    } catch (error) {
+      await this.ctx.db.run(
+        "UPDATE skill_runs SET status='failed',error=?,completed_at=? WHERE id=?",
+        [
+          error instanceof AppError
+            ? error.message.slice(0, 500)
+            : "The skill did not complete.",
+          nowIso(),
+          runId,
+        ],
+      );
+      throw error;
+    } finally {
+      const n = (this.active.get(owner) ?? 1) - 1;
+      if (n) this.active.set(owner, n);
+      else this.active.delete(owner);
+    }
+  }
+  async respond(
+    s: SkillScope,
+    query: string,
+    manual?: z.infer<typeof invocationSchema>,
+  ): Promise<SkillResult | null> {
+    const refusal = boundaryRefusal(s.config?.boundaries, query);
+    if (refusal) return { text: refusal, skill: "project_boundaries" };
+    if (s.config?.memory === "agent" && extractRememberRequest(query))
+      return {
+        text: "Shared project memory changes require review. Open this project's Memory page, verify the information and save it there. Nothing has been added yet.",
+        skill: "memory",
+        status: "needs_review",
+        nextAction: {
+          page: s.projectId ? `Project:${s.projectId}:Memory` : "Memory",
+          label: "Review shared memory",
+        },
+      };
+    if (manual) {
+      // A manual argument cannot smuggle a forbidden request past the visible question.
+      const blocked = boundaryRefusal(
+        s.config?.boundaries,
+        [query, toJson(manual.input)].join(" "),
+      );
+      if (blocked) return { text: blocked, skill: "project_boundaries" };
+      return this.execute(manual.id, manual.input, s);
+    }
+    if (
+      s.conversationId &&
+      s.userId &&
+      !s.apiKeyId &&
+      (!s.config || s.config.tools.includes("export")) &&
+      /\b(?:export|download|save|create|make|generate)\b/i.test(query)
+    ) {
+      const format = query
+        .match(/\b(pdf|docx|word|pptx|powerpoint|markdown|text file)\b/i)?.[1]
+        ?.toLowerCase();
+      if (format) {
+        await this.ctx.chat.conversation(
+          s.tenantId,
+          s.userId,
+          s.conversationId,
+        );
+        const previous = (
+          await this.ctx.chat.messages(s.tenantId, s.conversationId)
+        )
+          .filter((m) => m.role === "assistant" && m.content.trim())
+          .at(-1);
+        if (previous)
+          return this.execute(
+            "export",
+            {
+              format:
+                (
+                  {
+                    word: "docx",
+                    powerpoint: "pptx",
+                    markdown: "md",
+                    "text file": "txt",
+                  } as Record<string, string>
+                )[format] ?? format,
+              title: "Nexus report",
+              text: previous.content,
+            },
+            s,
+          );
+        return {
+          text: "First write or analyze the content to export, or open Skills and file creation to supply the report text.",
+          skill: "export",
+          status: "needs_review",
+        };
+      }
+    }
+    const local = localIntent(query);
+    if (local && (!s.config || s.config.tools.includes(local.id)))
+      return this.execute(local.id, local.input, s);
+    if (
+      /\b(remind me|schedule (?:a |an |this )?(?:task|reminder|workflow)|set (?:a |an )?reminder)\b/i.test(
+        query,
+      )
+    )
+      return {
+        text: "I have not scheduled this yet. Open Automations to review the reminder time or the task's authorized skills, then save it. Reminders appear in Studio when due; they do not send email or desktop notifications.",
+        skill: "automation",
+        status: "needs_review",
+        nextAction: {
+          page: "Automations",
+          label: "Review a reminder or scheduled task",
+        },
+      };
+    const wantsResearch =
+      /\b(search (?:the )?(?:web|internet)|web search|browse (?:the )?(?:web|internet)|latest news|current news|weather (?:in|for|today|forecast)|today'?s (?:weather|news)|current (?:price|exchange rate))\b/i.test(
+        query,
+      );
+    if (wantsResearch) {
+      const preferences = await this.preferences(s.tenantId, s.userId);
+      const allowed =
+        s.allowResearch ??
+        (s.config
+          ? s.config.boundaries?.allowExternalResearch === true
+          : preferences.researchEnabled);
+      if (
+        !allowed ||
+        (s.config && !s.config.tools.includes("research")) ||
+        !(await this.provider()).enabled
+      )
+        return {
+          text: "I do not have authorized live research for this request. Open Skills & Integrations to connect SearXNG, then enable web research for this conversation or project. I cannot verify current external facts from model memory.",
+          skill: "research_unavailable",
+          nextAction: {
+            page: "Skills & Integrations",
+            label: "Configure web research",
+          },
+        };
+      const urls = query.match(/https:\/\/[^\s<>"']+/g)?.slice(0, 4);
+      return this.execute(
+        "research",
+        urls?.length
+          ? { operation: urls.length > 1 ? "compare" : "open", urls }
+          : {
+              query: query
+                .replace(
+                  /^.*?\b(?:search (?:the )?(?:web|internet)|web search)\s*(?:for)?[:\s]*/i,
+                  "",
+                )
+                .slice(0, 1000),
+            },
+        { ...s, allowResearch: true },
+      );
+    }
+    if (
+      s.conversationId &&
+      s.userId &&
+      !s.apiKeyId &&
+      (!s.config || s.config.tools.includes("data")) &&
+      /\b(analy[sz]e|statistics|data quality|chart|spreadsheet|average|totals?)\b/i.test(
+        query,
+      )
+    ) {
+      const files = await this.ctx.attachments.list(
+        s.tenantId,
+        s.userId,
+        s.conversationId,
+      );
+      if (files.some((f) => /\.(csv|tsv|xlsx)$/i.test(f.filename)))
+        return this.execute("data", {}, s);
+    }
+    if (s.config?.boundaries?.mode === "strict") {
+      const policy = s.config.boundaries;
+      const hits = (
+        await this.ctx.knowledge.search(
+          s.tenantId,
+          s.config.knowledgeBaseIds,
+          query,
+          5,
+          s.signal,
+        )
+      ).filter((h) => h.lexicalRank !== null);
+      if (!hits.length)
+        return {
+          text: [
+            policy.missingInformationResponse,
+            policy.escalationInstructions,
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
+          skill: "project_sources",
+        };
+      return {
+        text: `Approved source excerpts (no additional policy claims):\n\n${hits
+          .map(
+            (h, i) =>
+              `[${i + 1}] **${h.title.replace(/[\[\]<>]/g, "")} — version ${h.version}**\n\n${h.text
+                .split("\n")
+                .map((line) => `> ${line}`)
+                .join("\n")}`,
+          )
+          .join("\n\n")}\n\n${policy.escalationInstructions}`,
+        citations: hits.map((h, i) => ({
+          index: i + 1,
+          documentId: h.documentId,
+          title: h.title,
+          section: h.heading,
+          version: h.version,
+          excerpt: h.text.slice(0, 280),
+        })),
+        skill: "project_sources",
+      };
+    }
+    return null;
+  }
+}

@@ -73,6 +73,7 @@ let activeParsers = 0;
 export async function extractDocument(
   filename: string,
   buf: Buffer,
+  options: { tables?: boolean } = {},
 ): Promise<ParsedDocument> {
   const ext = extname(filename).toLowerCase();
   if (![".pdf", ".docx", ".xlsx"].includes(ext))
@@ -91,7 +92,7 @@ export async function extractDocument(
       const worker = new Worker(
         new URL("./document-worker.mjs", import.meta.url),
         {
-          workerData: { ext, data: buf },
+          workerData: { ext, data: buf, tables: options.tables === true },
           resourceLimits: {
             maxOldGenerationSizeMb: 256,
             maxYoungGenerationSizeMb: 32,
@@ -144,6 +145,11 @@ export async function extractDocument(
 export interface ParsedDocument {
   text: string;
   format: "markdown" | "text" | "table" | "json" | "html" | "code";
+  tables?: {
+    name: string;
+    rows: (string | number | boolean | null)[][];
+    warnings: string[];
+  }[];
 }
 
 function decodeUtf8(buf: Buffer): string {
@@ -157,12 +163,32 @@ function decodeUtf8(buf: Buffer): string {
   return s.replace(/\r\n?/g, "\n");
 }
 
-function delimitedRows(text: string, delim: string): string[][] {
+export function delimitedRows(
+  text: string,
+  delim: string,
+  limits?: { rows: number; columns: number; cells: number },
+): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
   let quoted = false;
   let closedQuote = false;
+  let cells = 0;
+  const pushField = () => {
+    if (
+      limits &&
+      (row.length >= limits.columns ||
+        cells >= limits.cells ||
+        rows.length >= limits.rows)
+    )
+      throw AppError.invalid(
+        `Analysis supports at most ${limits.rows - 1} data rows, ${limits.columns} columns and ${limits.cells} cells.`,
+      );
+    row.push(field);
+    cells++;
+    field = "";
+    closedQuote = false;
+  };
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
     if (quoted) {
@@ -177,10 +203,9 @@ function delimitedRows(text: string, delim: string): string[][] {
           "A CSV/TSV quote must begin a field or escape another quote inside a quoted field.",
         );
       quoted = true;
-    } else if (c === delim)
-      (row.push(field), (field = ""), (closedQuote = false));
+    } else if (c === delim) pushField();
     else if (c === "\n")
-      (row.push(field),
+      (pushField(),
         rows.push(row),
         (row = []),
         (field = ""),
@@ -191,7 +216,7 @@ function delimitedRows(text: string, delim: string): string[][] {
   }
   if (quoted)
     throw AppError.invalid("The CSV/TSV file has an unclosed quoted field.");
-  if (field || row.length || closedQuote) (row.push(field), rows.push(row));
+  if (field || row.length || closedQuote) (pushField(), rows.push(row));
   return rows.filter((r) => r.some((x) => x.trim()));
 }
 

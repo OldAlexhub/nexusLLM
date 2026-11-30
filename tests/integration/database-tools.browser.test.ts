@@ -1,3 +1,4 @@
+import { openWorkspaceTools } from "../browser-navigation";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -67,6 +68,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       },
     ]);
     await page.goto(base);
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Agents", exact: true })

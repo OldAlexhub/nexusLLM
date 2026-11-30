@@ -1,0 +1,381 @@
+{
+  "at": "2026-11-30T04:29:17.253Z",
+  "scope": "Actual deterministic skills and live public HTTP requests. No engine speed or model intelligence claim.",
+  "results": [
+    {
+      "skill": "time",
+      "input": {},
+      "latencyMs": 6.780099999999948,
+      "result": {
+        "text": "Sunday, November 29, 2026 at 11:29:17 PM EST (America/New_York).\n\nSource: the server clock, read at 2026-11-30T04:29:17.590Z.",
+        "data": {
+          "iso": "2026-11-30T04:29:17.590Z",
+          "timeZone": "America/New_York",
+          "date": "2026-11-29",
+          "local": "Sunday, November 29, 2026 at 11:29:17 PM EST",
+          "text": "Sunday, November 29, 2026 at 11:29:17 PM EST (America/New_York).\n\nSource: the server clock, read at 2026-11-30T04:29:17.590Z."
+        }
+      }
+    },
+    {
+      "skill": "calculate",
+      "input": {
+        "expression": "(18/100)*250"
+      },
+      "latencyMs": 2.1993999999999687,
+      "result": {
+        "text": "(18/100)*250 = **45**",
+        "data": {
+          "expression": "(18/100)*250",
+          "result": 45,
+          "text": "(18/100)*250 = **45**"
+        }
+      }
+    },
+    {
+      "skill": "data",
+      "input": {
+        "attachmentId": "file_01m8nbdqwhw6wpz9pn9g6t"
+      },
+      "latencyMs": 5.695500000000038,
+      "result": {
+        "text": "### sales.csv\n\n4 data rows · 2 columns · 1 exact duplicate rows · 0 rows with a different width.\n\n| Column | Missing | Distinct | Numeric cells | Sum | Mean |\n|---|---:|---:|---:|---:|---:|\n| team | 0 | 3 | 0 | — | — |\n| revenue | 1 | 2 | 3 | 40 | 13.333333333333334 |\n\nNumeric statistics use plain decimal cells only; currency, percentages and ambiguous thousands separators remain text.",
+        "data": {
+          "analysis": {
+            "sheet": "sales.csv",
+            "rows": 4,
+            "columns": [
+              {
+                "name": "team",
+                "index": 0,
+                "missing": 0,
+                "distinct": 3,
+                "numericCount": 0,
+                "numeric": false,
+                "sum": null,
+                "mean": null,
+                "min": null,
+                "max": null,
+                "median": null,
+                "top": [
+                  {
+                    "value": "A",
+                    "count": 2
+                  },
+                  {
+                    "value": "B",
+                    "count": 1
+                  },
+                  {
+                    "value": "C",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "name": "revenue",
+                "index": 1,
+                "missing": 1,
+                "distinct": 2,
+                "numericCount": 3,
+                "numeric": true,
+                "sum": 40,
+                "mean": 13.333333333333334,
+                "min": 10,
+                "max": 20,
+                "median": 10,
+                "top": [
+                  {
+                    "value": "10",
+                    "count": 2
+                  },
+                  {
+                    "value": "20",
+                    "count": 1
+                  }
+                ]
+              }
+            ],
+            "duplicateRows": 1,
+            "raggedRows": 0,
+            "warnings": [
+              "Numeric statistics use plain decimal cells only; currency, percentages and ambiguous thousands separators remain text."
+            ]
+          },
+          "source": {
+            "id": "file_01m8nbdqwhw6wpz9pn9g6t",
+            "filename": "sales.csv",
+            "sha256": "3a9b20d1e30f9f90e6df74f17a4de7da70a35bf81de780c17912b288abefb21e"
+          },
+          "sheets": [
+            "sales.csv"
+          ]
+        },
+        "files": [
+          {
+            "filename": "data-frequency-chart.svg",
+            "mime": "image/svg+xml",
+            "size": 825,
+            "sha256": "f69db0795e0fe7acb08bd9932cf689eeb3f8ad449b9641ea86a350a7e23c829e"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "export",
+      "input": {
+        "format": "pdf",
+        "title": "Measured report",
+        "text": "Four rows, one exact duplicate, revenue sum 40.",
+        "rows": [
+          [
+            "team",
+            "revenue"
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "B",
+            20
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      "latencyMs": 193.02670000000012,
+      "result": {
+        "text": "Created **measured-report.pdf** (12,492 bytes).",
+        "files": [
+          {
+            "filename": "measured-report.pdf",
+            "mime": "application/pdf",
+            "size": 12492,
+            "sha256": "6d618f8cb5288c591a15614aa93f92d4a20cda282ed9463a5d72b62c46d609a2"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "export",
+      "input": {
+        "format": "docx",
+        "title": "Measured report",
+        "text": "Four rows, one exact duplicate, revenue sum 40.",
+        "rows": [
+          [
+            "team",
+            "revenue"
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "B",
+            20
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      "latencyMs": 106.18360000000007,
+      "result": {
+        "text": "Created **measured-report.docx** (9,709 bytes).",
+        "files": [
+          {
+            "filename": "measured-report.docx",
+            "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "size": 9709,
+            "sha256": "13e3549b5cd408e2e6b7dbaec408b815bcb53191fab9fc76043131e49c13220d"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "export",
+      "input": {
+        "format": "xlsx",
+        "title": "Measured report",
+        "text": "Four rows, one exact duplicate, revenue sum 40.",
+        "rows": [
+          [
+            "team",
+            "revenue"
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "B",
+            20
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      "latencyMs": 1029.1243000000002,
+      "result": {
+        "text": "Created **measured-report.xlsx** (6,625 bytes).",
+        "files": [
+          {
+            "filename": "measured-report.xlsx",
+            "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "size": 6625,
+            "sha256": "b43b55e2e22e58967e9f13a185ba5cc7b04a0eeed04418fd93ca1477010544ed"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "export",
+      "input": {
+        "format": "csv",
+        "title": "Measured report",
+        "text": "Four rows, one exact duplicate, revenue sum 40.",
+        "rows": [
+          [
+            "team",
+            "revenue"
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "B",
+            20
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      "latencyMs": 59.5949999999998,
+      "result": {
+        "text": "Created **measured-report.csv** (56 bytes).",
+        "files": [
+          {
+            "filename": "measured-report.csv",
+            "mime": "text/csv; charset=utf-8",
+            "size": 56,
+            "sha256": "13a10b2277204d4d2d352cd0f5e0ad91705ba8dc2e8240f75a59f8e5c1cc1655"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "export",
+      "input": {
+        "format": "pptx",
+        "title": "Measured report",
+        "text": "Four rows, one exact duplicate, revenue sum 40.",
+        "rows": [
+          [
+            "team",
+            "revenue"
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "B",
+            20
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      "latencyMs": 190.65110000000004,
+      "result": {
+        "text": "Created **measured-report.pptx** (46,125 bytes).",
+        "files": [
+          {
+            "filename": "measured-report.pptx",
+            "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "size": 46125,
+            "sha256": "43d8526f7aa94fdf7bd2063c5c7ad2b1032a8eb42b03dc4e39f1c35e4d8ae2d6"
+          }
+        ]
+      }
+    },
+    {
+      "skill": "research",
+      "provider": "https://search.utilibre.org/search",
+      "input": {
+        "operation": "search",
+        "query": "SearXNG JSON search API documentation"
+      },
+      "latencyMs": 609.6005,
+      "error": "Research provider returned HTTP 429 or an unsupported format. Redirects are not followed."
+    },
+    {
+      "skill": "research",
+      "provider": "https://search.utilibre.org/search",
+      "input": {
+        "operation": "compare",
+        "urls": [
+          "https://docs.searxng.org/dev/search_api.html",
+          "https://docs.searxng.org/admin/settings/settings_search.html"
+        ]
+      },
+      "latencyMs": 7721.433800000001,
+      "result": {
+        "sources": [
+          {
+            "title": "Search API - SearXNG Documentation (2026.11.29+254cb8159)",
+            "url": "https://docs.searxng.org/dev/search_api.html",
+            "retrievedAt": "2026-11-30T04:29:24.105Z",
+            "kind": "page_excerpt",
+            "excerptPreview": "SearXNG supports querying via a simple HTTP API. Two endpoints, / and /search, a",
+            "excerptCharacters": 2166,
+            "excerptSha256": "05da70a30697d69c8ff7d6f0df442e7c657df5ccc604cee3382765a42cb779e3"
+          },
+          {
+            "title": "search: - SearXNG Documentation (2026.11.29+254cb8159)",
+            "url": "https://docs.searxng.org/admin/settings/settings_search.html",
+            "retrievedAt": "2026-11-30T04:29:27.510Z",
+            "kind": "page_excerpt",
+            "excerptPreview": "Back to top search: safe_search: 0 autocomplete: \"duckduckgo\" favicon_resolver: ",
+            "excerptCharacters": 2239,
+            "excerptSha256": "e887356263dd6dad918905efeb27739b330c575c19ddef04e656716887b6a66d"
+          }
+        ],
+        "disclosure": "Only the explicit query or URL is sent; conversation history, company documents and memory are not appended."
+      }
+    }
+  ],
+  "engineWorkers": 0
+}

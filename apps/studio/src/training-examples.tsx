@@ -22,12 +22,18 @@ const key = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
 export function ReviewedExamples({
   jsonl,
   append,
+  projectId,
+  knowledgeBaseId,
 }: {
+  projectId?: string;
+  knowledgeBaseId?: string;
   jsonl: string;
   append: (text: string) => void;
 }) {
   const conversations =
-    useResource<{ id: string; title: string }[]>("/conversations");
+    useResource<{ id: string; title: string; projectId?: string }[]>(
+      "/conversations",
+    );
   const [conversation, setConversation] = useState("");
   const history = useResource<{ id: string; messages: Message[] }>(
     conversation ? `/conversations/${encodeURIComponent(conversation)}` : null,
@@ -38,11 +44,13 @@ export function ReviewedExamples({
   const [reviewed, setReviewed] = useState<Example[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [sourceKind, setSourceKind] = useState("conversation");
+  const [sourceKind, setSourceKind] = useState(
+    knowledgeBaseId ? "document" : "conversation",
+  );
   const collections = useResource<{
     knowledgeBases: { id: string; name: string }[];
   }>(sourceKind === "document" ? "/knowledge" : null);
-  const [collection, setCollection] = useState("");
+  const [collection, setCollection] = useState(knowledgeBaseId ?? "");
   const documents = useResource<{
     knowledgeBase: { id: string };
     documents: { id: string; version: number; sha256: string }[];

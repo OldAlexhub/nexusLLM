@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-30T04:54:34.778Z",
+  "errors": [],
+  "project": {
+    "created": true,
+    "sourceIndexed": true,
+    "strictAnswer": true,
+    "published": true,
+    "apiRefusal": true,
+    "crossTenantStatus": 404
+  },
+  "versions": {
+    "sourceReplacement": 2,
+    "publication": 2,
+    "rollback": 1,
+    "oldKeyStatus": 401,
+    "revokedStatus": 401,
+    "reload": true,
+    "mobile": true
+  },
+  "data": {
+    "rows": 4,
+    "sum": 40,
+    "chart": true,
+    "pdfBytes": 15131,
+    "modelWorkers": 0,
+    "timeZone": "America/New_York"
+  },
+  "automation": {
+    "actualResult": 391,
+    "scheduled": true,
+    "paused": true,
+    "reviewedReminderCreatedAndCancelled": true
+  },
+  "coding": {
+    "managedProject": true,
+    "failingRevision": 1,
+    "reviewedFixedRevision": 2,
+    "isolatedTests": true,
+    "remotePublication": "Separate real Git and controlled GitHub transport regression tests"
+  },
+  "training": {
+    "actualCpuWeights": true,
+    "documentExamples": 6,
+    "sourceVersion": 2,
+    "steps": 5,
+    "comparisons": [
+      {
+        "id": "eval_01m8ncvw2zvtbdhfteq1an",
+        "name": "Orchard domain and general checks",
+        "suiteSha256": "e2bff93f615d1f139c27948d152aad05c44b02f830e76f130ea4082fc5ae0740",
+        "total": 4,
+        "basePassed": 3,
+        "adapterPassed": 3,
+        "improved": 0,
+        "regressed": 0,
+        "cases": [
+          {
+            "prompt": "According to the Orchard refund policy, how many days are allowed?",
+            "expected": "45",
+            "rule": "contains",
+            "baseAnswer": "I don't have that information. I can pass your question to a member of our team.",
+            "adapterAnswer": "I don't have that information. I can pass your question to a member of our team.",
+            "basePassed": false,
+            "adapterPassed": false
+          },
+          {
+            "prompt": "What receipt does Orchard require for a refund?",
+            "expected": "receipt",
+            "rule": "contains",
+            "baseAnswer": "Orchard requires a receipt for a refund.",
+            "adapterAnswer": "Orchard requires a receipt for a refund.",
+            "basePassed": true,
+            "adapterPassed": true
+          },
+          {
+            "prompt": "What is 12 times 12? Reply with only the number.",
+            "expected": "144",
+            "rule": "number",
+            "baseAnswer": "144",
+            "adapterAnswer": "144",
+            "basePassed": true,
+            "adapterPassed": true
+          },
+          {
+            "prompt": "What is 2 plus 2? Reply with only the number.",
+            "expected": "4",
+            "rule": "number",
+            "baseAnswer": "4",
+            "adapterAnswer": "4",
+            "basePassed": true,
+            "adapterPassed": true
+          }
+        ]
+      }
+    ],
+    "approved": true,
+    "publishedAdapter": true,
+    "scope": "Synthetic acceptance examples; not a general intelligence improvement claim"
+  },
+  "restart": {
+    "newDatabasePool": true,
+    "newServices": true,
+    "project": true,
+    "currentSources": true,
+    "files": true,
+    "pausedWorkflow": true,
+    "revokedKeyStatus": 401
+  }
+}

@@ -266,6 +266,32 @@ export class SpecialistTasks {
         : config.memory === "agent"
           ? { tenantId: row.tenant_id, agentId: row.agent_id }
           : null;
+    const direct = await this.ctx.chat.directReply(
+      {
+        tenantId: row.tenant_id,
+        userId: config.skillOwnerId,
+        apiKeyId: row.api_key_id,
+        agentId: row.agent_id,
+        config,
+        memoryAccess,
+        allowResearch: config.boundaries?.allowExternalResearch === true,
+        signal,
+      },
+      input.input,
+    );
+    if (direct)
+      return {
+        output: direct.text,
+        citations: direct.citations ?? [],
+        usage: direct.usage ?? {
+          prompt_tokens: 0,
+          completion_tokens: 0,
+          total_tokens: 0,
+        },
+        model: direct.model ?? `Nexus skill: ${direct.skill ?? "project"}`,
+        adapter_id: direct.adapterId ?? null,
+        finish_reason: "stop",
+      };
     const prepared = await this.ctx.chat.prepare({
       tenantId: row.tenant_id,
       config,

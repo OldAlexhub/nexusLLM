@@ -130,9 +130,13 @@ it("puts attachments next to the current question, keeps citation numbering and 
     signal: AbortSignal.timeout(10000),
     maxTokens: 600,
   });
-  expect(specialist.params.messages[0]?.content).toBe(
+  expect(specialist.params.messages[0]?.content).toContain(
     "You are Arbor Support, answering Arbor product questions.",
   );
+  expect(specialist.params.messages[0]?.content).toContain(
+    "Trusted runtime context",
+  );
+  expect(specialist.params.messages[0]?.content).not.toContain("You are Nexus");
   specialist.lease.release();
   lease.ctxPerSlot = 512;
   await expect(prepare()).rejects.toThrow(/do not fit/);

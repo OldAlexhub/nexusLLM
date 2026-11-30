@@ -11,16 +11,38 @@ strongest unmodified upstream baseline (llama.cpp) before any improvement is cla
 On top of the engine, Nexus LLM provides persistent memory, company knowledge, specialists, an OpenAI-compatible API
 and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
+Studio now groups everyday work into **AI Workspace, My Projects, Automations,
+Skills & Integrations, and Administration**. **Create AI Project** connects purpose,
+sources, boundaries, learning, testing and publication in one guided flow. Existing
+specialists and tools remain available under **Workspace tools**.
+[Unified experience, practical skills and acceptance evidence](docs/UNIFIED_EXPERIENCE.md).
+
+The unified experience passes **229 tests in 39 files**, including real browser
+project creation, scoped API checks, spreadsheet/chart/report generation, reviewed
+schedules, CPU training and persistence after restart. The production build and
+dependency audit pass. Live search still needs a working SearXNG service;
+SERVER-OAH redeployment remains a separate production acceptance step.
+
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
 > and server verification are performed by the owner. CPU LoRA training, checkpoint recovery, approved adapter inference, bounded agent tasks, schedules and repeatable evaluations have local tests. Six actual Qwen3 4B CUDA trials and CPU candidate evaluations are reported below; broad reasoning, agent and memory quality remain open acceptance work. Development now uses `main` at the owner's request. The inference runtime remains unmodified llama.cpp b12774; no native speedup is claimed.
 > [Coding Workspace](docs/CODING.md) supports verified GitHub imports, repository context selection, isolated JavaScript/TypeScript tests, verified correction, reviewed patches, Git patch export and approved publication to an existing GitHub branch. [Memory](docs/MEMORY.md) supports project facts, approved conversation suggestions and reviewed semantic consolidation with archived source history.
 > Agents can use [approved PostgreSQL lookups](docs/DATABASE_TOOLS.md) and [approved HTTPS API tools](docs/API_TOOLS.md) with private credentials and bounded requests. System Settings includes a [local administrative assistant](docs/ADMIN_ASSISTANT.md); Training Center supports [reviewed conversation and document examples](docs/TRAINING.md).
-> [MCP read tools](docs/MCP.md) support reviewed discovery and task-specific access. A live documentation search and a real CPU browser agent over MCP/TLS pass; private-network servers, write tools and general web browsing remain unsupported.
+> [MCP read tools](docs/MCP.md) support reviewed discovery and task-specific access. A live documentation search and a real CPU browser agent over MCP/TLS pass. The shared skill framework adds configured SearXNG search and bounded public HTTPS page reading; a working search provider is required. MCP write tools and arbitrary private-network browsing remain unavailable.
 > See [development status](docs/DEVELOPMENT_STATUS.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md),
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), [acceptance matrix](docs/ACCEPTANCE_MATRIX.md), [open items](docs/OPEN_ITEMS.md), [production checklist](docs/PRODUCTION_ACCEPTANCE.md), and [research roadmap](docs/ROADMAP.md).
 
 ## Benchmark results
+
+Practical skills follow-up (29 November, America/New_York): a real four-row CSV
+produced one exact duplicate, a revenue sum of **40**, and a downloadable SVG chart
+in **6 ms** without loading a model. Actual PDF, Word, Excel, CSV and PowerPoint
+exports completed in **60–1,029 ms** in this single local run. Two live public
+documentation pages were retrieved in **7.721 s**; the tested public SearXNG search
+endpoint returned **HTTP 429**, so live search acceptance is still blocked.
+These are application measurements, not inference speedups or model intelligence
+scores. [Raw results and reproduction command](benchmarks/results/2026-11-30T04-29-17-253Z-practical-skills.json),
+[method and limitations](docs/UNIFIED_EXPERIENCE.md).
 
 Recorded **28-29 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
 (24 cores), 32 GB RAM and Windows 11 Home 26300**. Inference measurements use CPU; the separately labeled training studies use an RTX 5080. Report filenames use UTC timestamps.

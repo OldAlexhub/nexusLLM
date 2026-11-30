@@ -189,9 +189,12 @@ key can call the same specialist. Rotation revokes the old key; export needed re
 
 ## Limitations
 
-- Supported: \`messages\`, \`stream\`, \`max_tokens\`, \`temperature\`, \`top_p\`, \`stop\`, \`seed\`, \`response_format\`, \`user\`, \`reasoning_effort\`.
-- Not supported: \`n > 1\`, \`logprobs\`, audio/images, the Responses API, and tool calling on agent routes (planned).
-- The specialist's own instructions and knowledge are always applied; a client \`system\` message is added after them and cannot override them.
+- Supported: \`messages\`, \`stream\`, \`max_tokens\`, \`temperature\`, \`top_p\`, \`stop\`, \`seed\`, \`response_format\`, \`user\`, \`reasoning_effort\`, \`nexus_skill\`.
+- To invoke an enabled application skill explicitly, add \`"nexus_skill": {"id":"calculate","input":{"expression":"17*23"}}\` to the chat request. The published project must enable that skill. This is separate from native model function calling.
+- Skill metadata, citations and file links appear under \`nexus\` (in the final content chunk when streaming). Download a generated file from the returned URL on this server using the same API key. Private conversation files and interactive administration are unavailable through specialist keys.
+- Not supported: \`n > 1\`, \`logprobs\`, audio/images, the Responses API, and native model function calling on specialist routes.
+- The specialist's published instructions, knowledge and application boundaries are applied. Client \`system\` messages are ignored on specialist routes. Published project model/settings and JSON output requirements take precedence over caller overrides.
+- Strict projects return approved source excerpts or enabled skill results. Hybrid/general model answers remain fallible; configured phrase restrictions are not a universal semantic classifier.
 - During a server update, a streaming response older than ~5 seconds may be cut off; retry the request.
 `;
 }
@@ -377,6 +380,20 @@ export function agentOpenApi(a: AgentDocInput) {
                       enum: ["low", "medium", "high"],
                     },
                     response_format: { type: "object" },
+                    nexus_skill: {
+                      type: "object",
+                      required: ["id"],
+                      description:
+                        "Invoke an explicitly enabled application skill within the published project's permissions. Results include nexus metadata, citations and authenticated file links.",
+                      properties: {
+                        id: { type: "string", maxLength: 80 },
+                        input: {
+                          type: "object",
+                          additionalProperties: true,
+                          default: {},
+                        },
+                      },
+                    },
                   },
                 },
               },

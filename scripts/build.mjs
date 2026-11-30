@@ -65,6 +65,14 @@ cpSync(
   join(root, "apps/server/dist/document-worker.mjs"),
 );
 cpSync(
+  join(root, "apps/server/src/modules/skills/web-worker.mjs"),
+  join(root, "apps/server/dist/web-worker.mjs"),
+);
+cpSync(
+  join(root, "apps/server/src/modules/skills/export-worker.mjs"),
+  join(root, "apps/server/dist/export-worker.mjs"),
+);
+cpSync(
   join(root, "apps/server/src/modules/training/training-worker.py"),
   join(root, "apps/server/dist/training-worker.py"),
 );

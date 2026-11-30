@@ -21,6 +21,7 @@ import { keyAllowsAgent, type KeyPrincipal } from "../../modules/security";
 import { AppError, isAppError } from "../../modules/shared";
 import { disconnectSignal, openSse, parse } from "../helpers";
 import { publicBaseUrl } from "./studio-agents";
+import { invocationSchema, type SkillResult } from "../../modules/skills";
 import {
   idempotencySchema,
   specialistTaskSchema,
@@ -73,6 +74,7 @@ const chatSchema = z
     reasoning_effort: z.enum(["low", "medium", "high"]).optional(),
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
+    nexus_skill: invocationSchema.optional(),
   })
   .passthrough();
 
@@ -188,6 +190,83 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         ? target.agent.slug
         : (target.model.catalogId ?? target.model.id);
     const agentId = "agent" in target ? target.agent.id : null;
+    const sendDirect = async (result: SkillResult) => {
+      const id = completionId(),
+        created = Math.floor(Date.now() / 1000);
+      const usage = result.usage ?? {
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+      };
+      const nexus = {
+        citations: result.citations ?? [],
+        files: result.files ?? [],
+        skill: result.skill,
+        skill_run_id: result.runId ?? null,
+        next_action: result.nextAction ?? null,
+      };
+      await ctx.chat.recordUsage({
+        tenantId: key.tenantId,
+        apiKeyId: key.keyId,
+        agentId,
+        model: result.model ?? `Nexus skill: ${result.skill ?? "project"}`,
+        endpoint: "chat.completions",
+        status: 200,
+        usage,
+        latencyMs: Date.now() - started,
+      });
+      if (body.stream) {
+        const sse = openSse(reply);
+        sse.data({
+          id,
+          object: "chat.completion.chunk",
+          created,
+          model: modelName,
+          choices: [
+            {
+              index: 0,
+              delta: { role: "assistant", content: result.text },
+              finish_reason: null,
+            },
+          ],
+        });
+        sse.data({
+          id,
+          object: "chat.completion.chunk",
+          created,
+          model: modelName,
+          choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+          nexus,
+        });
+        if (body.stream_options?.include_usage)
+          sse.data({
+            id,
+            object: "chat.completion.chunk",
+            created,
+            model: modelName,
+            choices: [],
+            usage,
+          });
+        sse.data("[DONE]");
+        sse.end();
+        return;
+      }
+      return reply.send({
+        id,
+        object: "chat.completion",
+        created,
+        model: modelName,
+        choices: [
+          {
+            index: 0,
+            message: { role: "assistant", content: result.text },
+            finish_reason: "stop",
+          },
+        ],
+        usage,
+        nexus,
+      });
+    };
 
     let lease: import("../../modules/engine").WorkerLease;
     let params: CompletionParams;
@@ -211,6 +290,28 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
           : config.memory === "agent"
             ? { tenantId: key.tenantId, agentId: target.agent.id }
             : null;
+      const project = config.skillOwnerId
+        ? await ctx.db.get<{ id: string }>(
+            "SELECT id FROM projects WHERE tenant_id=? AND user_id=? AND agent_id=?",
+            [key.tenantId, config.skillOwnerId, target.agent.id],
+          )
+        : undefined;
+      const direct = await ctx.chat.directReply(
+        {
+          tenantId: key.tenantId,
+          userId: config.skillOwnerId,
+          apiKeyId: key.keyId,
+          agentId: target.agent.id,
+          projectId: project?.id ?? null,
+          config,
+          memoryAccess,
+          allowResearch: config.boundaries?.allowExternalResearch === true,
+          signal: ctl.signal,
+        },
+        lastUser,
+        body.nexus_skill,
+      );
+      if (direct) return sendDirect(direct);
       const remember =
         config.memory === "customer" && customerRef
           ? extractRememberRequest(lastUser)
@@ -245,7 +346,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
           ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
           : {}),
         ...(body.seed !== undefined ? { seed: body.seed } : {}),
-        ...(body.response_format
+        ...(body.response_format && !prepared.params.responseFormat
           ? { responseFormat: body.response_format }
           : {}),
       };
@@ -258,6 +359,24 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       modelLabel = prepared.model.name;
     } else {
       const m = target.model;
+      if (!body.tools?.length) {
+        const direct = await ctx.chat.directReply(
+          {
+            tenantId: key.tenantId,
+            apiKeyId: key.keyId,
+            config: null,
+            signal: ctl.signal,
+          },
+          lastUser,
+          body.nexus_skill,
+        );
+        if (direct) return sendDirect(direct);
+      }
+      const runtime = await ctx.skills.runtime(key.tenantId);
+      messages.unshift({
+        role: "system",
+        content: `Trusted server runtime context: ${runtime.clock.local}; ${runtime.clock.timeZone}; UTC ${runtime.clock.iso}. Use this clock instead of a date memorized during training. A live web result is available only when an authorized tool has actually returned it.`,
+      });
       lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m), {
         signal: ctl.signal,
       });
@@ -399,6 +518,27 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
   }
 
   // ------------------------------------------------------------------ OpenAI-compatible root API
+  app.get("/v1/files/:id", async (req, reply) => {
+    const key = await authenticate(req),
+      { id } = req.params as { id: string };
+    const file = await ctx.db.get<{
+      filename: string;
+      mime: string;
+      content: Buffer;
+    }>(
+      "SELECT filename,mime,content FROM generated_files WHERE id=? AND tenant_id=? AND api_key_id=?",
+      [id, key.tenantId, key.keyId],
+    );
+    if (!file) throw AppError.notFound("File");
+    return reply
+      .header(
+        "Content-Disposition",
+        `attachment; filename="${file.filename.replace(/[^a-zA-Z0-9_.-]/g, "_")}"`,
+      )
+      .header("Cache-Control", "no-store")
+      .type(file.mime)
+      .send(file.content);
+  });
 
   app.get("/v1/models", async (req) => {
     const key = await authenticate(req);

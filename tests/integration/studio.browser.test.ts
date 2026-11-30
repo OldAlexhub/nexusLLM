@@ -1,3 +1,4 @@
+import { openWorkspaceTools } from "../browser-navigation";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -76,6 +77,7 @@ it("sets up an owner, indexes knowledge, publishes a specialist, and opens every
     fullPage: true,
   });
 
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Knowledge Bases", exact: true })
@@ -98,6 +100,7 @@ it("sets up an owner, indexes knowledge, publishes a specialist, and opens every
   await page.getByRole("button", { name: "Search this collection" }).click();
   await page.locator("blockquote").filter({ hasText: "30 days" }).waitFor();
 
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Specialists", exact: true })
@@ -132,6 +135,7 @@ it("sets up an owner, indexes knowledge, publishes a specialist, and opens every
     "Evaluation",
     "AI Workspace",
   ]) {
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name, exact: true })
@@ -165,6 +169,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
   async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Model Manager", exact: true })
@@ -183,6 +188,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
         level: 3,
       })
       .waitFor();
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "AI Workspace", exact: true })
@@ -212,6 +218,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
 it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "runs a tool-using agent from the browser and saves a manual workflow",
   async () => {
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Agents", exact: true })
@@ -230,6 +237,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       path: ".nxllm-dev/screenshots/studio-agent-task.png",
       fullPage: true,
     });
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Automations", exact: true })
@@ -250,6 +258,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
 
 it("validates approved training examples through the browser", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Training Center", exact: true })
@@ -288,6 +297,7 @@ it("validates approved training examples through the browser", async () => {
 it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "runs a saved evaluation against real CPU inference through the browser",
   async () => {
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Evaluation", exact: true })
@@ -337,12 +347,14 @@ it.skipIf(
         runtimeDir: join(process.cwd(), ".nxllm-dev/runtime"),
       },
     });
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Model Manager", exact: true })
       .click();
     await page.getByRole("button", { name: "Unload", exact: true }).click();
     await page.getByRole("button", { name: "Load", exact: true }).waitFor();
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Training Center", exact: true })
@@ -435,6 +447,7 @@ it.skipIf(
       )
       .toBe(1);
     expect(await ctx.training.approved(tenant.id)).toEqual([]);
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Training Center", exact: true })
@@ -492,6 +505,7 @@ it.skipIf(
 it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "attaches a private file and cites it in a real streamed answer",
   async () => {
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "AI Workspace", exact: true })
@@ -528,8 +542,18 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       .locator(".citation")
       .filter({ hasText: "support-code.txt" })
       .waitFor();
-    expect(await page.locator(".message.assistant .message-label").last().innerText()).toContain("Qwen2.5 0.5B Instruct");
-    expect(await page.locator(".citation").filter({ hasText: "support-code.txt" }).innerText()).toContain("[1] support-code.txt · Excerpt 1 of 1");
+    expect(
+      await page
+        .locator(".message.assistant .message-label")
+        .last()
+        .innerText(),
+    ).toContain("Qwen2.5 0.5B Instruct");
+    expect(
+      await page
+        .locator(".citation")
+        .filter({ hasText: "support-code.txt" })
+        .innerText(),
+    ).toContain("[1] support-code.txt · Excerpt 1 of 1");
     await page.screenshot({
       path: ".nxllm-dev/screenshots/studio-attachment.png",
       fullPage: true,
@@ -643,6 +667,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
 
 it("imports source, reviews manual and real-model patches, and exports a Git patch from Studio", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Coding Workspace", exact: true })
@@ -831,6 +856,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
   "explains measured system checks with local AI without changing configuration",
   async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
+    await openWorkspaceTools(page);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "System Settings", exact: true })
@@ -877,6 +903,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
 
 it("reviews, applies and restores resource settings through the guided configuration workflow", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "System Settings", exact: true })
@@ -990,6 +1017,7 @@ it("prepares corrected private conversation examples with review, deduplication 
       );
     }
   const runs = await ctx.training.list(tenant.id, user.id);
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Training Center", exact: true })
@@ -1108,6 +1136,7 @@ it("prepares corrected private conversation examples with review, deduplication 
 
 it("prepares reviewed company-document examples and saves their source versions without training", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspaceTools(page);
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Training Center", exact: true })
@@ -1229,6 +1258,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       truncated: false,
     });
     try {
+      await openWorkspaceTools(page);
       await page
         .getByRole("navigation")
         .getByRole("button", { name: "Agents", exact: true })

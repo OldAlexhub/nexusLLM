@@ -49,10 +49,12 @@ type ContextSelection = {
   modelChoice: string;
 };
 
-export function CodingWorkspace() {
+export function CodingWorkspace({
+  initialProjectId = "",
+}: { initialProjectId?: string } = {}) {
   const projects = useResource<{ id: string; name: string }[]>("/projects");
   const repositories = useResource<Repository[]>("/coding");
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(initialProjectId);
   const [repositoryId, setRepositoryId] = useState("");
   const [upload, setUpload] = useState<File | null>(null);
   const [imported, setImported] = useState("");
@@ -87,11 +89,13 @@ export function CodingWorkspace() {
               onChange={(e) => setProjectId(e.target.value)}
             >
               <option value="">Choose a project</option>
-              {projects.data?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              {projects.data
+                ?.filter((p) => !initialProjectId || p.id === initialProjectId)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
             </select>
           </label>
           <label>
@@ -181,13 +185,17 @@ export function CodingWorkspace() {
             onChange={(e) => setRepositoryId(e.target.value)}
           >
             <option value="">Choose a snapshot</option>
-            {repositories.data?.map((r) => (
-              <option key={r.id} value={r.id}>
-                {projects.data?.find((p) => p.id === r.project_id)?.name ??
-                  r.name}{" "}
-                / {r.files} files
-              </option>
-            ))}
+            {repositories.data
+              ?.filter(
+                (r) => !initialProjectId || r.project_id === initialProjectId,
+              )
+              .map((r) => (
+                <option key={r.id} value={r.id}>
+                  {projects.data?.find((p) => p.id === r.project_id)?.name ??
+                    r.name}{" "}
+                  / {r.files} files
+                </option>
+              ))}
           </select>
         </label>
       </section>

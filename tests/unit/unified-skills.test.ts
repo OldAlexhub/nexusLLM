@@ -274,10 +274,10 @@ it("enforces strict source scope and topic refusals on the published API despite
       filename: "refund.txt",
       mime: "text/plain",
       data: Buffer.from(
-        "The refund policy allows refunds within 30 days with the original receipt.",
+        "Refunds are accepted within 30 days with the original receipt.",
       ),
     },
-    { createdBy: user.id },
+    { createdBy: user.id, title: "Refund policy" },
   );
   for (let i = 0; i < 100; i++) {
     if (

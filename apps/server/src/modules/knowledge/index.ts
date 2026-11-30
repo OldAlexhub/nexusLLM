@@ -618,6 +618,20 @@ export class KnowledgeService {
         [fq, tenantId, ...ids, now, fq],
       );
       lexical.push(...rows.map((r) => r.id));
+      // Titles often contain the topic while the body uses a synonym or plural.
+      // Prefer body/heading matches; fill missing results from current, scoped titles.
+      if (lexical.length < k) {
+        const titled = await this.db.all<{ id: string }>(
+          `SELECT c.id FROM documents d JOIN chunks c ON c.document_id=d.id AND c.tenant_id=d.tenant_id
+           WHERE to_tsvector('simple', d.title) @@ to_tsquery('simple', ?) AND d.tenant_id=?
+           AND d.kb_id IN (${placeholders}) AND c.kb_id=d.kb_id AND d.status='indexed'
+           AND (d.expires_at IS NULL OR d.expires_at>?)
+           ORDER BY ts_rank_cd(to_tsvector('simple', d.title), to_tsquery('simple', ?)) DESC, d.id, c.ord LIMIT 30`,
+          [fq, tenantId, ...ids, now, fq],
+        );
+        for (const row of titled)
+          if (!lexical.includes(row.id)) lexical.push(row.id);
+      }
     }
 
     const semantic: string[] = [];

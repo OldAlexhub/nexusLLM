@@ -1,0 +1,106 @@
+{
+  "numTotalTestSuites": 1,
+  "numPassedTestSuites": 1,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 6,
+  "numPassedTests": 6,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796056981312,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "renames an existing conversation, persists the title and finds it by its new name",
+          "status": "passed",
+          "title": "renames an existing conversation, persists the title and finds it by its new name",
+          "duration": 1266.4392,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "searches titles and message content without exposing another user's chats, and keeps mutation authorization",
+          "status": "passed",
+          "title": "searches titles and message content without exposing another user's chats, and keeps mutation authorization",
+          "duration": 38.240200000000186,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "confirms deletion, cancels safely and cascades attachments and generated files without switching the active chat",
+          "status": "passed",
+          "title": "confirms deletion, cancels safely and cascades attachments and generated files without switching the active chat",
+          "duration": 362.3924000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps a conversation and its messages visible when deletion fails",
+          "status": "passed",
+          "title": "keeps a conversation and its messages visible when deletion fails",
+          "duration": 169.26369999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "deletes the active chat, clears its saved selection and opens a usable empty composer",
+          "status": "passed",
+          "title": "deletes the active chat, clears its saved selection and opens a usable empty composer",
+          "duration": 174.03510000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "offers working history, rename and delete controls on mobile and sends through the compact composer",
+          "status": "passed",
+          "title": "offers working history, rename and delete controls on mobile and sends through the compact composer",
+          "duration": 955.7456999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056983245,
+      "endTime": 1796056986211.7456,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/workspace.browser.test.ts"
+    }
+  ]
+}

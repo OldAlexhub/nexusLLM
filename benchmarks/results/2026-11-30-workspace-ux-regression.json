@@ -1,0 +1,3254 @@
+{
+  "numTotalTestSuites": 61,
+  "numPassedTestSuites": 59,
+  "numFailedTestSuites": 2,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 247,
+  "numPassedTests": 245,
+  "numFailedTests": 2,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796055972537,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "passwords"
+          ],
+          "fullName": "passwords hashes with scrypt and verifies",
+          "status": "passed",
+          "title": "hashes with scrypt and verifies",
+          "duration": 204.2364,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "TOTP (RFC 6238)"
+          ],
+          "fullName": "TOTP (RFC 6238) matches the RFC test vector",
+          "status": "passed",
+          "title": "matches the RFC test vector",
+          "duration": 0.5548000000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "TOTP (RFC 6238)"
+          ],
+          "fullName": "TOTP (RFC 6238) accepts ±1 step and rejects others",
+          "status": "passed",
+          "title": "accepts ±1 step and rejects others",
+          "duration": 0.3161999999999807,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "secret box"
+          ],
+          "fullName": "secret box round-trips and detects tampering",
+          "status": "passed",
+          "title": "round-trips and detects tampering",
+          "duration": 0.8187000000000353,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API keys"
+          ],
+          "fullName": "API keys stores only a digest, scopes keys to tenant and agents, revokes and expires",
+          "status": "passed",
+          "title": "stores only a digest, scopes keys to tenant and agents, revokes and expires",
+          "duration": 295.065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API keys"
+          ],
+          "fullName": "API keys stops working when the tenant is suspended; rotation revokes the old key",
+          "status": "passed",
+          "title": "stops working when the tenant is suspended; rotation revokes the old key",
+          "duration": 272.1675,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "audit log"
+          ],
+          "fullName": "audit log chains entries and detects edits",
+          "status": "passed",
+          "title": "chains entries and detects edits",
+          "duration": 270.879,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "rbac, rate limits, login guard"
+          ],
+          "fullName": "rbac, rate limits, login guard applies roles",
+          "status": "passed",
+          "title": "applies roles",
+          "duration": 0.2141999999998916,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "rbac, rate limits, login guard"
+          ],
+          "fullName": "rbac, rate limits, login guard limits requests per minute",
+          "status": "passed",
+          "title": "limits requests per minute",
+          "duration": 0.2511000000001786,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "rbac, rate limits, login guard"
+          ],
+          "fullName": "rbac, rate limits, login guard throttles repeated failed sign-ins",
+          "status": "passed",
+          "title": "throttles repeated failed sign-ins",
+          "duration": 0.23559999999997672,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056852451,
+      "endTime": 1796056853496.2512,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/security.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Nexus adapter"
+          ],
+          "fullName": "Nexus adapter classifies request surfaces from the Host header",
+          "status": "passed",
+          "title": "classifies request surfaces from the Host header",
+          "duration": 1.7814000000000192,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Nexus adapter"
+          ],
+          "fullName": "Nexus adapter derives the model folder beside (not inside) Nexus storage",
+          "status": "passed",
+          "title": "derives the model folder beside (not inside) Nexus storage",
+          "duration": 0.34719999999998663,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Nexus adapter"
+          ],
+          "fullName": "Nexus adapter never reads settings with the reserved NEXUS_ prefix except values Nexus injects",
+          "status": "passed",
+          "title": "never reads settings with the reserved NEXUS_ prefix except values Nexus injects",
+          "duration": 1899.19,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "GGUF reader"
+          ],
+          "fullName": "GGUF reader reads a real model's metadata and tensor table",
+          "status": "passed",
+          "title": "reads a real model's metadata and tensor table",
+          "duration": 17.290100000000166,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "GGUF reader"
+          ],
+          "fullName": "GGUF reader rejects non-GGUF files",
+          "status": "passed",
+          "title": "rejects non-GGUF files",
+          "duration": 1.5561999999999898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "GGUF reader"
+          ],
+          "fullName": "GGUF reader budgets MoE models by active experts only in experimental mode",
+          "status": "passed",
+          "title": "budgets MoE models by active experts only in experimental mode",
+          "duration": 0.34209999999984575,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "knowledge parsing and chunking"
+          ],
+          "fullName": "knowledge parsing and chunking parses CSV rows into self-describing records",
+          "status": "passed",
+          "title": "parses CSV rows into self-describing records",
+          "duration": 0.6316000000001623,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "knowledge parsing and chunking"
+          ],
+          "fullName": "knowledge parsing and chunking strips scripts from HTML and keeps headings",
+          "status": "passed",
+          "title": "strips scripts from HTML and keeps headings",
+          "duration": 0.6743999999998778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "knowledge parsing and chunking"
+          ],
+          "fullName": "knowledge parsing and chunking refuses binary and unsupported formats with a next step",
+          "status": "passed",
+          "title": "refuses binary and unsupported formats with a next step",
+          "duration": 0.44869999999991705,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "knowledge parsing and chunking"
+          ],
+          "fullName": "knowledge parsing and chunking chunks by heading with section paths",
+          "status": "passed",
+          "title": "chunks by heading with section paths",
+          "duration": 1.325800000000072,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "knowledge parsing and chunking"
+          ],
+          "fullName": "knowledge parsing and chunking builds operator-free full-text queries and fuses rankings",
+          "status": "passed",
+          "title": "builds operator-free full-text queries and fuses rankings",
+          "duration": 0.612699999999677,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "memory"
+          ],
+          "fullName": "memory recognises explicit remember requests only",
+          "status": "passed",
+          "title": "recognises explicit remember requests only",
+          "duration": 0.5484000000001288,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "reasoning budgets"
+          ],
+          "fullName": "reasoning budgets estimates effort and never exceeds the profile",
+          "status": "passed",
+          "title": "estimates effort and never exceeds the profile",
+          "duration": 0.3841000000002168,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "jobs and leases"
+          ],
+          "fullName": "jobs and leases grants a lease to one instance at a time and hands over after expiry",
+          "status": "passed",
+          "title": "grants a lease to one instance at a time and hands over after expiry",
+          "duration": 304.3275000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "jobs and leases"
+          ],
+          "fullName": "jobs and leases runs, records progress, and resumes interrupted resumable jobs",
+          "status": "passed",
+          "title": "runs, records progress, and resumes interrupted resumable jobs",
+          "duration": 344.92530000000033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specialists"
+          ],
+          "fullName": "specialists drafts a customer service specialist from a description",
+          "status": "passed",
+          "title": "drafts a customer service specialist from a description",
+          "duration": 3.2557999999999083,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specialists"
+          ],
+          "fullName": "specialists versions, publishes and rolls back without touching the draft",
+          "status": "passed",
+          "title": "versions, publishes and rolls back without touching the draft",
+          "duration": 265.28600000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "model catalog integrity"
+          ],
+          "fullName": "model catalog integrity pins every file to a revision with a SHA-256 and verified licence",
+          "status": "passed",
+          "title": "pins every file to a revision with a SHA-256 and verified licence",
+          "duration": 0.7761999999997897,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056849399,
+      "endTime": 1796056852243.7761,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/modules.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "cache simulator"
+          ],
+          "fullName": "cache simulator matches exhaustive optimal eviction on all length-six traces of three objects",
+          "status": "passed",
+          "title": "matches exhaustive optimal eviction on all length-six traces of three objects",
+          "duration": 10.478000000000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "cache simulator"
+          ],
+          "fullName": "cache simulator Belady is never worse than LRU or LFU and matches textbook cases",
+          "status": "passed",
+          "title": "Belady is never worse than LRU or LFU and matches textbook cases",
+          "duration": 0.27959999999998786,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "cache simulator"
+          ],
+          "fullName": "cache simulator parses traces and reports skew, overlap and lookahead recall",
+          "status": "passed",
+          "title": "parses traces and reports skew, overlap and lookahead recall",
+          "duration": 1.8613,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "cache simulator"
+          ],
+          "fullName": "cache simulator rejects foreign files",
+          "status": "passed",
+          "title": "rejects foreign files",
+          "duration": 0.41049999999998477,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056859970,
+      "endTime": 1796056859982.4104,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/trace-sim.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting matches a hand-computed no-cache execution and full-cache reuse",
+          "status": "passed",
+          "title": "matches a hand-computed no-cache execution and full-cache reuse",
+          "duration": 2.171100000000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting charges predictor work, shares an in-flight read, and separates late from ready hits",
+          "status": "passed",
+          "title": "charges predictor work, shares an in-flight read, and separates late from ready hits",
+          "duration": 0.34430000000003247,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting counts false predictions still resident at end and delays demand behind their reads",
+          "status": "passed",
+          "title": "counts false predictions still resident at end and delays demand behind their reads",
+          "duration": 0.3254999999999768,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting never evicts outstanding reads even when the pool holds only one entry",
+          "status": "passed",
+          "title": "never evicts outstanding reads even when the pool holds only one entry",
+          "duration": 0.2533999999999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting conserves bytes and budgets across all policies and variable object sizes",
+          "status": "passed",
+          "title": "conserves bytes and budgets across all policies and variable object sizes",
+          "duration": 2.61160000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "timing simulation accounting"
+          ],
+          "fullName": "timing simulation accounting disables prediction when its latency benefit does not clear the threshold",
+          "status": "passed",
+          "title": "disables prediction when its latency benefit does not clear the threshold",
+          "duration": 0.8558999999999628,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "prediction validation"
+          ],
+          "fullName": "prediction validation uses the actual prediction count when a baseline has fewer than m candidates",
+          "status": "passed",
+          "title": "uses the actual prediction count when a baseline has fewer than m candidates",
+          "duration": 0.36529999999999063,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "prediction validation"
+          ],
+          "fullName": "prediction validation does not let changed current/future actual routing alter baseline predictions",
+          "status": "passed",
+          "title": "does not let changed current/future actual routing alter baseline predictions",
+          "duration": 0.1934999999999718,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "prediction validation"
+          ],
+          "fullName": "prediction validation uses completion timestamps and rejects post-routing predictions",
+          "status": "passed",
+          "title": "uses completion timestamps and rejects post-routing predictions",
+          "duration": 0.31480000000004793,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "trace and correctness artifact integrity"
+          ],
+          "fullName": "trace and correctness artifact integrity never launches another inference process after an abort or incomplete generation",
+          "status": "passed",
+          "title": "never launches another inference process after an abort or incomplete generation",
+          "duration": 0.19439999999997326,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "trace and correctness artifact integrity"
+          ],
+          "fullName": "trace and correctness artifact integrity accounts for exact aligned tensor slices and refuses unknown model layouts",
+          "status": "passed",
+          "title": "accounts for exact aligned tensor slices and refuses unknown model layouts",
+          "duration": 0.5560999999999581,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "trace and correctness artifact integrity"
+          ],
+          "fullName": "trace and correctness artifact integrity rejects held-out aliases with identical prompts even when traces have different timestamps",
+          "status": "passed",
+          "title": "rejects held-out aliases with identical prompts even when traces have different timestamps",
+          "duration": 0.13140000000004193,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "trace and correctness artifact integrity"
+          ],
+          "fullName": "trace and correctness artifact integrity rejects truncation, duplicates and out-of-range expert IDs",
+          "status": "passed",
+          "title": "rejects truncation, duplicates and out-of-range expert IDs",
+          "duration": 0.7280000000000086,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "trace and correctness artifact integrity"
+          ],
+          "fullName": "trace and correctness artifact integrity checks token IDs and every logit, and refuses partial and nonfinite output",
+          "status": "passed",
+          "title": "checks token IDs and every logit, and refuses partial and nonfinite output",
+          "duration": 0.32349999999996726,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056860314,
+      "endTime": 1796056860324.3235,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/research-validation.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes concurrent migrations, verifies checksums, and rolls back failed transactions",
+          "status": "passed",
+          "title": "serializes concurrent migrations, verifies checksums, and rolls back failed transactions",
+          "duration": 332.39430000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "grants exactly one concurrent lease and preserves concurrent audit hash ordering",
+          "status": "passed",
+          "title": "grants exactly one concurrent lease and preserves concurrent audit hash ordering",
+          "duration": 372.84580000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056856445,
+      "endTime": 1796056857149.8457,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/postgres.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "counts complete CSV/TSV data including duplicates, blanks and quoted multiline fields",
+          "status": "passed",
+          "title": "counts complete CSV/TSV data including duplicates, blanks and quoted multiline fields",
+          "duration": 2.1327999999999747,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "bounds wide CSV summaries while retaining exact whole-file counts",
+          "status": "passed",
+          "title": "bounds wide CSV summaries while retaining exact whole-file counts",
+          "duration": 2.7233999999999696,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "bounds simultaneous document parser workers and accepts new work after they finish",
+          "status": "passed",
+          "title": "bounds simultaneous document parser workers and accepts new work after they finish",
+          "duration": 295.84090000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "extracts DOCX text without rendering or running embedded content",
+          "status": "passed",
+          "title": "extracts DOCX text without rendering or running embedded content",
+          "duration": 146.79629999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "extracts workbook sheets and cached cell values",
+          "status": "passed",
+          "title": "extracts workbook sheets and cached cell values",
+          "duration": 566.3189,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "extracts searchable PDF text and rejects malformed binary files",
+          "status": "passed",
+          "title": "extracts searchable PDF text and rejects malformed binary files",
+          "duration": 247.4532999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056846145,
+      "endTime": 1796056847406.4534,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/document-parsers.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "removes only the registered file even when imported bytes match a catalogue entry",
+          "status": "passed",
+          "title": "removes only the registered file even when imported bytes match a catalogue entry",
+          "duration": 361.31690000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "fences stale job completion after a new release recovers the work",
+          "status": "passed",
+          "title": "fences stale job completion after a new release recovers the work",
+          "duration": 363.0807,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056857655,
+      "endTime": 1796056858380.0808,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/recovery.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "shows only selected workspace specialist descriptions without exposing private instructions",
+          "status": "passed",
+          "title": "shows only selected workspace specialist descriptions without exposing private instructions",
+          "duration": 461.39549999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "calculates bounded arithmetic without evaluating executable text",
+          "status": "passed",
+          "title": "calculates bounded arithmetic without evaluating executable text",
+          "duration": 0.9277999999999338,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses coordinator context loss and releases the acquired model lease",
+          "status": "passed",
+          "title": "refuses coordinator context loss and releases the acquired model lease",
+          "duration": 337.0479,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "honors published specialist limits, refunds tokens and reports stop termination",
+          "status": "passed",
+          "title": "honors published specialist limits, refunds tokens and reports stop termination",
+          "duration": 440.6927999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "honors published specialist limits, refunds tokens and reports length termination",
+          "status": "passed",
+          "title": "honors published specialist limits, refunds tokens and reports length termination",
+          "duration": 420.64700000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires explicit approval for a personal memory and rejects other users and replay",
+          "status": "passed",
+          "title": "requires explicit approval for a personal memory and rejects other users and replay",
+          "duration": 457.4744999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects unapproved tools and knowledge from another tenant",
+          "status": "passed",
+          "title": "rejects unapproved tools and knowledge from another tenant",
+          "duration": 521.4479000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "schedules once, prevents overlap, and cannot approve a cancelled task",
+          "status": "passed",
+          "title": "schedules once, prevents overlap, and cannot approve a cancelled task",
+          "duration": 409.8590000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "recovers a persisted tool step without losing the approved tool scope",
+          "status": "passed",
+          "title": "recovers a persisted tool step without losing the approved tool scope",
+          "duration": 457.9117000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "deduplicates approved memories using PostgreSQL scalar functions",
+          "status": "passed",
+          "title": "deduplicates approved memories using PostgreSQL scalar functions",
+          "duration": 354.93719999999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056801789,
+      "endTime": 1796056805650.9373,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/automation.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "validates approved datasets and isolates the immutable training split by owner",
+          "status": "passed",
+          "title": "validates approved datasets and isolates the immutable training split by owner",
+          "duration": 355.32770000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes concurrent training requests and prevents duplicate resumes",
+          "status": "passed",
+          "title": "serializes concurrent training requests and prevents duplicate resumes",
+          "duration": 393.6701999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects stale, expired and cross-tenant document provenance before approving a dataset",
+          "status": "passed",
+          "title": "rejects stale, expired and cross-tenant document provenance before approving a dataset",
+          "duration": 371.3240999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "fences installation against training and resume across the platform",
+          "status": "passed",
+          "title": "fences installation against training and resume across the platform",
+          "duration": 370.13679999999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires the selected runtime, larger-model RAM and approved replay before queueing retention training",
+          "status": "passed",
+          "title": "requires the selected runtime, larger-model RAM and approved replay before queueing retention training",
+          "duration": 493.0256000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires CUDA and explicit host/device budgets for the pinned Qwen3 4B base",
+          "status": "passed",
+          "title": "requires CUDA and explicit host/device budgets for the pinned Qwen3 4B base",
+          "duration": 474.4814000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires measured results, explicit regression approval, tenant matching and unchanged adapter bytes",
+          "status": "passed",
+          "title": "requires measured results, explicit regression approval, tenant matching and unchanged adapter bytes",
+          "duration": 586.5432999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not pass application or Nexus credentials to Python workers",
+          "status": "passed",
+          "title": "does not pass application or Nexus credentials to Python workers",
+          "duration": 1.0162000000000262,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056815033,
+      "endTime": 1796056818079.016,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/training.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "scores bounded explicit criteria without executing code or treating partial numeric matches as success",
+          "status": "passed",
+          "title": "scores bounded explicit criteria without executing code or treating partial numeric matches as success",
+          "duration": 7.14650000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "isolates suites and results, checkpoints actual pass/fail outcomes, and freezes specialist instructions",
+          "status": "passed",
+          "title": "isolates suites and results, checkpoints actual pass/fail outcomes, and freezes specialist instructions",
+          "duration": 506.53589999999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056858915,
+      "endTime": 1796056859428.536,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/evaluation.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "supplies whole-file CSV counts even when only a few matching excerpts fit",
+          "status": "passed",
+          "title": "supplies whole-file CSV counts even when only a few matching excerpts fit",
+          "duration": 444.8546,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "puts attachments next to the current question, keeps citation numbering and never silently drops every attachment",
+          "status": "passed",
+          "title": "puts attachments next to the current question, keeps citation numbering and never silently drops every attachment",
+          "duration": 438.3680999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "scopes attachment read, search and deletion to the conversation owner and deduplicates concurrent uploads",
+          "status": "passed",
+          "title": "scopes attachment read, search and deletion to the conversation owner and deduplicates concurrent uploads",
+          "duration": 426.47849999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "preserves files available at a branch point and cascades private bytes when a conversation is deleted",
+          "status": "passed",
+          "title": "preserves files available at a branch point and cascades private bytes when a conversation is deleted",
+          "duration": 476.8405,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects oversize, executable binary and malformed attachments before persistence",
+          "status": "passed",
+          "title": "rejects oversize, executable binary and malformed attachments before persistence",
+          "duration": 422.34439999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056835596,
+      "endTime": 1796056837805.3445,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/attachments.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces API scopes, key and workspace privacy, atomic idempotency, queue bounds and frozen configuration",
+          "status": "passed",
+          "title": "enforces API scopes, key and workspace privacy, atomic idempotency, queue bounds and frozen configuration",
+          "duration": 654.6073000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "recovers a completed checkpoint without repeating inference or usage accounting",
+          "status": "passed",
+          "title": "recovers a completed checkpoint without repeating inference or usage accounting",
+          "duration": 474.5182000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "cancels running work, aborts on key revocation, and refuses expired queued work before inference",
+          "status": "passed",
+          "title": "cancels running work, aborts on key revocation, and refuses expired queued work before inference",
+          "duration": 1570.3518000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rechecks a specialist's publication before starting queued inference",
+          "status": "passed",
+          "title": "rechecks a specialist's publication before starting queued inference",
+          "duration": 483.0120999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056822511,
+      "endTime": 1796056825694.0122,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/api-tasks.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "extracts only bounded direct statements and excludes fenced, quoted and credential-like text",
+          "status": "passed",
+          "title": "extracts only bounded direct statements and excludes fenced, quoted and credential-like text",
+          "duration": 2.940499999999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "exports beyond one UI page without exposing another user's personal memories",
+          "status": "passed",
+          "title": "exports beyond one UI page without exposing another user's personal memories",
+          "duration": 414.7212,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires opt-in and explicit approval, isolates source messages, and rejects stale contradictory replacements",
+          "status": "passed",
+          "title": "requires opt-in and explicit approval, isolates source messages, and rejects stale contradictory replacements",
+          "duration": 402.70000000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps project facts out of personal and other-project retrieval and enforces project ownership",
+          "status": "passed",
+          "title": "keeps project facts out of personal and other-project retrieval and enforces project ownership",
+          "duration": 336.7146,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes duplicate inserts, consolidates legacy duplicates without deleting history and withholds ambiguous facts",
+          "status": "passed",
+          "title": "serializes duplicate inserts, consolidates legacy duplicates without deleting history and withholds ambiguous facts",
+          "duration": 580.3240999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056843725,
+      "endTime": 1796056845463.3242,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/memory-review.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "indexes source symbols and imports as data, preserves paths and excludes generated files and common secrets",
+          "status": "passed",
+          "title": "indexes source symbols and imports as data, preserves paths and excludes generated files and common secrets",
+          "duration": 190.83539999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects traversal, absolute paths, case collisions, binary data and expanded ZIP limits",
+          "status": "passed",
+          "title": "rejects traversal, absolute paths, case collisions, binary data and expanded ZIP limits",
+          "duration": 1822.0461999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "exports patches that real Git checks and applies byte-for-byte, including Unicode, CRLF, BOM and empty files",
+          "status": "passed",
+          "title": "exports patches that real Git checks and applies byte-for-byte, including Unicode, CRLF, BOM and empty files",
+          "duration": 383.9452000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps repositories private, resolves relative dependencies and applies only reviewed current patches",
+          "status": "passed",
+          "title": "keeps repositories private, resolves relative dependencies and applies only reviewed current patches",
+          "duration": 995.1055999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "blocks syntax-error patches and stale imports, and removes private job source with its repository",
+          "status": "passed",
+          "title": "blocks syntax-error patches and stale imports, and removes private job source with its repository",
+          "duration": 1144.0017000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "corrects syntax once, checkpoints the reviewed patch and preserves the durable attempt budget on recovery",
+          "status": "passed",
+          "title": "corrects syntax once, checkpoints the reviewed patch and preserves the durable attempt budget on recovery",
+          "duration": 1257.5163000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps isolated test jobs private, binds them to revisions and deletes their history with the snapshot",
+          "status": "passed",
+          "title": "keeps isolated test jobs private, binds them to revisions and deletes their history with the snapshot",
+          "duration": 1295.9868999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses real failing test feedback for one correction and preserves reviewed test entries",
+          "status": "passed",
+          "title": "uses real failing test feedback for one correction and preserves reviewed test entries",
+          "duration": 1942.4908000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not run expired coding tasks or exceed the two-attempt recovery budget",
+          "status": "passed",
+          "title": "does not run expired coding tasks or exceed the two-attempt recovery budget",
+          "duration": 685.3768,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056738220,
+      "endTime": 1796056747938.3767,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/coding.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews and applies configuration with permission, CSRF, explicit confirmation, stale-preview fencing and undo",
+          "status": "passed",
+          "title": "reviews and applies configuration with permission, CSRF, explicit confirmation, stale-preview fencing and undo",
+          "duration": 554.0593999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes competing configuration approvals and refuses undo over a later manual edit",
+          "status": "passed",
+          "title": "serializes competing configuration approvals and refuses undo over a later manual edit",
+          "duration": 459.38110000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rolls back guided configuration and its undo record when audit persistence fails",
+          "status": "passed",
+          "title": "rolls back guided configuration and its undo record when audit persistence fails",
+          "duration": 434.4735000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "protects diagnostics and explanations with platform permission and CSRF, and works without an installed model",
+          "status": "passed",
+          "title": "protects diagnostics and explanations with platform permission and CSRF, and works without an installed model",
+          "duration": 585.4913999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "excludes secrets and private content, uses measured context only, and always releases the inference lease",
+          "status": "passed",
+          "title": "excludes secrets and private content, uses measured context only, and always releases the inference lease",
+          "duration": 423.21259999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses oversized recommendations and concurrent requests by the same administrator",
+          "status": "passed",
+          "title": "refuses oversized recommendations and concurrent requests by the same administrator",
+          "duration": 591.3564999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056818782,
+      "endTime": 1796056821829.3564,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/system-assistant.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects private, reserved, alternate-form and embedded IPv4/IPv6 destinations",
+          "status": "passed",
+          "title": "rejects private, reserved, alternate-form and embedded IPv4/IPv6 destinations",
+          "duration": 6.7859999999999445,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses mixed public/private DNS answers and pins the checked address through connect-time lookup",
+          "status": "passed",
+          "title": "refuses mixed public/private DNS answers and pins the checked address through connect-time lookup",
+          "duration": 10.292400000000043,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces HTTPS transport bounds, TLS verification, credential redaction and redirect refusal",
+          "status": "passed",
+          "title": "enforces HTTPS transport bounds, TLS verification, credential redaction and redirect refusal",
+          "duration": 27.21479999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "stores credentials encrypted, scopes tools to their owner/workspace, validates query keys and revokes access",
+          "status": "passed",
+          "title": "stores credentials encrypted, scopes tools to their owner/workspace, validates query keys and revokes access",
+          "duration": 392.7468,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "aborts an in-flight revoked request and enforces route authentication and CSRF",
+          "status": "passed",
+          "title": "aborts an in-flight revoked request and enforces route authentication and CSRF",
+          "duration": 1106.2706999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "runs only task-approved API targets and reuses a completed observation without repeating the request",
+          "status": "passed",
+          "title": "runs only task-approved API targets and reuses a completed observation without repeating the request",
+          "duration": 466.1976999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056838734,
+      "endTime": 1796056840744.1978,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/integrations.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "imports immutable verified Git files, excludes symlinks/secrets and encrypts owner-private credentials",
+          "status": "passed",
+          "title": "imports immutable verified Git files, excludes symlinks/secrets and encrypts owner-private credentials",
+          "duration": 688.865,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects tampered archives and stale replacements without changing saved source or credentials",
+          "status": "passed",
+          "title": "rejects tampered archives and stale replacements without changing saved source or credentials",
+          "duration": 1175.228,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "recovers attribute-transformed archive text from verified immutable blobs",
+          "status": "passed",
+          "title": "recovers attribute-transformed archive text from verified immutable blobs",
+          "duration": 930.1122,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "publishes only the reviewed revision, fences remote races and rejects duplicate publication",
+          "status": "passed",
+          "title": "publishes only the reviewed revision, fences remote races and rejects duplicate publication",
+          "duration": 1105.9054999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not advance local publication state after an uncertain remote response and can remove saved access",
+          "status": "passed",
+          "title": "does not advance local publication state after an uncertain remote response and can remove saved access",
+          "duration": 953.3096999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses excluded remote paths and validates archive folder boundaries",
+          "status": "passed",
+          "title": "refuses excluded remote paths and validates archive folder boundaries",
+          "duration": 1087.2011999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires authentication and CSRF for all remote mutations",
+          "status": "passed",
+          "title": "requires authentication and CSRF for all remote mutations",
+          "duration": 719.9368999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps GitHub transport on pinned public hosts, caps responses and sends atomic expected-head commits",
+          "status": "passed",
+          "title": "keeps GitHub transport on pinned public hosts, caps responses and sends atomic expected-head commits",
+          "duration": 14.569999999999709,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies the publication to a real Git commit without changing excluded files",
+          "status": "passed",
+          "title": "applies the publication to a real Git commit without changing excluded files",
+          "duration": 1513.3361000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056770301,
+      "endTime": 1796056778489.3362,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/coding-remotes.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "finds symbols, dependencies and affected tests across the snapshot without executing source",
+          "status": "passed",
+          "title": "finds symbols, dependencies and affected tests across the snapshot without executing source",
+          "duration": 185.64550000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps complete files inside the context budget and reports unresolved imports without guessing aliases",
+          "status": "passed",
+          "title": "keeps complete files inside the context budget and reports unresolved imports without guessing aliases",
+          "duration": 170.97709999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "scopes context to its owner, respects model memory/context bounds and fences changed review revisions",
+          "status": "passed",
+          "title": "scopes context to its owner, respects model memory/context bounds and fences changed review revisions",
+          "duration": 819.0621,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056847913,
+      "endTime": 1796056849089.062,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/coding-context.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "uses real MCP SDK lifecycle, session headers and false JSON responses over verified TLS",
+          "status": "passed",
+          "title": "uses real MCP SDK lifecycle, session headers and false JSON responses over verified TLS",
+          "duration": 660.7161,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses real MCP SDK lifecycle, session headers and true JSON responses over verified TLS",
+          "status": "passed",
+          "title": "uses real MCP SDK lifecycle, session headers and true JSON responses over verified TLS",
+          "duration": 651.2176000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "isolates discovery, approval and invocation, rejects stale reviews and clears revoked credentials",
+          "status": "passed",
+          "title": "isolates discovery, approval and invocation, rejects stale reviews and clears revoked credentials",
+          "duration": 659.9558999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses changed definitions and invalid arguments before calling tools, and cancels revoked reads",
+          "status": "passed",
+          "title": "refuses changed definitions and invalid arguments before calling tools, and cancels revoked reads",
+          "duration": 1155.2640000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects redirects, oversized responses and private destinations without passing credentials elsewhere",
+          "status": "passed",
+          "title": "rejects redirects, oversized responses and private destinations without passing credentials elsewhere",
+          "duration": 587.6495999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "validates bounded schemas without compiling regexes, following references, or accepting deep inputs",
+          "status": "passed",
+          "title": "validates bounded schemas without compiling regexes, following references, or accepting deep inputs",
+          "duration": 0.8290999999999258,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces task-selected MCP tools and never repeats a completed read observation",
+          "status": "passed",
+          "title": "enforces task-selected MCP tools and never repeats a completed read observation",
+          "duration": 775.0387000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056796764,
+      "endTime": 1796056801255.0388,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/mcp.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "ranks semantic overlap without treating similarity as equivalence, and highlights amounts and negation",
+          "status": "passed",
+          "title": "ranks semantic overlap without treating similarity as equivalence, and highlights amounts and negation",
+          "duration": 9.80359999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps semantic scans and lineage within the owner and project, and excludes expired or archived facts",
+          "status": "passed",
+          "title": "keeps semantic scans and lineage within the owner and project, and excludes expired or archived facts",
+          "duration": 461.75239999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes approvals, fences changed sources and preserves the earliest expiry",
+          "status": "passed",
+          "title": "serializes approvals, fences changed sources and preserves the earliest expiry",
+          "duration": 454.54280000000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses stale scans and missing models without modifying facts, and releases the scan guard after cancellation",
+          "status": "passed",
+          "title": "refuses stale scans and missing models without modifying facts, and releases the scan guard after cancellation",
+          "duration": 417.06510000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires authenticated CSRF-protected confirmation and rolls facts and lineage back on audit failure",
+          "status": "passed",
+          "title": "requires authenticated CSRF-protected confirmation and rolls facts and lineage back on audit failure",
+          "duration": 479.49350000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects embedding truncation before inference and always releases the lease",
+          "status": "passed",
+          "title": "rejects embedding truncation before inference and always releases the lease",
+          "duration": 0.6808000000000902,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056841386,
+      "endTime": 1796056843209.681,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/memory-semantic.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "ranks actual answer checks before latency and uses latency only to break equal scores",
+          "status": "passed",
+          "title": "ranks actual answer checks before latency and uses latency only to break equal scores",
+          "duration": 390.54409999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces owner/workspace privacy and excludes incomplete, duplicate and changed evidence",
+          "status": "passed",
+          "title": "enforces owner/workspace privacy and excludes incomplete, duplicate and changed evidence",
+          "duration": 388.91690000000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps memory and file guards intact, falls back only to measured eligible models, and refuses none",
+          "status": "passed",
+          "title": "keeps memory and file guards intact, falls back only to measured eligible models, and refuses none",
+          "duration": 391.3443,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not repurpose specialist, adapter, legacy, mismatched or zero-pass scores",
+          "status": "passed",
+          "title": "does not repurpose specialist, adapter, legacy, mismatched or zero-pass scores",
+          "duration": 475.06640000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "checks real model bytes and invalidates cached verification on replacement",
+          "status": "passed",
+          "title": "checks real model bytes and invalidates cached verification on replacement",
+          "duration": 487.6192000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires authenticated CSRF requests and refuses routing overrides of specialists or an explicit model",
+          "status": "passed",
+          "title": "requires authenticated CSRF requests and refuses routing overrides of specialists or an explicit model",
+          "duration": 504.0149000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "never reuses a loaded worker for a different registered model checksum",
+          "status": "passed",
+          "title": "never reuses a loaded worker for a different registered model checksum",
+          "duration": 500.3474000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056811210,
+      "endTime": 1796056814347.3474,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/evaluation-routing.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "requires complete identical-output paired measurements and improvement in every pair",
+          "status": "passed",
+          "title": "requires complete identical-output paired measurements and improvement in every pair",
+          "duration": 2.2012999999999465,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "measures without changing settings, applies only the reviewed thread count and retains undo",
+          "status": "passed",
+          "title": "measures without changing settings, applies only the reviewed thread count and retains undo",
+          "duration": 372.09659999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses stale, outdated and changed-runtime approvals",
+          "status": "passed",
+          "title": "refuses stale, outdated and changed-runtime approvals",
+          "duration": 504.4037000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "serializes probes across instances and releases reservations and leases after cancellation",
+          "status": "passed",
+          "title": "serializes probes across instances and releases reservations and leases after cancellation",
+          "duration": 380.04320000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces authorization and memory limits before executing a probe",
+          "status": "passed",
+          "title": "enforces authorization and memory limits before executing a probe",
+          "duration": 337.1215999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires authenticated CSRF-confirmed approval and rolls settings and undo back on audit failure",
+          "status": "passed",
+          "title": "requires authenticated CSRF-confirmed approval and rolls settings and undo back on audit failure",
+          "duration": 465.94050000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056829863,
+      "endTime": 1796056831924.9404,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/cpu-tuning.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "reports individual regressions even when the total score improves and re-scores stored answers",
+          "status": "passed",
+          "title": "reports individual regressions even when the total score improves and re-scores stored answers",
+          "duration": 5.94640000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects duplicate or missing answers and mismatched reported model or adapter",
+          "status": "passed",
+          "title": "rejects duplicate or missing answers and mismatched reported model or adapter",
+          "duration": 2.0621999999999616,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "excludes stale weights, legacy identity, changed suites, and mismatched instructions",
+          "status": "passed",
+          "title": "excludes stale weights, legacy identity, changed suites, and mismatched instructions",
+          "duration": 1.7269000000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056860608,
+      "endTime": 1796056860617.7268,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/adapter-review.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "constructs only bounded parameterized SELECTs and refuses expanded scope and unsafe connections",
+          "status": "passed",
+          "title": "constructs only bounded parameterized SELECTs and refuses expanded scope and unsafe connections",
+          "duration": 4.518199999999979,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reads real PostgreSQL with fixed tenant scope, encrypted credentials, least privilege and no arbitrary SQL",
+          "status": "passed",
+          "title": "reads real PostgreSQL with fixed tenant scope, encrypted credentials, least privilege and no arbitrary SQL",
+          "duration": 1388.1736,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces owner, role, tenant, CSRF, revocation and schema identity",
+          "status": "passed",
+          "title": "enforces owner, role, tenant, CSRF, revocation and schema identity",
+          "duration": 908.7456000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "cancels an active database read and refuses simultaneous operations",
+          "status": "passed",
+          "title": "cancels an active database read and refuses simultaneous operations",
+          "duration": 836.6558999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "executes only task-selected lookups and reuses completed observations",
+          "status": "passed",
+          "title": "executes only task-selected lookups and reuses completed observations",
+          "duration": 1052.3337000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056806326,
+      "endTime": 1796056810516.3337,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/database-tools.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "executes actual TypeScript imports and JSON with assertion failures preserved",
+          "status": "passed",
+          "title": "executes actual TypeScript imports and JSON with assertion failures preserved",
+          "duration": 493.31250000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "has no host globals, credentials, filesystem, network or package imports",
+          "status": "passed",
+          "title": "has no host globals, credentials, filesystem, network or package imports",
+          "duration": 257.0983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses empty, async, syntactically invalid and swallowed failed tests",
+          "status": "passed",
+          "title": "refuses empty, async, syntactically invalid and swallowed failed tests",
+          "duration": 1110.9656,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "bounds loops, allocations and logs without affecting later runs",
+          "status": "passed",
+          "title": "bounds loops, allocations and logs without affecting later runs",
+          "duration": 4347.3497,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "cancels the worker and validates snapshot bounds before allocation",
+          "status": "passed",
+          "title": "cancels the worker and validates snapshot bounds before allocation",
+          "duration": 30.946599999999307,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056778657,
+      "endTime": 1796056784897.9465,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/coding-sandbox.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "resumes a genuinely interrupted body and installs only checksum-verified complete bytes",
+          "status": "passed",
+          "title": "resumes a genuinely interrupted body and installs only checksum-verified complete bytes",
+          "duration": 1030.1761999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses a mismatched range without appending or retrying",
+          "status": "passed",
+          "title": "refuses a mismatched range without appending or retrying",
+          "duration": 4.276299999999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "cancels an ignored resume response, restarts once and bounds the received bytes",
+          "status": "passed",
+          "title": "cancels an ignored resume response, restarts once and bounds the received bytes",
+          "duration": 9.943199999999933,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "never retries integrity failures and refuses concurrent writers and cancellation",
+          "status": "passed",
+          "title": "never retries integrity failures and refuses concurrent writers and cancellation",
+          "duration": 2.462199999999939,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056853661,
+      "endTime": 1796056854708.4622,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/download.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "enforces the aggregate configured budget with no loaded model and releases reservations exactly once",
+          "status": "passed",
+          "title": "enforces the aggregate configured budget with no loaded model and releases reservations exactly once",
+          "duration": 320.49510000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reclaims idle models for background work while preserving active, queued and pending workers",
+          "status": "passed",
+          "title": "reclaims idle models for background work while preserving active, queued and pending workers",
+          "duration": 393.6085999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not unload a ready model during the admission-to-slot handoff",
+          "status": "passed",
+          "title": "does not unload a ready model during the admission-to-slot handoff",
+          "duration": 310.2655000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056855213,
+      "endTime": 1796056856237.2654,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/engine-reservations.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "returns an advisory comparison tied to exact sources without retrieving or changing other facts",
+          "status": "passed",
+          "title": "returns an advisory comparison tied to exact sources without retrieving or changing other facts",
+          "duration": 456.30180000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses foreign owners, workspaces, scopes, stale revisions, expired and repeated source IDs before inference",
+          "status": "passed",
+          "title": "refuses foreign owners, workspaces, scopes, stale revisions, expired and repeated source IDs before inference",
+          "duration": 437.5402999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects invalid JSON, invented evidence and oversized model contexts and releases failed leases",
+          "status": "passed",
+          "title": "rejects invalid JSON, invented evidence and oversized model contexts and releases failed leases",
+          "duration": 423.4869000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "fences changed source text during inference and releases cancellation and concurrency guards",
+          "status": "passed",
+          "title": "fences changed source text during inference and releases cancellation and concurrency guards",
+          "duration": 429.68529999999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires authenticated CSRF requests and keeps private comparisons outside trusted memory",
+          "status": "passed",
+          "title": "requires authenticated CSRF requests and keeps private comparisons outside trusted memory",
+          "duration": 539.6558999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056832666,
+      "endTime": 1796056834952.656,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/memory-assessment.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects oversized table dimensions while parsing before constructing unbounded arrays",
+          "status": "passed",
+          "title": "rejects oversized table dimensions while parsing before constructing unbounded arrays",
+          "duration": 12.763099999999895,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses the clock and selected time zone across DST and validates calendar arithmetic",
+          "status": "passed",
+          "title": "uses the clock and selected time zone across DST and validates calendar arithmetic",
+          "duration": 13.37279999999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "calculates bounded statistics and conversions without evaluating arbitrary code",
+          "status": "passed",
+          "title": "calculates bounded statistics and conversions without evaluating arbitrary code",
+          "duration": 1.103900000000067,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "permits a fixed reviewed private search provider without allowing metadata endpoints or arbitrary URL credentials",
+          "status": "passed",
+          "title": "permits a fixed reviewed private search provider without allowing metadata endpoints or arbitrary URL credentials",
+          "duration": 3.065399999999954,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "builds isolated projects from all templates and strips delegated credentials when copying",
+          "status": "passed",
+          "title": "builds isolated projects from all templates and strips delegated credentials when copying",
+          "duration": 429.88070000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses actual source bytes and deterministic tools in chat without a model, with private files and execution history",
+          "status": "passed",
+          "title": "uses actual source bytes and deterministic tools in chat without a model, with private files and execution history",
+          "duration": 347.77250000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "preserves legacy strict source scope and topic refusals on the published API despite caller system messages and tool arguments",
+          "status": "passed",
+          "title": "preserves legacy strict source scope and topic refusals on the published API despite caller system messages and tool arguments",
+          "duration": 774.2044000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "generates real office/PDF/table exports, preserves numeric data and neutralizes spreadsheet formula strings",
+          "status": "passed",
+          "title": "generates real office/PDF/table exports, preserves numeric data and neutralizes spreadsheet formula strings",
+          "duration": 6163.5188,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps generated files and reminders private, requires reviewed reminder creation, and never grants file ownership through a model API key",
+          "status": "passed",
+          "title": "keeps generated files and reminders private, requires reviewed reminder creation, and never grants file ownership through a model API key",
+          "duration": 440.6285000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses the shared skill executor for a scheduled calculation with no model and prevents an unauthorized scheduled skill",
+          "status": "passed",
+          "title": "uses the shared skill executor for a scheduled calculation with no model and prevents an unauthorized scheduled skill",
+          "duration": 436.71799999999894,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies JSON project formatting and refuses unreviewed shared memory without changing stored facts",
+          "status": "passed",
+          "title": "applies JSON project formatting and refuses unreviewed shared memory without changing stored facts",
+          "duration": 354.91759999999886,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056660926,
+      "endTime": 1796056669903.9175,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/unified-skills.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "neutralizes generated spreadsheet formulas while preserving numeric negatives and ordinary result bytes",
+          "status": "passed",
+          "title": "neutralizes generated spreadsheet formulas while preserving numeric negatives and ordinary result bytes",
+          "duration": 2.0611000000000104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "refuses runtime archive traversal, Windows drive paths and existing directory links",
+          "status": "passed",
+          "title": "refuses runtime archive traversal, Windows drive paths and existing directory links",
+          "duration": 13.148399999999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "validates image signatures and rejects oversized, malformed or non-PCM audio before inference",
+          "status": "passed",
+          "title": "validates image signatures and rejects oversized, malformed or non-PCM audio before inference",
+          "duration": 0.5230000000000246,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "releases the shared memory reservation when the task directory cannot be created",
+          "status": "passed",
+          "title": "releases the shared memory reservation when the task directory cannot be created",
+          "duration": 2.176499999999976,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "shares generated-token accounting across copied skill scopes and never refunds a failed inference",
+          "status": "passed",
+          "title": "shares generated-token accounting across copied skill scopes and never refunds a failed inference",
+          "duration": 29.29600000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056859726,
+      "endTime": 1796056859773.296,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/unit/studio2-security.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) answers health checks without loading models",
+          "status": "passed",
+          "title": "answers health checks without loading models",
+          "duration": 40.57269999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) keeps management private on public hostnames",
+          "status": "passed",
+          "title": "keeps management private on public hostnames",
+          "duration": 15.463600000000042,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) completes first-run setup only with the setup code and the Studio header",
+          "status": "passed",
+          "title": "completes first-run setup only with the setup code and the Studio header",
+          "duration": 80.52940000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) imports local models and analyses them",
+          "status": "passed",
+          "title": "imports local models and analyses them",
+          "duration": 414.1926000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) streams a Studio conversation and persists it",
+          "status": "passed",
+          "title": "streams a Studio conversation and persists it",
+          "duration": 2133.2188,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) identifies the general assistant and its actual selected local model",
+          "status": "passed",
+          "title": "identifies the general assistant and its actual selected local model",
+          "duration": 705.8870999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) isolates two companies' knowledge, specialists and keys",
+          "status": "passed",
+          "title": "isolates two companies' knowledge, specialists and keys",
+          "duration": 705.933,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) answers from each company's own knowledge with citations",
+          "status": "passed",
+          "title": "answers from each company's own knowledge with citations",
+          "duration": 1062.1277,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) rejects cross-tenant and unscoped access",
+          "status": "passed",
+          "title": "rejects cross-tenant and unscoped access",
+          "duration": 8.445999999999913,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) streams OpenAI-compatible chunks",
+          "status": "passed",
+          "title": "streams OpenAI-compatible chunks",
+          "duration": 622.2536,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) serves an updated policy after re-indexing, citing the new version",
+          "status": "passed",
+          "title": "serves an updated policy after re-indexing, citing the new version",
+          "duration": 945.7076999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) keeps customer memories separate per customer",
+          "status": "passed",
+          "title": "keeps customer memories separate per customer",
+          "duration": 806.4730000000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) answers a durable specialist API task with real CPU inference and documented result retrieval",
+          "status": "passed",
+          "title": "answers a durable specialist API task with real CPU inference and documented result retrieval",
+          "duration": 1009.463600000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) stops accepting a key immediately after revocation",
+          "status": "passed",
+          "title": "stops accepting a key immediately after revocation",
+          "duration": 6.997199999999793,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) keeps an intact audit trail of these actions",
+          "status": "passed",
+          "title": "keeps an intact audit trail of these actions",
+          "duration": 1.1164000000007945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "end-to-end (real engine, CPU)"
+          ],
+          "fullName": "end-to-end (real engine, CPU) uses a real CPU model to plan a bounded task and verify arithmetic with a tool",
+          "status": "passed",
+          "title": "uses a real CPU model to plan a bounded task and verify arithmetic with a tool",
+          "duration": 3689.4509,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056725378,
+      "endTime": 1796056737626.451,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/server.e2e.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "sets up an owner, indexes knowledge, publishes a specialist, and opens every Studio section",
+          "status": "passed",
+          "title": "sets up an owner, indexes knowledge, publishes a specialist, and opens every Studio section",
+          "duration": 2112.0782,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
+          "status": "passed",
+          "title": "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
+          "duration": 15268.319499999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "runs a tool-using agent from the browser and saves a manual workflow",
+          "status": "passed",
+          "title": "runs a tool-using agent from the browser and saves a manual workflow",
+          "duration": 5279.572500000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "validates approved training examples through the browser",
+          "status": "passed",
+          "title": "validates approved training examples through the browser",
+          "duration": 317.0135999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "runs a saved evaluation against real CPU inference through the browser",
+          "status": "passed",
+          "title": "runs a saved evaluation against real CPU inference through the browser",
+          "duration": 2614.1844999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "trains, approves and selects a real adapter entirely through Studio",
+          "status": "passed",
+          "title": "trains, approves and selects a real adapter entirely through Studio",
+          "duration": 119511.6832,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "attaches a private file and cites it in a real streamed answer",
+          "status": "failed",
+          "title": "attaches a private file and cites it in a real streamed answer",
+          "duration": 32543.757599999983,
+          "failureMessages": [
+            "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Remove support-code.txt', exact: true })\n\n    at <workspace>/tests/integration/studio.browser.test.ts:563:8\n    at async file:///D:/My%20Projects/NEXUS%20LLM/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+          ],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews direct conversation facts and resolves a memory contradiction through Studio",
+          "status": "passed",
+          "title": "reviews direct conversation facts and resolves a memory contradiction through Studio",
+          "duration": 2646.969700000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "imports source, reviews manual and real-model patches, and exports a Git patch from Studio",
+          "status": "passed",
+          "title": "imports source, reviews manual and real-model patches, and exports a Git patch from Studio",
+          "duration": 9516.133499999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "explains measured system checks with local AI without changing configuration",
+          "status": "passed",
+          "title": "explains measured system checks with local AI without changing configuration",
+          "duration": 2938.4422000000195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews, applies and restores resource settings through the guided configuration workflow",
+          "status": "passed",
+          "title": "reviews, applies and restores resource settings through the guided configuration workflow",
+          "duration": 984.135500000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "prepares corrected private conversation examples with review, deduplication and a held-out split",
+          "status": "passed",
+          "title": "prepares corrected private conversation examples with review, deduplication and a held-out split",
+          "duration": 1245.3559999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "prepares reviewed company-document examples and saves their source versions without training",
+          "status": "passed",
+          "title": "prepares reviewed company-document examples and saves their source versions without training",
+          "duration": 1078.4000000000233,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "configures a private API tool and invokes it from a real CPU agent in Studio",
+          "status": "passed",
+          "title": "configures a private API tool and invokes it from a real CPU agent in Studio",
+          "duration": 5539.337900000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056377151,
+      "endTime": 1796056578746.338,
+      "status": "failed",
+      "message": "",
+      "name": "<workspace>/tests/integration/studio.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "trains real CPU LoRA weights, resumes a checkpoint, evaluates held-out data and serves an approved adapter",
+          "status": "passed",
+          "title": "trains real CPU LoRA weights, resumes a checkpoint, evaluates held-out data and serves an approved adapter",
+          "duration": 34998.1228,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056670420,
+      "endTime": 1796056705418.1228,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/training.e2e.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "imports a remote branch, reviews a source fix and publishes an explicitly approved commit in Studio",
+          "status": "passed",
+          "title": "imports a remote branch, reviews a source fix and publishes an explicitly approved commit in Studio",
+          "duration": 2640.9793,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056826517,
+      "endTime": 1796056829157.9792,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/remote-git.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "discovers and approves MCP tools in Studio and uses a real CPU agent over real MCP/TLS",
+          "status": "passed",
+          "title": "discovers and approves MCP tools in Studio and uses a real CPU agent over real MCP/TLS",
+          "duration": 9398.8741,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056760210,
+      "endTime": 1796056769608.874,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/mcp.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews real embedding candidates and consolidates an approved fact while retaining archived sources",
+          "status": "passed",
+          "title": "reviews real embedding candidates and consolidates an approved fact while retaining archived sources",
+          "duration": 17821.6973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056706379,
+      "endTime": 1796056724200.6973,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/memory-semantic.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "routes browser chat from real completed CPU evaluation and preserves the decision in history",
+          "status": "passed",
+          "title": "routes browser chat from real completed CPU evaluation and preserves the decision in history",
+          "duration": 5335.9084,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056785844,
+      "endTime": 1796056791179.9084,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/evaluation-routing.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "measures real CPU thread counts in Studio and reviews a recommendation with undo",
+          "status": "passed",
+          "title": "measures real CPU thread counts in Studio and reviews a recommendation with undo",
+          "duration": 37340.7727,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056621902,
+      "endTime": 1796056659242.7727,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/cpu-tuning.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "approves a scoped PostgreSQL lookup in Studio and uses it in a real CPU agent",
+          "status": "passed",
+          "title": "approves a scoped PostgreSQL lookup in Studio and uses it in a real CPU agent",
+          "duration": 10012.6236,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056748808,
+      "endTime": 1796056758820.6235,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/database-tools.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "builds a cited company specialist entirely in the six-step UI and tests its published scoped API",
+          "status": "passed",
+          "title": "builds a cited company specialist entirely in the six-step UI and tests its published scoped API",
+          "duration": 3829.7977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "versions knowledge, persists project state, rotates and revokes keys, and keeps mobile layout within the viewport",
+          "status": "passed",
+          "title": "versions knowledge, persists project state, rotates and revokes keys, and keeps mobile layout within the viewport",
+          "duration": 3320.7018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "answers time and arithmetic without inference, analyzes actual CSV cells, renders a chart and downloads a real PDF",
+          "status": "passed",
+          "title": "answers time and arithmetic without inference, analyzes actual CSV cells, renders a chart and downloads a real PDF",
+          "duration": 2134.4072000000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "saves, runs and pauses a scheduled deterministic skill through Automations",
+          "status": "passed",
+          "title": "saves, runs and pauses a scheduled deterministic skill through Automations",
+          "duration": 7592.278400000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "imports a repository into a managed software project, reviews a fix and runs real isolated tests",
+          "status": "passed",
+          "title": "imports a repository into a managed software project, reviews a fix and runs real isolated tests",
+          "duration": 4452.433400000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "prepares examples from project documents, trains actual weights, compares answers and publishes an approved adapter",
+          "status": "passed",
+          "title": "prepares examples from project documents, trains actual weights, compares answers and publishes an approved adapter",
+          "duration": 18174.64,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "restores projects, indexed sources, files, revoked keys and schedules after shutting down and reopening the application context",
+          "status": "passed",
+          "title": "restores projects, indexed sources, files, revoked keys and schedules after shutting down and reopening the application context",
+          "duration": 396.61269999999786,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056580716,
+      "endTime": 1796056620617.6128,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/unified-projects.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "connects local SearXNG in Studio and answers a live current-information question with citations",
+          "status": "failed",
+          "title": "connects local SearXNG in Studio and answers a live current-information question with citations",
+          "duration": 42230.6876,
+          "failureMessages": [
+            "AssertionError: expected 'The configured provider returned no s…' to match /NASA|Artemis/i\n    at <workspace>/tests/integration/studio2.browser.test.ts:265:18\n    at async file:///D:/My%20Projects/NEXUS%20LLM/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+          ],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uploads Excel and executes AI-generated Python and R analyses with actual downloadable results",
+          "status": "passed",
+          "title": "uploads Excel and executes AI-generated Python and R analyses with actual downloadable results",
+          "duration": 134673.5709,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "analyzes only an approved database lookup and returns a private result through the Studio API",
+          "status": "passed",
+          "title": "analyzes only an approved database lookup and returns a private result through the Studio API",
+          "duration": 15309.292099999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses image understanding and English/Arabic OCR for a scanned PDF through the browser",
+          "status": "passed",
+          "title": "uses image understanding and English/Arabic OCR for a scanned PDF through the browser",
+          "duration": 28167.1955,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "records fixture audio in the browser and completes local transcription, chat and spoken response",
+          "status": "passed",
+          "title": "records fixture audio in the browser and completes local transcription, chat and spoken response",
+          "duration": 60496.186800000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "creates, configures and publishes a semantic company specialist and enforces scope through the API",
+          "status": "passed",
+          "title": "creates, configures and publishes a semantic company specialist and enforces scope through the API",
+          "duration": 80799.97979999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "retains sessions, private downloads, runtime settings and the published API after restarting the application",
+          "status": "passed",
+          "title": "retains sessions, private downloads, runtime settings and the published API after restarting the application",
+          "duration": 24921.9559,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796055987937,
+      "endTime": 1796056374535.9558,
+      "status": "failed",
+      "message": "",
+      "name": "<workspace>/tests/integration/studio2.browser.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "renames an existing conversation, persists the title and finds it by its new name",
+          "status": "passed",
+          "title": "renames an existing conversation, persists the title and finds it by its new name",
+          "duration": 1205.9497000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "searches titles and message content without exposing another user's chats, and keeps mutation authorization",
+          "status": "passed",
+          "title": "searches titles and message content without exposing another user's chats, and keeps mutation authorization",
+          "duration": 31.204999999999927,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "confirms deletion, cancels safely and cascades attachments and generated files without switching the active chat",
+          "status": "passed",
+          "title": "confirms deletion, cancels safely and cascades attachments and generated files without switching the active chat",
+          "duration": 250.75170000000026,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps a conversation and its messages visible when deletion fails",
+          "status": "passed",
+          "title": "keeps a conversation and its messages visible when deletion fails",
+          "duration": 170.3804,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "deletes the active chat, clears its saved selection and opens a usable empty composer",
+          "status": "passed",
+          "title": "deletes the active chat, clears its saved selection and opens a usable empty composer",
+          "duration": 188.57920000000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "offers working history, rename and delete controls on mobile and sends through the compact composer",
+          "status": "passed",
+          "title": "offers working history, rename and delete controls on mobile and sends through the compact composer",
+          "duration": 840.9770999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056792974,
+      "endTime": 1796056795661.977,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/workspace.browser.test.ts"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 These capabilities run on your server. The browser is the normal interface;
 Python, R and media tools do not require terminal commands from users.
+For chat layout, conversation history, rename/delete controls and keyboard
+shortcuts, see [AI Workspace](WORKSPACE_GUIDE.md).
 
 ## Install local capabilities
 

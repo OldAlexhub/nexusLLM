@@ -7,13 +7,21 @@ Updated 2026-11-30. Vocabulary: **Tested** = automated tests or recorded runs ex
 Standard integration and original research are listed separately. Nothing in the integration table is a
 research contribution.
 
-## Studio 2.0 follow-up
+## AI Workspace interface follow-up
+
+Conversation menus now expose rename, export and confirmed deletion on desktop
+and mobile. Search includes titles and message content. The compact composer,
+focused view and mobile history retain existing project and media workflows.
+See the [Workspace guide](WORKSPACE_GUIDE.md) and
+[validation record](WORKSPACE_UX_ACCEPTANCE.md).
+
+## Studio 2.0 capability checkpoint
 
 [Studio 2.0](STUDIO_2_GUIDE.md) adds a managed local search service, isolated Python/R,
 local OCR/voice/vision and semantic policy enforcement. Actual results and remaining
 model-quality, upstream dependency and production limits are recorded in
 [Studio 2.0 acceptance](STUDIO_2_ACCEPTANCE.md). The checkpoint below is historical.
-The current complete regression passes **241/241 tests in 41 files**, including
+That checkpoint's complete regression passes **241/241 tests in 41 files**, including
 all seven new browser/API flows, plus type checking and the production build.
 The compiled application at `2aa63d8` passes **72/72 local release checks**, including
 actual Python/R execution before and after PostgreSQL backup/restore. Remaining

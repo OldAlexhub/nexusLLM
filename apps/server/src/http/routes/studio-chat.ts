@@ -67,7 +67,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);
     const { title } = parse(
-      z.object({ title: z.string().min(1).max(120) }),
+      z.object({ title: z.string().trim().min(1).max(120) }),
       req.body,
     );
     await ctx.chat.renameConversation(

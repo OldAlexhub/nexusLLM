@@ -17,6 +17,10 @@ sources, boundaries, learning, testing and publication in one guided flow. Exist
 specialists and tools remain available under **Workspace tools**.
 [Unified experience, practical skills and acceptance evidence](docs/UNIFIED_EXPERIENCE.md).
 
+AI Workspace now has a compact chat layout, mobile conversation history, title
+search and **⋯** menus to rename, export or delete conversations with confirmation.
+[Workspace guide](docs/WORKSPACE_GUIDE.md).
+
 Studio 2.0 adds guided local SearXNG installation, isolated Python/R analysis,
 English/Arabic OCR, speech, image understanding and semantic specialist restrictions.
 Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabilities.
@@ -24,7 +28,7 @@ Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabil
 **10/11 held-out scope score**, actual sandbox tests and limited vision quality.
 SERVER-OAH installation and production backup/redeployment remain owner acceptance;
 the optional scientific runtime also retains upstream Pillow advisories.
-Validation: **241/241 regression tests**, all seven new browser/API workflows,
+Studio 2.0 checkpoint: **241/241 regression tests**, all seven new browser/API workflows,
 the production build and **72/72 local release/restore checks** pass.
 
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,

@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-30T16:45:04.606Z",
+  "baseCommit": "8185dbbbf99516c064ad6aed8d0c52e854b263d8",
+  "scope": "AI Workspace UI and conversation management on the development PC; synthetic conversations, actual PostgreSQL and Edge. No production data or model-quality claim.",
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "typecheck": true
+  },
+  "fullRun": {
+    "passed": 245,
+    "failed": 2,
+    "total": 247,
+    "files": 42
+  },
+  "latestByDistinctTest": {
+    "total": 247,
+    "passed": 246,
+    "failed": [
+      "<workspace>/tests/integration/studio2.browser.test.ts::connects local SearXNG in Studio and answers a live current-information question with citations"
+    ]
+  },
+  "interpretation": "The full run was followed by final attachment-chip, dialog focus, contrast and loading refinements. Six UI cases and three unchanged attachment/setup/inference cases pass on the final build. A single live-search retry still returned no supported public results. This is not a wholly passing full regression run. Filtered tests are explicitly skipped only in the targeted runs.",
+  "commands": [
+    "node scripts/test-postgres.mjs --reporter=default --reporter=json --outputFile=.nxllm-dev/workspace-ux/regression.json",
+    "node scripts/test-postgres.mjs tests/integration/workspace.browser.test.ts",
+    "node scripts/test-postgres.mjs tests/integration/studio.browser.test.ts -t \"sets up an owner|imports a verified GGUF|attaches a private file\"",
+    "node scripts/test-postgres.mjs tests/integration/studio2.browser.test.ts -t \"connects local SearXNG\""
+  ],
+  "receipts": [
+    {
+      "file": "benchmarks/results/2026-11-30-workspace-ux-regression.json",
+      "sha256": "2f2471cba4e408be02c89c1413c5b6d5f47cd9f6ed30a01758c867521dae1c58",
+      "rawSha256": "49653ed6bf5a3cf6a24daa130873c4397f45da823707ba0a581e1363aa581791",
+      "passed": 245,
+      "failed": 2,
+      "skipped": 0,
+      "success": false
+    },
+    {
+      "file": "benchmarks/results/2026-11-30-workspace-ux-browser.json",
+      "sha256": "958e911296c2aba5e217f059939ec7a203acf554c6f76c423e5acc25febbd948",
+      "rawSha256": "c1b5a55d18456bcec0d52729ff526785dc4c1d8fce4fdc66b1dd8fa210ccd7d0",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "success": true
+    },
+    {
+      "file": "benchmarks/results/2026-11-30-workspace-ux-attachments.json",
+      "sha256": "4528c6badb65e4d938b877ed602f9b6756036ded32d49f8a4d6804bdcfeec688",
+      "rawSha256": "cbc093fb0ad5afcbe59f02bcb4b0019ac0cf2e4cbd9df02f9edb8dd271ad157f",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 11,
+      "success": true
+    },
+    {
+      "file": "benchmarks/results/2026-11-30-workspace-ux-research-retry.json",
+      "sha256": "0cb2a9c0655f575544cfcd3b774c92554950535f29961f42eaaa9b5c3b89baaa",
+      "rawSha256": "2c37eb27989d0bd2cba725b89d650516aed6553087c4a0e57b61baa6519d7945",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 6,
+      "success": false
+    }
+  ],
+  "sourceHashes": {
+    "apps/server/src/http/routes/studio-chat.ts": "4b9e817afa9ffbd6278045303f86164675920ac435036da5457056c4b2a5cdea",
+    "apps/server/src/modules/chat/index.ts": "b9a734210cb81457e2e14af19cec9d6cc27515f5347a52e5b0efefcaaea59fa3",
+    "apps/studio/src/main.tsx": "fd72f8bf7d08889b91c32c33c800f2b4d994d96fc4a7bf1afbd7b702cbec06f7",
+    "apps/studio/src/voice.tsx": "1622a492d52ad9000dc66299f8065cd7539cd2cc979deb322a0a82283aa4acd1",
+    "apps/studio/src/chat-controls.tsx": "3455cbf6907c212d9bd6184603851706577893ab5a0f79809f069929f3a20aa5",
+    "apps/studio/src/workspace.css": "fdc13ff6e58952322489d4867c45551342cea97feb46dd8f57393e0b7a33a954",
+    "tests/integration/workspace.browser.test.ts": "0ee99d2c22a227efe2a88c951b3b56b70a8aa3a47acfe3406f481befed7b440d"
+  }
+}

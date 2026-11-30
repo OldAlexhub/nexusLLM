@@ -1,0 +1,183 @@
+{
+  "numTotalTestSuites": 1,
+  "numPassedTestSuites": 1,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 14,
+  "numPassedTests": 3,
+  "numFailedTests": 0,
+  "numPendingTests": 11,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796056927986,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "sets up an owner, indexes knowledge, publishes a specialist, and opens every Studio section",
+          "status": "passed",
+          "title": "sets up an owner, indexes knowledge, publishes a specialist, and opens every Studio section",
+          "duration": 2169.8648999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
+          "status": "passed",
+          "title": "imports a verified GGUF through Studio and streams a real CPU answer in the browser",
+          "duration": 3465.3734000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "runs a tool-using agent from the browser and saves a manual workflow",
+          "status": "skipped",
+          "title": "runs a tool-using agent from the browser and saves a manual workflow",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "validates approved training examples through the browser",
+          "status": "skipped",
+          "title": "validates approved training examples through the browser",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "runs a saved evaluation against real CPU inference through the browser",
+          "status": "skipped",
+          "title": "runs a saved evaluation against real CPU inference through the browser",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "trains, approves and selects a real adapter entirely through Studio",
+          "status": "skipped",
+          "title": "trains, approves and selects a real adapter entirely through Studio",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "attaches a private file and cites it in a real streamed answer",
+          "status": "passed",
+          "title": "attaches a private file and cites it in a real streamed answer",
+          "duration": 1702.4076999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews direct conversation facts and resolves a memory contradiction through Studio",
+          "status": "skipped",
+          "title": "reviews direct conversation facts and resolves a memory contradiction through Studio",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "imports source, reviews manual and real-model patches, and exports a Git patch from Studio",
+          "status": "skipped",
+          "title": "imports source, reviews manual and real-model patches, and exports a Git patch from Studio",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "explains measured system checks with local AI without changing configuration",
+          "status": "skipped",
+          "title": "explains measured system checks with local AI without changing configuration",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reviews, applies and restores resource settings through the guided configuration workflow",
+          "status": "skipped",
+          "title": "reviews, applies and restores resource settings through the guided configuration workflow",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "prepares corrected private conversation examples with review, deduplication and a held-out split",
+          "status": "skipped",
+          "title": "prepares corrected private conversation examples with review, deduplication and a held-out split",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "prepares reviewed company-document examples and saves their source versions without training",
+          "status": "skipped",
+          "title": "prepares reviewed company-document examples and saves their source versions without training",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "configures a private API tool and invokes it from a real CPU agent in Studio",
+          "status": "skipped",
+          "title": "configures a private API tool and invokes it from a real CPU agent in Studio",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796056929926,
+      "endTime": 1796056937263.4077,
+      "status": "passed",
+      "message": "",
+      "name": "<workspace>/tests/integration/studio.browser.test.ts"
+    }
+  ]
+}

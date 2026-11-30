@@ -482,16 +482,15 @@ export class ChatService {
 
   async conversations(tenantId: string, userId: string, q?: string) {
     if (q?.trim()) {
-      const terms = (q.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])
-        .slice(0, 12)
-        .map((t) => `"${t}"`)
-        .join(" ");
-      if (!terms) return [];
       return (
         await this.db.all<ConvRow>(
-          `SELECT DISTINCT c.* FROM messages m JOIN conversations c ON c.id = m.conversation_id
-         WHERE m.search_vector @@ plainto_tsquery('simple', ?) AND c.tenant_id = ? AND c.user_id = ? ORDER BY c.updated_at DESC LIMIT 50`,
-          [terms, tenantId, userId],
+          `SELECT c.* FROM conversations c
+           WHERE c.tenant_id = ? AND c.user_id = ? AND c.source = 'studio'
+           AND (position(lower(?) in lower(c.title)) > 0 OR EXISTS (
+             SELECT 1 FROM messages m WHERE m.conversation_id = c.id AND m.tenant_id = c.tenant_id
+             AND m.search_vector @@ plainto_tsquery('simple', ?)
+           )) ORDER BY c.updated_at DESC LIMIT 50`,
+          [tenantId, userId, q.trim(), q.trim()],
         )
       ).map(toConv);
     }

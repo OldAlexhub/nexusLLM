@@ -60,9 +60,11 @@ export async function normalizeAudio(file: File): Promise<File> {
 export function VoiceControls({
   disabled,
   onRecording,
+  compact = false,
 }: {
   disabled: boolean;
   onRecording: (file: File) => Promise<void>;
+  compact?: boolean;
 }) {
   const [recording, setRecording] = useState(false),
     [working, setWorking] = useState(false),
@@ -134,10 +136,32 @@ export function VoiceControls({
       ) : (
         <button
           type="button"
+          aria-label={
+            working ? "Transcribing locally" : "Start voice conversation"
+          }
+          title="Start voice conversation"
           disabled={disabled || working}
           onClick={() => void start()}
         >
-          {working ? "Transcribing locally…" : "Start voice conversation"}
+          {compact && (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4" />
+            </svg>
+          )}
+          {working
+            ? "Transcribing locally…"
+            : compact
+              ? "Voice"
+              : "Start voice conversation"}
         </button>
       )}
       {error && <Notice error>{error}</Notice>}

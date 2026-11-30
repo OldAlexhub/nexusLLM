@@ -11,6 +11,14 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { api, stream, bytes } from "./api";
 import "./style.css";
+import "./workspace.css";
+import {
+  ChatIcon,
+  ConversationMenu,
+  ConversationDialog,
+  conversationDate,
+  type ChatChange,
+} from "./chat-controls";
 import { useResource, Notice, Action } from "./ui";
 import { VoiceControls, normalizeAudio } from "./voice";
 import { CodingWorkspace } from "./coding";
@@ -412,6 +420,7 @@ function Workspace({
       : null,
   );
   const [uploading, setUploading] = useState(false);
+  const [removingAttachment, setRemovingAttachment] = useState("");
   const [messages, setMessages] = useState<Row[]>([]);
   const [text, setText] = useState("");
   const [modelId, setModel] = useState("");
@@ -422,8 +431,47 @@ function Workspace({
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [voiceReply, setVoiceReply] = useState<string>("");
+  const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth > 950);
+  const [change, setChange] = useState<ChatChange | null>(null);
+  const [conversationTitle, setConversationTitle] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showLatest, setShowLatest] = useState(false);
+  const messagesPane = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const workspaceElement = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
+  const loadedConversation = useRef("");
   const controller = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const locked = busy || uploading || !!removingAttachment || !!change;
+  const visibleHistory =
+    history.data?.filter((c) => !project || c.projectId === project.id) ?? [];
+  function selectConversation(next: string) {
+    if (busy || uploading) return;
+    if (next && next === id) {
+      if (window.innerWidth <= 950) setHistoryOpen(false);
+      return;
+    }
+    setText("");
+    setError("");
+    setStatus("");
+    setMessages([]);
+    setLoading(!!next);
+    setConversationTitle(
+      next ? (history.data?.find((c) => c.id === next)?.title ?? "") : "",
+    );
+    followLatest.current = true;
+    setShowLatest(false);
+    setId(next);
+    if (!next) {
+      setConversationTitle("");
+      setAgent(project?.agent_id ?? "");
+      setKbIds([]);
+    }
+    if (window.innerWidth <= 950) setHistoryOpen(false);
+    composer.current?.focus();
+  }
   useEffect(() => setVoiceReply(""), [id]);
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query), 250);
@@ -437,17 +485,27 @@ function Workspace({
         id,
       );
       if (busy) return;
+      setLoading(true);
       api(`/conversations/${id}`)
         .then((data) => {
           if (!active) return;
           setMessages(data.messages);
           setAgent(data.agentId || "");
+          if (loadedConversation.current !== id)
+            setProfile(data.profile || "balanced");
+          loadedConversation.current = id;
+          setConversationTitle(data.title);
         })
         .catch((e) => {
           if (active) setError(e.message);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
         });
     } else {
       setMessages([]);
+      setLoading(false);
+      loadedConversation.current = "";
       sessionStorage.removeItem(
         project ? `project-conversation:${project.id}` : "conversation",
       );
@@ -457,11 +515,51 @@ function Workspace({
     };
   }, [id, busy]);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    if (followLatest.current && messagesPane.current) {
+      messagesPane.current.scrollTop = messagesPane.current.scrollHeight;
+    }
   }, [messages, status]);
+  useEffect(() => {
+    if (composer.current) {
+      composer.current.style.height = "auto";
+      composer.current.style.height = `${Math.min(composer.current.scrollHeight, 180)}px`;
+    }
+  }, [text]);
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 950px)");
+    const resize = () => {
+      if (narrow.matches) setHistoryOpen(false);
+    };
+    narrow.addEventListener("change", resize);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (workspaceElement.current?.querySelector("dialog[open]")) return;
+        if (window.innerWidth <= 950) setHistoryOpen(false);
+        workspaceElement.current
+          ?.querySelectorAll<HTMLDetailsElement>(".composer-picker[open]")
+          .forEach((d) => {
+            d.open = false;
+          });
+      }
+    };
+    const outside = (e: PointerEvent) => {
+      workspaceElement.current
+        ?.querySelectorAll<HTMLDetailsElement>(".composer-picker[open]")
+        .forEach((d) => {
+          if (!d.contains(e.target as Node)) d.open = false;
+        });
+    };
+    window.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", outside);
+      narrow.removeEventListener("change", resize);
+    };
+  }, []);
   useEffect(() => () => controller.current?.abort(), []);
   async function attach(file: File) {
-    if (busy || uploading) return;
+    if (locked) return;
     setUploading(true);
     setError("");
     try {
@@ -497,12 +595,27 @@ function Workspace({
       setUploading(false);
     }
   }
+  async function removeAttachment(fileId: string) {
+    if (locked || loading) return;
+    setRemovingAttachment(fileId);
+    setError("");
+    try {
+      await api(`/conversations/${id}/attachments/${fileId}`, "DELETE");
+      setAttachmentRevision((n) => n + 1);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setRemovingAttachment("");
+    }
+  }
   async function send(
     regenerate = false,
     voice?: { prompt: string; conversationId: string },
   ) {
-    if (busy || uploading || (!regenerate && !(voice?.prompt ?? text).trim()))
+    if (locked || loading || (!regenerate && !(voice?.prompt ?? text).trim()))
       return;
+    followLatest.current = true;
+    setShowLatest(false);
     setBusy(true);
     setError("");
     setStatus("Preparing your response…");
@@ -592,37 +705,140 @@ function Workspace({
     }
   }
   return (
-    <div className={`workspace ${project ? "project-workspace" : ""}`}>
-      <aside className="conversation-list">
+    <div
+      ref={workspaceElement}
+      className={`workspace ${project ? "project-workspace" : ""} ${historyOpen ? "history-open" : "history-closed"}`}
+    >
+      {historyOpen && (
         <button
-          className="primary"
-          disabled={busy || uploading}
-          onClick={() => setId("")}
-        >
-          New conversation
-        </button>
-        <input
-          aria-label="Search conversations"
-          placeholder="Search conversations"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          className="history-backdrop"
+          aria-label="Close conversation history"
+          onClick={() => setHistoryOpen(false)}
         />
-        {history.error && <Notice error>{history.error}</Notice>}
-        {history.data
-          ?.filter((c) => !project || c.projectId === project.id)
-          .map((c) => (
+      )}
+      <aside className="conversation-list" aria-label="Conversation history">
+        <div className="history-heading">
+          <span>Your chats</span>
+          <button
+            className="chat-icon-button"
+            aria-label="Hide conversation history"
+            title="Hide history"
+            onClick={() => setHistoryOpen(false)}
+          >
+            <ChatIcon name="history" />
+          </button>
+        </div>
+        <button
+          className="new-conversation"
+          disabled={locked}
+          onClick={() => selectConversation("")}
+        >
+          <ChatIcon name="new" /> New conversation
+        </button>
+        <div className="conversation-search">
+          <ChatIcon name="search" />
+          <input
+            aria-label="Search conversations"
+            placeholder="Search conversations"
+            value={query}
+            maxLength={200}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
             <button
-              className={`conversation ${id === c.id ? "selected" : ""}`}
-              disabled={busy || uploading}
-              key={c.id}
-              onClick={() => setId(c.id)}
+              className="chat-icon-button"
+              aria-label="Clear conversation search"
+              onClick={() => setQuery("")}
             >
-              <b>{c.title}</b>
-              <small>{new Date(c.updatedAt).toLocaleDateString()}</small>
+              <ChatIcon name="close" />
             </button>
+          )}
+        </div>
+        {history.error && <Notice error>{history.error}</Notice>}
+        <div className="conversation-items">
+          {!history.data && !history.error && (
+            <p className="history-empty" role="status">
+              Loading conversations…
+            </p>
+          )}
+          {history.data && !visibleHistory.length && (
+            <p className="history-empty">
+              {search
+                ? "No matching conversations."
+                : "Your conversations will appear here."}
+            </p>
+          )}
+          {visibleHistory.map((c, index) => (
+            <React.Fragment key={c.id}>
+              {(!index ||
+                conversationDate(c.updatedAt) !==
+                  conversationDate(visibleHistory[index - 1]?.updatedAt)) && (
+                <h2 className="conversation-group">
+                  {conversationDate(c.updatedAt)}
+                </h2>
+              )}
+              <div
+                className={`conversation-row ${id === c.id ? "selected" : ""}`}
+              >
+                <button
+                  className="conversation"
+                  disabled={locked}
+                  aria-current={id === c.id ? "page" : undefined}
+                  title={c.title}
+                  onClick={() => selectConversation(c.id)}
+                >
+                  <b>{c.title}</b>
+                </button>
+                <ConversationMenu
+                  chat={{ id: c.id, title: c.title }}
+                  disabled={locked}
+                  onChange={setChange}
+                />
+              </div>
+            </React.Fragment>
           ))}
+        </div>
+        <small className="history-footnote">
+          Only you can see your conversations.
+        </small>
       </aside>
       <section className="chat">
+        <div className="chat-heading">
+          <button
+            className="chat-icon-button"
+            aria-label={
+              historyOpen
+                ? "Hide conversation history"
+                : "Show conversation history"
+            }
+            title="Toggle conversation history"
+            onClick={() => setHistoryOpen(!historyOpen)}
+          >
+            <ChatIcon name="history" />
+          </button>
+          <div className="chat-heading-title">
+            <strong>{project?.name ?? "Nexus"}</strong>
+            <span>{conversationTitle || "Your local AI workspace"}</span>
+          </div>
+          <div className="chat-heading-actions">
+            <button
+              className="chat-icon-button"
+              aria-label="Start a new conversation"
+              title="New conversation"
+              disabled={locked}
+              onClick={() => selectConversation("")}
+            >
+              <ChatIcon name="new" />
+            </button>
+            {id && (
+              <ConversationMenu
+                chat={{ id, title: conversationTitle || "Conversation" }}
+                disabled={locked || loading}
+                onChange={setChange}
+              />
+            )}
+          </div>
+        </div>
         <div className="chat-options">
           <select
             aria-label="Model"
@@ -687,8 +903,25 @@ function Workspace({
             task. These checks do not guarantee new answers.
           </small>
         )}
-        <div className="messages">
-          {!messages.length && (
+        <div
+          className="messages"
+          ref={messagesPane}
+          aria-label="Conversation messages"
+          aria-busy={busy || loading}
+          onScroll={() => {
+            const el = messagesPane.current;
+            if (!el) return;
+            const near = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+            followLatest.current = near;
+            setShowLatest(!near);
+          }}
+        >
+          {loading && (
+            <p className="thinking" role="status">
+              Opening conversation…
+            </p>
+          )}
+          {!loading && !messages.length && (
             <div className="chat-welcome">
               <span className="large-mark">✦</span>
               <h1>What’s on your mind?</h1>
@@ -704,7 +937,10 @@ function Workspace({
                   <button
                     className="secondary"
                     key={s}
-                    onClick={() => setText(s)}
+                    onClick={() => {
+                      setText(s);
+                      composer.current?.focus();
+                    }}
                   >
                     {s}
                   </button>
@@ -713,7 +949,11 @@ function Workspace({
             </div>
           )}
           {messages.map((m, i) => (
-            <article className={`message ${m.role}`} key={m.id || i}>
+            <article
+              className={`message ${m.role}`}
+              aria-label={m.role === "user" ? "Your message" : "Nexus response"}
+              key={m.id || i}
+            >
               <span className="avatar">{m.role === "user" ? "You" : "N"}</span>
               <div>
                 <div className="message-label">
@@ -776,13 +1016,14 @@ function Workspace({
                     </Action>
                     {m.id && (
                       <Action
+                        disabled={locked || loading}
                         run={async () => {
                           const c = await api(
                             `/conversations/${id}/branch`,
                             "POST",
                             { messageId: m.id },
                           );
-                          setId(c.id);
+                          selectConversation(c.id);
                           await history.refresh();
                         }}
                       >
@@ -794,38 +1035,31 @@ function Workspace({
               </div>
             </article>
           ))}
-          {status && <p className="thinking">{status}</p>}
+          {status && (
+            <p className="thinking" role="status">
+              {status}
+            </p>
+          )}
           <div ref={bottom} />
         </div>
         <div className="composer-area">
-          <VoiceControls
-            disabled={busy || uploading}
-            onRecording={async (file) => {
-              const uploaded = await attach(file);
-              if (!uploaded)
-                throw new Error("The recording could not be attached.");
-              const transcript = await api("/skills/execute", "POST", {
-                id: "transcribe",
-                input: {
-                  attachmentId: uploaded.attachmentId,
-                  language: "auto",
-                },
-                conversationId: uploaded.conversationId,
-                ...(project ? { projectId: project.id } : {}),
-              });
-              if (
-                transcript.status === "needs_review" ||
-                !transcript.files?.some(
-                  (f: Row) => f.filename === "transcript.txt",
-                )
-              )
-                throw new Error(transcript.text);
-              await send(false, {
-                prompt: transcript.text,
-                conversationId: uploaded.conversationId,
-              });
-            }}
-          />
+          {showLatest && (
+            <button
+              className="jump-latest"
+              aria-label="Jump to latest message"
+              onClick={() => {
+                followLatest.current = true;
+                messagesPane.current?.scrollTo({
+                  top: messagesPane.current.scrollHeight,
+                  behavior: "smooth",
+                });
+              }}
+            >
+              <ChatIcon name="down" />
+            </button>
+          )}
+          {error && <Notice error>{error}</Notice>}
+          {attachments.error && <Notice error>{attachments.error}</Notice>}
           {voiceReply && (
             <audio
               controls
@@ -834,95 +1068,163 @@ function Workspace({
               aria-label="Nexus spoken reply"
             />
           )}
-          {error && <Notice error>{error}</Notice>}
-          {attachments.error && <Notice error>{attachments.error}</Notice>}
-          <details className="knowledge-picker">
-            <summary>Skills and file creation</summary>
-            <SkillRunner
-              conversationId={id || undefined}
-              projectId={project?.id}
-              enabled={project?.agent?.draft?.tools}
+          <div className="composer-tools">
+            <VoiceControls
+              compact
+              disabled={locked || loading}
+              onRecording={async (file) => {
+                const uploaded = await attach(file);
+                if (!uploaded)
+                  throw new Error("The recording could not be attached.");
+                const transcript = await api("/skills/execute", "POST", {
+                  id: "transcribe",
+                  input: {
+                    attachmentId: uploaded.attachmentId,
+                    language: "auto",
+                  },
+                  conversationId: uploaded.conversationId,
+                  ...(project ? { projectId: project.id } : {}),
+                });
+                if (
+                  transcript.status === "needs_review" ||
+                  !transcript.files?.some(
+                    (f: Row) => f.filename === "transcript.txt",
+                  )
+                )
+                  throw new Error(transcript.text);
+                await send(false, {
+                  prompt: transcript.text,
+                  conversationId: uploaded.conversationId,
+                });
+              }}
             />
-          </details>
-          <details className="knowledge-picker">
-            <summary>
-              Attached files
-              {attachments.data?.length ? ` (${attachments.data.length})` : ""}
-            </summary>
-            <label>
-              Attach a file
-              <input
-                aria-label="Attach file"
-                type="file"
-                disabled={busy || uploading}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void attach(file);
-                }}
-              />
-            </label>
-            <small>
-              Images, scanned PDF, audio, DOCX, XLSX, text and source code · 5
-              MB per file. Relevant excerpts are used within the model's context
-              limit.
-            </small>
-            {uploading && <p role="status">Reading and attaching your file…</p>}
-            {attachments.data?.map((file) => (
-              <div className="list-row" key={file.id}>
-                <a
-                  className="grow"
-                  href={`/api/studio/conversations/${id}/attachments/${file.id}`}
-                >
-                  {file.filename}
-                </a>
-                <small>{bytes(file.size_bytes)}</small>
-                <button
-                  className="text-button"
-                  aria-label={`Remove ${file.filename}`}
-                  disabled={busy || uploading}
-                  onClick={async () => {
-                    try {
-                      await api(
-                        `/conversations/${id}/attachments/${file.id}`,
-                        "DELETE",
-                      );
-                      setAttachmentRevision((n) => n + 1);
-                    } catch (error) {
-                      setError((error as Error).message);
-                    }
-                  }}
-                >
-                  Remove
-                </button>
+            <details className="knowledge-picker composer-picker">
+              <summary>Skills and file creation</summary>
+              <div className="composer-popover">
+                <SkillRunner
+                  conversationId={id || undefined}
+                  projectId={project?.id}
+                  enabled={project?.agent?.draft?.tools}
+                />
               </div>
-            ))}
-          </details>
-          <details className="knowledge-picker">
-            <summary>
-              Knowledge sources{kbIds.length ? ` (${kbIds.length})` : ""}
-            </summary>
-            {project && (
-              <p>Sources are controlled in this project's Knowledge tab.</p>
-            )}
-            {!project &&
-              knowledge.data?.knowledgeBases.map((k) => (
-                <label className="check" key={k.id}>
+            </details>
+            <details className="knowledge-picker composer-picker attached-files-picker">
+              <summary>
+                Attached files
+                {attachments.data?.length
+                  ? ` (${attachments.data.length})`
+                  : ""}
+              </summary>
+              <div className="composer-popover">
+                <label>
+                  Attach a file
                   <input
-                    type="checkbox"
-                    checked={kbIds.includes(k.id)}
-                    onChange={(e) =>
-                      setKbIds((prev) =>
-                        e.target.checked
-                          ? [...prev, k.id]
-                          : prev.filter((x) => x !== k.id),
-                      )
-                    }
+                    aria-label="Attach file"
+                    ref={fileInput}
+                    type="file"
+                    disabled={locked || loading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) void attach(file);
+                    }}
                   />
-                  {k.name}
                 </label>
+                <small>
+                  Images, scanned PDF, audio, DOCX, XLSX, text and source code ·
+                  5 MB per file. Relevant excerpts are used within the model's
+                  context limit.
+                </small>
+                {uploading && (
+                  <p role="status">Reading and attaching your file…</p>
+                )}
+                {attachments.data?.map((file) => (
+                  <div className="list-row" key={file.id}>
+                    <a
+                      className="grow"
+                      href={`/api/studio/conversations/${id}/attachments/${file.id}`}
+                    >
+                      {file.filename}
+                    </a>
+                    <small>{bytes(file.size_bytes)}</small>
+                    <button
+                      className="text-button"
+                      aria-label={`Remove ${file.filename}`}
+                      disabled={locked || loading}
+                      onClick={() => void removeAttachment(file.id)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </details>
+            <details className="knowledge-picker composer-picker">
+              <summary>
+                Knowledge sources{kbIds.length ? ` (${kbIds.length})` : ""}
+              </summary>
+              <div className="composer-popover">
+                {project && (
+                  <p>Sources are controlled in this project's Knowledge tab.</p>
+                )}
+                {!project &&
+                  knowledge.data?.knowledgeBases.map((k) => (
+                    <label className="check" key={k.id}>
+                      <input
+                        type="checkbox"
+                        checked={kbIds.includes(k.id)}
+                        onChange={(e) =>
+                          setKbIds((prev) =>
+                            e.target.checked
+                              ? [...prev, k.id]
+                              : prev.filter((x) => x !== k.id),
+                          )
+                        }
+                      />
+                      {k.name}
+                    </label>
+                  ))}
+                {!project && !knowledge.data?.knowledgeBases.length && (
+                  <p>
+                    No knowledge sources yet. Add them in My Projects or
+                    Knowledge Bases.
+                  </p>
+                )}
+              </div>
+            </details>
+          </div>
+          {!loading && !!id && !!attachments.data?.length && (
+            <div
+              className="attachment-chips"
+              aria-label="Conversation attachments"
+            >
+              {attachments.data.map((file) => (
+                <div className="attachment-chip" key={file.id}>
+                  <a
+                    href={`/api/studio/conversations/${id}/attachments/${file.id}`}
+                    title={file.filename}
+                    aria-label={`Download attachment ${file.filename}`}
+                  >
+                    <ChatIcon name="attach" />
+                    <span>{file.filename}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="chat-icon-button"
+                    aria-label={`Remove ${file.filename}`}
+                    title="Remove attachment"
+                    disabled={locked || loading}
+                    onClick={() => void removeAttachment(file.id)}
+                  >
+                    <ChatIcon name="close" />
+                  </button>
+                </div>
               ))}
-          </details>
+            </div>
+          )}
+          {uploading && (
+            <small role="status">Reading and attaching your file…</small>
+          )}
           <form
             className="composer"
             onSubmit={(e) => {
@@ -931,30 +1233,59 @@ function Workspace({
             }}
           >
             <textarea
+              ref={composer}
+              rows={1}
               aria-label="Message"
               placeholder="Ask, explore, or create something…"
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  e.keyCode !== 229
+                ) {
                   e.preventDefault();
                   void send();
                 }
               }}
             />
-            {busy ? (
+            <div className="composer-bottom">
               <button
                 type="button"
-                className="secondary"
-                onClick={() => controller.current?.abort()}
+                className="chat-icon-button"
+                title="Attach a file"
+                aria-label="Add attachment"
+                disabled={locked || loading}
+                onClick={() => fileInput.current?.click()}
               >
-                Stop
+                <ChatIcon name="attach" />
               </button>
-            ) : (
-              <button className="primary" disabled={!text.trim() || uploading}>
-                Send
-              </button>
-            )}
+              <span className="composer-hint">
+                Shift + Enter for a new line
+              </span>
+              {busy ? (
+                <button
+                  type="button"
+                  className="send-button"
+                  aria-label="Stop"
+                  title="Stop generating"
+                  onClick={() => controller.current?.abort()}
+                >
+                  <ChatIcon name="stop" />
+                </button>
+              ) : (
+                <button
+                  className="send-button"
+                  aria-label="Send"
+                  title="Send message"
+                  disabled={!text.trim() || locked || loading}
+                >
+                  <ChatIcon name="send" />
+                </button>
+              )}
+            </div>
           </form>
           <div className="composer-footer">
             <small>
@@ -968,6 +1299,28 @@ function Workspace({
           </div>
         </div>
       </section>
+      {change && (
+        <ConversationDialog
+          change={change}
+          onClose={() => setChange(null)}
+          onSaved={async (saved, title) => {
+            if (saved.chat.id === id) {
+              if (saved.action === "delete") {
+                setId("");
+                setMessages([]);
+                setText("");
+                setError("");
+                setConversationTitle("");
+                setAgent(project?.agent_id ?? "");
+                setKbIds([]);
+                setVoiceReply("");
+                setShowLatest(false);
+              } else setConversationTitle(title);
+            }
+            await history.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -2070,7 +2423,7 @@ function Projects({ navigate }: { navigate: (page: string) => void }) {
               {conversations.data?.map((c) => (
                 <div className="list-row" key={c.id}>
                   <div className="grow">
-                    <b>{c.title}</b>
+                    <b dir="auto">{c.title}</b>
                   </div>
                   <Action
                     run={async () => {
@@ -4053,6 +4406,9 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [mobile, setMobile] = useState(false);
+  const [chatFocus, setChatFocus] = useState(
+    () => sessionStorage.getItem("chat-focus") === "true",
+  );
   function navigate(next: string) {
     setPage(next);
     location.hash = encodeURIComponent(next);
@@ -4115,7 +4471,9 @@ function App() {
     "Administration",
   ];
   return (
-    <div className={`shell ${mobile ? "nav-open" : ""}`}>
+    <div
+      className={`shell ${mobile ? "nav-open" : ""} ${page === "AI Workspace" && chatFocus ? "chat-focused" : ""}`}
+    >
       <aside className="sidebar">
         <a
           className="brand"
@@ -4203,6 +4561,21 @@ function App() {
       </aside>
       <div className="main">
         <header className="topbar">
+          {page === "AI Workspace" && (
+            <button
+              className="chat-focus-toggle chat-icon-button"
+              aria-label={
+                chatFocus ? "Show Studio navigation" : "Hide Studio navigation"
+              }
+              title={chatFocus ? "Show Studio navigation" : "Focus on chat"}
+              onClick={() => {
+                setChatFocus(!chatFocus);
+                sessionStorage.setItem("chat-focus", String(!chatFocus));
+              }}
+            >
+              <ChatIcon name="history" />
+            </button>
+          )}
           <button
             className="menu-button"
             aria-label="Toggle navigation"

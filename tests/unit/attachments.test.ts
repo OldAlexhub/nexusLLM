@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { testContext } from "../helpers";
 import { nowIso } from "../../apps/server/src/modules/shared";
+import { agentConfigSchema } from "../../apps/server/src/modules/agents";
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -115,9 +116,27 @@ it("puts attachments next to the current question, keeps citation numbering and 
   expect(mixed.params.messages[0]?.content).toContain("[2] Policy");
   expect(mixed.citations.map((c) => c.title)).toEqual(["tags.csv", "Policy"]);
   mixed.lease.release();
+  const specialist = await ctx.chat.prepare({
+    tenantId: tenant.id,
+    config: agentConfigSchema.parse({
+      instructions: "You are Arbor Support, answering Arbor product questions.",
+      escalationMessage: "",
+    }),
+    history,
+    query: history[0]!.content,
+    references: [],
+    profileId: "balanced",
+    memoryAccess: null,
+    signal: AbortSignal.timeout(10000),
+    maxTokens: 600,
+  });
+  expect(specialist.params.messages[0]?.content).toBe(
+    "You are Arbor Support, answering Arbor product questions.",
+  );
+  specialist.lease.release();
   lease.ctxPerSlot = 512;
   await expect(prepare()).rejects.toThrow(/do not fit/);
-  expect(release).toHaveBeenCalledTimes(4);
+  expect(release).toHaveBeenCalledTimes(5);
 });
 async function environment() {
   const env = await testContext();

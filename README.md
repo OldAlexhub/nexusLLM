@@ -29,6 +29,8 @@ SERVER-OAH performance remains unmeasured.
 
 CSV attachment follow-up: exact file summaries and clearer prompt placement improve grounding on a synthetic paired CPU trial, but the 0.5B model still invents details and the 4B model still makes an interpretive error. [Complete answers, corrected smoke-check interpretation and limitations](docs/BENCHMARK_REPORT.md#attachment-analysis-follow-up-29-november-2026-americanew_york).
 
+Assistant identity follow-up: the general chat now receives its Nexus identity, selected model and application capabilities. Qwen3 4B answers the three diagnostic questions correctly; 0.5B names itself and its model but still confuses the application developer with the model creator. [Raw answers, development iterations and limits](docs/BENCHMARK_REPORT.md#assistant-identity-follow-up-29-november-2026-americanew_york).
+
 ### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M
 
 Both builds use llama.cpp **b12774**, source commit `171527522610996f5f0acf12334e185156ca8f44`.

@@ -202,6 +202,30 @@ describe.skipIf(!available)("end-to-end (real engine, CPU)", () => {
     expect(done.stats.tokensPerSecond).toBeGreaterThan(0);
   });
 
+  it("identifies the general assistant and its actual selected local model", async () => {
+    const c = await studio("POST", "/api/studio/conversations", {
+      profile: "fast",
+    });
+    const events = await sse(
+      `/api/studio/conversations/${c.json.id}/messages`,
+      {
+        content:
+          "In two sentences, identify yourself and name the model powering this reply.",
+      },
+    );
+    expect(events.at(-1)?.event).toBe("done");
+    const text = events
+      .filter((event) => event.event === "delta")
+      .map((event) => event.data.text)
+      .join("");
+    expect(text).toMatch(/Nexus/i);
+    expect(text).toMatch(/Qwen.*0\.5/i);
+    expect(text).not.toMatch(/\[\d+\]/);
+    expect(text).not.toMatch(
+      /(?:I am|I'm) ChatGPT|(?:developed|created) by OpenAI/i,
+    );
+  });
+
   const tenants: Record<
     string,
     {

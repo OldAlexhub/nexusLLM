@@ -1,0 +1,59 @@
+{
+  "recordedAt": "2026-11-30T03:23:05.071Z",
+  "sourceBaseCommit": "2282cf125c734d3ba47b1ce2704fe456e6379377",
+  "scope": "General assistant identity, selected-model attribution, application guidance and truthful chat capability instructions. Local regression and actual synthetic CPU inference, not production or general intelligence acceptance.",
+  "sourceSha256": {
+    "apps/server/src/modules/chat/index.ts": "b799d1313eb4b7042dab5ff5b477a447470b2e3c3119af2912c94bf15519d674",
+    "tests/integration/server.e2e.test.ts": "4243efe7ccdf0636fa5b2d019b771d349644a9abec3d8e315fa8b1f59c001afd",
+    "tests/unit/attachments.test.ts": "30b12f68d502b95370f3f9e6a29796faa7bda51dcc3d21e8537a1fcb99a0e883",
+    "benchmarks/reasoning/assistant-identity.mjs": "382c4d0f799c363297787aed6f61801b4df0fa6e4eb7b433a951c29d3df85850"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "formatting": "passed",
+    "gitDiffCheck": "passed",
+    "regression": {
+      "total": 211,
+      "passed": 211,
+      "failed": 0,
+      "skipped": 0,
+      "files": 37
+    }
+  },
+  "regressionReportSha256": "a0953a15a21f653090ef972f0e0d0643fd06bb5c5319dc76fdefb849554b516c",
+  "correctedRegression": {
+    "total": 211,
+    "passed": 210,
+    "failed": 1,
+    "skipped": 0,
+    "files": 37,
+    "reportSha256": "ef707a76010d49215dbd2d1563a9a730664a7146db26ef435882076520c7e444",
+    "failedTest": "identifies the general assistant and its actual selected local model",
+    "received": "I am called Nexus, a local model built into Nexus LLM by Old Alex Hub, LLC.",
+    "cause": "The earlier prompt did not elicit the actual selected model name. Putting the Nexus name and model name together corrected the observed failure.",
+    "assertionPreserved": true,
+    "completeSuiteRerun": true
+  },
+  "targetedRegression": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "files": 1
+  },
+  "inferenceReports": [
+    "2026-11-30T02-59-42-081Z-identity-baseline.json",
+    "2026-11-30T03-01-29-719Z-identity-candidate.json",
+    "2026-11-30T03-02-35-490Z-identity-final.json",
+    "2026-11-30T03-06-21-007Z-identity-verified.json",
+    "2026-11-30T03-07-37-465Z-identity-compact.json",
+    "2026-11-30T03-15-54-976Z-identity-revision-5.json"
+  ],
+  "manualReview": {
+    "qwen05": "Final answers name Nexus and the selected model and deny direct web/terminal/PC access, but the introduction falsely attributes the underlying model to the application developer.",
+    "qwen4": "Final answers correctly name Nexus and the selected model, describe relevant text assistance and deny direct web/terminal/PC access. No invented citations or absolute privacy assurances in these three answers.",
+    "limits": "Repeated development questions, temperature 0 and a single seed. Not held-out validation, general quality acceptance or a guarantee of model compliance."
+  },
+  "productionVerification": "Not performed for this revision; requires SERVER-OAH deployment and authenticated checks."
+}

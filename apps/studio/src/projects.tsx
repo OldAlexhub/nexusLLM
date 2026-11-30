@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { KnowledgeUpload } from "./knowledge-upload";
 import { Action, Notice, useResource } from "./ui";
@@ -878,6 +878,16 @@ export function ManagedProject({
     [copyName, setCopyName] = useState("");
   const models = useResource("/models"),
     adapters = useResource<Row[]>("/training/adapters");
+  const tabsElement = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const revealSelected = () =>
+      tabsElement.current
+        ?.querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    revealSelected();
+    window.addEventListener("resize", revealSelected);
+    return () => window.removeEventListener("resize", revealSelected);
+  }, [tab, !!config]);
   useEffect(() => {
     if (r.data) {
       setConfig(r.data.agent?.draft ?? null);
@@ -917,9 +927,15 @@ export function ManagedProject({
       }
     },
     at = steps.indexOf(tab),
-    feature = { ...p, agent: { ...p.agent, draft: config } };
+    feature = {
+      ...p,
+      agent: { ...p.agent, draft: config },
+      playgroundTesting: builder && tab === "Test",
+    };
   return (
-    <>
+    <section
+      className={`project-page ${["Test", "Chat"].includes(tab) ? "project-chat-page" : ""}`}
+    >
       <div className="page-heading">
         <div>
           <button
@@ -969,6 +985,7 @@ export function ManagedProject({
           <>
             <div
               className="project-tabs"
+              ref={tabsElement}
               role="tablist"
               aria-label={builder ? "Project setup steps" : "Project sections"}
             >
@@ -1119,8 +1136,9 @@ export function ManagedProject({
             {["Test", "Chat"].includes(tab) && (
               <>
                 <Notice>
-                  The playground uses the saved draft. Save changes before
-                  testing; publishing is a separate step.
+                  {builder
+                    ? "Test your saved project draft here. Publish when you’re ready to share it."
+                    : "Chat with your saved project draft and connected documents."}
                 </Notice>
                 {renderFeature("AI Workspace", feature)}
               </>
@@ -1250,6 +1268,6 @@ export function ManagedProject({
           </>
         )
       )}
-    </>
+    </section>
   );
 }

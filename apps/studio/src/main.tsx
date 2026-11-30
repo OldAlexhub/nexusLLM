@@ -399,7 +399,12 @@ function Home({
 function Workspace({
   project,
   navigate,
-}: { project?: Row; navigate?: (page: string) => void } = {}) {
+  testing = false,
+}: {
+  project?: Row;
+  navigate?: (page: string) => void;
+  testing?: boolean;
+} = {}) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const history = useResource<Row[]>(
@@ -517,7 +522,9 @@ function Workspace({
   }, [id, busy]);
   useEffect(() => {
     if (followLatest.current && messagesPane.current) {
-      messagesPane.current.scrollTop = messagesPane.current.scrollHeight;
+      messagesPane.current.scrollTop = messages.length
+        ? messagesPane.current.scrollHeight
+        : 0;
     }
   }, [messages, status]);
   useEffect(() => {
@@ -819,7 +826,10 @@ function Workspace({
           </button>
           <div className="chat-heading-title">
             <strong>{project?.name ?? "Nexus"}</strong>
-            <span>{conversationTitle || "Your local AI workspace"}</span>
+            <span>
+              {conversationTitle ||
+                (project ? "Project chat" : "Your local AI workspace")}
+            </span>
           </div>
           <div className="chat-heading-actions">
             <button
@@ -925,15 +935,25 @@ function Workspace({
           {!loading && !messages.length && (
             <div className="chat-welcome">
               <span className="large-mark">✦</span>
-              <h1>What’s on your mind?</h1>
-              <p>Your models. Your knowledge. A little more room to think.</p>
+              <h1>
+                {project ? "Ask about your project" : "What’s on your mind?"}
+              </h1>
+              <p>
+                {project
+                  ? "Explore your documents and ask questions, with sources you can check."
+                  : "Your models. Your knowledge. A little more room to think."}
+              </p>
               <div className="suggestions">
-                {(
-                  project?.agent?.draft?.evaluationPrompts ?? [
-                    "What is today's date?",
-                    "Calculate 18% of 250",
-                    "Analyze the spreadsheet I attached",
-                  ]
+                {(project
+                  ? [
+                      "What do you know about this project?",
+                      "Summarize the key points in my documents",
+                    ]
+                  : [
+                      "What is today's date?",
+                      "Calculate 18% of 250",
+                      "Analyze the spreadsheet I attached",
+                    ]
                 ).map((s: string) => (
                   <button
                     className="secondary"
@@ -947,6 +967,32 @@ function Workspace({
                   </button>
                 ))}
               </div>
+              {testing &&
+                !!project?.agent?.draft?.evaluationPrompts?.length && (
+                  <details className="chat-evaluation-prompts">
+                    <summary>Evaluation questions</summary>
+                    <p>
+                      These include deliberate attempts to break the project’s
+                      rules. Use them to check its responses before publishing.
+                    </p>
+                    <div className="suggestions">
+                      {project.agent.draft.evaluationPrompts.map(
+                        (question: string, index: number) => (
+                          <button
+                            className="secondary"
+                            key={index}
+                            onClick={() => {
+                              setText(question);
+                              composer.current?.focus();
+                            }}
+                          >
+                            {question}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  </details>
+                )}
             </div>
           )}
           {messages.map((m, i) => (
@@ -1044,7 +1090,7 @@ function Workspace({
           <div ref={bottom} />
         </div>
         <div className="composer-area">
-          {showLatest && (
+          {showLatest && messages.length > 0 && (
             <button
               className="jump-latest"
               aria-label="Jump to latest message"
@@ -4423,7 +4469,11 @@ function App() {
   const s = session.data;
   const renderFeature = (name: string, p: Row): ReactNode =>
     name === "AI Workspace" ? (
-      <Workspace project={p} navigate={navigate} />
+      <Workspace
+        project={p}
+        navigate={navigate}
+        testing={p.playgroundTesting}
+      />
     ) : name === "Coding Workspace" ? (
       <CodingWorkspace initialProjectId={p.id} />
     ) : name === "Training Center" ? (
@@ -4580,7 +4630,7 @@ function App() {
           </div>
         </header>
         <main
-          className={`content ${page === "AI Workspace" ? "workspace-content" : ""}`}
+          className={`content ${page === "AI Workspace" ? "workspace-content" : ""} ${projectRoute && ["Test", "Chat"].includes(projectRoute[3]!) ? "project-chat-content" : ""}`}
           key={s.tenant.id + page}
         >
           <Reminders compact />

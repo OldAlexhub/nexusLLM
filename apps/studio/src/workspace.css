@@ -752,3 +752,137 @@
     font-size: 9px;
   }
 }
+
+/* Embedded chat shares the viewport with project navigation and save actions. */
+.content.project-chat-content {
+  height: calc(100dvh - 72px);
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.project-chat-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.project-chat-page > * {
+  flex-shrink: 0;
+}
+.project-chat-page .page-heading {
+  margin: 0;
+  gap: 12px;
+}
+.project-chat-page .page-heading > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.project-chat-page .page-heading h1 {
+  font-size: 24px;
+  margin: 2px 0;
+}
+.project-chat-page .page-heading p {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.project-chat-page .project-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0;
+  padding: 2px;
+}
+.project-chat-page .project-tabs button {
+  flex-shrink: 0;
+}
+.project-chat-page > .notice {
+  margin: 0;
+  padding: 8px 12px;
+}
+.project-chat-page > .project-workspace {
+  flex: 1 1 0;
+  min-height: 280px;
+  height: auto;
+  margin: 0;
+}
+.project-chat-page .project-save {
+  position: static;
+  z-index: auto;
+  padding: 8px 12px;
+  gap: 8px;
+}
+.project-workspace .chat-heading {
+  min-height: 48px;
+  padding: 6px 16px 0;
+  flex-shrink: 0;
+}
+.project-workspace .chat-options {
+  padding: 2px 16px 6px;
+  flex-shrink: 0;
+}
+.project-workspace .chat-welcome {
+  margin: 12px auto;
+  max-width: 760px;
+}
+.project-workspace .large-mark {
+  display: none;
+}
+.project-workspace .chat-welcome h1 {
+  font-size: 25px;
+}
+.project-workspace .chat-welcome p {
+  margin: 8px 0 14px;
+}
+.chat-evaluation-prompts {
+  margin-top: 16px;
+  color: #737373;
+  font-size: 12px;
+}
+.chat-evaluation-prompts summary {
+  cursor: pointer;
+}
+@media (min-width: 701px) and (max-height: 760px) {
+  .project-workspace .messages {
+    padding: 6px 16px;
+  }
+  .project-workspace .chat-welcome {
+    margin: 4px auto;
+  }
+  .project-workspace .chat-welcome > p {
+    display: none;
+  }
+  .project-workspace .chat-welcome h1 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .project-workspace .chat-evaluation-prompts {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .content.project-chat-content {
+    height: calc(100dvh - 60px);
+    padding: 12px;
+  }
+  .project-chat-page .page-heading {
+    flex-wrap: nowrap;
+  }
+  .project-chat-page .page-heading > div {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .project-chat-page .page-heading > button {
+    font-size: 12px;
+  }
+  .project-chat-page .project-save {
+    padding: 6px;
+  }
+  .project-chat-page .project-save button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}

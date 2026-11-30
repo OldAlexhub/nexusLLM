@@ -1,6 +1,6 @@
 # Open items and blockers
 
-Updated 2026-11-29. All other implementation continues while an item is blocked. Do not remove safety limits, close unrelated applications, alter Windows paging, or change Nexus services to obtain a successful benchmark.
+Updated 2026-11-30. All other implementation continues while an item is blocked. Do not remove safety limits, close unrelated applications, alter Windows paging, or change Nexus services to obtain a successful benchmark.
 
 | Item | Kind | Evidence / required next step |
 |---|---|---|

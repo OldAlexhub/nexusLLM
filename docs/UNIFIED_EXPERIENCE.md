@@ -29,6 +29,11 @@ workspace sharing permissions: project ownership does not make a collection
 secret from other authorized knowledge users in that workspace. Use separate
 client workspaces for confidential clients.
 
+Keyword retrieval prefers matching body text/headings, then fills missing results
+from matching document titles. An additive title index covers existing documents
+without requiring re-upload. Current-version, expiry and tenant/collection filters
+apply to both paths.
+
 **Instructions** contains responsibilities, topic/action phrases, tone, format,
 citations, refusal/escalation responses and research permission. Strict mode returns
 approved current source excerpts or enabled skill results; it does not generate
@@ -149,8 +154,18 @@ reminder creation/cancellation and generated integration documentation. Raw brow
 and final validation receipts are published with this change:
 [browser results](../benchmarks/results/2026-11-30-unified-browser.json),
 [validation results](../benchmarks/results/2026-11-30-unified-validation.json).
-Release-rehearsal
-evidence is recorded after validating the committed source.
+The expanded [clean-release rehearsal](../benchmarks/results/2026-11-30-unified-release.json)
+passes **62/62** checks against application source `5ea8459`. It performs clean
+installation/build, Nexus-detected migrations, compiled project publication and
+scoped source answers, actual PDF worker generation, restart/lease takeover and
+real PostgreSQL dump/restore. Restored projects, source citations, API access,
+byte-identical private PDFs, time-zone settings and reminders are checked alongside
+the existing coding, memory, connector and resource-configuration checks.
+
+The extended compiled-release rehearsal initially passed 20 checks and failed its
+policy-answer check: the topic appeared in the document title but only a plural
+form appeared in the body. The [initial result](../benchmarks/results/2026-11-30-unified-release-initial.json)
+is retained. Title retrieval was added and the same release assertion now passes.
 
 Local acceptance never proves live SERVER-OAH deployment, production
 backups, general model quality, a total-memory controller or a novel inference

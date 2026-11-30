@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-30T04:55:09.751802+00:00",
+  "at": "2026-11-30T05:21:41.406504+00:00",
   "scope": "Development workstation; disposable PostgreSQL and real Edge browser. Unit suites also use explicit fixtures/mocks. This is not SERVER-OAH acceptance.",
   "regression": {
     "command": "node scripts/test-postgres.mjs --reporter=default --reporter=json --outputFile=.nxllm-dev/unified-regression.json",
@@ -10,245 +10,239 @@
       {
         "file": "tests/unit/security.test.ts",
         "status": "passed",
-        "durationMs": 777.24560546875,
+        "durationMs": 1145.229248046875,
         "tests": 10
       },
       {
         "file": "tests/unit/modules.test.ts",
         "status": "passed",
-        "durationMs": 799.563720703125,
+        "durationMs": 883.761474609375,
         "tests": 18
       },
       {
         "file": "tests/unit/trace-sim.test.ts",
         "status": "passed",
-        "durationMs": 12.43310546875,
+        "durationMs": 15.8935546875,
         "tests": 4
       },
       {
         "file": "tests/unit/research-validation.test.ts",
         "status": "passed",
-        "durationMs": 10.3125,
+        "durationMs": 10.43212890625,
         "tests": 14
       },
       {
         "file": "tests/unit/postgres.test.ts",
         "status": "passed",
-        "durationMs": 480.560302734375,
+        "durationMs": 665.2470703125,
         "tests": 2
       },
       {
         "file": "tests/unit/document-parsers.test.ts",
         "status": "passed",
-        "durationMs": 1176.222412109375,
+        "durationMs": 1431.5390625,
         "tests": 6
       },
       {
         "file": "tests/unit/recovery.test.ts",
         "status": "passed",
-        "durationMs": 627.2421875,
+        "durationMs": 679.082763671875,
         "tests": 2
       },
       {
         "file": "tests/unit/automation.test.ts",
         "status": "passed",
-        "durationMs": 3275.5966796875,
+        "durationMs": 4387.1240234375,
         "tests": 10
       },
       {
         "file": "tests/unit/training.test.ts",
         "status": "passed",
-        "durationMs": 2640.67919921875,
+        "durationMs": 2995.763916015625,
         "tests": 8
       },
       {
         "file": "tests/unit/evaluation.test.ts",
         "status": "passed",
-        "durationMs": 405.731201171875,
+        "durationMs": 665.888427734375,
         "tests": 2
       },
       {
         "file": "tests/unit/attachments.test.ts",
         "status": "passed",
-        "durationMs": 1969.770751953125,
+        "durationMs": 2111.651611328125,
         "tests": 5
       },
       {
         "file": "tests/unit/api-tasks.test.ts",
         "status": "passed",
-        "durationMs": 2780.585693359375,
+        "durationMs": 2973.11328125,
         "tests": 4
       },
       {
         "file": "tests/unit/memory-review.test.ts",
         "status": "passed",
-        "durationMs": 1429.267822265625,
+        "durationMs": 2086.57177734375,
         "tests": 5
       },
       {
         "file": "tests/unit/coding.test.ts",
         "status": "passed",
-        "durationMs": 9827.5048828125,
+        "durationMs": 9421.635009765625,
         "tests": 9
       },
       {
         "file": "tests/unit/system-assistant.test.ts",
         "status": "passed",
-        "durationMs": 2427.591796875,
+        "durationMs": 2938.21044921875,
         "tests": 6
       },
       {
         "file": "tests/unit/integrations.test.ts",
         "status": "passed",
-        "durationMs": 1770.6083984375,
+        "durationMs": 2057.385986328125,
         "tests": 6
       },
       {
         "file": "tests/unit/coding-remotes.test.ts",
         "status": "passed",
-        "durationMs": 7231.801025390625,
+        "durationMs": 7840.070556640625,
         "tests": 9
       },
       {
         "file": "tests/unit/coding-context.test.ts",
         "status": "passed",
-        "durationMs": 1005.914306640625,
+        "durationMs": 1250.2373046875,
         "tests": 3
       },
       {
         "file": "tests/unit/mcp.test.ts",
         "status": "passed",
-        "durationMs": 3916.885498046875,
+        "durationMs": 4742.435546875,
         "tests": 7
       },
       {
         "file": "tests/unit/memory-semantic.test.ts",
         "status": "passed",
-        "durationMs": 1542.552978515625,
+        "durationMs": 1931.381591796875,
         "tests": 6
       },
       {
         "file": "tests/unit/evaluation-routing.test.ts",
         "status": "passed",
-        "durationMs": 2930.71142578125,
+        "durationMs": 2778.154296875,
         "tests": 7
       },
       {
         "file": "tests/unit/cpu-tuning.test.ts",
         "status": "passed",
-        "durationMs": 1702.752197265625,
+        "durationMs": 2117.943603515625,
         "tests": 6
       },
       {
         "file": "tests/unit/adapter-review.test.ts",
         "status": "passed",
-        "durationMs": 8.369140625,
+        "durationMs": 9.265380859375,
         "tests": 3
       },
       {
         "file": "tests/unit/database-tools.test.ts",
         "status": "passed",
-        "durationMs": 3622.0966796875,
+        "durationMs": 4598.820556640625,
         "tests": 5
       },
       {
         "file": "tests/unit/coding-sandbox.test.ts",
         "status": "passed",
-        "durationMs": 5972.540283203125,
+        "durationMs": 6230.099853515625,
         "tests": 5
       },
       {
         "file": "tests/unit/download.test.ts",
         "status": "passed",
-        "durationMs": 1036.424560546875,
+        "durationMs": 1039.94775390625,
         "tests": 4
       },
       {
         "file": "tests/unit/engine-reservations.test.ts",
         "status": "passed",
-        "durationMs": 758.648681640625,
+        "durationMs": 1048.948486328125,
         "tests": 3
       },
       {
         "file": "tests/unit/memory-assessment.test.ts",
         "status": "passed",
-        "durationMs": 1929.222412109375,
+        "durationMs": 2612.39599609375,
         "tests": 5
       },
       {
         "file": "tests/unit/unified-skills.test.ts",
         "status": "passed",
-        "durationMs": 4353.934326171875,
+        "durationMs": 5791.39501953125,
         "tests": 11
       },
       {
         "file": "tests/integration/server.e2e.test.ts",
         "status": "passed",
-        "durationMs": 11631.374267578125,
+        "durationMs": 11975.8525390625,
         "tests": 16
       },
       {
         "file": "tests/integration/studio.browser.test.ts",
         "status": "passed",
-        "durationMs": 51585.173095703125,
+        "durationMs": 54452.42041015625,
         "tests": 14
       },
       {
         "file": "tests/integration/training.e2e.test.ts",
         "status": "passed",
-        "durationMs": 20431.374267578125,
+        "durationMs": 24420.3466796875,
         "tests": 1
       },
       {
         "file": "tests/integration/remote-git.browser.test.ts",
         "status": "passed",
-        "durationMs": 2495.25830078125,
+        "durationMs": 2675.770751953125,
         "tests": 1
       },
       {
         "file": "tests/integration/mcp.browser.test.ts",
         "status": "passed",
-        "durationMs": 9350.95458984375,
+        "durationMs": 9481.281005859375,
         "tests": 1
       },
       {
         "file": "tests/integration/memory-semantic.browser.test.ts",
         "status": "passed",
-        "durationMs": 15593.259521484375,
+        "durationMs": 15778.0107421875,
         "tests": 1
       },
       {
         "file": "tests/integration/evaluation-routing.browser.test.ts",
         "status": "passed",
-        "durationMs": 5231.38232421875,
+        "durationMs": 5400.536376953125,
         "tests": 1
       },
       {
         "file": "tests/integration/cpu-tuning.browser.test.ts",
         "status": "passed",
-        "durationMs": 35038.658935546875,
+        "durationMs": 34800.509033203125,
         "tests": 1
       },
       {
         "file": "tests/integration/database-tools.browser.test.ts",
         "status": "passed",
-        "durationMs": 9448.498046875,
+        "durationMs": 9423.109375,
         "tests": 1
       },
       {
         "file": "tests/integration/unified-projects.browser.test.ts",
         "status": "passed",
-        "durationMs": 35677.028076171875,
+        "durationMs": 35045.555908203125,
         "tests": 7
       }
-    ]
-  },
-  "followUp": {
-    "reason": "Generated API documentation update and additional browser reminder assertions after the full run",
-    "browserPassed": 7,
-    "browserFailed": 0,
-    "durationSeconds": 44.43,
-    "receipt": "2026-11-30-unified-browser.json"
+    ],
+    "durationSeconds": 304.99
   },
   "build": {
     "command": "npm run build",
@@ -263,7 +257,8 @@
   },
   "dependencyAudit": {
     "command": "npm audit --json",
-    "knownVulnerabilities": 0
+    "knownVulnerabilities": 0,
+    "lockfileSha256": "d304c598472296a6f4587debf4af5f4460139e2ef452440a9dc0739e3819b80f"
   },
   "practicalSkills": "2026-11-30T04-29-17-253Z-practical-skills.json",
   "remaining": [
@@ -273,6 +268,24 @@
     "Synthetic training comparison was 3/4 before and after; no accuracy improvement claim"
   ],
   "releaseRehearsal": {
-    "status": "pending committed-source check"
-  }
+    "status": "passed",
+    "checksPassed": 62,
+    "checksFailed": 0,
+    "sourceCommit": "5ea8459eaf3078e9c585f1916818d045a36da135",
+    "receipt": "2026-11-30-unified-release.json",
+    "initialFailureReceipt": "2026-11-30-unified-release-initial.json",
+    "fix": "Indexed current document titles are now searched when body matches are insufficient; the original release assertion is unchanged."
+  },
+  "sourceCommit": "5ea8459eaf3078e9c585f1916818d045a36da135",
+  "browser": {
+    "passed": 7,
+    "failed": 0,
+    "includedInFullRegression": true,
+    "receipt": "2026-11-30-unified-browser.json",
+    "slowPreferencesLoadingChecked": true
+  },
+  "testCorrections": [
+    "Wait for advanced navigation to mount before opening it.",
+    "Keep preferences disabled until loaded, blur native time-zone suggestions before clicking Save, and await delayed route cleanup. All 229 tests pass without retries, skipped tests or unhandled errors."
+  ]
 }

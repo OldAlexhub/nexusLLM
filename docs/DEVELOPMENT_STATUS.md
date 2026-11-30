@@ -1,6 +1,6 @@
 # Development Status
 
-Updated 2026-11-29. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
+Updated 2026-11-30. Vocabulary: **Tested** = automated tests or recorded runs exercise it and pass ·
 **Implemented** = code exists and compiles, not yet exercised by tests · **Partial** · **Experimental** ·
 **Planned** · **Blocked**.
 
@@ -17,8 +17,11 @@ schedules are implemented. The embedded training flow executes real CPU training
 and publishes an approved adapter; the small four-question trial remains 3/4
 before and after training. Live public-page extraction succeeds, while the tested
 public SearXNG search providers return HTTP 429. [Workflow evidence and exact
-remaining limits](UNIFIED_EXPERIENCE.md). Clean-release rehearsal evidence is
-recorded after validating the committed source.
+remaining limits](UNIFIED_EXPERIENCE.md). Source `5ea8459` passes **229/229** tests
+without retries, skipped tests or unhandled errors, and **62/62** expanded
+clean-release checks against the installed Nexus source map, including actual PDF
+generation and PostgreSQL backup/restore of published projects, scoped access,
+private files, skill settings and reminders. [Release receipt](../benchmarks/results/2026-11-30-unified-release.json).
 
 Earlier application source `b44716d` passed **206/206 tests in 37 files**, type checking, the production build and **54/54** clean-release checks against the installed Nexus source map. The database-agent regression found in the preceding full run was fixed and the full suite repeated without weakening assertions. [Historical validation](../benchmarks/results/2026-11-29-final-validation.json).
 

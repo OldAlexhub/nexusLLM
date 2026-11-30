@@ -19,8 +19,9 @@ specialists and tools remain available under **Workspace tools**.
 
 The unified experience passes **229 tests in 39 files**, including real browser
 project creation, scoped API checks, spreadsheet/chart/report generation, reviewed
-schedules, CPU training and persistence after restart. The production build and
-dependency audit pass. Live search still needs a working SearXNG service;
+schedules, CPU training and persistence after restart. The production build,
+dependency audit and **62/62 clean-release checks** pass, including actual
+PostgreSQL backup/restore of projects and generated files. Live search still needs a working SearXNG service;
 SERVER-OAH redeployment remains a separate production acceptance step.
 
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,

@@ -43,6 +43,13 @@ a clean full-suite pass today.
 [attachment rerun](../benchmarks/results/2026-11-30-workspace-ux-attachments.json),
 [live-search retry](../benchmarks/results/2026-11-30-workspace-ux-research-retry.json).
 
+The archived application commit `6d4b151` passes **62/62 compiled Nexus release
+checks**, including a clean install/build, actual Studio assets, database
+environment injection/migrations, restart, PostgreSQL backup/restore and retained
+private data. This rehearsal uses the default disposable runtime directory; the
+optional installed-science-runtime extension was not requested for this UI change.
+[Release receipt](../benchmarks/results/2026-11-30-workspace-ux-release.json).
+
 Previews use synthetic local acceptance conversations:
 [desktop](images/workspace-desktop.png), [mobile](images/workspace-mobile.png),
 [delete confirmation](images/workspace-delete.png).

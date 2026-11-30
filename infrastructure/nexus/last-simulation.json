@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-30T16:01:37.103Z",
-  "commit": "2aa63d83b52bf5248edfd85e6f991986255735d7",
+  "at": "2026-11-30T16:46:49.118Z",
+  "commit": "6d4b151faa1bdbb442d810244e8a24546c6eeb43",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -8,7 +8,7 @@
     "path": "G:/Smart Windows Server Platform"
   },
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
-  "studio2": "Actual compiled Python/R against preinstalled pinned runtimes, restricted database input and private downloads before and after PostgreSQL restore",
+  "studio2": "Optional installed-runtime checks not requested",
   "results": [
     {
       "name": "dedicated database uses restricted application login",
@@ -86,12 +86,12 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-BisvorBn.js",
+      "name": "Studio asset served: /assets/index-zpJs1r6w.js",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-DZADEBEg.css",
+      "name": "Studio asset served: /assets/index--QrFtWoA.css",
       "ok": true,
       "detail": ""
     },
@@ -206,26 +206,6 @@
       "detail": ""
     },
     {
-      "name": "compiled python sandbox executes an authorized database analysis",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled python download contains only authorized rows",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled r sandbox executes an authorized database analysis",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled r download contains only authorized rows",
-      "ok": true,
-      "detail": ""
-    },
-    {
       "name": "first release owns the scheduler lease",
       "ok": true,
       "detail": ""
@@ -257,36 +237,6 @@
     },
     {
       "name": "PostgreSQL backup restores into a separate database",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "restored data-science download remains byte-identical and private",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "restored data-science download remains byte-identical and private",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled python sandbox executes an authorized database analysis",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled python download contains only authorized rows",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled r sandbox executes an authorized database analysis",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "compiled r download contains only authorized rows",
       "ok": true,
       "detail": ""
     },

@@ -561,10 +561,12 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
       {notice && <Notice>{notice}</Notice>}
       <section className="panel">
         <h2>Time and research preferences</h2>
+        {!r.data && !r.error && <Notice>Loading your preferences...</Notice>}
         <label>
           Your time zone
           <input
             list="timezones"
+            disabled={!provider || !!r.error}
             value={zone}
             onChange={(e) => setZone(e.target.value)}
           />
@@ -583,12 +585,14 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
         <label className="check">
           <input
             type="checkbox"
+            disabled={!provider || !!r.error}
             checked={research}
             onChange={(e) => setResearch(e.target.checked)}
           />
           Allow explicit web searches in ordinary chat
         </label>
         <Action
+          disabled={!provider || !!r.error || !zone.trim()}
           run={async () => {
             await api("/skills/preferences", "PUT", {
               timeZone: zone,

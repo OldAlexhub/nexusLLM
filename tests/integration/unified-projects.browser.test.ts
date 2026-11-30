@@ -331,9 +331,34 @@ it("versions knowledge, persists project state, rotates and revokes keys, and ke
   };
 });
 it("answers time and arithmetic without inference, analyzes actual CSV cells, renders a chart and downloads a real PDF", async () => {
+  let releaseSettings!: () => void;
+  const settingsGate = new Promise<void>((resolve) => {
+    releaseSettings = resolve;
+  });
+  await page.route("**/api/studio/skills", async (route) => {
+    await settingsGate;
+    await route.continue();
+  });
   await nav("Skills & Integrations");
-  await page.getByLabel("Your time zone").fill("America/New_York");
-  await page.getByRole("button", { name: "Save preferences" }).click();
+  const zone = page.getByLabel("Your time zone");
+  await zone.waitFor();
+  expect(await zone.isDisabled()).toBe(true);
+  expect(
+    await page.getByRole("button", { name: "Save preferences" }).isDisabled(),
+  ).toBe(true);
+  releaseSettings();
+  await page.unrouteAll({ behavior: "wait" });
+  await zone.fill("America/New_York");
+  await zone.press("Tab");
+  const [savedPreferences] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/studio/skills/preferences") &&
+        r.request().method() === "PUT",
+    ),
+    page.getByRole("button", { name: "Save preferences" }).click(),
+  ]);
+  expect(savedPreferences.status()).toBe(200);
   await page.getByText("Preferences saved.", { exact: true }).waitFor();
   await nav("AI Workspace");
   await page

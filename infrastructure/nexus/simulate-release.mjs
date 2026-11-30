@@ -392,6 +392,138 @@ try {
     "x-nexus-llm": "studio",
     "content-type": "application/json",
   };
+  const unifiedJson = async (instance, path, method = "GET", body) => {
+    const response = await request(instance, path, {
+      method,
+      headers: studioHeaders,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    if (!response.ok)
+      throw new Error(
+        `Unified release request failed: ${path} (HTTP ${response.status})`,
+      );
+    return response.json();
+  };
+  const unifiedCatalog = await unifiedJson(a, "/api/studio/skills");
+  assert(
+    "compiled skill catalog exposes configured limits and unavailable modalities",
+    unifiedCatalog.skills.some(
+      (s) => s.id === "export" && s.availability === "available",
+    ) &&
+      unifiedCatalog.skills.some(
+        (s) => s.id === "ocr" && s.availability === "unavailable",
+      ),
+  );
+  const unifiedProject = await unifiedJson(
+    a,
+    "/api/studio/projects/build",
+    "POST",
+    {
+      purpose: {
+        name: "Release policy project",
+        description: "Answer approved refund policy questions",
+        templateId: "company_policies",
+      },
+    },
+  );
+  await unifiedJson(
+    a,
+    `/api/studio/knowledge/${unifiedProject.knowledge_base_id}/text`,
+    "POST",
+    {
+      title: "Release refund policy",
+      text: "Refunds are accepted within 45 days with the original receipt.",
+    },
+  );
+  const readUnifiedProject = (instance) =>
+    unifiedJson(instance, `/api/studio/projects/${unifiedProject.id}`);
+  let unifiedIndexed = false;
+  for (let i = 0; i < 120 && !unifiedIndexed; i++) {
+    const current = await readUnifiedProject(a);
+    unifiedIndexed = current.documents.some((d) => d.status === "indexed");
+    if (!unifiedIndexed) await pause(250);
+  }
+  assert(
+    "compiled project builder creates associated knowledge and indexes its actual source",
+    unifiedIndexed,
+  );
+  const unifiedPublication = await unifiedJson(
+    a,
+    `/api/studio/agents/${unifiedProject.agent_id}/publish`,
+    "POST",
+    { createKey: true },
+  );
+  const readUnifiedPolicy = async (instance) => {
+    const response = await request(
+      instance,
+      `/agents/${unifiedProject.agent.slug}/v1/chat/completions`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${unifiedPublication.key}`,
+        },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: "What is the refund policy?" }],
+        }),
+      },
+    );
+    if (!response.ok)
+      throw new Error(`Published policy returned HTTP ${response.status}`);
+    return response.json();
+  };
+  const unifiedAnswer = await readUnifiedPolicy(a);
+  assert(
+    "compiled published project answers from current sources with scoped-key citations",
+    unifiedAnswer.choices?.[0]?.message.content.includes("45 days") &&
+      unifiedAnswer.nexus?.citations?.length > 0,
+  );
+  const unifiedExport = await unifiedJson(
+    a,
+    "/api/studio/skills/execute",
+    "POST",
+    {
+      id: "export",
+      input: {
+        format: "pdf",
+        title: "Release policy report",
+        text: "Measured local export from the compiled release.",
+      },
+    },
+  );
+  const readUnifiedFile = async (instance) => {
+    const response = await request(instance, unifiedExport.files[0].url, {
+      headers: { cookie },
+    });
+    if (!response.ok)
+      throw new Error(`Private export returned HTTP ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  };
+  const unifiedPdf = await readUnifiedFile(a);
+  assert(
+    "compiled export worker generates an actual private PDF with packaged fonts",
+    unifiedPdf.subarray(0, 4).toString() === "%PDF" &&
+      createHash("sha256").update(unifiedPdf).digest("hex") ===
+        unifiedExport.files[0].sha256,
+  );
+  await unifiedJson(a, "/api/studio/skills/preferences", "PUT", {
+    timeZone: "America/New_York",
+    researchEnabled: false,
+  });
+  const unifiedReminder = await unifiedJson(
+    a,
+    "/api/studio/reminders",
+    "POST",
+    {
+      title: "Review restored policy",
+      dueAt: new Date(Date.now() + 86400000).toISOString(),
+      confirm: true,
+    },
+  );
+  assert(
+    "compiled reviewed reminder creation records a private future reminder",
+    !!unifiedReminder.id,
+  );
   const configuration = async (instance) =>
     (
       await request(instance, "/api/studio/system/assistant/configuration", {
@@ -880,6 +1012,32 @@ try {
     "restored database retains initialized workspace",
     !(await (await request(restored, "/api/studio/session")).json())
       .setupRequired,
+  );
+  const restoredProject = await readUnifiedProject(restored);
+  const restoredPolicy = await readUnifiedPolicy(restored);
+  assert(
+    "restored unified project retains published configuration, indexed source and scoped API access",
+    restoredProject.agent.status === "published" &&
+      restoredProject.documents[0]?.status === "indexed" &&
+      restoredPolicy.choices?.[0]?.message.content.includes("45 days") &&
+      restoredPolicy.nexus?.citations?.length > 0,
+  );
+  assert(
+    "restored generated file has byte-identical private PDF contents",
+    (await readUnifiedFile(restored)).equals(unifiedPdf),
+  );
+  const restoredSkillSettings = await unifiedJson(
+    restored,
+    "/api/studio/skills",
+  );
+  const restoredReminders = await unifiedJson(
+    restored,
+    "/api/studio/reminders",
+  );
+  assert(
+    "restored skill preferences and reviewed reminders survive PostgreSQL backup and restore",
+    restoredSkillSettings.preferences.timeZone === "America/New_York" &&
+      restoredReminders.some((r) => r.id === unifiedReminder.id),
   );
   assert(
     "restored database retains private source and approved changes",

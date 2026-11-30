@@ -68,6 +68,13 @@ export interface SearchHit {
   semanticRank: number | null;
 }
 
+export interface NamedSource {
+  title: string;
+  complete: boolean;
+  referenceOnly?: boolean;
+  hits: SearchHit[];
+}
+
 interface DocRow {
   id: string;
   kb_id: string;
@@ -192,6 +199,149 @@ export class KnowledgeService {
 
   uploadSettings() {
     return knowledgeUploadSettings(this.settings);
+  }
+
+  /** An explicit filename selects one current, authorized original, not similarly named schedules. */
+  async readNamedSource(
+    tenantId: string,
+    kbIds: string[],
+    query: string,
+    signal: AbortSignal,
+  ): Promise<NamedSource | null> {
+    const ids = [...new Set(kbIds)];
+    if (!ids.length) return null;
+    const own = new Set((await this.list(tenantId)).map((kb) => kb.id));
+    if (ids.some((id) => !own.has(id)))
+      throw AppError.forbidden(
+        "A knowledge base in the request belongs to another workspace.",
+      );
+    const normalize = (value: string) =>
+      value
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+    const forms = (value: string) => [
+      normalize(value),
+      normalize(value.replace(/([a-z])([A-Z])/g, "$1 $2")),
+    ];
+    const requests = forms(query).map((value) => ` ${value} `);
+    const rows = await this.db.all<DocRow>(
+      `SELECT * FROM documents WHERE tenant_id=? AND kb_id IN (${ids.map(() => "?").join(",")}) AND status<>'superseded'`,
+      [tenantId, ...ids],
+    );
+    const matches = rows
+      .map((doc) => {
+        const names = [doc.title, doc.filename]
+          .flatMap((name) => [
+            name,
+            name.replace(
+              /(?:\.(?:pdf|docx?|xlsx?|pptx?|txt|md|csv|tsv))+$/i,
+              "",
+            ),
+          ])
+          .flatMap(forms);
+        const matching = names
+          .filter(
+            (name) =>
+              name.length >= 12 &&
+              name.split(" ").length >= 2 &&
+              requests.some((request) => request.includes(` ${name} `)),
+          )
+          .sort((a, b) => b.length - a.length);
+        return {
+          doc,
+          score: matching[0]?.length ?? 0,
+          alias: matching[0] ?? "",
+        };
+      })
+      .filter((row) => row.score > 0)
+      .sort((a, b) => b.score - a.score);
+    if (!matches.length) return null;
+    const selected = matches[0]!;
+    if (matches[1]?.score === selected.score)
+      throw AppError.conflict(
+        "More than one current document matches that name. Use a unique filename or connect only the intended collection.",
+      );
+    const doc = selected.doc;
+    if (doc.expires_at && doc.expires_at <= nowIso())
+      throw AppError.unavailable(
+        "That document has expired. Use its current replacement in Knowledge before retrying.",
+      );
+    if (doc.status !== "indexed")
+      throw AppError.unavailable(
+        "That document is still indexing or needs attention. Check its status under Knowledge before retrying.",
+      );
+    const parsed = await this.extract(
+      doc.filename,
+      join(this.dataDir, doc.storage_path),
+      signal,
+    );
+    const chunks = chunkText(parsed.text, {
+      target: 4200,
+      max: 5000,
+      overlap: 0,
+      format: parsed.format,
+    });
+    const hits: SearchHit[] = [];
+    let characters = 0;
+    for (const chunk of chunks) {
+      if (hits.length >= 6 || characters + chunk.text.length > 24000) break;
+      characters += chunk.text.length;
+      hits.push({
+        chunkId: `${doc.id}:original:${chunk.ord}`,
+        documentId: doc.id,
+        kbId: doc.kb_id,
+        filename: doc.filename,
+        title: doc.title,
+        version: doc.version,
+        heading: chunk.heading,
+        text: chunk.text,
+        score: 1,
+        lexicalRank: hits.length + 1,
+        semanticRank: null,
+      });
+    }
+    const current = await this.db.get(
+      "SELECT id FROM documents WHERE id=? AND tenant_id=? AND version=? AND status='indexed' AND (expires_at IS NULL OR expires_at>?)",
+      [doc.id, tenantId, doc.version, nowIso()],
+    );
+    if (!current)
+      throw AppError.conflict(
+        "The document changed while it was being read. Retry with its current version.",
+      );
+    const remainder = requests
+      .find((request) => request.includes(` ${selected.alias} `))!
+      .replace(` ${selected.alias} `, " ")
+      .trim();
+    const referenceOnly = remainder
+      .split(/\s+/)
+      .every(
+        (word) =>
+          !word ||
+          [
+            "it",
+            "its",
+            "s",
+            "is",
+            "here",
+            "hhere",
+            "this",
+            "that",
+            "the",
+            "file",
+            "document",
+            "one",
+            "please",
+            "in",
+          ].includes(word),
+      );
+    return {
+      title: doc.title,
+      complete: hits.length === chunks.length,
+      referenceOnly,
+      hits,
+    };
   }
 
   /** One-time durable repair for previously lossy long-paragraph chunking. Original files are reused. */

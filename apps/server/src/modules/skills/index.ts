@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { AppContext } from "../../context";
-import type { AgentConfig } from "../agents";
-import { boundaryRefusal } from "../agents/boundaries";
+import { agentConfigSchema, type AgentConfig } from "../agents";
+import { boundariesSchema, boundaryRefusal } from "../agents/boundaries";
 import { SemanticPolicy } from "../agents/semantic-policy";
 import type { Citation } from "../chat";
 import { complete } from "../chat/inference";
@@ -36,6 +36,7 @@ import { scienceInput } from "./science";
 import { scienceSkill } from "./science-skill";
 import { mediaInput, mediaSkill } from "./media";
 import { researchAnswer } from "./research-answer";
+import type { NamedSource } from "../knowledge";
 import {
   completeSkill,
   inferenceMeter,
@@ -57,6 +58,8 @@ export interface SkillScope {
   conversationId?: string | null;
   config?: AgentConfig | null;
   kbIds?: string[];
+  /** Studio-selected model for document answers outside a configured specialist. */
+  modelId?: string | null;
   memoryAccess?: MemoryAccess | null;
   /** Trusted request-layer confirmation, never read from model-proposed arguments. */
   approved?: boolean;
@@ -1047,12 +1050,7 @@ export class Skills {
           label: "Review shared memory",
         },
       };
-    if (
-      s.config?.boundaries?.semanticValidation &&
-      !s.policyHistory &&
-      s.userId &&
-      s.conversationId
-    ) {
+    if (!s.policyHistory && s.userId && s.conversationId) {
       await this.ctx.chat.conversation(s.tenantId, s.userId, s.conversationId);
       s = {
         ...s,
@@ -1262,19 +1260,77 @@ export class Skills {
         return this.execute("data", {}, s);
       }
     }
+    const sourceIds = s.config?.knowledgeBaseIds ?? s.kbIds ?? [];
+    let namedSource: NamedSource | null = null;
+    if (sourceIds.length) {
+      try {
+        const source = await this.ctx.knowledge.readNamedSource(
+          s.tenantId,
+          sourceIds,
+          query,
+          s.signal,
+        );
+        namedSource = source;
+        if (
+          source &&
+          !(
+            s.config?.boundaries?.mode === "strict" &&
+            !s.config.boundaries.semanticValidation
+          )
+        ) {
+          // Source accuracy is independent of the user's strict/hybrid/general topic setting.
+          const sourceScope: SkillScope = {
+            ...s,
+            config: s.config
+              ? {
+                  ...s.config,
+                  boundaries:
+                    s.config.boundaries ??
+                    boundariesSchema.parse({
+                      mode: "general",
+                      escalationInstructions: "",
+                    }),
+                }
+              : agentConfigSchema.parse({
+                  instructions:
+                    "Explain the user's supplied documents using their current contents.",
+                  modelId: s.modelId ?? null,
+                  knowledgeBaseIds: sourceIds,
+                  boundaries: { mode: "general", escalationInstructions: "" },
+                }),
+          };
+          return this.semantic.answer(sourceScope, query, decision, source);
+        }
+      } catch (error) {
+        s.signal.throwIfAborted();
+        if (error instanceof AppError && error.code === "forbidden")
+          throw error;
+        return {
+          text:
+            error instanceof AppError &&
+            ["conflict", "unavailable"].includes(error.code)
+              ? error.message
+              : "I could not read the named document's stored original. Check its status under Knowledge and retry.",
+          skill: "document_source",
+          status: "needs_review",
+        };
+      }
+    }
     if (s.config?.boundaries?.mode === "strict") {
       if (s.config.boundaries.semanticValidation)
         return this.semantic.answer(s, query, decision);
       const policy = s.config.boundaries;
-      const hits = (
-        await this.ctx.knowledge.search(
-          s.tenantId,
-          s.config.knowledgeBaseIds,
-          query,
-          5,
-          s.signal,
-        )
-      ).filter((h) => h.lexicalRank !== null);
+      const hits =
+        namedSource?.hits ??
+        (
+          await this.ctx.knowledge.search(
+            s.tenantId,
+            s.config.knowledgeBaseIds,
+            query,
+            5,
+            s.signal,
+          )
+        ).filter((h) => h.lexicalRank !== null);
       if (!hits.length)
         return {
           text: [

@@ -1009,7 +1009,9 @@ function Workspace({
                     <small> · {m.model}</small>
                   )}
                   {m.status && m.status !== "complete" && (
-                    <Badge>{m.status}</Badge>
+                    <Badge>
+                      {m.status === "needs_review" ? "Check sources" : m.status}
+                    </Badge>
                   )}
                 </div>
                 <Markdown text={m.content} />

@@ -140,3 +140,77 @@ node scripts/test-postgres.mjs tests/unit/project-scope.test.ts tests/integratio
 
 Run real-model and training acceptance suites sequentially on memory-limited
 machines. The normal host and job memory guards remain enabled.
+
+## Named-document follow-ups
+
+A subsequent report exposed a different path: general/hybrid chat could answer a
+filename clarification using ordinary retrieved snippets without the strict
+answer verifier. A source citation did not prove that every assertion in that
+answer was supported. The reported response also mixed two service schedules.
+
+Explicit filenames now select a single current original from the request's
+authorized knowledge collections. The original is parsed with the existing
+bounded parser, bypassing damaged legacy chunks. Up to six passages and 24,000
+characters are supplied; coverage is explicitly partial beyond that bound.
+Ambiguous names, pending/failed sources and expired versions return an actionable
+source response. Foreign-workspace collections remain inaccessible. No upload,
+permission, parser, RAM or inference-budget guard is disabled.
+
+In general, hybrid and semantic strict mode, the answer uses exact quotations,
+number checks and statement verification. Legacy strict mode without semantic
+validation retains its model-free excerpt behavior. Filename-only clarifications
+reuse the preceding user question. Earlier assistant assertions are excluded
+from the named-document evidence context. Standalone Studio chat honors its
+selected model. Ordinary questions without a matching name retain their existing
+path; this is not universal verification of all chat answers.
+
+Numeric quote boundaries are checked: a quotation ending in an integer cannot
+validate a source amount that continues with a fractional part. Invalid citation
+indices are discarded; independently supported claims still undergo verification.
+When generation fails, Nexus can return the first two original passages, clearly
+labelled as incomplete quotations rather than an explanation. Source version and
+availability are rechecked before output. Studio saves `needs_review`, displays
+**Check sources**, and the published JSON/streaming API exposes `nexus.status`.
+
+The public regression uses a fictional three-page PDF, a conflicting night
+schedule, damaged stored chunks, expired/pending versions, a wrong prior
+assistant answer, invalid citation indices and malformed model output. It also
+exercises authenticated published JSON and streaming responses without a model,
+including foreign-tenant denial. Stubbed model outputs test control flow and
+validation; they are not evidence of model accuracy. The original private PDF
+and all extracted private text remain outside Git.
+
+The final private reproduction used all 19 original PDFs, Qwen3 4B Q4_K_M,
+four CPU threads, an 8192 MB model budget, general mode and the filename-only
+follow-up after a deliberately incorrect assistant message. The full four-page
+named document reached the generator. After one repair and statement audit, the
+answer contained all five incentive tiers with their exact rates/endpoints and
+cited only the intended schedule. The invalid citation and unrelated standby
+claim were not displayed. The model still omitted the conflicting summary rate
+and bonus terms. This is a supported partial explanation, not full document
+analysis acceptance.
+
+The observed request took **368.529 seconds** (generation 201.645 seconds,
+repair 115.186 seconds, verification 50.402 seconds). This private diagnostic
+allowed 600 seconds so the stages could be observed; production timeouts and
+resource guards were not changed. An earlier 300-second diagnostic timed out,
+and an intermediate version returned an invalid-response result. These are
+single-request observations with other local checks running during part of the
+generation, not throughput measurements or inference speedup evidence. Interactive
+latency and automatic identification of conflicting values remain unresolved.
+
+The stable final regression passed **231/231 tests across 34 files**, without
+skips: all unit tests, the existing real-engine HTTP suite, and the project chat
+browser layout suite. This includes source authorization, legacy strict behavior,
+named-source JSON/streaming review status, and a prohibition recheck when a
+filename-only follow-up resumes an earlier question. TypeScript validation,
+production build and whitespace checks passed. The build retains a warning
+about the existing Studio JavaScript bundle exceeding 500 kB.
+
+[Raw public regression results](../benchmarks/results/2026-11-30-named-document-regression.json)
+and [source hashes, measured timings and acceptance limits](../benchmarks/results/2026-11-30-named-document-validation.json)
+record this correction. Earlier runs included memory-related failures during
+concurrent model inference and an assertion added while a previous process had
+loaded older code; those are recorded in the validation summary. The final run
+used a stable source tree. No SERVER-OAH deployment or production end-to-end
+verification was performed for this correction.

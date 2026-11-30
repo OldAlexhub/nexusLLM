@@ -33,6 +33,13 @@ found only in filenames. PDF indexing preserves multiline text and decimal
 values, and existing saved originals are automatically queued for reindexing
 after this update. [Source retrieval correction and validation](docs/PROJECT_SOURCE_ACCEPTANCE.md).
 
+Explicit document-name questions now read the stored original and use quotation
+checks in general and hybrid chat as well as semantic strict mode. This keeps
+similarly named schedules separate and rejects quotes that truncate a decimal
+rate. Unverified explanations can show labelled original excerpts with a
+**Check sources** status. These checks do not establish complete contract-analysis
+accuracy. [Named-document correction and limits](docs/PROJECT_SOURCE_ACCEPTANCE.md#named-document-follow-ups).
+
 Studio 2.0 adds guided local SearXNG installation, isolated Python/R analysis,
 English/Arabic OCR, speech, image understanding and semantic specialist restrictions.
 Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabilities.

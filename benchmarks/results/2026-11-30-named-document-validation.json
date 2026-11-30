@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-30T21:28:11.713Z",
+  "branch": "main",
+  "baselineCommit": "c984f43438909b20663adb460d10069d47594154",
+  "sourceSha256": {
+    "apps/server/src/modules/agents/evidence.ts": "ef197dce3a34e88992b68481cf94cbbbd4a3987c79d61da22bf8f01bea4bde30",
+    "apps/server/src/modules/agents/semantic-policy.ts": "095dc553ec003a21cb0c6a62374cd17ee76eb2f04a65e4f920c2ec0c8e271603",
+    "apps/server/src/modules/knowledge/index.ts": "fddd4f49011c93ee93bf59ddd95e0dbe63807e9dce988f2bffb94780b4f4ef86",
+    "apps/server/src/modules/skills/index.ts": "c7b3e7a27f4129dcb0b04e1e3eb18982a0bdd0a304fb490b3d3391c7495590d0",
+    "apps/server/src/modules/chat/index.ts": "62a40fa940b71c5b0e615a46b2ecbe5622969a8a5c8a38980972191d1c9aec41",
+    "apps/server/src/http/routes/gateway.ts": "47564e5015d66e3c9ffa4a85fdef96c023edd978b6e7740f975275060ca74223",
+    "apps/studio/src/main.tsx": "ec0570ae88973d4492a08b76c66c0f4afe3cf44435a357ee25c15b1a413dcfcb",
+    "tests/unit/named-document.test.ts": "e9779060e45ba410a8333c991859d61e03db1794ac2c313455160150ff8aab18"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "diffCheck": "passed",
+    "regression": {
+      "passed": 231,
+      "failed": 0,
+      "skipped": 0,
+      "files": 34
+    },
+    "command": "node scripts/test-postgres.mjs tests/unit tests/integration/server.e2e.test.ts tests/integration/project-chat-layout.browser.test.ts",
+    "scope": "All unit tests; existing real-engine HTTP workflows; project chat browser layout. This is not every integration suite or production deployment acceptance."
+  },
+  "privateOriginalObservation": {
+    "privacy": "Private documents, names, source text, prompts and generated answers are excluded. These are measured metadata and manual outcome categories, not raw private inference transcripts.",
+    "indexedDocuments": 19,
+    "namedDocumentPages": 4,
+    "entireNamedDocumentSupplied": true,
+    "projectMode": "general",
+    "semanticScopeValidation": false,
+    "previousIncorrectAssistantIncludedInConversation": true,
+    "previousAssistantExcludedFromEvidenceContext": true,
+    "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "runtime": "llama.cpp b12774 CPU",
+    "threads": 4,
+    "modelRamBudgetMb": 8192,
+    "diagnosticTimeoutMs": 600000,
+    "productionTimeoutChanged": false,
+    "elapsedMs": 368529,
+    "stageElapsedMs": [
+      201645,
+      115186,
+      50402
+    ],
+    "usage": {
+      "prompt_tokens": 9444,
+      "completion_tokens": 1843,
+      "total_tokens": 11287
+    },
+    "answerSkill": "verified_policy_answer",
+    "citationCount": 2,
+    "citesOnlyNamedDocument": true,
+    "manualOutcome": {
+      "allFiveExactRateTiersAndThresholds": true,
+      "conflictingSummaryRateFlagged": false,
+      "bonusExplained": false,
+      "wrongFlatRateRepeated": false,
+      "completeDocumentAccuracyAcceptance": false
+    },
+    "limits": "Single request, not a speed benchmark. Some regression/build work ran during generation. The final literal boundary recheck was added after this observation; it does not alter this permitted question or its inference prompts.",
+    "earlierDiagnostics": [
+      "300-second timeout before verification finished",
+      "Invalid citation index caused intermediate invalid-response result"
+    ]
+  },
+  "earlierRegressionAttempts": [
+    "Four resource-dependent tests failed while the private 4B model was loaded; all twelve tests in the two affected files passed when rerun after inference.",
+    "A regression run overlapped the final clarification-boundary change and failed its newly added assertion; the stable final run and focused rerun passed."
+  ],
+  "productionInspected": false,
+  "projectComplete": false
+}

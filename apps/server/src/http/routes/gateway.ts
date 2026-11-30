@@ -199,6 +199,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         total_tokens: 0,
       };
       const nexus = {
+        status: result.status ?? "complete",
         citations: result.citations ?? [],
         files: result.files ?? [],
         skill: result.skill,

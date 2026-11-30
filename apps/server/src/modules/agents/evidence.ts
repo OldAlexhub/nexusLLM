@@ -17,7 +17,26 @@ type Claim = { text: string; quote: string };
 type Source = { text: string; title: string; filename?: string };
 
 export function sourceContainsQuote(text: string, quote: string): boolean {
-  return normalized(text).includes(normalized(quote));
+  const source = normalized(text),
+    passage = normalized(quote);
+  if (!passage) return false;
+  for (
+    let at = source.indexOf(passage);
+    at >= 0;
+    at = source.indexOf(passage, at + 1)
+  ) {
+    const before = source.slice(Math.max(0, at - 2), at);
+    const after = source.slice(at + passage.length, at + passage.length + 2);
+    // A substring ending in "$4" or "$4." is not a quote of a "$4.64" rate.
+    const cutsStart =
+      (/^\d/.test(passage) && /(?:\d|\d[.,])$/.test(before)) ||
+      (/^[.,]\d/.test(passage) && /\d$/.test(before));
+    const cutsEnd =
+      (/\d$/.test(passage) && /^(?:\d|[.,]\d)/.test(after)) ||
+      (/\d[.,]$/.test(passage) && /^\d/.test(after));
+    if (!cutsStart && !cutsEnd) return true;
+  }
+  return false;
 }
 
 /** Do not turn authority to approve exceptions into a mandatory approval step. */

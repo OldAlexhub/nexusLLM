@@ -690,6 +690,7 @@ export class ChatService {
         agentId: conv.agentId,
         config: input.agentConfig,
         kbIds: input.kbIds ?? [],
+        modelId: input.modelId ?? null,
         memoryAccess: conv.agentId
           ? input.agentConfig?.memory === "none"
             ? null
@@ -715,6 +716,7 @@ export class ChatService {
     );
     if (direct) {
       input.signal.throwIfAborted();
+      const answerStatus = direct.status ?? "complete";
       const id = newId("msg"),
         model = direct.model ?? `Nexus skill: ${direct.skill ?? "project"}`;
       const usage = direct.usage ?? {
@@ -747,7 +749,7 @@ export class ChatService {
           "assistant",
           direct.text,
           model,
-          "complete",
+          answerStatus,
           toJson(usage),
           toJson(meta),
           nowIso(),
@@ -779,7 +781,7 @@ export class ChatService {
       yield { event: "delta", data: { text: direct.text } };
       yield {
         event: "done",
-        data: { messageId: id, status: "complete", usage, ...meta },
+        data: { messageId: id, status: answerStatus, usage, ...meta },
       };
       return;
     }

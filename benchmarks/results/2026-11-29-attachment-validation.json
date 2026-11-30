@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-11-30T01:53:54.547Z",
+  "sourceBaseCommit": "a9f6c27655f50f199b6d08b89d6317ea8cb988d7",
+  "scope": "CSV attachment handling, grounded prompt placement and response-model/citation display. Local regression and synthetic actual CPU inference; original customer CSV and authenticated production conversation not inspected.",
+  "sourceSha256": {
+    "apps/server/src/modules/attachments/index.ts": "f9686a33016ffff8aa66084e9c0940727921ecc6aa28c4d72cfcc5b6bf3b942d",
+    "apps/server/src/modules/chat/index.ts": "5d01a8a6bc7e861321ae3b2a1229e1e55e975d540d01f6e45638633bb9ae4b35",
+    "apps/server/src/modules/knowledge/parse.ts": "3613c094fc180fa20fd1047c536b4c987dc7f11796fcb54612d78343c1d1d93f",
+    "apps/server/src/modules/knowledge/chunk.ts": "e0d73b1b147fe32d489fb79f74e7a61052bb85c695bc592d22c3724b87315f92",
+    "apps/studio/src/main.tsx": "852401dd6545f6475f2d39c1efb0ee8e97033bcb811f7a71cf5e6fd289a91224"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "gitDiffCheck": "passed",
+    "regression": {
+      "total": 210,
+      "passed": 210,
+      "failed": 0,
+      "skipped": 0,
+      "files": 37
+    }
+  },
+  "regressionReportSha256": "1828caaa0631305907ef0bd8364d1bad96f3d64ce9b56e530caf5fa7661eaacb",
+  "correctedRegression": {
+    "total": 210,
+    "passed": 209,
+    "failed": 1,
+    "skipped": 0,
+    "files": 37,
+    "failedTest": "routes browser chat from real completed CPU evaluation and preserves the decision in history",
+    "cause": "Intermediate response metadata appeared before generation completed; keep completion metadata on the persisted response while streaming the model name.",
+    "assertionPreserved": true,
+    "completeSuiteRerun": true
+  },
+  "inferenceReports": [
+    "2026-11-30T01-37-09-239Z-attachment-baseline.json",
+    "2026-11-30T01-41-47-725Z-attachment-candidate.json"
+  ],
+  "inferenceLimitations": "0.5B still invents details. 4B reports fixture counts correctly but makes an interpretive error and reaches the 600-token limit. Lexical smoke checks are not accuracy acceptance.",
+  "studioAsset": "index-BtDa2ifs.js",
+  "productionObservedAsset": "index-klpgVcU3.js",
+  "productionUpdated": false
+}

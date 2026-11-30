@@ -528,6 +528,8 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       .locator(".citation")
       .filter({ hasText: "support-code.txt" })
       .waitFor();
+    expect(await page.locator(".message.assistant .message-label").last().innerText()).toContain("Qwen2.5 0.5B Instruct");
+    expect(await page.locator(".citation").filter({ hasText: "support-code.txt" }).innerText()).toContain("[1] support-code.txt · Excerpt 1 of 1");
     await page.screenshot({
       path: ".nxllm-dev/screenshots/studio-attachment.png",
       fullPage: true,

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Db } from "../db";
 import { chunkText } from "../knowledge/chunk";
-import { extractDocument } from "../knowledge/parse";
+import { delimitedSummary, extractDocument } from "../knowledge/parse";
 import type { SearchHit } from "../knowledge";
 import { AppError, newId, nowIso } from "../shared";
 const MB = 1024 ** 2;
@@ -174,22 +174,23 @@ export class Attachments {
   ): Promise<SearchHit[]> {
     await this.owned(tenantId, userId, conversationId);
     const files = await this.db.all<
-      Pick<FileRow, "id" | "filename" | "extracted_text" | "format">
+      Pick<FileRow, "id" | "filename" | "extracted_text" | "format" | "content">
     >(
-      "SELECT id,filename,extracted_text,format FROM conversation_attachments WHERE conversation_id=? AND tenant_id=? AND user_id=? ORDER BY created_at,id",
+      "SELECT id,filename,extracted_text,format,CASE WHEN lower(filename) LIKE '%.csv' OR lower(filename) LIKE '%.tsv' THEN content ELSE NULL END AS content FROM conversation_attachments WHERE conversation_id=? AND tenant_id=? AND user_id=? ORDER BY created_at,id",
       [conversationId, tenantId, userId],
     );
     const terms = [
       ...new Set(query.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []),
     ].slice(0, 24);
     const hits = files
-      .flatMap((file) =>
-        chunkText(file.extracted_text, {
+      .flatMap((file) => {
+        const chunks = chunkText(file.extracted_text, {
           target: 1000,
           max: 1500,
-          overlap: 100,
+          overlap: file.format === "table" ? 0 : 100,
           format: file.format,
-        }).map((chunk) => {
+        });
+        const excerpts: SearchHit[] = chunks.map((chunk) => {
           const text = chunk.text.toLowerCase(),
             score = terms.reduce(
               (sum, t) => sum + (text.includes(t) ? 1 : 0),
@@ -201,14 +202,32 @@ export class Attachments {
             kbId: "attachment",
             title: file.filename,
             version: 1,
-            heading: chunk.heading,
+            heading: `${chunk.heading ? `${chunk.heading} · ` : ""}Excerpt ${chunk.ord + 1} of ${chunks.length}`,
             text: chunk.text,
             score,
             lexicalRank: null,
             semanticRank: null,
           };
-        }),
-      )
+        });
+        // Re-read stored CSV bytes so files attached before this release also get exact summaries.
+        const summary = file.content
+          ? delimitedSummary(file.filename, file.content)
+          : null;
+        if (summary)
+          excerpts.unshift({
+            chunkId: `${file.id}:summary`,
+            documentId: file.id,
+            kbId: "attachment",
+            title: file.filename,
+            version: 1,
+            heading: "Whole-file summary",
+            text: summary,
+            score: Math.max(0, ...excerpts.map((hit) => hit.score)) + 1,
+            lexicalRank: null,
+            semanticRank: null,
+          });
+        return excerpts;
+      })
       .sort((a, b) => b.score - a.score);
     const chosen: SearchHit[] = [],
       seen = new Set<string>();

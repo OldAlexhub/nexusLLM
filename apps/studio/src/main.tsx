@@ -469,6 +469,7 @@ function Workspace() {
     let current = id;
     const prompt = text;
     let reply = "";
+    let replyDetails: Row = {};
     try {
       if (!current) {
         const c = await api("/conversations", "POST", {
@@ -507,12 +508,21 @@ function Workspace() {
         },
         ctl.signal,
         (event, data) => {
+          if (event === "start")
+            replyDetails = {
+              model: data.model,
+            };
           if (event === "delta") {
             reply += data.text;
             setStatus("");
             setMessages((prev) => [
               ...prev.filter((m) => !m.temporary),
-              { role: "assistant", content: reply, temporary: true },
+              {
+                role: "assistant",
+                content: reply,
+                temporary: true,
+                ...replyDetails,
+              },
             ]);
           }
           if (event === "status") setStatus(data.message);
@@ -649,6 +659,9 @@ function Workspace() {
               <div>
                 <div className="message-label">
                   {m.role === "user" ? "You" : "Nexus"}
+                  {m.role === "assistant" && m.model && (
+                    <small> · {m.model}</small>
+                  )}
                   {m.status && m.status !== "complete" && (
                     <Badge>{m.status}</Badge>
                   )}
@@ -665,7 +678,8 @@ function Workspace() {
                 )}
                 {m.meta?.citations?.map((c: Row, j: number) => (
                   <small className="citation" key={j}>
-                    {c.title} · {c.heading || "Source document"}
+                    [{c.index ?? j + 1}] {c.title} ·{" "}
+                    {c.section || c.heading || "Source document"}
                   </small>
                 ))}
                 {m.content && (

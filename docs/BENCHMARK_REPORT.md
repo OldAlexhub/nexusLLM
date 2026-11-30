@@ -59,6 +59,23 @@ The final regression passed **206/206 tests across 37 files, with no skips**. Ty
 
 The production npm dependency audit returned zero known vulnerabilities. All 46 pinned CPU/GPU Python dependency versions had no matches in the latest recorded OSV lookup; both installed runtimes passed `pip check`. This is bounded advisory evidence, not a security certification. [Python audit](../benchmarks/results/2026-11-29T20-38-58-758Z-training-advisories.json).
 
+## Attachment analysis follow-up (29 November 2026, America/New_York)
+
+A reported CSV answer asked the owner to provide information already attached. Its production model and original CSV contents were unavailable for inspection, so this is a synthetic reproduction rather than a claim to have reproduced that exact conversation. The old pipeline did supply source excerpts; source labels alone did not establish that the model analyzed them correctly.
+
+The revision places attached excerpts beside the latest question, adds exact CSV/TSV row counts, duplicate-row counts and bounded per-column frequencies from all stored rows, labels partial excerpts, and shows the responding model. Existing attachments use their retained bytes without re-upload. A context too small for any attached evidence now produces an explicit error. Zero-overlap table chunking no longer copies the previous chunk into the next one. Filename, cell values and summaries remain untrusted reference data, and owner/workspace checks remain in place.
+
+Actual CPU runs use the pinned local runtime, four threads, an 8 GiB admission budget, temperature 0, seed 42 and a 600-token answer limit. Both models received the same eight-row synthetic CSV and the question “analyze this for me please.” Full prepared messages, model hashes and answers are retained in the [baseline](../benchmarks/results/2026-11-30T01-37-09-239Z-attachment-baseline.json) and [candidate](../benchmarks/results/2026-11-30T01-41-47-725Z-attachment-candidate.json).
+
+| Model | Baseline | Revised handling | Remaining failures |
+|---|---|---|---|
+| Qwen2.5 0.5B | Generic description; incorrectly claims unique rows | Uses specific values and several correct computed counts | Invents a Count column and falsely denies duplicates/missing values; fails qualitative acceptance |
+| Qwen3 4B Instruct 2507 | Finds duplicate but gives incorrect status counts before self-correcting | Reports 8 rows, 4 columns, one duplicate, one missing location and 6 active/2 inactive records correctly | Incorrect interpretation of duplicate effects; response truncated at 600 tokens |
+
+The automated lexical checks are smoke criteria only; the manual reviews above take precedence over their passing flags. This small diagnostic supports the attachment-handling correction, not general analytical accuracy, a model-training improvement or production validation. Reproduce with `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/attachment-analysis.mjs candidate`. The script uses a disposable local database and synthetic data only.
+
+The final application regression passes **210/210 tests across 37 files, with no skips**, plus type checking and the production build. An earlier run caught completion metadata appearing before the streamed answer was saved; the display was corrected, the assertion preserved and the full suite rerun. [Validation evidence](../benchmarks/results/2026-11-29-attachment-validation.json). SERVER-OAH still served the previous Studio bundle when checked; these changes require deployment before retrying the original CSV.
+
 ## Remaining acceptance
 
 The [acceptance matrix](ACCEPTANCE_MATRIX.md) records each requirement without conflating code, tests and deployment. [Open items](OPEN_ITEMS.md) distinguish current hardware/access constraints from unfinished engineering and unmet quality criteria. The owner must execute the [SERVER-OAH acceptance checklist](PRODUCTION_ACCEPTANCE.md), including actual Nexus database environment injection, runtime model access, HTTPS, authenticated inference, persistence and restore. No local rehearsal closes those production checks.

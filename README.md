@@ -27,6 +27,8 @@ Recorded **28-29 November 2026 (America/New_York)** on the development workstati
 These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. Actual NVMe streaming now preserves tokens/logits across short Q2/Q4 OLMoE runs. Q2 asynchronous reads reached **7.81 tokens/s** at a 512 MiB cache, versus **5.73** synchronously and **26.00** in that upstream observation. At 256 MiB, frequency-based caching reduced reads and improved on LRU, but remained slower than upstream. Lower process working set is not a total-RAM guarantee. [All trials, cache budgets, memory trade-offs and refusals](docs/BENCHMARKS.md#e4-4-actual-nvme-expert-inference-29-november-2026). The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
 SERVER-OAH performance remains unmeasured.
 
+CSV attachment follow-up: exact file summaries and clearer prompt placement improve grounding on a synthetic paired CPU trial, but the 0.5B model still invents details and the 4B model still makes an interpretive error. [Complete answers, corrected smoke-check interpretation and limitations](docs/BENCHMARK_REPORT.md#attachment-analysis-follow-up-29-november-2026-americanew_york).
+
 ### Dense model: Qwen2.5-0.5B-Instruct Q4_K_M
 
 Both builds use llama.cpp **b12774**, source commit `171527522610996f5f0acf12334e185156ca8f44`.

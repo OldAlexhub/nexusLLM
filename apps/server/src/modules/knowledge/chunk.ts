@@ -44,7 +44,7 @@ export function chunkText(text: string, opts: { target?: number; max?: number; o
     const flush = () => {
       if (!buf.trim()) return;
       chunks.push({ ord: chunks.length, heading: s.path, text: (tail ? `…${tail} ` : "") + buf.trim() });
-      tail = buf.length > overlap ? buf.slice(-overlap).replace(/^\S*\s/, "") : "";
+      tail = overlap > 0 && buf.length > overlap ? buf.slice(-overlap).replace(/^\S*\s/, "") : "";
       buf = "";
     };
     for (const p of paragraphs) {

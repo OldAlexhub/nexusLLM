@@ -81,57 +81,64 @@ export async function extractDocument(
     throw AppError.invalid(
       "PDF and Office files are limited to 20 MB. Split this document before uploading.",
     );
-  if (activeParsers >= 2) throw AppError.unavailable("Two documents are already being processed. Retry this upload when one finishes.");
-  activeParsers++;
-  try { return await new Promise<ParsedDocument>((resolve, reject) => {
-    const worker = new Worker(
-      new URL("./document-worker.mjs", import.meta.url),
-      {
-        workerData: { ext, data: buf },
-        resourceLimits: {
-          maxOldGenerationSizeMb: 256,
-          maxYoungGenerationSizeMb: 32,
-        },
-      },
+  if (activeParsers >= 2)
+    throw AppError.unavailable(
+      "Two documents are already being processed. Retry this upload when one finishes.",
     );
-    let settled = false;
-    const finish = (error?: Error, result?: ParsedDocument) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      void worker.terminate().then(() => {
-        if (error) reject(AppError.invalid(error.message));
-        else resolve(result!);
-      }, reject);
-    };
-    const timer = setTimeout(
-      () =>
+  activeParsers++;
+  try {
+    return await new Promise<ParsedDocument>((resolve, reject) => {
+      const worker = new Worker(
+        new URL("./document-worker.mjs", import.meta.url),
+        {
+          workerData: { ext, data: buf },
+          resourceLimits: {
+            maxOldGenerationSizeMb: 256,
+            maxYoungGenerationSizeMb: 32,
+          },
+        },
+      );
+      let settled = false;
+      const finish = (error?: Error, result?: ParsedDocument) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        void worker.terminate().then(() => {
+          if (error) reject(AppError.invalid(error.message));
+          else resolve(result!);
+        }, reject);
+      };
+      const timer = setTimeout(
+        () =>
+          finish(
+            new Error(
+              "Document parsing exceeded 30 seconds. Split it into smaller files.",
+            ),
+          ),
+        30000,
+      );
+      worker.once("message", (result) =>
+        result.error
+          ? finish(new Error(result.error))
+          : finish(undefined, result),
+      );
+      worker.once("error", () =>
         finish(
           new Error(
-            "Document parsing exceeded 30 seconds. Split it into smaller files.",
+            "The document parser exceeded its resource limits or could not read this file.",
           ),
         ),
-      30000,
-    );
-    worker.once("message", (result) =>
-      result.error
-        ? finish(new Error(result.error))
-        : finish(undefined, result),
-    );
-    worker.once("error", () =>
-      finish(
-        new Error(
-          "The document parser exceeded its resource limits or could not read this file.",
-        ),
-      ),
-    );
-    worker.once("exit", (code) => {
-      if (!settled)
-        finish(
-          new Error(`Document parser exited before completion (${code}).`),
-        );
+      );
+      worker.once("exit", (code) => {
+        if (!settled)
+          finish(
+            new Error(`Document parser exited before completion (${code}).`),
+          );
+      });
     });
-  }); } finally { activeParsers--; }
+  } finally {
+    activeParsers--;
+  }
 }
 
 export interface ParsedDocument {
@@ -150,25 +157,46 @@ function decodeUtf8(buf: Buffer): string {
   return s.replace(/\r\n?/g, "\n");
 }
 
-function parseDelimited(text: string, delim: string): string {
+function delimitedRows(text: string, delim: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
   let quoted = false;
+  let closedQuote = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') ((field += '"'), i++);
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === delim) (row.push(field), (field = ""));
+      else if (c === '"') {
+        quoted = false;
+        closedQuote = true;
+      } else field += c;
+    } else if (c === '"') {
+      if (field || closedQuote)
+        throw AppError.invalid(
+          "A CSV/TSV quote must begin a field or escape another quote inside a quoted field.",
+        );
+      quoted = true;
+    } else if (c === delim)
+      (row.push(field), (field = ""), (closedQuote = false));
     else if (c === "\n")
-      (row.push(field), rows.push(row), (row = []), (field = ""));
-    else field += c;
+      (row.push(field),
+        rows.push(row),
+        (row = []),
+        (field = ""),
+        (closedQuote = false));
+    else if (closedQuote && !/\s/.test(c))
+      throw AppError.invalid("Unexpected text after a CSV/TSV quoted field.");
+    else if (!closedQuote) field += c;
   }
-  if (field || row.length) (row.push(field), rows.push(row));
-  const [header, ...body] = rows.filter((r) => r.some((x) => x.trim()));
+  if (quoted)
+    throw AppError.invalid("The CSV/TSV file has an unclosed quoted field.");
+  if (field || row.length || closedQuote) (row.push(field), rows.push(row));
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+
+function parseDelimited(text: string, delim: string): string {
+  const [header, ...body] = delimitedRows(text, delim);
   if (!header) return "";
   // One record per paragraph: "Column: value; Column: value" keeps each row self-describing for retrieval.
   return body
@@ -177,6 +205,46 @@ function parseDelimited(text: string, delim: string): string {
         `Row ${i + 1}: ${header.map((h, j) => `${h.trim() || `Column ${j + 1}`}: ${(r[j] ?? "").trim()}`).join("; ")}`,
     )
     .join("\n\n");
+}
+
+/** Exact descriptive counts from the complete CSV/TSV, independent of retrieved excerpts. */
+export function delimitedSummary(
+  filename: string,
+  content: Buffer,
+): string | null {
+  const extension = extname(filename).toLowerCase();
+  if (extension !== ".csv" && extension !== ".tsv") return null;
+  const [header, ...rows] = delimitedRows(
+    decodeUtf8(content),
+    extension === ".csv" ? "," : "\t",
+  );
+  if (!header) return null;
+  const counts = header.slice(0, 8).map((name, index) => {
+    const values = rows.map((row) => (row[index] ?? "").trim());
+    const present = values.filter(Boolean);
+    const frequency = new Map<string, number>();
+    for (const value of present)
+      frequency.set(value, (frequency.get(value) ?? 0) + 1);
+    const mostCommon = [...frequency].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const label = JSON.stringify(
+      name.trim().slice(0, 100) || `Column ${index + 1}`,
+    );
+    return `${label}: ${values.length - present.length} missing; ${frequency.size} distinct nonempty values; most frequent: ${mostCommon.map(([value, count]) => `${JSON.stringify(value.slice(0, 80))} (${count})`).join(", ") || "none"}.`;
+  });
+  const duplicateRows =
+    rows.length - new Set(rows.map((row) => JSON.stringify(row))).size;
+  const uneven = rows.filter((row) => row.length !== header.length).length;
+  return [
+    `Computed from the entire file: ${rows.length} data rows (header excluded), ${header.length} columns.`,
+    `${duplicateRows} exact duplicate row(s) beyond their first occurrence; ${uneven} row(s) have a different field count from the header. Duplicate rows are included in all counts.`,
+    ...counts,
+    ...(header.length > 8
+      ? [
+          `Column statistics shown for the first 8 of ${header.length} columns only.`,
+        ]
+      : []),
+    "Counts describe the uploaded data; they do not establish whether duplicates or missing values are errors. Values are case-sensitive; whitespace-only cells count as missing. Long labels/values may be shortened. Other supplied excerpts may cover only part of the file.",
+  ].join("\n");
 }
 
 function flattenJson(value: unknown, prefix = ""): string[] {

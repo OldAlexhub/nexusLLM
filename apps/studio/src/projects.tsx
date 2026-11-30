@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
+import { KnowledgeUpload } from "./knowledge-upload";
 import { Action, Notice, useResource } from "./ui";
 import { RichText, SkillRunner } from "./skills";
 type Row = Record<string, any>;
@@ -274,37 +275,11 @@ export function ProjectKnowledge({ id }: { id: string }) {
   const [history, setHistory] = useState(false),
     r = useResource(`/knowledge/${id}${history ? "?history=true" : ""}`, 2000),
     [notice, setNotice] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
     [replace, setReplace] = useState(""),
     [query, setQuery] = useState(""),
     [hits, setHits] = useState<Row[]>([]),
     [title, setTitle] = useState(""),
     [text, setText] = useState("");
-  async function upload(files: File[]) {
-    setBusy(true);
-    setError("");
-    try {
-      const form = new FormData();
-      if (replace) form.append("replaces", replace);
-      for (const file of files) form.append("files", file);
-      const result = await api(`/knowledge/${id}/documents`, "POST", form),
-        failed = result.results.filter((x: Row) => !x.ok);
-      await r.refresh();
-      if (failed.length)
-        throw new Error(
-          failed.map((x: Row) => `${x.filename}: ${x.error}`).join("; "),
-        );
-      setNotice(
-        "Upload accepted. Indexing status is shown below; only ready current sources are retrieved.",
-      );
-      setReplace("");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <section className="panel">
       <h2>Project knowledge</h2>
@@ -314,42 +289,23 @@ export function ProjectKnowledge({ id }: { id: string }) {
         these collections. Use separate client workspaces for confidential
         client data.
       </p>
-      {(error || r.error) && <Notice error>{error || r.error}</Notice>}
+      {r.error && <Notice error>{r.error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
-      <div
-        className="drop-zone"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          if (!busy) void upload(Array.from(e.dataTransfer.files));
+      <KnowledgeUpload
+        key={id}
+        kbId={id}
+        replaces={replace || undefined}
+        changed={async () => {
+          await r.refresh();
+          setReplace("");
         }}
-      >
-        <label>
-          Drop files here or choose documents
-          <input
-            aria-label="Project documents"
-            type="file"
-            multiple={!replace}
-            disabled={busy}
-            onChange={(e) => {
-              if (e.target.files?.length)
-                void upload(Array.from(e.target.files));
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <small>
-          PDF, Word, Excel, CSV, Markdown, text and supported source files.
-          Large or unsupported files return an actionable error.
-        </small>
-      </div>
+      />
       {replace && (
         <Notice>
           Replacing a document with a new version.{" "}
           <button onClick={() => setReplace("")}>Cancel replacement</button>
         </Notice>
       )}
-      {busy && <Notice>Uploading documents…</Notice>}
       <details>
         <summary>Add text or a policy</summary>
         <TextField label="Source title" value={title} onChange={setTitle} />

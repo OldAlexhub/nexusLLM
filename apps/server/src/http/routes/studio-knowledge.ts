@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AppContext } from "../../context";
 import { SUPPORTED_EXTENSIONS } from "../../modules/knowledge";
 import { AppError } from "../../modules/shared";
+import { uploadSettingsSchema } from "../../modules/knowledge/uploads";
 import {
   actor,
   clientIp,
@@ -10,9 +11,35 @@ import {
   requirePerm,
   requireStudioHeader,
   requireUser,
+  userCan,
 } from "../helpers";
 
 export function registerStudioKnowledge(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/studio/knowledge/upload-settings", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "knowledge.read");
+    return {
+      ...(await ctx.knowledge.uploadSettings()),
+      canManage: userCan(p, "platform.manage"),
+    };
+  });
+  app.put("/api/studio/knowledge/upload-settings", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "platform.manage");
+    const body = parse(uploadSettingsSchema, req.body);
+    await ctx.db.transaction(async () => {
+      await ctx.settings.set("knowledge.uploads", body);
+      await ctx.audit.record({
+        actor: actor(p),
+        action: "settings.knowledge.uploads",
+        tenantId: p.tenantId,
+        ip: clientIp(req),
+        details: body,
+      });
+    });
+    return body;
+  });
   app.get("/api/studio/knowledge", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "knowledge.read");
@@ -106,17 +133,26 @@ export function registerStudioKnowledge(app: FastifyInstance, ctx: AppContext) {
     await ctx.knowledge.require(p.tenantId, kbId);
     const results: unknown[] = [];
     const fields: Record<string, string> = {};
-    for await (const part of req.parts()) {
+    const { maxFileMb } = await ctx.knowledge.uploadSettings();
+    const multipartOptions = {
+      limits: { fileSize: maxFileMb * 1024 ** 2 },
+      throwFileSizeLimit: false,
+    };
+    for await (const part of req.parts(multipartOptions)) {
       if (part.type === "field") {
         fields[part.fieldname] = String(part.value).slice(0, 500);
         continue;
       }
-      const data = await part.toBuffer();
       try {
         const r = await ctx.knowledge.addDocument(
           p.tenantId,
           kbId,
-          { filename: part.filename, mime: part.mimetype, data },
+          {
+            filename: part.filename,
+            mime: part.mimetype,
+            stream: part.file,
+            truncated: () => part.file.truncated,
+          },
           {
             ...(fields.title ? { title: fields.title } : {}),
             ...(fields.replaces ? { replaces: fields.replaces } : {}),
@@ -126,6 +162,8 @@ export function registerStudioKnowledge(app: FastifyInstance, ctx: AppContext) {
         );
         results.push({ filename: part.filename, ok: true, ...r });
       } catch (e) {
+        // Unsupported files must be consumed so the next multipart file can proceed.
+        if (!part.file.destroyed) part.file.resume();
         results.push({
           filename: part.filename,
           ok: false,

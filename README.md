@@ -21,6 +21,13 @@ AI Workspace now has a compact chat layout, mobile conversation history, title
 search and **⋯** menus to rename, export or delete conversations with confirmation.
 [Workspace guide](docs/WORKSPACE_GUIDE.md).
 
+Project knowledge now accepts large file selections through an individual upload
+queue, with progress, pause, retry and administrator-controlled file sizes. Local
+acceptance uploaded and indexed 32 documents in one selection and a 54 MB
+image-heavy PDF. **224/224 selected regression checks** passed; these are upload
+and workflow measurements, not model-training quality results.
+[Evidence and deployment limits](docs/KNOWLEDGE_UPLOAD_ACCEPTANCE.md).
+
 Studio 2.0 adds guided local SearXNG installation, isolated Python/R analysis,
 English/Arabic OCR, speech, image understanding and semantic specialist restrictions.
 Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabilities.

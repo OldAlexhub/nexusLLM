@@ -148,6 +148,7 @@ export async function createContext(
     embedder,
     jobs,
     log.child({ module: "knowledge" }),
+    settings,
   );
   const memory = new MemoryService(
     db,

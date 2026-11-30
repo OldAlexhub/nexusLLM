@@ -2,9 +2,14 @@ import { parentPort, workerData } from "node:worker_threads";
 import { unzipSync } from "fflate";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
 
 // Fixed parser code only. Uploaded document bytes are data, never modules or scripts.
-const data = Buffer.from(workerData.data);
+// Paths are supplied only by the ingestion job from its own stored document record.
+const data =
+  typeof workerData.path === "string"
+    ? readFileSync(workerData.path)
+    : Buffer.from(workerData.data);
 const ext = workerData.ext;
 const MAX_TEXT = 2_000_000;
 function bounded(text) {

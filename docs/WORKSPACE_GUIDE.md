@@ -45,3 +45,31 @@ the application navigation back. This preference lasts for the browser session.
 The selected model, specialist and reasoning profile remain visible above the
 conversation. A project playground retains the project's authorized model,
 sources and tools.
+
+## Add a document collection
+
+In **My Projects → your project → Knowledge**, select or drop all the documents
+you want to add. Studio sends one file per request and shows each file's progress.
+There is no selection-count or combined batch-size limit in this workflow.
+The same uploader is available in **Workspace tools → Knowledge Bases**.
+
+- **Pause after current file** pauses transfers; **Resume uploads** continues.
+- **Cancel waiting files** removes pending transfers without deleting saved sources.
+- **Retry failed files** retries only transfer failures. An unsupported or rejected
+  file does not prevent the remaining files from being uploaded.
+- Saved files are queued for indexing. Check each source's status below the queue:
+  only successfully indexed sources can be retrieved. A damaged document displays
+  an indexing error instead of silently becoming ready.
+- Keep the current view open until transfers finish. Saved files and indexing jobs
+  survive leaving Studio and server restarts; untransferred browser files do not.
+
+The default individual-file allowance is **256 MB** (256 MiB). Platform
+administrators can change it under **Upload settings**, from 1 to 1,024 MB,
+without editing environment files or restarting. This does not change a reverse
+proxy's own transfer allowance or guarantee that every document of that size can
+be parsed. Complex PDF/Office documents retain bounded parser resources, and
+storage must have room for the originals and search index.
+
+Uploading documents adds searchable, citable knowledge to the project. Model
+weight training remains a separate workflow under **Model & Training**, using
+reviewed training examples. Uploading a source does not claim a training run.

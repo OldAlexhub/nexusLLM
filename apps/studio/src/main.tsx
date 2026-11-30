@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { api, stream, bytes } from "./api";
+import { KnowledgeUpload } from "./knowledge-upload";
 import "./style.css";
 import "./workspace.css";
 import {
@@ -1653,31 +1654,15 @@ function Knowledge() {
             <>
               <h2>{docs.data?.knowledgeBase?.name || "Documents"}</h2>
               {docs.error && <Notice error>{docs.error}</Notice>}
-              <Form
+              <KnowledgeUpload
+                key={id}
+                kbId={id}
                 label="Upload documents"
-                submit={async (_values, form) => {
-                  const r = await api(
-                    `/knowledge/${id}/documents`,
-                    "POST",
-                    new FormData(form),
-                  );
-                  const failed = r.results.filter((x: Row) => !x.ok);
-                  if (failed.length)
-                    throw new Error(
-                      failed
-                        .map((x: Row) => `${x.filename}: ${x.error}`)
-                        .join("; "),
-                    );
-                  form.reset();
+                changed={async () => {
                   await docs.refresh();
                   await bases.refresh();
                 }}
-              >
-                <label>
-                  Choose files
-                  <input name="files" type="file" multiple required />
-                </label>
-              </Form>
+              />
               <details>
                 <summary>Add text or a policy</summary>
                 <Form

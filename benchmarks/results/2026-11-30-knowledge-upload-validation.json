@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-30T17:15:21.215Z",
+  "branch": "main",
+  "baselineCommit": "049a4f8",
+  "node": "v24.22.2",
+  "checks": {
+    "productionBuild": "passed",
+    "typecheck": "passed in production build",
+    "expandedRegression": {
+      "passed": 224,
+      "failed": 0,
+      "files": 34
+    },
+    "fullSuiteRun": false
+  },
+  "command": "node scripts/test-postgres.mjs tests/unit tests/integration/knowledge-upload.browser.test.ts tests/integration/server.e2e.test.ts tests/integration/unified-projects.browser.test.ts tests/integration/workspace.browser.test.ts",
+  "sourceSha256": {
+    "apps/server/src/context.ts": "6c1f7390ce472dcfb64e6a4b1363a9c935c9522a783e474ffb9ede5656c1c7a4",
+    "apps/server/src/http/routes/studio-knowledge.ts": "39bdc523ee3fcae771eb1f466ea32b0d39ee6ab05338e4914b4ad85466b9a3d6",
+    "apps/server/src/modules/knowledge/index.ts": "f93b318861f0a26ad8d327cab5211c906b14518b37f8b5113578b922a5e5af37",
+    "apps/server/src/modules/knowledge/parse.ts": "adfc47c6e93f2850752f9764b44d169988be06bde147aa95149ed1eb7a226864",
+    "apps/server/src/modules/knowledge/document-worker.mjs": "9faaf66938c77250254373636c2b5df481377a27cedf69f0427b666f60559917",
+    "apps/server/src/modules/knowledge/uploads.ts": "9231edb304976eb3a783fed31989d4a3d2e0c4ac07bd846267cadd3599e87130",
+    "apps/studio/src/main.tsx": "05d463799dfa9b55ffdcb8677ffac1a299d262bbe5bcba19b798a7aff6d0f7d6",
+    "apps/studio/src/projects.tsx": "5c12d78c579d3b89108f4014cfb691395608672b0724e3c2441e93cb8e7f4c28",
+    "apps/studio/src/knowledge-upload.tsx": "10920371c2418df8d79ec901bf97c7cf7c66d7901e1329336ec7b938f91d6cf7",
+    "apps/studio/src/knowledge-upload.css": "b4ab6aa3449709e482695c31b94de3b6094553a1f88c270920a574c0f4eac367",
+    "tests/integration/knowledge-upload.browser.test.ts": "1af6bf4dc9c1265006e60f1cf51ee3c3a1b7a2c6a44637e52c04fc7df76610b1"
+  },
+  "compiledWorkerSha256": "9faaf66938c77250254373636c2b5df481377a27cedf69f0427b666f60559917",
+  "gatewayInspection": {
+    "source": "G:/Smart Windows Server Platform/packages/network/src/gateway.ts",
+    "sha256": "004714cf8b0d328a793f6fa4524312af846e784ddb1a3198ba7854292c55b7ce",
+    "sourceDefaultMaxBodyMb": 100,
+    "liveConfigurationInspected": false
+  },
+  "limits": [
+    "Selection count is not capped by Studio; individual file sizes, parser resources and available storage still apply.",
+    "Tests ran on the development PC with disposable data, not on SERVER-OAH.",
+    "This is document ingestion and retrieval evidence, not a model-training quality evaluation.",
+    "The earlier live-search failure is outside this selected regression and remains unresolved."
+  ]
+}

@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, rmSync } from "node:fs";
+import { mkdir, readFile, rm } from "node:fs/promises";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { basename, extname, join } from "node:path";
 import type { Db } from "../db";
 import type { Jobs } from "../jobs";
@@ -13,7 +16,9 @@ import {
   rrf,
   vectorToBlob,
 } from "./embedder";
-import { extractDocument } from "./parse";
+import { extractDocument, SUPPORTED_EXTENSIONS } from "./parse";
+import type { Settings } from "../tenancy";
+import { knowledgeUploadSettings, MAX_KNOWLEDGE_FILE_MB } from "./uploads";
 
 export * from "./parse";
 export * from "./chunk";
@@ -102,8 +107,6 @@ const toDoc = (r: DocRow): DocumentRecord => ({
   updatedAt: r.updated_at,
 });
 
-const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-
 /**
  * Nexus Knowledge: company documents become searchable, citable context without retraining. Every query is filtered
  * by tenant in SQL; knowledge bases from another tenant are rejected before any search runs.
@@ -123,16 +126,25 @@ export class KnowledgeService {
   }
   private async extract(
     filename: string,
-    data: Buffer,
+    data: Buffer | string,
     signal = AbortSignal.timeout(200000),
   ) {
     if (this.ocrExtractor && /\.(png|jpe?g|webp)$/i.test(filename))
       return {
-        text: await this.ocrExtractor(filename, data, signal),
+        text: await this.ocrExtractor(
+          filename,
+          typeof data === "string" ? await readFile(data) : data,
+          signal,
+        ),
         format: "text" as const,
       };
     try {
-      return await extractDocument(filename, data);
+      return await extractDocument(filename, data, {
+        // A later change to the transfer allowance must not invalidate stored sources.
+        maxInputBytes: MAX_KNOWLEDGE_FILE_MB * 1024 ** 2,
+        timeoutMs: 120000,
+        signal,
+      });
     } catch (error) {
       if (
         this.ocrExtractor &&
@@ -140,7 +152,11 @@ export class KnowledgeService {
         /PDF has no extractable text/.test(String((error as Error).message))
       )
         return {
-          text: await this.ocrExtractor(filename, data, signal),
+          text: await this.ocrExtractor(
+            filename,
+            typeof data === "string" ? await readFile(data) : data,
+            signal,
+          ),
           format: "text" as const,
         };
       throw error;
@@ -159,6 +175,7 @@ export class KnowledgeService {
     private readonly embedder: Embedder,
     private readonly jobs: Jobs,
     private readonly log: Logger,
+    private readonly settings: Settings,
   ) {
     jobs.register(
       "knowledge.ingest",
@@ -170,6 +187,10 @@ export class KnowledgeService {
       async (ctx) => await this.reembed(String(ctx.job.payload.kbId), ctx),
       { concurrency: 1, resumable: true },
     );
+  }
+
+  uploadSettings() {
+    return knowledgeUploadSettings(this.settings);
   }
 
   private async bump(kbId: string) {
@@ -297,11 +318,13 @@ export class KnowledgeService {
     return toDoc(r);
   }
 
-  /** Stores the file and queues indexing. Re-uploading identical content returns the existing document. */
+  /** Stream uploads to disk; parsing/indexing is durable background work, not part of the HTTP request. */
   async addDocument(
     tenantId: string,
     kbId: string,
-    file: { filename: string; mime: string; data: Buffer },
+    file: { filename: string; mime: string } & (
+      { data: Buffer } | { stream: Readable; truncated: () => boolean }
+    ),
     opts: {
       title?: string;
       replaces?: string;
@@ -314,80 +337,141 @@ export class KnowledgeService {
     jobId: string | null;
   }> {
     await this.require(tenantId, kbId);
-    if (file.data.length === 0) throw AppError.invalid("The file is empty.");
-    if (file.data.length > MAX_UPLOAD_BYTES)
-      throw AppError.invalid(
-        "Files up to 50 MB can be added. Split larger documents.",
+    const { maxFileMb } = await this.uploadSettings();
+    const maxBytes = maxFileMb * 1024 ** 2;
+    const tooLarge = () =>
+      AppError.invalid(
+        `This file exceeds the configured ${maxFileMb} MB per-file upload limit.`,
+        "The administrator can increase it under Upload settings. Other files can continue uploading.",
       );
-    await this.extract(file.filename, file.data); // validate type and content before storing anything
-    const sha256 = createHash("sha256").update(file.data).digest("hex");
-    const dup = await this.db.get<DocRow>(
-      "SELECT * FROM documents WHERE kb_id = ? AND tenant_id = ? AND sha256 = ? AND status IN ('pending','indexed')",
-      [kbId, tenantId, sha256],
-    );
-    if (dup) return { document: toDoc(dup), duplicate: true, jobId: null };
-
-    let lineageId = newId("lin");
-    let version = 1;
-    if (opts.replaces) {
-      const prev = await this.document(tenantId, opts.replaces);
-      if (prev.kbId !== kbId)
-        throw AppError.invalid(
-          "A document can only be replaced within its own knowledge base.",
-        );
-      lineageId = prev.lineageId;
-      version =
-        ((
-          await this.db.get<{ v: number }>(
-            "SELECT MAX(version) AS v FROM documents WHERE lineage_id = ?",
-            [lineageId],
-          )
-        )?.v ?? prev.version) + 1;
+    const extension = extname(file.filename).toLowerCase();
+    if (
+      !SUPPORTED_EXTENSIONS.includes(extension) &&
+      !(this.ocrExtractor && /\.(png|jpe?g|webp)$/i.test(file.filename))
+    )
+      throw AppError.invalid(
+        `Files of type ${extension || "(none)"} aren't supported.`,
+        `Supported: ${SUPPORTED_EXTENSIONS.join(", ")}`,
+      );
+    // Internal callers retain immediate validation; browser transfers are parsed once by the job.
+    if ("data" in file) {
+      if (!file.data.length) throw AppError.invalid("The file is empty.");
+      if (file.data.length > maxBytes) throw tooLarge();
+      await this.extract(file.filename, file.data);
     }
+    if (
+      opts.replaces &&
+      (await this.document(tenantId, opts.replaces)).kbId !== kbId
+    )
+      throw AppError.invalid(
+        "A document can only be replaced within its own knowledge base.",
+      );
+
     const id = newId("doc");
     const safeName =
       basename(file.filename)
         .replace(/[^A-Za-z0-9._ -]/g, "_")
-        .slice(-120) || `document${extname(file.filename)}`;
+        .slice(-120) || `document${extension}`;
     const rel = join("knowledge", tenantId, id, safeName);
-    mkdirSync(join(this.dataDir, "knowledge", tenantId, id), {
-      recursive: true,
-    });
-    writeFileSync(join(this.dataDir, rel), file.data);
-    const title =
-      opts.title?.trim() ||
-      basename(safeName, extname(safeName)).replace(/[-_]+/g, " ");
-    await this.db.run(
-      `INSERT INTO documents (id, kb_id, tenant_id, title, filename, mime, size, sha256, version, lineage_id, status, storage_path, expires_at, created_at, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?,?)`,
-      [
-        id,
-        kbId,
-        tenantId,
-        title.slice(0, 200),
-        safeName,
-        file.mime || "application/octet-stream",
-        file.data.length,
-        sha256,
-        version,
-        lineageId,
-        rel,
-        opts.expiresAt ?? null,
-        nowIso(),
-        nowIso(),
-      ],
-    );
-    const job = await this.jobs.enqueue(
-      "knowledge.ingest",
-      `Index ${title}`,
-      { documentId: id },
-      { tenantId, createdBy: opts.createdBy ?? null },
-    );
-    return {
-      document: await this.document(tenantId, id),
-      duplicate: false,
-      jobId: job.id,
-    };
+    const folder = join(this.dataDir, "knowledge", tenantId, id);
+    let retained = false;
+    try {
+      await mkdir(folder, { recursive: true });
+      let size = 0;
+      const hash = createHash("sha256");
+      const meter = new Transform({
+        transform(chunk: Buffer, _encoding, callback) {
+          size += chunk.length;
+          if (size > maxBytes) return callback(tooLarge());
+          hash.update(chunk);
+          callback(null, chunk);
+        },
+      });
+      await pipeline(
+        "data" in file ? Readable.from([file.data]) : file.stream,
+        meter,
+        createWriteStream(join(this.dataDir, rel), { flags: "wx" }),
+      );
+      if ("stream" in file && file.truncated()) throw tooLarge();
+      if (!size) throw AppError.invalid("The file is empty.");
+      const sha256 = hash.digest("hex");
+      const result = await this.db.transaction(async () => {
+        // Serialize duplicate/version decisions, including simultaneous retries from different tabs.
+        await this.db.get(
+          "SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
+          [`knowledge.upload:${kbId}`],
+        );
+        await this.require(tenantId, kbId);
+        const dup = await this.db.get<DocRow>(
+          "SELECT * FROM documents WHERE kb_id = ? AND tenant_id = ? AND sha256 = ? AND status IN ('pending','indexed')",
+          [kbId, tenantId, sha256],
+        );
+        if (dup) return { document: toDoc(dup), duplicate: true, jobId: null };
+        let lineageId = newId("lin");
+        let version = 1;
+        if (opts.replaces) {
+          const prev = await this.document(tenantId, opts.replaces);
+          if (prev.kbId !== kbId)
+            throw AppError.invalid(
+              "A document can only be replaced within its own knowledge base.",
+            );
+          lineageId = prev.lineageId;
+          version =
+            ((
+              await this.db.get<{ v: number }>(
+                "SELECT MAX(version) AS v FROM documents WHERE lineage_id = ?",
+                [lineageId],
+              )
+            )?.v ?? prev.version) + 1;
+        }
+        const title =
+          opts.title?.trim() ||
+          basename(safeName, extname(safeName)).replace(/[-_]+/g, " ");
+        await this.db.run(
+          `INSERT INTO documents (id, kb_id, tenant_id, title, filename, mime, size, sha256, version, lineage_id, status, storage_path, expires_at, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?,?)`,
+          [
+            id,
+            kbId,
+            tenantId,
+            title.slice(0, 200),
+            safeName,
+            file.mime || "application/octet-stream",
+            size,
+            sha256,
+            version,
+            lineageId,
+            rel,
+            opts.expiresAt ?? null,
+            nowIso(),
+            nowIso(),
+          ],
+        );
+        const job = await this.jobs.enqueue(
+          "knowledge.ingest",
+          `Index ${title}`,
+          { documentId: id },
+          { tenantId, createdBy: opts.createdBy ?? null },
+        );
+        return {
+          document: await this.document(tenantId, id),
+          duplicate: false,
+          jobId: job.id,
+        };
+      });
+      retained = !result.duplicate;
+      return result;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOSPC")
+        throw new AppError(
+          "insufficient_resources",
+          "The server's document storage is full. Free space or expand storage, then retry the failed files.",
+        );
+      throw error;
+    } finally {
+      // folder is generated here from a server-issued ID, never supplied by the upload.
+      if (!retained) await rm(folder, { recursive: true, force: true });
+    }
   }
 
   /** Indexing job: parse → chunk → store (FTS via triggers) → embed. Idempotent, so it can safely resume. */
@@ -407,7 +491,7 @@ export class KnowledgeService {
       ctx.progress({ phase: "reading" });
       const parsed = await this.extract(
         d.filename,
-        readFileSync(join(this.dataDir, d.storage_path)),
+        join(this.dataDir, d.storage_path),
         ctx.signal,
       );
       const chunks = chunkText(parsed.text, { format: parsed.format });
@@ -419,23 +503,27 @@ export class KnowledgeService {
         await this.db.run("DELETE FROM chunks WHERE document_id = ?", [
           documentId,
         ]);
-        await Promise.all(
-          chunks.map(
-            async (c, i) =>
-              await this.db.run(
-                "INSERT INTO chunks (id, document_id, kb_id, tenant_id, ord, heading, text) VALUES (?,?,?,?,?,?,?)",
-                [
-                  ids[i]!,
-                  documentId,
-                  d.kb_id,
-                  d.tenant_id,
-                  c.ord,
-                  c.heading,
-                  c.text,
-                ],
+        for (let offset = 0; offset < chunks.length; offset += 64) {
+          ctx.signal.throwIfAborted();
+          await Promise.all(
+            chunks
+              .slice(offset, offset + 64)
+              .map((c, index) =>
+                this.db.run(
+                  "INSERT INTO chunks (id, document_id, kb_id, tenant_id, ord, heading, text) VALUES (?,?,?,?,?,?,?)",
+                  [
+                    ids[offset + index]!,
+                    documentId,
+                    d.kb_id,
+                    d.tenant_id,
+                    c.ord,
+                    c.heading,
+                    c.text,
+                  ],
+                ),
               ),
-          ),
-        );
+          );
+        }
         await this.db.run(
           "UPDATE documents SET chunk_count = ?, updated_at = ? WHERE id = ?",
           [chunks.length, nowIso(), documentId],
@@ -444,31 +532,41 @@ export class KnowledgeService {
       let embedded = false;
       try {
         ctx.progress({ phase: "embedding", chunks: chunks.length });
-        const res = await this.embedder.embed(
-          chunks.map((c) =>
-            c.heading
-              ? `${d.title} — ${c.heading}\n${c.text}`
-              : `${d.title}\n${c.text}`,
-          ),
-          "document",
-          ctx.signal,
-        );
-        if (res) {
-          await this.db.transaction(
-            async () =>
-              await Promise.all(
-                res.vectors.map(
-                  async (v, i) =>
-                    await this.db.run(
-                      "UPDATE chunks SET embedding = ?, embedding_model_id = ? WHERE id = ?",
-                      [vectorToBlob(v), res.modelId, ids[i]!],
-                    ),
+        for (let offset = 0; offset < chunks.length; offset += 64) {
+          ctx.signal.throwIfAborted();
+          const res = await this.embedder.embed(
+            chunks
+              .slice(offset, offset + 64)
+              .map(
+                (c) =>
+                  `${d.title}${c.heading ? ` — ${c.heading}` : ""}\n${c.text}`,
+              ),
+            "document",
+            ctx.signal,
+          );
+          if (!res) {
+            embedded = false;
+            break;
+          }
+          await this.db.transaction(async () => {
+            await Promise.all(
+              res.vectors.map((vector, index) =>
+                this.db.run(
+                  "UPDATE chunks SET embedding = ?, embedding_model_id = ? WHERE id = ?",
+                  [vectorToBlob(vector), res.modelId, ids[offset + index]!],
                 ),
               ),
-          );
+            );
+          });
           embedded = true;
+          ctx.progress({
+            phase: "embedding",
+            chunks: chunks.length,
+            completed: Math.min(offset + 64, chunks.length),
+          });
         }
       } catch (e) {
+        embedded = false;
         if (ctx.signal.aborted) throw e;
         this.log.warn(
           "embedding failed; document is searchable by keywords only",

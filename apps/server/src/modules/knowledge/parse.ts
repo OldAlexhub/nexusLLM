@@ -1,5 +1,6 @@
 import { extname } from "node:path";
 import { Worker } from "node:worker_threads";
+import { readFile, stat } from "node:fs/promises";
 import { AppError } from "../shared";
 
 /**
@@ -72,15 +73,26 @@ let activeParsers = 0;
 /** Binary parsers run in bounded workers; concurrent uploads cannot create unbounded parser heaps. */
 export async function extractDocument(
   filename: string,
-  buf: Buffer,
-  options: { tables?: boolean } = {},
+  buf: Buffer | string,
+  options: {
+    tables?: boolean;
+    maxInputBytes?: number;
+    timeoutMs?: number;
+    signal?: AbortSignal;
+  } = {},
 ): Promise<ParsedDocument> {
   const ext = extname(filename).toLowerCase();
   if (![".pdf", ".docx", ".xlsx"].includes(ext))
-    return parseDocument(filename, buf);
-  if (buf.length > 20 * 1024 ** 2)
+    return parseDocument(
+      filename,
+      typeof buf === "string" ? await readFile(buf) : buf,
+    );
+  const maxInputBytes = options.maxInputBytes ?? 20 * 1024 ** 2;
+  const inputBytes =
+    typeof buf === "string" ? (await stat(buf)).size : buf.length;
+  if (inputBytes > maxInputBytes)
     throw AppError.invalid(
-      "PDF and Office files are limited to 20 MB. Split this document before uploading.",
+      `This document exceeds the ${Math.round(maxInputBytes / 1024 ** 2)} MB parser input limit.`,
     );
   if (activeParsers >= 2)
     throw AppError.unavailable(
@@ -88,11 +100,16 @@ export async function extractDocument(
     );
   activeParsers++;
   try {
+    options.signal?.throwIfAborted();
     return await new Promise<ParsedDocument>((resolve, reject) => {
       const worker = new Worker(
         new URL("./document-worker.mjs", import.meta.url),
         {
-          workerData: { ext, data: buf, tables: options.tables === true },
+          workerData: {
+            ext,
+            ...(typeof buf === "string" ? { path: buf } : { data: buf }),
+            tables: options.tables === true,
+          },
           resourceLimits: {
             maxOldGenerationSizeMb: 256,
             maxYoungGenerationSizeMb: 32,
@@ -104,6 +121,7 @@ export async function extractDocument(
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        options.signal?.removeEventListener("abort", abort);
         void worker.terminate().then(() => {
           if (error) reject(AppError.invalid(error.message));
           else resolve(result!);
@@ -113,11 +131,15 @@ export async function extractDocument(
         () =>
           finish(
             new Error(
-              "Document parsing exceeded 30 seconds. Split it into smaller files.",
+              `Document parsing exceeded ${(options.timeoutMs ?? 30000) / 1000} seconds. Try exporting a simpler document.`,
             ),
           ),
-        30000,
+        options.timeoutMs ?? 30000,
       );
+      const abort = () =>
+        finish(new Error("Document processing was cancelled."));
+      options.signal?.addEventListener("abort", abort, { once: true });
+      if (options.signal?.aborted) abort();
       worker.once("message", (result) =>
         result.error
           ? finish(new Error(result.error))

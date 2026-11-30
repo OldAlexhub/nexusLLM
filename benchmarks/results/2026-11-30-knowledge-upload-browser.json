@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-30T17:12:02.218Z",
+  "scope": "Real Edge uploads, disk storage, parser workers, PostgreSQL indexing and retrieval. Synthetic documents; no inference or training quality claims.",
+  "checks": [
+    {
+      "name": "uploads 32 documents in one selection, continues past an unsupported file, and retrieves the last source",
+      "state": "pass"
+    },
+    {
+      "name": "saves browser upload settings, rejects only the oversized file, then retries and indexes an actual 54 MB PDF",
+      "state": "pass"
+    },
+    {
+      "name": "pauses a batch, resumes waiting files, cancels remaining transfers and deduplicates retries",
+      "state": "pass"
+    },
+    {
+      "name": "cleans interrupted transfers, retains tenant/role/CSRF controls, and records parser errors without stopping the queue",
+      "state": "pass"
+    },
+    {
+      "name": "serializes concurrent duplicates, replaces a source only after successful indexing, and preserves failed-version history",
+      "state": "pass"
+    }
+  ],
+  "errors": [],
+  "batch": {
+    "selected": 33,
+    "indexed": 32,
+    "unsupported": 1,
+    "lastSourceRetrievable": true
+  },
+  "largePdf": {
+    "bytes": 54000855,
+    "transferAndIndexMs": 522,
+    "indexed": true,
+    "retrieved": true
+  }
+}

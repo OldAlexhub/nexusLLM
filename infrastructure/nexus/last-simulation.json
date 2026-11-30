@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-30T05:20:38.666Z",
-  "commit": "5ea8459eaf3078e9c585f1916818d045a36da135",
+  "at": "2026-11-30T16:01:37.103Z",
+  "commit": "2aa63d83b52bf5248edfd85e6f991986255735d7",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -8,6 +8,7 @@
     "path": "G:/Smart Windows Server Platform"
   },
   "scope": "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
+  "studio2": "Actual compiled Python/R against preinstalled pinned runtimes, restricted database input and private downloads before and after PostgreSQL restore",
   "results": [
     {
       "name": "dedicated database uses restricted application login",
@@ -85,7 +86,7 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-D07vvP4l.js",
+      "name": "Studio asset served: /assets/index-BisvorBn.js",
       "ok": true,
       "detail": ""
     },
@@ -205,6 +206,26 @@
       "detail": ""
     },
     {
+      "name": "compiled python sandbox executes an authorized database analysis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled python download contains only authorized rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled r sandbox executes an authorized database analysis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled r download contains only authorized rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "first release owns the scheduler lease",
       "ok": true,
       "detail": ""
@@ -236,6 +257,36 @@
     },
     {
       "name": "PostgreSQL backup restores into a separate database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored data-science download remains byte-identical and private",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restored data-science download remains byte-identical and private",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled python sandbox executes an authorized database analysis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled python download contains only authorized rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled r sandbox executes an authorized database analysis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compiled r download contains only authorized rows",
       "ok": true,
       "detail": ""
     },

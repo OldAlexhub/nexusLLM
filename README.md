@@ -24,6 +24,8 @@ Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabil
 **10/11 held-out scope score**, actual sandbox tests and limited vision quality.
 SERVER-OAH installation and production backup/redeployment remain owner acceptance;
 the optional scientific runtime also retains upstream Pillow advisories.
+Validation: **241/241 regression tests**, all seven new browser/API workflows,
+the production build and **72/72 local release/restore checks** pass.
 
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
@@ -49,7 +51,8 @@ produced one exact duplicate, a revenue sum of **40**, and a downloadable SVG ch
 in **6 ms** without loading a model. Actual PDF, Word, Excel, CSV and PowerPoint
 exports completed in **60–1,029 ms** in this single local run. Two live public
 documentation pages were retrieved in **7.721 s**; the tested public SearXNG search
-endpoint returned **HTTP 429**, so live search acceptance is still blocked.
+endpoint returned **HTTP 429** in that earlier trial. The later self-hosted
+SearXNG measurements above supersede that provider blocker.
 These are application measurements, not inference speedups or model intelligence
 scores. [Raw results and reproduction command](benchmarks/results/2026-11-30T04-29-17-253Z-practical-skills.json),
 [method and limitations](docs/UNIFIED_EXPERIENCE.md).

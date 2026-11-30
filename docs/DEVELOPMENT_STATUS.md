@@ -15,6 +15,10 @@ model-quality, upstream dependency and production limits are recorded in
 [Studio 2.0 acceptance](STUDIO_2_ACCEPTANCE.md). The checkpoint below is historical.
 The current complete regression passes **241/241 tests in 41 files**, including
 all seven new browser/API flows, plus type checking and the production build.
+The compiled application at `2aa63d8` passes **72/72 local release checks**, including
+actual Python/R execution before and after PostgreSQL backup/restore. Remaining
+upstream Pillow advisories, bounded model quality and production access are still
+open; see the linked acceptance record.
 
 ## Previous validated checkpoint
 

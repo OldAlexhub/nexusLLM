@@ -22,6 +22,15 @@ The complete regression passed **241/241 tests in 41 files, with no skips**, in
 and [validation record](../benchmarks/results/2026-11-30-studio2-validation.json)
 identify the checks; the separate runtime advisory finding below remains open.
 
+The clean compiled application at commit `2aa63d8` passed **72/72 release checks**:
+Nexus environment injection, migrations, authentication, private files, overlapping
+release leadership, forced restart and actual PostgreSQL dump/restore into a separate
+database. Both compiled Python and R executed before and after restoration; saved
+analysis downloads remained byte-identical and rejected anonymous access. The
+rehearsal harness reuses only the verified science installation, with a recorded
+harness hash. This is a local lifecycle test, not a deployment on SERVER-OAH.
+[Release receipt](../benchmarks/results/2026-11-30-studio2-release.json).
+
 ## Actual capabilities and measured limits
 
 | Area                  | Evidence                                                                                                                                                                                                            | Limits                                                                                                                                                                                                                                                                                     |
@@ -88,6 +97,14 @@ removing the download/content assertions. The initial full regression retained
 238 passing tests and two dependent failures (spreadsheet analysis and its restart
 check). A focused retest then passed actual Python and R generation and downloads.
 Earlier evidence remains in the published browser receipts.
+
+The first expanded release rehearsal stopped at 25/26 checks because its shared
+runtime path exposed an existing GPU training installation, while the original
+clean-install assertion correctly expected training to be absent. The fixture now
+reuses only pinned science assets through a temporary junction; every other runtime
+directory remains disposable, and the original training assertion is preserved.
+The junction is unlinked before temporary-directory cleanup.
+[Retained rehearsal failure](../benchmarks/results/2026-11-30-studio2-release-initial.json).
 
 ## Reproduction
 

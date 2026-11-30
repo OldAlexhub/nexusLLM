@@ -11,6 +11,8 @@ pass, while the separate dependency audit retains Pillow advisories in the upstr
 Wasm bundle. [Measurements, raw receipts and explicit limits](STUDIO_2_ACCEPTANCE.md).
 The complete regression passes 241/241 tests across 41 files, including all seven
 new real browser/API workflows. Type checking and the production build pass.
+The archived compiled application passes 72/72 local Nexus lifecycle checks,
+including Python/R execution and private-file persistence across PostgreSQL restore.
 These integrations do not establish a novel inference speedup or production acceptance.
 
 ## Environment and interpretation

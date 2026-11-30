@@ -10,6 +10,8 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -51,10 +53,9 @@ dbUrl.password = password;
 dbUrl.pathname = "/nxllm_release";
 const storage = join(work, "Storage", "nexus-llm", "local"),
   models = join(work, "models"),
-  runtime = opt("studio-runtimes", null)
-    ? resolve(opt("studio-runtimes", null))
-    : join(work, "runtime");
+  runtime = join(work, "runtime");
 const studio2 = !!opt("studio-runtimes", null);
+let scienceJunction;
 const npmCli = join(
   dirname(process.execPath),
   "node_modules/npm/bin/npm-cli.js",
@@ -191,6 +192,18 @@ const owner = async () =>
     ?.owner;
 let appDb;
 try {
+  if (studio2) {
+    const source = resolve(opt("studio-runtimes", null), "studio-2", "science");
+    if (!existsSync(source))
+      throw new Error(
+        "Install the pinned science runtime before this rehearsal.",
+      );
+    mkdirSync(join(runtime, "studio-2"), { recursive: true });
+    const link = safe(join(runtime, "studio-2", "science"));
+    // Reuse only science assets; training and all other runtime state stay disposable.
+    symlinkSync(source, link, "junction");
+    scienceJunction = link;
+  }
   await admin.connect();
   await query(
     `CREATE ROLE nxllm_release LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${password}'`,
@@ -1276,6 +1289,7 @@ try {
     ) + "\n",
   );
   if (!argv.includes("--keep")) {
+    if (scienceJunction) unlinkSync(safe(scienceJunction));
     const target = resolve(work);
     if (
       !target.startsWith(resolve(tmpdir()) + sep) ||

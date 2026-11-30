@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { AppContext } from "../../context";
 import { invocationSchema, preferencesSchema } from "../../modules/skills";
 import { providerSchema, research } from "../../modules/skills/web";
+import { runScience, SCIENCE_MEMORY_MB } from "../../modules/skills/science";
+import { STUDIO_RUNTIME_KINDS } from "../../modules/skills/studio-runtime";
 import { AppError, newId, nowIso } from "../../modules/shared";
 import {
   actor,
@@ -15,6 +17,115 @@ import {
 } from "../helpers";
 
 export function registerStudioSkills(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/studio/skills/runtimes", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "platform.manage");
+    return {
+      runtimes: STUDIO_RUNTIME_KINDS.map((kind) =>
+        ctx.studioRuntimes.describe(kind),
+      ),
+      jobs: await ctx.jobs.list({ type: "studio.runtime.install", limit: 8 }),
+    };
+  });
+  app.post("/api/studio/skills/runtimes/install", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "platform.manage");
+    const body = parse(
+      z.object({
+        kind: z.enum(STUDIO_RUNTIME_KINDS),
+        confirm: z.literal(true),
+      }),
+      req.body,
+    );
+    if (ctx.studioRuntimes.describe(body.kind).ready)
+      return { alreadyInstalled: true };
+    const existing = (
+      await ctx.jobs.list({ type: "studio.runtime.install", active: true })
+    ).find((j) => j.payload.kind === body.kind);
+    if (existing) return { job: existing };
+    const job = await ctx.jobs.enqueue(
+      "studio.runtime.install",
+      `Install ${body.kind} capability`,
+      { kind: body.kind },
+      { createdBy: p.userId },
+    );
+    await ctx.audit.record({
+      actor: actor(p),
+      action: "studio.runtime.install",
+      details: { kind: body.kind },
+    });
+    return { job };
+  });
+  app.post("/api/studio/skills/runtimes/test", async (req, reply) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "platform.manage");
+    const body = parse(
+        z.object({ kind: z.enum(["science", "search"]) }),
+        req.body,
+      ),
+      signal = disconnectSignal(req, reply).signal;
+    const wait = ctx.rateLimiter.take(`runtime-test:${p.userId}`, 3);
+    if (wait)
+      throw AppError.unavailable("Wait before testing the runtime again.");
+    if (body.kind === "search") {
+      const url = await ctx.managedSearch.ensure();
+      const result = await research(
+        {
+          enabled: true,
+          managed: true,
+          url,
+          allowPrivateProvider: true,
+          language: "en",
+        },
+        { operation: "search", query: "SearXNG documentation" },
+        signal,
+      );
+      return {
+        ok: result.sources.length > 0,
+        text: result.text,
+        sources: result.sources,
+      };
+    }
+    const release = await ctx.engine.reserveExternal(
+      SCIENCE_MEMORY_MB * 1024 ** 2,
+    );
+    try {
+      const results = [];
+      for (const language of ["python", "r"] as const) {
+        const result = await runScience(
+          ctx.studioRuntimes,
+          {
+            language,
+            code:
+              language === "python"
+                ? "print(sum([1,2,3]))"
+                : "cat(sum(c(1,2,3)))",
+            csv: "x\n1\n2\n3",
+          },
+          signal,
+        );
+        if (!result.ok || !/^6\s*$/.test(result.output))
+          throw AppError.unavailable(
+            `${language} runtime verification failed.`,
+          );
+        results.push({
+          language,
+          output: result.output,
+          durationMs: result.durationMs,
+          peakMemoryBytes: result.peakMemoryBytes,
+        });
+      }
+      return {
+        ok: true,
+        text: "Python and R both executed the verification calculation successfully.",
+        results,
+      };
+    } finally {
+      release();
+    }
+  });
   app.get("/api/studio/reminders", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
@@ -144,7 +255,16 @@ export function registerStudioSkills(app: FastifyInstance, ctx: AppContext) {
       req.body,
     );
     const result = await research(
-      { ...body, enabled: true },
+      {
+        ...body,
+        enabled: true,
+        ...(body.managed
+          ? {
+              url: await ctx.managedSearch.ensure(),
+              allowPrivateProvider: true,
+            }
+          : {}),
+      },
       { operation: "search", query: "SearXNG open source search" },
       disconnectSignal(req, reply).signal,
     );
@@ -232,7 +352,11 @@ export function registerStudioSkills(app: FastifyInstance, ctx: AppContext) {
     return ctx.skills.respond(
       scope,
       String(
-        body.input.query ?? body.input.request ?? body.input.question ?? "",
+        body.input.query ??
+          body.input.request ??
+          body.input.question ??
+          body.input.text ??
+          "",
       ),
       { id: body.id, input: body.input },
     );

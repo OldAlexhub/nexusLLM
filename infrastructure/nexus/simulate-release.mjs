@@ -51,7 +51,10 @@ dbUrl.password = password;
 dbUrl.pathname = "/nxllm_release";
 const storage = join(work, "Storage", "nexus-llm", "local"),
   models = join(work, "models"),
-  runtime = join(work, "runtime");
+  runtime = opt("studio-runtimes", null)
+    ? resolve(opt("studio-runtimes", null))
+    : join(work, "runtime");
+const studio2 = !!opt("studio-runtimes", null);
 const npmCli = join(
   dirname(process.execPath),
   "node_modules/npm/bin/npm-cli.js",
@@ -150,7 +153,7 @@ function environment(port, database = dbUrl.href) {
       ...wiring.env,
       NXLLM_MODELS_PATH: models,
       NXLLM_RUNTIME_PATH: runtime,
-      NXLLM_RAM_BUDGET_MB: "1024",
+      NXLLM_RAM_BUDGET_MB: studio2 ? "4096" : "1024",
       NXLLM_MAX_THREADS: "2",
       NXLLM_LOG_LEVEL: "error",
       npm_config_cache: join(work, "npm-cache"),
@@ -411,7 +414,7 @@ try {
       (s) => s.id === "export" && s.availability === "available",
     ) &&
       unifiedCatalog.skills.some(
-        (s) => s.id === "ocr" && s.availability === "unavailable",
+        (s) => s.id === "ocr" && s.availability === "needs_setup",
       ),
   );
   const unifiedProject = await unifiedJson(
@@ -424,6 +427,9 @@ try {
         description: "Answer approved refund policy questions",
         templateId: "company_policies",
       },
+      // This original compiled rehearsal intentionally verifies model-free legacy source extraction.
+      // Real semantic classifications and published inference are exercised by studio2.browser.test.ts.
+      config: { boundaries: { mode: "strict", semanticValidation: false } },
     },
   );
   await unifiedJson(
@@ -947,6 +953,61 @@ try {
       passedTest.result?.assertions === 1 &&
       passedTest.result?.snapshotSha256 !== failedTest.result?.snapshotSha256,
   );
+  const scienceFiles = [];
+  let runCompiledScience;
+  if (studio2) {
+    const project = await unifiedJson(a, "/api/studio/projects/build", "POST", {
+      purpose: {
+        name: "Release data science",
+        description: "Analyze approved stock",
+        templateId: "business_intelligence",
+      },
+      config: { tools: ["science", "database"], databaseToolIds: [lookup.id] },
+    });
+    runCompiledScience = async (instance, language) => {
+      const response = await fetch(
+        instance.base + "/api/studio/skills/execute",
+        {
+          method: "POST",
+          headers: studioHeaders,
+          signal: AbortSignal.timeout(90000),
+          body: JSON.stringify({
+            id: "science",
+            projectId: project.id,
+            input: {
+              databaseToolId: lookup.id,
+              language,
+              question: "Compute approved stock total.",
+              code:
+                language === "python"
+                  ? "import pandas as pd\nd=pd.read_csv('/input/data.csv')\nprint('Approved stock:',int(d.stock.sum()))\nd.to_csv('approved.csv',index=False)"
+                  : "d <- read.csv('/input/data.csv'); cat('Approved stock:',sum(d$stock)); write.csv(d,'approved.csv',row.names=FALSE)",
+            },
+          }),
+        },
+      );
+      const result = await response.json();
+      assert(
+        `compiled ${language} sandbox executes an authorized database analysis`,
+        response.ok &&
+          result.text?.includes("Approved stock: 17") &&
+          result.data?.ok,
+      );
+      const file = result.files.find((f) => f.filename === "approved.csv");
+      const bytes = Buffer.from(
+        await (
+          await request(instance, file.url, { headers: { cookie } })
+        ).arrayBuffer(),
+      );
+      assert(
+        `compiled ${language} download contains only authorized rows`,
+        bytes.toString().includes("17") && !/42|private/.test(bytes.toString()),
+      );
+      return { url: file.url, bytes };
+    };
+    for (const language of ["python", "r"])
+      scienceFiles.push(await runCompiledScience(a, language));
+  }
   writeFileSync(join(storage, "persistence-probe.txt"), "release persistence");
   await pause(1800);
   const ownerA = await owner();
@@ -1008,6 +1069,22 @@ try {
   const restoreUrl = new URL(dbUrl);
   restoreUrl.pathname = "/nxllm_restore";
   const restored = await start(release, restoreUrl.href);
+  if (studio2) {
+    for (const file of scienceFiles) {
+      const bytes = Buffer.from(
+        await (
+          await request(restored, file.url, { headers: { cookie } })
+        ).arrayBuffer(),
+      );
+      assert(
+        "restored data-science download remains byte-identical and private",
+        bytes.equals(file.bytes) &&
+          (await request(restored, file.url)).status === 401,
+      );
+    }
+    await runCompiledScience(restored, "python");
+    await runCompiledScience(restored, "r");
+  }
   assert(
     "restored database retains initialized workspace",
     !(await (await request(restored, "/api/studio/session")).json())
@@ -1189,6 +1266,9 @@ try {
         nexusContract: contractEvidence,
         scope:
           "local disposable cluster; production Nexus provisioning/gateway/service account not exercised",
+        studio2: studio2
+          ? "Actual compiled Python/R against preinstalled pinned runtimes, restricted database input and private downloads before and after PostgreSQL restore"
+          : "Optional installed-runtime checks not requested",
         results,
       },
       null,

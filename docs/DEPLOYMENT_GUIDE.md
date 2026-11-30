@@ -1,12 +1,56 @@
 # Deploying Nexus LLM through Nexus
 
+## Studio 2.0 deployment additions
+
+Follow the [browser guide](STUDIO_2_GUIDE.md) after deploying this release.
+Use **Skills & Integrations → Install local capabilities** for SearXNG, Python/R,
+OCR, speech and vision. These optional Windows x64 runtimes are stored below the
+persistent runtime directory; extra model weights use `C:\models\studio-2`.
+No original GGUF is moved, replaced or deleted. Allow outbound HTTPS for the
+verified downloads and public research; SearXNG itself binds only to loopback.
+
+Keep Nexus-managed `DATABASE_URL`, `APP_SECRET`, storage and port injection.
+Do not upload an empty `DATABASE_URL` override. The local platform checkout at
+`G:\Smart Windows Server Platform`, commit `c58d8da`, composes the same database
+environment before migrations and application start (`services/apps.ts`). The
+application still rejects missing or empty credentials before migrations.
+The 30 November public probe returned 200 for the HTTPS Studio and health route,
+401 for unauthenticated `/v1/models`, and HSTS. It does not prove that this new
+release or its optional runtimes are installed on SERVER-OAH.
+
+For final owner acceptance in Nexus Remote / the Nexus dashboard:
+
+1. Select **nexusllm**, retain its linked PostgreSQL database and persistent
+   storage, and deploy the validated `main` commit. Keep `NXLLM_MODELS_PATH=C:/models`
+   and the stable existing application secret. Do not create a new empty database.
+2. Check that database preparation, application start and the health check finish
+   successfully. Open `https://nexusllm.server.oldalexhub.com` and sign in normally.
+3. Install the desired local capabilities in Studio, choose **Use local search**,
+   and run **Test live search** and **Test Python & R**. Select the existing Qwen3
+   4B model only if the server's normal RAM admission permits it.
+4. Run the seven acceptance workflows in [the browser guide](STUDIO_2_GUIDE.md):
+   live research, spreadsheet Python/R downloads, image/scan, voice, specialist
+   setup/publication, paraphrased/API/workflow refusals, and retained data after
+   redeployment. Check English/Arabic OCR with your own representative scans.
+5. Create a Nexus backup of the linked database, application storage and encrypted
+   configuration. Restore into a separate test app/database and verify an owned
+   conversation, generated file and published specialist. Redeploy the original
+   app without deleting storage and verify these again.
+
+No privileged remote management session is available to this development run.
+Actual SERVER-OAH installation, service-account permissions, backup/restore and
+new-release redeployment remain owner checks. Do not report the local rehearsal
+as production completion.
+
+## Existing deployment procedure
+
 The current `main` branch includes PostgreSQL, Studio, bounded agents, CPU LoRA training and repeatable evaluation. These capabilities have local acceptance tests; the SERVER-OAH deployment and native research acceptance remain outstanding. Preserve the existing inference research and any retained application data.
 
 The owner is handling the Nexus dashboard and production server checks. Do not install a competing database/service on SERVER-OAH.
 
 1. In Nexus, add a clean Git checkout of `https://github.com/OldAlexhub/nexusLLM`, branch `main`. Do not select the workstation folder containing `.nxllm-dev`.
 2. Confirm detection selects Node.js >=22.13, `npm ci --include=dev`, `npm run build`, `npm run start`, automatic `npm run migrate`, PostgreSQL required and `/health`.
-3. Select **Create New PostgreSQL Database** and private application access. Keep the retained SQLite files untouched. Nexus should create/link the database and generate/inject its credentials and a stable APP_SECRET. Never substitute example credentials.
+3. For a first installation, select **Create New PostgreSQL Database** and private application access. For the existing nexusllm installation, retain its linked database, storage and stable APP_SECRET. Keep any retained SQLite files untouched. Nexus should inject the linked database credentials. Never substitute example credentials.
 4. Set `NXLLM_MODELS_PATH=C:/models`, `NXLLM_LOG_LEVEL=info`, `NXLLM_IDLE_UNLOAD_MINUTES=15`. Leave HOST, PORT, DATABASE_URL, APP_SECRET, NEXUS_STORAGE_DIR and NEXUS app API variables managed by Nexus.
 5. Check actual SERVER-OAH CPU/free RAM and other applications before setting optional `NXLLM_MAX_THREADS` / `NXLLM_RAM_BUDGET_MB`. With these unset, the app uses half the logical CPUs and a conservative RAM budget capped by current availability with a reserve. Set `NXLLM_PUBLIC_BASE_URL` to the actual intended HTTPS URL when Nexus has assigned it.
 6. Verify the network share maps to local C:\models, the runtime account can read/write it, and it is outside release folders. Do not weaken share ACLs. Confirm it survives a redeployment.

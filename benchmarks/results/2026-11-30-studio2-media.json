@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-30T15:18:06.549Z",
+  "scope": "Real local media runtimes with shared engine admission and Windows Job limits; browser/API integration tested separately",
+  "results": {
+    "imageOcr": {
+      "text": "Page 1\nNEXUS LOCAL OCR TEST\nInvoice total: 125.50 USD\n‏مرحبا بالعالم‎\n",
+      "durationMs": 404,
+      "peakMemoryBytes": 193634304,
+      "pages": [
+        {
+          "page": 1,
+          "text": "NEXUS LOCAL OCR TEST\nInvoice total: 125.50 USD\n‏مرحبا بالعالم‎\n",
+          "confidence": 94
+        }
+      ]
+    },
+    "scanOcr": {
+      "text": "Page 1\nNEXUS LOCAL OCR TEST\nInvoice total: 125.50 USD\n‏مرحبا بالعالم‎\n",
+      "durationMs": 621,
+      "peakMemoryBytes": 232800256,
+      "pages": [
+        {
+          "page": 1,
+          "text": "NEXUS LOCAL OCR TEST\nInvoice total: 125.50 USD\n‏مرحبا بالعالم‎\n",
+          "confidence": 94
+        }
+      ]
+    },
+    "speech": {
+      "text": "Generated local speech.",
+      "durationMs": 2574,
+      "peakMemoryBytes": 1049018368,
+      "audioBytes": 230956
+    },
+    "transcription": {
+      "text": "Allow I am Nexus.  I can help you analyze documents and answer questions.",
+      "durationMs": 820,
+      "peakMemoryBytes": 828997632
+    },
+    "vision": {
+      "text": "Red and blue.",
+      "durationMs": 2655,
+      "peakMemoryBytes": 609464320,
+      "acceleration": "cpu",
+      "device": "CPU"
+    }
+  },
+  "visionCorrect": false,
+  "arabicRecognized": true,
+  "complete": true
+}

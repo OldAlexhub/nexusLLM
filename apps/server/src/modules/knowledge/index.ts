@@ -109,6 +109,43 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
  * by tenant in SQL; knowledge bases from another tenant are rejected before any search runs.
  */
 export class KnowledgeService {
+  private ocrExtractor:
+    | ((filename: string, data: Buffer, signal: AbortSignal) => Promise<string>)
+    | null = null;
+  connectOcr(
+    extractor: (
+      filename: string,
+      data: Buffer,
+      signal: AbortSignal,
+    ) => Promise<string>,
+  ) {
+    this.ocrExtractor = extractor;
+  }
+  private async extract(
+    filename: string,
+    data: Buffer,
+    signal = AbortSignal.timeout(200000),
+  ) {
+    if (this.ocrExtractor && /\.(png|jpe?g|webp)$/i.test(filename))
+      return {
+        text: await this.ocrExtractor(filename, data, signal),
+        format: "text" as const,
+      };
+    try {
+      return await extractDocument(filename, data);
+    } catch (error) {
+      if (
+        this.ocrExtractor &&
+        /\.pdf$/i.test(filename) &&
+        /PDF has no extractable text/.test(String((error as Error).message))
+      )
+        return {
+          text: await this.ocrExtractor(filename, data, signal),
+          format: "text" as const,
+        };
+      throw error;
+    }
+  }
   /** Per-KB vector cache, invalidated whenever a KB's documents change. */
   private readonly vectors = new Map<
     string,
@@ -282,7 +319,7 @@ export class KnowledgeService {
       throw AppError.invalid(
         "Files up to 50 MB can be added. Split larger documents.",
       );
-    await extractDocument(file.filename, file.data); // validate type and content before storing anything
+    await this.extract(file.filename, file.data); // validate type and content before storing anything
     const sha256 = createHash("sha256").update(file.data).digest("hex");
     const dup = await this.db.get<DocRow>(
       "SELECT * FROM documents WHERE kb_id = ? AND tenant_id = ? AND sha256 = ? AND status IN ('pending','indexed')",
@@ -368,9 +405,10 @@ export class KnowledgeService {
     if (!d) return { skipped: "document deleted" };
     try {
       ctx.progress({ phase: "reading" });
-      const parsed = await extractDocument(
+      const parsed = await this.extract(
         d.filename,
         readFileSync(join(this.dataDir, d.storage_path)),
+        ctx.signal,
       );
       const chunks = chunkText(parsed.text, { format: parsed.format });
       if (!chunks.length)

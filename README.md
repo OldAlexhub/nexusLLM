@@ -17,12 +17,13 @@ sources, boundaries, learning, testing and publication in one guided flow. Exist
 specialists and tools remain available under **Workspace tools**.
 [Unified experience, practical skills and acceptance evidence](docs/UNIFIED_EXPERIENCE.md).
 
-The unified experience passes **229 tests in 39 files**, including real browser
-project creation, scoped API checks, spreadsheet/chart/report generation, reviewed
-schedules, CPU training and persistence after restart. The production build,
-dependency audit and **62/62 clean-release checks** pass, including actual
-PostgreSQL backup/restore of projects and generated files. Live search still needs a working SearXNG service;
-SERVER-OAH redeployment remains a separate production acceptance step.
+Studio 2.0 adds guided local SearXNG installation, isolated Python/R analysis,
+English/Arabic OCR, speech, image understanding and semantic specialist restrictions.
+Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabilities.
+[Measured results and remaining limits](docs/STUDIO_2_ACCEPTANCE.md) include a
+**10/11 held-out scope score**, actual sandbox tests and limited vision quality.
+SERVER-OAH installation and production backup/redeployment remain owner acceptance;
+the optional scientific runtime also retains upstream Pillow advisories.
 
 > **Development status (v0.2, 2026-11-29):** React Studio, PostgreSQL migrations, company specialists,
 > knowledge, memory and real browser CPU inference are implemented and tested locally. Production deployment
@@ -34,6 +35,14 @@ SERVER-OAH redeployment remains a separate production acceptance step.
 > [Nexus compatibility](docs/NEXUS_COMPATIBILITY.md), [acceptance matrix](docs/ACCEPTANCE_MATRIX.md), [open items](docs/OPEN_ITEMS.md), [production checklist](docs/PRODUCTION_ACCEPTANCE.md), and [research roadmap](docs/ROADMAP.md).
 
 ## Benchmark results
+
+Studio 2.0 measurements (30 November): Python cleaned 32 synthetic input rows to
+30 and measured **0.0098753 held-out regression MSE**. Local English/Arabic OCR
+recognized the fixture text and invoice amount. CPU/Vulkan image inference ran
+in **2.655 / 10.003 seconds** in one trial, but both omitted the requested shapes;
+no GPU speedup or broad vision accuracy is claimed. Self-hosted live search
+answered news/weather questions with actual retrieved sources.
+[Raw receipts and methodology](docs/STUDIO_2_ACCEPTANCE.md).
 
 Practical skills follow-up (29 November, America/New_York): a real four-row CSV
 produced one exact duplicate, a revenue sum of **40**, and a downloadable SVG chart

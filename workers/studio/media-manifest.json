@@ -1,0 +1,154 @@
+{
+  "ocr": {
+    "version": "tesseract-js-7_tessdata-874164186573",
+    "license": "Tesseract.js, Tesseract and tessdata_fast Apache-2.0; canvas MIT; pdf.js Apache-2.0",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata",
+        "destination": "eng.traineddata",
+        "storage": "models",
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "size": 4113088
+      },
+      {
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ara.traineddata",
+        "destination": "ara.traineddata",
+        "storage": "models",
+        "sha256": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729",
+        "size": 1432056
+      }
+    ]
+  },
+  "speech": {
+    "version": "whisper-b5907_piper-1.8.0",
+    "license": "whisper.cpp and Whisper models MIT; Piper GPL-3.0-or-later; LJSpeech voice MIT with public-domain training recordings; CPython PSF-2.0; dependencies retain bundled licenses",
+    "files": [
+      {
+        "name": "python-3.12.10-embed-amd64.zip",
+        "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+        "sha256": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3",
+        "size": 11133606,
+        "destination": "python",
+        "archive": "zip"
+      },
+      {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+        "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+        "size": 9168428,
+        "destination": "whisper",
+        "archive": "zip"
+      },
+      {
+        "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+        "destination": "ggml-base.bin",
+        "storage": "models",
+        "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+        "size": 147951465
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+        "destination": "voice.onnx",
+        "storage": "models",
+        "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+        "size": 63531379
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx.json",
+        "destination": "voice.onnx.json",
+        "storage": "models",
+        "sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+        "size": 4972
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_US/ljspeech/medium/MODEL_CARD",
+        "destination": "VOICE_MODEL_CARD",
+        "storage": "models",
+        "sha256": "fbee1529c89d36b3fe76d7e9f3f832dce17f44900a52d76a9bda735654766b4d",
+        "size": 517
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/12/9c/c736d1961cf9ce0655278731b9430df41892ca2ded7b09dabcb340612158/piper_tts-1.8.0-cp39-abi3-win_amd64.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "5da9bfdb05dfe15da3536859d422e605483ffa6d2b3ec2c5b9593bae6b5aa6a4",
+        "size": 34119688,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40",
+        "size": 16698767,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/9a/70/875f4a23bfc4731703a5835487d0d2fb999031bd415e7d17c0ae615c18b7/pathvalidate-3.3.1-py3-none-any.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f",
+        "size": 24305,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30",
+        "size": 12580189,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/8a/55/b77bda4e5e5f5971fb51b07663694690e9afdb9402136c16a522bd621cad/protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353",
+        "size": 456514,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+        "size": 26661,
+        "archive": "zip"
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+        "destination": "packages",
+        "storage": "runtime",
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "size": 140049,
+        "archive": "zip"
+      }
+    ]
+  },
+  "vision": {
+    "version": "smolvlm-500m-72e986006ef5",
+    "license": "SmolVLM-500M-Instruct Apache-2.0; llama.cpp MIT",
+    "files": [
+      {
+        "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/72e986006ef53e37cdd3f6d4241c90b0f01df376/SmolVLM-500M-Instruct-Q8_0.gguf",
+        "destination": "SmolVLM-500M-Instruct-Q8_0.gguf",
+        "storage": "models",
+        "sha256": "9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4",
+        "size": 436806912
+      },
+      {
+        "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/72e986006ef53e37cdd3f6d4241c90b0f01df376/mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
+        "destination": "mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
+        "storage": "models",
+        "sha256": "d1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150",
+        "size": 108783360
+      },
+      {
+        "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/72e986006ef53e37cdd3f6d4241c90b0f01df376/README.md",
+        "destination": "README.md",
+        "storage": "models",
+        "sha256": "39541291e1d9b4fb82db1c1709024f700c9cd8cd79eb1e07c5351f1c958cf106",
+        "size": 268
+      }
+    ]
+  }
+}

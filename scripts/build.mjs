@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   cpSync,
+  mkdirSync,
   writeFileSync,
 } from "node:fs";
 import { parse } from "pgsql-parser";
@@ -71,6 +72,21 @@ cpSync(
 cpSync(
   join(root, "apps/server/src/modules/skills/export-worker.mjs"),
   join(root, "apps/server/dist/export-worker.mjs"),
+);
+mkdirSync(join(root, "apps/server/dist/studio-assets"), { recursive: true });
+for (const name of [
+  "job-runner.exe",
+  "science-worker.mjs",
+  "search-worker.py",
+  "speech-worker.py",
+])
+  cpSync(
+    join(root, "workers/studio", name),
+    join(root, "apps/server/dist/studio-assets", name),
+  );
+cpSync(
+  join(root, "apps/server/src/modules/skills/media-worker.mjs"),
+  join(root, "apps/server/dist/media-worker.mjs"),
 );
 cpSync(
   join(root, "apps/server/src/modules/training/training-worker.py"),

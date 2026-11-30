@@ -18,4 +18,6 @@ The owner performs this checklist in Nexus Server and Studio. Local tests and a 
 14. Exercise Nexus rollback/redeployment using the retained storage and database. Confirm schema compatibility and application readiness, then repeat one authenticated inference request. Preserve existing Nexus applications and legacy data throughout.
 15. Record actual CPU latency/throughput, memory, storage, concurrent request behavior and errors using reproducible workloads. Compare like-for-like settings; workstation or simulation numbers are not server results.
 
+For Studio 2.0, also follow [the capability installation and seven-workflow checklist](DEPLOYMENT_GUIDE.md#studio-20-deployment-additions). Install verified local runtimes in the persistent runtime directory, preserve original GGUF files and validate actual research, Python/R downloads, English/Arabic scans, voice and semantic specialist behavior over the public HTTPS Studio. The workstation evidence and residual upstream/model-quality findings are in [Studio 2.0 acceptance](STUDIO_2_ACCEPTANCE.md).
+
 Production acceptance remains open until these checks have actual evidence. Any failed step should include its sanitized error, deployed commit and Nexus version so the application or platform defect can be reproduced.

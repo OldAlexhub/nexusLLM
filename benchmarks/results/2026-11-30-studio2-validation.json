@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-30T15:57:46.196Z",
+  "scope": "Development workstation; actual browser/model/runtime tests and disposable PostgreSQL. No production deployment claim.",
+  "regression": {
+    "command": "node scripts/test-postgres.mjs --reporter=default --reporter=json --outputFile=.nxllm-dev/studio2-acceptance/regression.json",
+    "passed": 241,
+    "failed": 0,
+    "pending": 0,
+    "files": 41,
+    "durationSeconds": 1017.67,
+    "raw": "2026-11-30-studio2-regression.json"
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "includesTypecheck": true
+  },
+  "npmAudit": {
+    "command": "npm audit --json",
+    "exitCode": 0,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 425,
+      "dev": 118,
+      "optional": 73,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 554
+    }
+  },
+  "optionalRuntimeAudit": {
+    "command": "node benchmarks/studio2/advisories.mjs",
+    "exitCode": 1,
+    "reason": "Upstream Pillow 12.2.0 advisories remain inside Pyodide 314.0.8; not a clean audit",
+    "raw": "2026-11-30-studio2-advisories.json"
+  },
+  "sourceNote": "After the full suite began, internal inference-meter propagation was added to two existing prepare calls; later automation regression tests and the final build passed. After the suite, only evidence/docs and screenshot animation timing changed. A separate actual mobile navigation run passed.",
+  "remaining": [
+    "SERVER-OAH authenticated deployment and backup/restore acceptance",
+    "Upstream patched Wasm Pillow and revalidation",
+    "Broader vision, speech and semantic accuracy; retained held-out false refusal"
+  ]
+}

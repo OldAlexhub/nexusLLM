@@ -144,6 +144,8 @@ async function downloadAttempt(spec: DownloadSpec): Promise<void> {
       redirect: "manual",
       headers: {
         "User-Agent": "nexus-llm/0.1",
+        // Sizes, ranges and hashes refer to artifact bytes, never a CDN compression stream.
+        "Accept-Encoding": "identity",
         ...(offset > 0 ? { Range: `bytes=${offset}-` } : {}),
       },
       ...(spec.signal ? { signal: spec.signal } : {}),

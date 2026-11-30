@@ -304,6 +304,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
           agentId: target.agent.id,
           projectId: project?.id ?? null,
           config,
+          policyHistory: messages,
           memoryAccess,
           allowResearch: config.boundaries?.allowExternalResearch === true,
           signal: ctl.signal,

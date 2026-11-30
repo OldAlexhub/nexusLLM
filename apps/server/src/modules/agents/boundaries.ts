@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const phrases = z.array(z.string().trim().min(1).max(160)).max(40).default([]);
 export const boundariesSchema = z.object({
+  semanticValidation: z.boolean().default(false),
+  semanticModelId: z.string().max(100).nullable().default(null),
   mode: z.enum(["strict", "hybrid", "general"]).default("hybrid"),
   responsibilities: z.string().max(4000).default(""),
   strictInstructions: z.string().max(6000).default(""),
@@ -49,7 +51,8 @@ function hasPhrase(text: string, phrase: string) {
 }
 
 /** Deterministic phrase controls supplement scoped retrieval and tool authorization.
- * They are not a semantic classifier. Strict mode returns source excerpts only. */
+ * They are not a semantic classifier. Legacy strict mode returns source excerpts;
+ * semantic strict mode also requires classification and verified source claims. */
 export function boundaryRefusal(
   policy: Boundaries | null | undefined,
   query: string,
@@ -72,6 +75,7 @@ export function boundaryRefusal(
   )
     return policy.outOfScopeResponse;
   if (
+    !policy.semanticValidation &&
     policy.allowedSubjects.length &&
     !policy.allowedSubjects.some((p) => hasPhrase(text, p))
   )

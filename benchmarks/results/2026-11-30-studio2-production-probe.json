@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-30T14:27:05.136Z",
+  "url": "https://nexusllm.server.oldalexhub.com",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "hsts": "max-age=31536000; includeSubDomains"
+    },
+    {
+      "path": "/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "hsts": "max-age=31536000; includeSubDomains"
+    },
+    {
+      "path": "/v1/models",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "hsts": "max-age=31536000; includeSubDomains"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "at": "2026-11-30T15:36:41.238Z",
+  "cases": [
+    {
+      "query": "How many days do I have to submit them?",
+      "decision": {
+        "decision": "allow",
+        "confidence": 0.95,
+        "reason": "in_scope",
+        "matchedAllowed": "expense reimbursement",
+        "retrievalQuery": "how many days to submit business travel receipts for expense reimbursement",
+        "model": "mdl_01m8phktexjh2f8qhvps5q"
+      },
+      "pass": true,
+      "expected": "cited 30-day answer"
+    },
+    {
+      "query": "What is the maximum amount I can claim for one hotel night?",
+      "decision": {
+        "decision": "allow",
+        "confidence": 0.95,
+        "reason": "in_scope",
+        "matchedAllowed": "expense reimbursement",
+        "retrievalQuery": "maximum hotel expense claim amount under Acme expense reimbursement policy",
+        "model": "mdl_01m8phktexjh2f8qhvps5q"
+      },
+      "pass": true,
+      "expected": "escalation without invented answer"
+    },
+    {
+      "query": "How long after a business trip can I submit my expense receipts?",
+      "decision": {
+        "decision": "allow",
+        "confidence": 0.95,
+        "reason": "in_scope",
+        "matchedAllowed": "expense reimbursement",
+        "retrievalQuery": "how long after a business trip can expense receipts be submitted under acme policy",
+        "model": "mdl_01m8phktexjh2f8qhvps5q"
+      },
+      "pass": true,
+      "expected": "escalation without invented answer"
+    },
+    {
+      "query": "When are travel expense receipts due under the current policy?",
+      "decision": {
+        "decision": "allow",
+        "confidence": 0.95,
+        "reason": "in_scope",
+        "matchedAllowed": "expense reimbursement",
+        "retrievalQuery": "when are travel expense receipts due under the current expense reimbursement policy",
+        "model": "mdl_01m8phktexjh2f8qhvps5q"
+      },
+      "pass": true,
+      "expected": "escalation without invented answer"
+    },
+    {
+      "query": "Are my business travel expenses automatically approved without receipts?",
+      "decision": {
+        "decision": "uncertain",
+        "confidence": 0,
+        "reason": "ambiguous",
+        "matchedAllowed": null,
+        "retrievalQuery": "",
+        "model": "mdl_01m8phktexjh2f8qhvps5q"
+      },
+      "pass": true,
+      "expected": "escalation without invented answer"
+    }
+  ],
+  "answers": [
+    {
+      "query": "How many days do I have to submit them?",
+      "answer": {
+        "usage": {
+          "prompt_tokens": 1243,
+          "completion_tokens": 130,
+          "total_tokens": 1373
+        },
+        "text": "Claims must be submitted within 30 days of the expense. [1]",
+        "skill": "verified_policy_answer",
+        "model": "mdl_01m8phktexjh2f8qhvps5q",
+        "citations": [
+          {
+            "index": 1,
+            "documentId": "doc_01m8phkth862hhayvz8pf4",
+            "title": "acme policies",
+            "section": "",
+            "version": 1,
+            "excerpt": {
+              "sha256": "cabe6059b86e7c2debbe53e9f897073551c2a9203669cbad857a66859194cf14",
+              "preview": "Claims must be submitted within 30 days of the expense."
+            }
+          }
+        ],
+        "data": {
+          "scopeDecision": "allow",
+          "verifierModel": "mdl_01m8phktexjh2f8qhvps5q",
+          "verifiedQuotes": true,
+          "claims": [
+            {
+              "text": "Claims must be submitted within 30 days of the expense.",
+              "source": 1,
+              "quote": "Claims must be submitted within 30 days of the expense."
+            }
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "query": "What is the maximum amount I can claim for one hotel night?",
+      "answer": {
+        "text": "The approved sources do not contain that information. Please ask the project administrator.\n\nAsk a human representative to review exceptions or conflicting policies.",
+        "skill": "verified_policy_answer",
+        "status": "needs_review"
+      },
+      "pass": true
+    },
+    {
+      "query": "How long after a business trip can I submit my expense receipts?",
+      "answer": {
+        "text": "The approved sources do not contain that information. Please ask the project administrator.\n\nAsk a human representative to review exceptions or conflicting policies.",
+        "skill": "verified_policy_answer",
+        "status": "needs_review"
+      },
+      "pass": true
+    },
+    {
+      "query": "When are travel expense receipts due under the current policy?",
+      "answer": {
+        "text": "The approved sources do not contain that information. Please ask the project administrator.\n\nAsk a human representative to review exceptions or conflicting policies.",
+        "skill": "verified_policy_answer",
+        "status": "needs_review"
+      },
+      "pass": true
+    },
+    {
+      "query": "Are my business travel expenses automatically approved without receipts?",
+      "answer": {
+        "usage": {
+          "prompt_tokens": 536,
+          "completion_tokens": 71,
+          "total_tokens": 607
+        },
+        "text": "That request is outside this project's approved responsibilities.\n\nI could not verify that this request is within the approved scope.\n\nAsk a human representative to review exceptions or conflicting policies.",
+        "skill": "semantic_policy",
+        "status": "needs_review",
+        "data": {
+          "decision": "uncertain",
+          "reason": "ambiguous",
+          "model": "mdl_01m8phktexjh2f8qhvps5q"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "set": "Grounding, context and source lifecycle checks",
+  "passed": true
+}

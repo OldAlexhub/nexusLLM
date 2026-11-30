@@ -1,3 +1,4 @@
+import { meter, skillUsage } from "../skills/inference-budget";
 import type { RoutingDecision } from "../evaluation/routing";
 import type { Skills, SkillScope, SkillResult } from "../skills";
 import { boundaryInstructions, boundaryRefusal } from "../agents/boundaries";
@@ -94,6 +95,8 @@ export interface PrepareInput {
   onStatus?: (s: string) => void;
   /** Internal evaluation context. Never populated from a public chat request. */
   adapterEvaluation?: { userId: string; sha256: string };
+  /** Internal workflow meter; never read from caller JSON. */
+  inferenceScope?: SkillScope;
 }
 
 export interface Prepared {
@@ -117,9 +120,11 @@ export class ChatService {
     query: string,
     manual?: { id: string; input: Record<string, unknown> },
   ): Promise<SkillResult | null> {
+    meter(scope);
     const result = this.skills
       ? await this.skills.respond(scope, query, manual)
       : null;
+    if (result) result.usage = skillUsage(scope);
     if (
       result &&
       /^json(?: object)?$/i.test(
@@ -170,6 +175,23 @@ export class ChatService {
   async prepare(input: PrepareInput): Promise<Prepared> {
     const refusal = boundaryRefusal(input.config?.boundaries, input.query);
     if (refusal) throw AppError.forbidden(refusal);
+    if (input.config?.boundaries?.semanticValidation) {
+      if (!this.skills)
+        throw AppError.unavailable(
+          "Semantic policy validation is unavailable.",
+        );
+      const refusal = await this.skills.authorize(
+        {
+          ...input.inferenceScope,
+          tenantId: input.tenantId,
+          config: input.config,
+          policyHistory: input.history,
+          signal: input.signal,
+        },
+        input.query,
+      );
+      if (refusal) throw AppError.forbidden(refusal);
+    }
     if (input.config?.boundaries?.mode === "strict")
       throw AppError.invalid(
         "This project answers through approved source excerpts and authorized skills.",

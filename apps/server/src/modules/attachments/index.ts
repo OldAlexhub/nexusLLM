@@ -4,6 +4,7 @@ import { chunkText } from "../knowledge/chunk";
 import { delimitedSummary, extractDocument } from "../knowledge/parse";
 import type { SearchHit } from "../knowledge";
 import { AppError, newId, nowIso } from "../shared";
+import { mediaKind } from "../skills/media";
 const MB = 1024 ** 2;
 type FileRow = {
   id: string;
@@ -67,7 +68,23 @@ export class Attachments {
       throw AppError.invalid(
         "Conversation attachments must be nonempty and no larger than 5 MB.",
       );
-    const parsed = await extractDocument(filename, content);
+    const kind = mediaKind(filename, content);
+    const parsed = kind
+      ? {
+          text: `[${kind === "image" ? "Image" : "Audio"} attachment awaiting local ${kind === "image" ? "visual analysis or OCR" : "transcription"}. No content has been extracted yet.]`,
+          format: "text" as const,
+        }
+      : await extractDocument(filename, content).catch((error) => {
+          if (
+            /\.pdf$/i.test(filename) &&
+            /PDF has no extractable text/.test(String(error?.message))
+          )
+            return {
+              text: "[Scanned PDF awaiting local OCR. No text has been extracted yet.]",
+              format: "text" as const,
+            };
+          throw error;
+        });
     if (!parsed.text.trim() || parsed.text.length > 200000)
       throw AppError.invalid(
         "This attachment must contain searchable text within 200,000 characters. Split a longer document before attaching it.",

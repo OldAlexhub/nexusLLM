@@ -13,6 +13,11 @@ export const PROJECT_TEMPLATES = [
       "calculate",
       "documents",
       "data",
+      "science",
+      "ocr",
+      "vision",
+      "transcribe",
+      "speak",
       "export",
       "memory",
       "communication",
@@ -55,7 +60,15 @@ export const PROJECT_TEMPLATES = [
       "Measure actual spreadsheet values and produce charts and reports.",
     agentTemplate: "data_analyst",
     mode: "hybrid",
-    skills: ["time", "calculate", "data", "documents", "export", "knowledge"],
+    skills: [
+      "time",
+      "calculate",
+      "data",
+      "science",
+      "documents",
+      "export",
+      "knowledge",
+    ],
     memory: "none",
   },
   {
@@ -65,7 +78,15 @@ export const PROJECT_TEMPLATES = [
       "Analyze authorized data with measured calculations and cited evidence.",
     agentTemplate: "business_analyst",
     mode: "hybrid",
-    skills: ["time", "calculate", "data", "knowledge", "database", "export"],
+    skills: [
+      "time",
+      "calculate",
+      "data",
+      "science",
+      "knowledge",
+      "database",
+      "export",
+    ],
     memory: "agent",
   },
   {
@@ -144,6 +165,7 @@ export function recommendedProject(purpose: ProjectPurpose) {
     PROJECT_TEMPLATES[11];
   const boundaries = boundariesSchema.parse({
     mode: template.mode,
+    semanticValidation: template.mode === "strict",
     responsibilities: purpose.responsibilities || purpose.description,
   });
   const instructions = `You are ${purpose.name}, the assistant for ${purpose.company || "this project"}.

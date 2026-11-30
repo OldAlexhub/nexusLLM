@@ -1,6 +1,17 @@
 # Benchmark and acceptance report
 
-Updated 29 November 2026. This report separates observed application capability, upstream performance and experimental native-engine work. **An original inference speedup and larger-than-physical-RAM execution remain unproven.** The application is not yet accepted on SERVER-OAH.
+Updated 30 November 2026. This report separates observed application capability, upstream performance and experimental native-engine work. **An original inference speedup and larger-than-physical-RAM execution remain unproven.** The application is not yet accepted on SERVER-OAH.
+
+## Studio 2.0 practical capability measurements
+
+The 30 November follow-up adds actual local SearXNG search, Python/R execution,
+bilingual OCR, speech and CPU/Vulkan vision. The held-out semantic classifier scored
+10/11; the small vision model omitted requested shapes. Python/R sandbox checks
+pass, while the separate dependency audit retains Pillow advisories in the upstream
+Wasm bundle. [Measurements, raw receipts and explicit limits](STUDIO_2_ACCEPTANCE.md).
+The complete regression passes 241/241 tests across 41 files, including all seven
+new real browser/API workflows. Type checking and the production build pass.
+These integrations do not establish a novel inference speedup or production acceptance.
 
 ## Environment and interpretation
 

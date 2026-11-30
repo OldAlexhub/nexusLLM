@@ -110,6 +110,14 @@ neither Docker nor an installed WSL distribution, and no approved working SearXN
 provider is configured for SERVER-OAH. That external service prerequisite remains
 open; application and other acceptance work continued.
 
+## Studio 2.0 follow-up (30 November)
+
+The public-provider failure below is historical. Studio now installs and manages
+a pinned Windows SearXNG instance locally; live search and cited current-information
+answers have run successfully. Python/R, OCR, speech, vision and semantic specialists
+are covered in [the Studio 2.0 acceptance record](STUDIO_2_ACCEPTANCE.md) and
+[browser guide](STUDIO_2_GUIDE.md). Production installation remains separate.
+
 ## Reproduction and validation
 
 `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/practical-skills.mjs`

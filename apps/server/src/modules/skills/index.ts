@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppContext } from "../../context";
 import type { AgentConfig } from "../agents";
 import { boundaryRefusal } from "../agents/boundaries";
+import { SemanticPolicy } from "../agents/semantic-policy";
 import type { Citation } from "../chat";
 import { complete } from "../chat/inference";
 import { fromJson, toJson } from "../db";
@@ -31,8 +32,23 @@ import {
 } from "./web";
 import { analysisMarkdown, analyzeTable, chartSvg, readTables } from "./data";
 import { exportInput, renderFile, storeFile } from "./files";
+import { scienceInput } from "./science";
+import { scienceSkill } from "./science-skill";
+import { mediaInput, mediaSkill } from "./media";
+import { researchAnswer } from "./research-answer";
+import {
+  completeSkill,
+  inferenceMeter,
+  meter,
+  skillUsage,
+  type InferenceMeter,
+} from "./inference-budget";
 
 export interface SkillScope {
+  /** Server-owned generated-token budget across classification and skill inference. */
+  tokenBudget?: number;
+  [inferenceMeter]?: InferenceMeter;
+  policyHistory?: Array<{ role: string; content: string }>;
   tenantId: string;
   userId?: string | null;
   apiKeyId?: string | null;
@@ -101,6 +117,8 @@ type Dependencies = Pick<
   | "chat"
   | "models"
   | "engine"
+  | "studioRuntimes"
+  | "managedSearch"
 >;
 const objectInput = z.object({ query: z.string().max(6000).default("") });
 const artifactSchema = exportInput
@@ -120,6 +138,11 @@ const CORE = [
   "knowledge",
   "documents",
   "data",
+  "science",
+  "ocr",
+  "vision",
+  "transcribe",
+  "speak",
   "export",
   "memory",
   "communication",
@@ -135,9 +158,12 @@ const CORE = [
 
 /** Registered application code only. No uploaded JavaScript, shell, arbitrary SQL or executable plugins. */
 export class Skills {
+  private semantic: SemanticPolicy;
+  private authorizedScopes = new WeakSet<SkillScope>();
   private definitions = new Map<string, Definition>();
   private active = new Map<string, number>();
   constructor(private readonly ctx: Dependencies) {
+    this.semantic = new SemanticPolicy(ctx);
     const register = (
       d: Omit<
         Definition,
@@ -188,6 +214,7 @@ export class Skills {
       description:
         "SearXNG search, public page excerpts and source comparison with URLs and retrieval times.",
       schema: researchInput,
+      timeoutMs: 180000,
       configuration: [
         "Enabled SearXNG provider",
         "Explicit permission to send the query or URL",
@@ -200,9 +227,23 @@ export class Skills {
           throw AppError.forbidden(
             "External research is disabled for this conversation or project. Review its research permission first.",
           );
-        const result = await research(await this.provider(), input, s.signal);
+        const provider = await this.provider();
+        if (provider.managed) {
+          provider.url = await this.ctx.managedSearch.ensure();
+          provider.allowPrivateProvider = true;
+        }
+        const result = await research(provider, input, s.signal);
+        const answer = await researchAnswer(
+          this.ctx,
+          result.sources,
+          input.query ??
+            `Read and compare these sources: ${input.urls?.join(", ")}`,
+          s,
+        );
         return {
-          text: result.text,
+          text: answer
+            ? answer + "\n\nSources and retrieved evidence:\n\n" + result.text
+            : result.text,
           data: result,
           citations: result.sources.map((source, i) => ({
             index: i + 1,
@@ -356,6 +397,50 @@ export class Skills {
           ],
         };
       },
+    });
+    for (const [id, name, description] of [
+      [
+        "ocr",
+        "English & Arabic OCR",
+        "Extract text from images and scanned PDFs locally.",
+      ],
+      [
+        "vision",
+        "Image understanding",
+        "Describe and interpret images with a small local vision model.",
+      ],
+      [
+        "transcribe",
+        "Speech transcription",
+        "Transcribe local audio recordings in English, Arabic and other supported languages.",
+      ],
+      [
+        "speak",
+        "Read aloud",
+        "Create a private speech recording with the installed English voice.",
+      ],
+    ] as const)
+      register({
+        id,
+        name,
+        description,
+        schema: mediaInput,
+        timeoutMs: 300000,
+        configuration: ["Installed local capability runtime"],
+        run: (input, s) => mediaSkill(this.ctx, id, input, s),
+      });
+    register({
+      id: "science",
+      name: "Python & R data science",
+      description:
+        "Run local analysis, cleaning, statistics, regression, forecasting and machine learning on authorized data. Download the executed code and actual results.",
+      schema: scienceInput,
+      timeoutMs: 300000,
+      configuration: [
+        "Installed Python & R runtime",
+        "A spreadsheet attachment or a selected approved database lookup",
+      ],
+      run: (input, s) => scienceSkill(this.ctx, input, s),
     });
     register({
       id: "export",
@@ -594,10 +679,11 @@ export class Skills {
           ],
           memoryAccess: s.memoryAccess ?? null,
           signal: s.signal,
+          inferenceScope: s,
           maxTokens: 800,
         });
         try {
-          const answer = await complete(p.lease, p.params, s.signal);
+          const answer = await completeSkill(s, p.lease, p.params);
           return {
             text: answer.content,
             citations: p.citations,
@@ -654,10 +740,11 @@ export class Skills {
           history: [{ role: "user", content: input.question }],
           memoryAccess: null,
           signal: s.signal,
+          inferenceScope: s,
           maxTokens: 800,
         });
         try {
-          const answer = await complete(p.lease, p.params, s.signal);
+          const answer = await completeSkill(s, p.lease, p.params);
           return {
             text: answer.content,
             citations: p.citations,
@@ -712,8 +799,8 @@ export class Skills {
   }
   async configureProvider(input: unknown) {
     const config = providerSchema.parse(input);
-    if (config.url) providerUrl(config);
-    else if (config.enabled)
+    if (config.url && !config.managed) providerUrl(config);
+    else if (config.enabled && !config.managed)
       throw AppError.invalid(
         "Enter the SearXNG endpoint before enabling research.",
       );
@@ -763,7 +850,17 @@ export class Skills {
           ? "not_authorized"
           : d.id === "research" && !provider.enabled
             ? "needs_setup"
-            : "available",
+            : d.id === "science" &&
+                !this.ctx.studioRuntimes.describe("science").ready
+              ? "needs_setup"
+              : ["ocr", "vision", "transcribe", "speak"].includes(d.id) &&
+                  !this.ctx.studioRuntimes.describe(
+                    d.id === "transcribe" || d.id === "speak"
+                      ? "speech"
+                      : (d.id as "ocr" | "vision"),
+                  ).ready
+                ? "needs_setup"
+                : "available",
       executionLimits: {
         timeoutMs: d.timeoutMs,
         concurrentPerOwner: 2,
@@ -771,35 +868,7 @@ export class Skills {
       },
       approval: d.approval,
     }));
-    return [
-      ...catalog,
-      ...[
-        "OCR",
-        "Image understanding",
-        "Speech recognition",
-        "Text-to-speech",
-        "Python execution",
-        "R execution",
-      ].map((name) => ({
-        id: name.toLowerCase().replace(/\W+/g, "_"),
-        name,
-        description:
-          "No verified runtime is installed for this optional capability. Text-only models and the isolated JavaScript/TypeScript runner do not provide it.",
-        inputSchema: { type: "object" },
-        outputSchema: { type: "object" },
-        permissions: [],
-        configurationRequirements: [
-          "A compatible, bounded and verified extension runtime",
-        ],
-        availability: "unavailable",
-        executionLimits: {
-          timeoutMs: 0,
-          concurrentPerOwner: 0,
-          requestsPerMinute: 0,
-        },
-        approval: "Extension installation and review required",
-      })),
-    ];
+    return catalog;
   }
   async runtime(
     tenantId: string,
@@ -833,8 +902,21 @@ export class Skills {
     return { clock: clockContext(settings.timeZone), skills, researchEnabled };
   }
   async execute(id: string, raw: unknown, s: SkillScope): Promise<SkillResult> {
+    meter(s);
     const d = this.definitions.get(id);
     if (!d) throw AppError.invalid("That skill is unavailable.");
+    if (
+      s.config?.boundaries?.semanticValidation &&
+      !this.authorizedScopes.has(s)
+    ) {
+      const decision = await this.semantic.classify(
+        s,
+        "Execute the proposed skill request.",
+        { skill: id, input: raw },
+      );
+      if (decision.decision !== "allow")
+        return this.semantic.refusal(s, decision);
+    }
     if (s.config && !s.config.tools.includes(id))
       throw AppError.forbidden(
         "This skill is not enabled in the project's configuration.",
@@ -918,7 +1000,7 @@ export class Skills {
         target: { type: "skill_run", id: runId },
         details: { skill: id, status: result.status ?? "complete" },
       });
-      return { ...result, skill: id, runId };
+      return { ...result, usage: skillUsage(s), skill: id, runId };
     } catch (error) {
       await this.ctx.db.run(
         "UPDATE skill_runs SET status='failed',error=?,completed_at=? WHERE id=?",
@@ -942,8 +1024,15 @@ export class Skills {
     query: string,
     manual?: z.infer<typeof invocationSchema>,
   ): Promise<SkillResult | null> {
+    meter(s);
     const refusal = boundaryRefusal(s.config?.boundaries, query);
     if (refusal) return { text: refusal, skill: "project_boundaries" };
+    // Transcription prepares an owned input; it does not answer or summarize it.
+    // A subsequent voice question still passes the ordinary semantic policy.
+    if (manual?.id === "transcribe" && !manual.input.summarize) {
+      this.authorizedScopes.add(s);
+      return this.execute("transcribe", manual.input, s);
+    }
     if (s.config?.memory === "agent" && extractRememberRequest(query))
       return {
         text: "Shared project memory changes require review. Open this project's Memory page, verify the information and save it there. Nothing has been added yet.",
@@ -954,6 +1043,28 @@ export class Skills {
           label: "Review shared memory",
         },
       };
+    if (
+      s.config?.boundaries?.semanticValidation &&
+      !s.policyHistory &&
+      s.userId &&
+      s.conversationId
+    ) {
+      await this.ctx.chat.conversation(s.tenantId, s.userId, s.conversationId);
+      s = {
+        ...s,
+        policyHistory: (
+          await this.ctx.chat.messages(s.tenantId, s.conversationId)
+        ).slice(-6),
+      };
+    }
+    const decision = await this.semantic.classify(
+      s,
+      query,
+      manual ? { skill: manual.id, input: manual.input } : undefined,
+    );
+    if (decision.decision !== "allow")
+      return this.semantic.refusal(s, decision);
+    this.authorizedScopes.add(s);
     if (manual) {
       // A manual argument cannot smuggle a forbidden request past the visible question.
       const blocked = boundaryRefusal(
@@ -962,6 +1073,51 @@ export class Skills {
       );
       if (blocked) return { text: blocked, skill: "project_boundaries" };
       return this.execute(manual.id, manual.input, s);
+    }
+    if (s.userId && s.conversationId && !s.apiKeyId) {
+      const files = await this.ctx.attachments.list(
+        s.tenantId,
+        s.userId,
+        s.conversationId,
+      );
+      const audio = files.findLast((f) => /\.wav$/i.test(f.filename)),
+        image = files.findLast((f) => /\.(png|jpe?g|webp)$/i.test(f.filename)),
+        pdf = files.findLast((f) => /\.pdf$/i.test(f.filename));
+      const wantsRead =
+        /\b(ocr|extract|read (?:the |this )?(?:text|scan)|scanned|scan)\b|(?:استخرج|اقرأ)/i.test(
+          query,
+        );
+      const selected =
+        audio &&
+        /\b(transcribe|audio|recording|summarize|summarise)\b/i.test(query)
+          ? { id: "transcribe", file: audio }
+          : wantsRead && (image || pdf)
+            ? {
+                id: "ocr",
+                file: /\b(pdf|scanned|document)\b/i.test(query)
+                  ? (pdf ?? image)
+                  : files.at(-1)?.id === pdf?.id
+                    ? pdf
+                    : (image ?? pdf),
+              }
+            : image &&
+                (files.at(-1)?.id === image.id ||
+                  /\b(image|picture|photo)\b/i.test(query)) &&
+                /\b(analy[sz]e|describe|image|picture|photo|what|see|look)\b|(?:الصورة|حلل|صف)/i.test(
+                  query,
+                )
+              ? { id: "vision", file: image }
+              : null;
+      if (selected && (!s.config || s.config.tools.includes(selected.id)))
+        return this.execute(
+          selected.id,
+          {
+            attachmentId: selected.file!.id,
+            question: query,
+            summarize: /\bsummari[sz]e\b/i.test(query),
+          },
+          s,
+        );
     }
     if (
       s.conversationId &&
@@ -1027,7 +1183,7 @@ export class Skills {
         },
       };
     const wantsResearch =
-      /\b(search (?:the )?(?:web|internet)|web search|browse (?:the )?(?:web|internet)|latest news|current news|weather (?:in|for|today|forecast)|today'?s (?:weather|news)|current (?:price|exchange rate))\b/i.test(
+      /\b(search (?:the )?(?:web|internet)|web search|look (?:it |this )?up|find (?:current|recent|sources|information)|browse (?:the )?(?:web|internet)|(?:latest|current|today'?s|recent) (?:news|events|weather|headlines|price|exchange rate)|weather|forecast|what(?:'s| is) happening|read (?:this |the )?(?:page|website|article)|compare (?:these |the )?(?:sources|pages|articles))\b|https:\/\/|(?:ابحث|الطقس|أخبار اليوم|آخر الأخبار)/i.test(
         query,
       );
     if (wantsResearch) {
@@ -1056,6 +1212,7 @@ export class Skills {
         urls?.length
           ? { operation: urls.length > 1 ? "compare" : "open", urls }
           : {
+              readPages: true,
               query: query
                 .replace(
                   /^.*?\b(?:search (?:the )?(?:web|internet)|web search)\s*(?:for)?[:\s]*/i,
@@ -1071,7 +1228,7 @@ export class Skills {
       s.userId &&
       !s.apiKeyId &&
       (!s.config || s.config.tools.includes("data")) &&
-      /\b(analy[sz]e|statistics|data quality|chart|spreadsheet|average|totals?)\b/i.test(
+      /\b(analy[sz]e|analysis|statistics|data quality|chart|spreadsheet|average|totals?|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation|python|using r|use r|in r|with r|run r)\b/i.test(
         query,
       )
     ) {
@@ -1080,10 +1237,30 @@ export class Skills {
         s.userId,
         s.conversationId,
       );
-      if (files.some((f) => /\.(csv|tsv|xlsx)$/i.test(f.filename)))
+      if (files.some((f) => /\.(csv|tsv|xlsx)$/i.test(f.filename))) {
+        if (
+          (!s.config || s.config.tools.includes("science")) &&
+          /\b(python|r analysis|using r|use r|in r|with r|run r|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation)\b/i.test(
+            query,
+          )
+        )
+          return this.execute(
+            "science",
+            {
+              question: query,
+              language:
+                /\b(r analysis|using r|use r|in r|with r|run r)\b/i.test(query)
+                  ? "r"
+                  : "python",
+            },
+            s,
+          );
         return this.execute("data", {}, s);
+      }
     }
     if (s.config?.boundaries?.mode === "strict") {
+      if (s.config.boundaries.semanticValidation)
+        return this.semantic.answer(s, query, decision);
       const policy = s.config.boundaries;
       const hits = (
         await this.ctx.knowledge.search(
@@ -1126,5 +1303,11 @@ export class Skills {
       };
     }
     return null;
+  }
+  async authorize(s: SkillScope, query: string) {
+    const decision = await this.semantic.classify(s, query);
+    return decision.decision === "allow"
+      ? null
+      : this.semantic.refusal(s, decision).text;
   }
 }

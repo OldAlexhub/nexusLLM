@@ -12,6 +12,8 @@ import {
   type TenantRole,
 } from "../security";
 import { AppError, newId, nowIso } from "../shared";
+import type { SkillScope } from "../skills";
+import { completeSkill, skillUsage } from "../skills/inference-budget";
 
 export const taskConfigSchema = z.object({
   objective: z.string().trim().min(4).max(6000),
@@ -26,6 +28,7 @@ export const taskConfigSchema = z.object({
         "http",
         "mcp",
         "database",
+        "specialist",
       ]),
       input: z.record(z.string(), z.unknown()).default({}),
     })
@@ -576,6 +579,12 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
     try {
       if (config.directSkill) {
         await this.validate(tenantId, initial.created_by, config);
+        await this.checkpoint(context, id, () =>
+          this.ctx.db.run("UPDATE agent_runs SET tokens_used=? WHERE id=?", [
+            config.maxTokens,
+            id,
+          ]),
+        );
         const result = await this.ctx.chat.directReply(
           {
             tenantId,
@@ -586,6 +595,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
               memory: "none",
               skillOwnerId: initial.created_by,
             }),
+            tokenBudget: config.maxTokens,
             kbIds: config.knowledgeBaseIds,
             allowResearch: config.allowResearch,
             signal,
@@ -834,18 +844,20 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
             await this.checkpoint(context, id, () =>
               this.ctx.db.run(
                 "UPDATE agent_runs SET tokens_used=tokens_used+? WHERE id=?",
-                [reserved, id],
+                [budget, id],
               ),
             );
+            const specialistScope: SkillScope = {
+              tenantId,
+              userId: initial.created_by,
+              agentId: specialist.id,
+              config: published,
+              tokenBudget: budget,
+              memoryAccess: null,
+              signal,
+            };
             const direct = await this.ctx.chat.directReply(
-              {
-                tenantId,
-                userId: initial.created_by,
-                agentId: specialist.id,
-                config: published,
-                memoryAccess: null,
-                signal,
-              },
+              specialistScope,
               action.input,
             );
             if (direct) {
@@ -859,13 +871,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
               await this.checkpoint(context, id, () =>
                 this.ctx.db.run(
                   "UPDATE agent_runs SET tokens_used=tokens_used-? WHERE id=?",
-                  [
-                    Math.max(
-                      0,
-                      reserved - (direct.usage?.completion_tokens ?? 0),
-                    ),
-                    id,
-                  ],
+                  [budget - skillUsage(specialistScope).completion_tokens, id],
                 ),
               );
             } else {
@@ -877,15 +883,16 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
                 memoryAccess: null,
                 signal,
                 maxTokens: reserved,
+                inferenceScope: specialistScope,
               });
               try {
-                const answer = await complete(
+                const answer = await completeSkill(
+                  specialistScope,
                   prepared.lease,
                   {
                     ...prepared.params,
                     maxTokens: Math.min(reserved, prepared.params.maxTokens),
                   },
-                  signal,
                 );
                 result = {
                   specialist: specialist.name,
@@ -904,12 +911,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
                   this.ctx.db.run(
                     "UPDATE agent_runs SET tokens_used=tokens_used-? WHERE id=?",
                     [
-                      Math.max(
-                        0,
-                        reserved -
-                          (answer.usage?.completion_tokens ??
-                            Math.ceil(answer.content.length / 3)),
-                      ),
+                      budget - skillUsage(specialistScope).completion_tokens,
                       id,
                     ],
                   ),

@@ -144,6 +144,8 @@ it("builds a cited company specialist entirely in the six-step UI and tests its 
   await page
     .getByRole("button", { name: "Save and continue to Boundaries" })
     .click();
+  // Preserve the original model-free source-excerpt acceptance; semantic mode has its own real-model suite.
+  await page.getByLabel("Require semantic scope validation").uncheck();
   await page
     .getByLabel("prohibited Subjects (one phrase per line)", { exact: true })
     .fill("salary");

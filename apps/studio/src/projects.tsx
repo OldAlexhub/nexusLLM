@@ -448,6 +448,7 @@ function Boundaries({
   config: Row;
   change: (v: Row) => void;
 }) {
+  const models = useResource("/models");
   const b = config.boundaries ?? {},
     set = (key: string, value: unknown) =>
       change({ ...config, boundaries: { ...b, [key]: value } });
@@ -467,7 +468,7 @@ function Boundaries({
           onChange={(e) => set("mode", e.target.value)}
         >
           <option value="strict">
-            Strict · approved source excerpts and permitted tools
+            Strict · verified source answers and permitted tools
           </option>
           <option value="hybrid">
             Hybrid · local reasoning grounded in approved sources
@@ -478,11 +479,49 @@ function Boundaries({
         </select>
       </label>
       <p>
-        Strict answers quote retrieved current sources without generated policy
-        claims. Hybrid and general responses can contain model errors. Topic
-        controls below match phrases; they are not a universal semantic
-        classifier.
+        Semantic validation checks meaning and intent in two local model passes.
+        Strict answers require verified source quotes and a separate evidence
+        check. Uncertain or unavailable checks refuse the request and offer
+        escalation.
       </p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={b.semanticValidation ?? false}
+          onChange={(e) => set("semanticValidation", e.target.checked)}
+        />
+        Require semantic scope validation
+      </label>
+      {b.semanticValidation && (
+        <label>
+          Scope validation model
+          <select
+            value={b.semanticModelId ?? ""}
+            onChange={(e) => set("semanticModelId", e.target.value || null)}
+          >
+            <option value="">Use this project's chat model</option>
+            {(models.data?.installed ?? [])
+              .filter((m: Row) => m.kind === "chat" && m.enabled)
+              .map((m: Row) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+          </select>
+          <small>
+            Scope decisions and source verification run locally. Test
+            representative questions before publishing; uncertain decisions are
+            refused.
+          </small>
+        </label>
+      )}
+      {!b.semanticValidation && (
+        <Notice>
+          Legacy source-excerpt mode uses literal topic controls. Enable
+          semantic validation to check paraphrases and multilingual intent. A
+          capable installed chat model is required.
+        </Notice>
+      )}
       {[
         "responsibilities",
         "strictInstructions",

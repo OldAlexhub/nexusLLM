@@ -31,6 +31,13 @@ import {
 import type { Logger } from "./modules/shared";
 import { Settings, Tenants } from "./modules/tenancy";
 import { Skills } from "./modules/skills";
+import {
+  StudioRuntimes,
+  STUDIO_RUNTIME_KINDS,
+  type StudioRuntimeKind,
+} from "./modules/skills/studio-runtime";
+import { ManagedSearch } from "./modules/skills/managed-search";
+import { localMedia, mediaKind } from "./modules/skills/media";
 
 export interface AppContext {
   config: AppConfig;
@@ -62,6 +69,8 @@ export interface AppContext {
   mcp: McpTools;
   chat: ChatService;
   skills: Skills;
+  studioRuntimes: StudioRuntimes;
+  managedSearch: ManagedSearch;
   rateLimiter: RateLimiter;
   loginGuard: LoginGuard;
   startedAt: number;
@@ -269,6 +278,38 @@ export async function createContext(
   });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
+  const studioRuntimes = new StudioRuntimes(
+    config.runtimeDir,
+    config.modelsDir,
+  );
+  const managedSearch = new ManagedSearch(studioRuntimes);
+  knowledge.connectOcr(async (filename, content, signal) => {
+    if (!/\.pdf$/i.test(filename)) mediaKind(filename, content);
+    const result = await localMedia(
+      { studioRuntimes, engine },
+      "ocr",
+      { filename, content },
+      signal,
+    );
+    if (!result.text.trim()) throw new Error("OCR found no readable text.");
+    return result.text;
+  });
+  jobs.register(
+    "studio.runtime.install",
+    async (task) => {
+      const kind = task.job.payload.kind as StudioRuntimeKind;
+      if (!STUDIO_RUNTIME_KINDS.includes(kind))
+        throw new Error("Unknown Studio runtime.");
+      const release = await engine.reserveExternal(768 * 1024 ** 2);
+      try {
+        await studioRuntimes.install(kind, task);
+        return studioRuntimes.describe(kind);
+      } finally {
+        release();
+      }
+    },
+    { concurrency: 1, resumable: true },
+  );
   const skills = new Skills({
     db,
     settings,
@@ -286,6 +327,8 @@ export async function createContext(
     chat,
     models,
     engine,
+    studioRuntimes,
+    managedSearch,
   });
   chat.connectSkills(skills);
 
@@ -319,11 +362,14 @@ export async function createContext(
     databaseTools,
     chat,
     skills,
+    studioRuntimes,
+    managedSearch,
     rateLimiter,
     loginGuard: new LoginGuard(),
     startedAt: Date.now(),
     async close() {
       clearInterval(sweep);
+      managedSearch.close();
       databaseTools.close();
       await automation.stop();
       await tuning.close();

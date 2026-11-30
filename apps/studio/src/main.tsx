@@ -12,6 +12,7 @@ import { marked } from "marked";
 import { api, stream, bytes } from "./api";
 import "./style.css";
 import { useResource, Notice, Action } from "./ui";
+import { VoiceControls, normalizeAudio } from "./voice";
 import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
@@ -420,8 +421,10 @@ function Workspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [voiceReply, setVoiceReply] = useState<string>("");
   const controller = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  useEffect(() => setVoiceReply(""), [id]);
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query), 250);
     return () => clearTimeout(timer);
@@ -462,6 +465,8 @@ function Workspace({
     setUploading(true);
     setError("");
     try {
+      if (/\.(wav|mp3|m4a|webm|ogg|flac)$/i.test(file.name))
+        file = await normalizeAudio(file);
       if (file.size > 5 * 1024 ** 2)
         throw new Error("Attachments are limited to 5 MB each.");
       let current = id;
@@ -478,24 +483,33 @@ function Workspace({
       }
       const form = new FormData();
       form.append("file", file);
-      await api(`/conversations/${current}/attachments`, "POST", form);
+      const attached = await api(
+        `/conversations/${current}/attachments`,
+        "POST",
+        form,
+      );
       setAttachmentRevision((n) => n + 1);
       await history.refresh();
+      return { conversationId: current, attachmentId: attached.id };
     } catch (error) {
       setError((error as Error).message);
     } finally {
       setUploading(false);
     }
   }
-  async function send(regenerate = false) {
-    if (busy || uploading || (!regenerate && !text.trim())) return;
+  async function send(
+    regenerate = false,
+    voice?: { prompt: string; conversationId: string },
+  ) {
+    if (busy || uploading || (!regenerate && !(voice?.prompt ?? text).trim()))
+      return;
     setBusy(true);
     setError("");
     setStatus("Preparing your response…");
     const ctl = new AbortController();
     controller.current = ctl;
-    let current = id;
-    const prompt = text;
+    let current = voice?.conversationId ?? id;
+    const prompt = voice?.prompt ?? text;
     let reply = "";
     let replyDetails: Row = {};
     try {
@@ -559,6 +573,16 @@ function Workspace({
           if (event === "error") setError(data.message);
         },
       );
+      if (voice && reply.trim()) {
+        setStatus("Creating local speech…");
+        const spoken = await api("/skills/execute", "POST", {
+          id: "speak",
+          input: { text: reply.replace(/[*#`]/g, "").slice(0, 2500) },
+          conversationId: current,
+          ...(project ? { projectId: project.id } : {}),
+        });
+        if (spoken.files?.[0]?.url) setVoiceReply(spoken.files[0].url);
+      }
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError((e as Error).message);
     } finally {
@@ -774,6 +798,42 @@ function Workspace({
           <div ref={bottom} />
         </div>
         <div className="composer-area">
+          <VoiceControls
+            disabled={busy || uploading}
+            onRecording={async (file) => {
+              const uploaded = await attach(file);
+              if (!uploaded)
+                throw new Error("The recording could not be attached.");
+              const transcript = await api("/skills/execute", "POST", {
+                id: "transcribe",
+                input: {
+                  attachmentId: uploaded.attachmentId,
+                  language: "auto",
+                },
+                conversationId: uploaded.conversationId,
+                ...(project ? { projectId: project.id } : {}),
+              });
+              if (
+                transcript.status === "needs_review" ||
+                !transcript.files?.some(
+                  (f: Row) => f.filename === "transcript.txt",
+                )
+              )
+                throw new Error(transcript.text);
+              await send(false, {
+                prompt: transcript.text,
+                conversationId: uploaded.conversationId,
+              });
+            }}
+          />
+          {voiceReply && (
+            <audio
+              controls
+              autoPlay
+              src={voiceReply}
+              aria-label="Nexus spoken reply"
+            />
+          )}
           {error && <Notice error>{error}</Notice>}
           {attachments.error && <Notice error>{attachments.error}</Notice>}
           <details className="knowledge-picker">
@@ -803,8 +863,9 @@ function Workspace({
               />
             </label>
             <small>
-              PDF, DOCX, XLSX, text and source code · 5 MB per file. Relevant
-              excerpts are used within the model's context limit.
+              Images, scanned PDF, audio, DOCX, XLSX, text and source code · 5
+              MB per file. Relevant excerpts are used within the model's context
+              limit.
             </small>
             {uploading && <p role="status">Reading and attaching your file…</p>}
             {attachments.data?.map((file) => (
@@ -998,6 +1059,27 @@ function Models() {
         </section>
       )}
       <Jobs compact />
+      <details className="panel">
+        <summary>Optional GPU image analysis</summary>
+        <p>
+          The default is CPU. Install the Vulkan runtime to enable optional GPU
+          vision, then choose Vulkan in the image-understanding skill. The GPU
+          must report at least 4 GB free memory.
+        </p>
+        {engine.data?.variants
+          .filter((v: Row) => v.supportedHere && v.accelerator === "vulkan")
+          .map((v: Row) => (
+            <Action
+              key={v.key}
+              disabled={v.installed}
+              run={() => mutate("/engine/install", "POST", { variant: v.key })}
+            >
+              {v.installed
+                ? "Vulkan runtime installed"
+                : `Install Vulkan runtime · ${bytes(v.downloadBytes)}`}
+            </Action>
+          ))}
+      </details>
       <section className="panel">
         <div className="section-title">
           <h2>Installed models</h2>

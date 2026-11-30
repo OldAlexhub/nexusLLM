@@ -7,6 +7,7 @@ import { endpoint, publicLookup } from "../integrations/transport";
 import { AppError } from "../shared";
 
 export const providerSchema = z.object({
+  managed: z.boolean().default(false),
   enabled: z.boolean().default(false),
   url: z.string().max(2000).default(""),
   allowPrivateProvider: z.boolean().default(false),
@@ -18,6 +19,7 @@ export const providerSchema = z.object({
 });
 export type ResearchProvider = z.infer<typeof providerSchema>;
 export const researchInput = z.object({
+  readPages: z.boolean().optional(),
   operation: z.enum(["search", "open", "compare"]).default("search"),
   query: z.string().trim().min(1).max(1000).optional(),
   urls: z.array(z.string().url().max(2000)).min(1).max(4).optional(),
@@ -313,6 +315,22 @@ export async function research(
       }
       if (sources.length === 5) break;
     }
+    if (input.readPages)
+      for (const source of sources.slice(0, 2)) {
+        try {
+          const page = await fetchWeb(new URL(source.url), signal);
+          const parsed =
+            page.type === "text/plain"
+              ? { text: page.text }
+              : await extractPage(page.text, source.url, signal);
+          if (parsed.text.trim()) {
+            source.excerpt = parsed.text.slice(0, 8000);
+            source.kind = "page_excerpt";
+          }
+        } catch {
+          signal.throwIfAborted(); /* Restrictions and unavailable pages remain accurately labeled snippets. */
+        }
+      }
   } else {
     if (!input.urls?.length)
       throw AppError.invalid("Choose public HTTPS webpages to read.");

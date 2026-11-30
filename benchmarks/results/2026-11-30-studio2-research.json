@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-30T14:41:42.261Z",
+  "cases": [
+    {
+      "query": "Latest NASA Artemis mission news November 2026",
+      "answer": "NASA plans to conduct a major rehearsal in Earth orbit as part of the Artemis III mission, where Orion will practice rendezvous and docking procedures with test vehicles from SpaceX and Blue Origin. [2]\n\nThe Artemis III mission is scheduled for 2027, with the goal of testing two competing lunar landers before attempting a crewed lunar landing. [2]",
+      "sources": [
+        {
+          "title": "Artemis III - NASA",
+          "url": "https://www.nasa.gov/mission/artemis-iii/",
+          "excerpt": {
+            "sha256": "5e3635b39edf943895af3dfe425bbd86b33d53d6529e20fb6554f15db1a010ac",
+            "preview": "Learning Resources Join Artemis Find your place in space. Explore student opportunities and competitions, Artemis-themed lesson plans, and free downloadable graphics for space expl"
+          },
+          "retrievedAt": "2026-11-30T14:41:45.681Z",
+          "kind": "page_excerpt"
+        },
+        {
+          "title": "NASA reveals bold new plan to return astronauts to the Moon in 2028",
+          "url": "https://www.sciencedaily.com/releases/2026/11/261108233054.htm",
+          "excerpt": {
+            "sha256": "378dd063fb781b54edea38aa4bfc071acb8c9cbe15eb3da03ec9a93b97e02908",
+            "preview": "NASA has revealed new details about its accelerated effort to return American astronauts to the Moon in 2028. The updated strategy includes testing two competing lunar landers, str"
+          },
+          "retrievedAt": "2026-11-30T14:41:45.713Z",
+          "kind": "page_excerpt"
+        },
+        {
+          "title": "Artemis III astronauts meet their spacecraft photo of the day for Nov ...",
+          "url": "https://www.space.com/space-exploration/artemis/artemis-iii-astronauts-meet-their-moonship-space-photo-of-the-day-for-nov-27-2026",
+          "excerpt": {
+            "sha256": "4e309fe272340ff77996afcd8d167ede3990708e3241ee16f9899281971aa5c7",
+            "preview": "3 days ago ... If Artemis III goes to plan and NASA has a lunar landing vehicle that passes rendezvous and docking tests with the Orion spacecraft, Artemis IV ..."
+          },
+          "retrievedAt": "2026-11-30T14:41:45.740Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "Artemis III News and Updates - NASA",
+          "url": "https://www.nasa.gov/artemis-iii-news-and-updates/",
+          "excerpt": {
+            "sha256": "1100fd4778fad17f6bb1622a9b67d6fcd04ed0e073eac84404583f63265a2dcc",
+            "preview": "Before astronauts return to the lunar surface, NASA will first conduct one of the most ambitious and complex test missions in the agency's history. Launching in ..."
+          },
+          "retrievedAt": "2026-11-30T14:41:45.766Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "Artemis II - ESA",
+          "url": "https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/artemis-ii",
+          "excerpt": {
+            "sha256": "7b137624a5a16ff5185389e836006d02c62f25ec241f2cf274608e109b0d2e45",
+            "preview": "Nov 1, 2026 ... After reaching Earth orbit, the rocket's upper stage boosted Orion into a highly elliptical orbit, where the crew and mission teams verified ..."
+          },
+          "retrievedAt": "2026-11-30T14:41:46.052Z",
+          "kind": "search_snippet"
+        }
+      ],
+      "durationMs": 46214,
+      "usage": {
+        "prompt_tokens": 1068,
+        "completion_tokens": 291,
+        "total_tokens": 1359
+      }
+    },
+    {
+      "query": "New York City weather today November 30 2026",
+      "answer": "Rain is expected before 10 a.m. today, followed by partly sunny conditions with a high near 60. [2]\n\nDaily high temperatures in New York City for November 2026 are forecasted to range from 49° to 60° with overnight lows between 38° and 52°. [3]",
+      "sources": [
+        {
+          "title": "New York City weather update: Strong winds and rain expected ...",
+          "url": "https://timesofindia.indiatimes.com/weather/us/new-york-city-weather-update-strong-winds-and-rain-expected-today-november-30-2026/articleshow/136295300.cms",
+          "excerpt": {
+            "sha256": "94eeacdc844328078232f2134f777f1932d19e8062712a6c8d4e52e9656dddd3",
+            "preview": "3 hours ago ... New York City is experiencing a noteworthy weather situation today, November 30, 2026, characterized primarily by strong winds and early ..."
+          },
+          "retrievedAt": "2026-11-30T14:42:31.764Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "Rain then Partly Sunny Monday | November 30 - YouTube",
+          "url": "https://www.youtube.com/watch?v=eQmAAhbgbBA",
+          "excerpt": {
+            "sha256": "1c847e394925dee1e9eeab6f1d23a1c171985003574c8011f73857ad92d8701e",
+            "preview": "3 hours ago ... New York City weather today: rain before 10 am, then partly sunny, with a high near 60. Monday Night: mostly clear, with a low near 39."
+          },
+          "retrievedAt": "2026-11-30T14:42:31.788Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "New York, NY Monthly Weather - AccuWeather",
+          "url": "https://www.accuweather.com/en/us/new-york/10021/november-weather/349727",
+          "excerpt": {
+            "sha256": "39a31e5b584311b7ae1d1b26f54380a68048b7ae480a70524947c3e3fedaa75f",
+            "preview": "New York's November 2026 forecast shows daily high temperatures ranging from 49° to 60°, with overnight lows between 38° and 52°. The average high for November ..."
+          },
+          "retrievedAt": "2026-11-30T14:42:31.810Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "Weather in New York City in November 2026",
+          "url": "https://world-weather.info/forecast/usa/new_york/november-2026/",
+          "excerpt": {
+            "sha256": "d294848035f19fac142f1aa0e1198569865d7db88980e582e3bb53bdc4f3f432",
+            "preview": "November ; Sunday, 1 November · 57°. 2.2 ; Monday, 2 November · 64°. 3.6 ; Tuesday, 3 November · 66°. 2.2 ; Wednesday, 4 November · 70°. 3.8 ; Thursday, 5 November · 68°."
+          },
+          "retrievedAt": "2026-11-30T14:42:31.942Z",
+          "kind": "search_snippet"
+        },
+        {
+          "title": "Rainy weather returns to NYC area to start work week. Get the First ...",
+          "url": "https://www.cbsnews.com/newyork/news/nyc-weather-rain-november-30-2026/",
+          "excerpt": {
+            "sha256": "589b696f7c4ba7d3f86d0cd4992c7144f005ace420be7554bf94bb75208a079e",
+            "preview": "The weather in New York City cooperated for the postponed Macy's Thanksgiving Day Parade on Saturday, ... Get the First Alert Forecast. By Matthew Villafane."
+          },
+          "retrievedAt": "2026-11-30T14:42:31.970Z",
+          "kind": "search_snippet"
+        }
+      ],
+      "durationMs": 28409,
+      "usage": {
+        "prompt_tokens": 1762,
+        "completion_tokens": 522,
+        "total_tokens": 2284
+      }
+    }
+  ],
+  "passed": true
+}

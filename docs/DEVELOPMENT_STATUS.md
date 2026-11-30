@@ -7,7 +7,16 @@ Updated 2026-11-30. Vocabulary: **Tested** = automated tests or recorded runs ex
 Standard integration and original research are listed separately. Nothing in the integration table is a
 research contribution.
 
-## Current validated checkpoint
+## Studio 2.0 follow-up
+
+[Studio 2.0](STUDIO_2_GUIDE.md) adds a managed local search service, isolated Python/R,
+local OCR/voice/vision and semantic policy enforcement. Actual results and remaining
+model-quality, upstream dependency and production limits are recorded in
+[Studio 2.0 acceptance](STUDIO_2_ACCEPTANCE.md). The checkpoint below is historical.
+The current complete regression passes **241/241 tests in 41 files**, including
+all seven new browser/API flows, plus type checking and the production build.
+
+## Previous validated checkpoint
 
 The unified workspace follow-up passes **229/229 tests in 39 files**, including
 seven new browser acceptance tests, the production build/type checks and an npm

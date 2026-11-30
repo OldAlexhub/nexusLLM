@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-30T15:12:55.806Z",
+  "results": [
+    {
+      "name": "Python restrictions with captured verdicts",
+      "ok": true,
+      "output": "BLOCKED host read\nBLOCKED host write\nBLOCKED network\nBLOCKED subprocess\nBLOCKED FFI\nBLOCKED environment\nBLOCKED dynamic JSON import\nBLOCKED node filesystem\n",
+      "files": [],
+      "durationMs": 13838,
+      "peakMemoryBytes": 658382848
+    },
+    {
+      "name": "R host, network and subprocess restrictions",
+      "ok": true,
+      "output": "read BLOCKED \nwrite BLOCKED \nnetwork BLOCKED \nprocess BLOCKED \nsecret=  \n",
+      "files": [],
+      "durationMs": 14221,
+      "peakMemoryBytes": 493740032
+    },
+    {
+      "name": "R JavaScript bridge restrictions",
+      "ok": true,
+      "output": "BLOCKED host read\nBLOCKED host write\nBLOCKED network\nBLOCKED subprocess\nBLOCKED FFI\nBLOCKED environment\nBLOCKED dynamic JSON import\nBLOCKED node filesystem\n",
+      "files": [],
+      "durationMs": 4907,
+      "peakMemoryBytes": 502026240
+    },
+    {
+      "name": "Worker privilege escalation fails closed",
+      "error": "The isolated analysis stopped before returning a result (resource limit or runtime failure).",
+      "durationMs": 16457
+    },
+    {
+      "name": "Wall-clock limit",
+      "error": "Analysis exceeded its execution-time limit.",
+      "durationMs": 10112
+    },
+    {
+      "name": "Hard process and Wasm memory limits",
+      "ok": false,
+      "output": "",
+      "error": "Traceback (most recent call last):\n  File \"/lib/python314.zip/_pyodide/_base.py\", line 619, in eval_code_async\n    await CodeRunner(\n    ...<10 lines>...\n    .run_async(globals, locals)\n  File \"/lib/python314.zip/_pyodide/_base.py\", line 420, in run_async\n    coroutine = eval(self.code, globals, locals)\n  File \"<exec>\", line 1, in <module>\nMemoryError\n",
+      "files": [],
+      "durationMs": 8402,
+      "peakMemoryBytes": 651227136
+    }
+  ],
+  "passed": true
+}

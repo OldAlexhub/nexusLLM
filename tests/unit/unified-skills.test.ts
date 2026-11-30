@@ -244,7 +244,7 @@ it("uses actual source bytes and deterministic tools in chat without a model, wi
   );
   expect(denied?.text).toContain("do not have authorized live research");
 });
-it("enforces strict source scope and topic refusals on the published API despite caller system messages and tool arguments", async () => {
+it("preserves legacy strict source scope and topic refusals on the published API despite caller system messages and tool arguments", async () => {
   const { ctx, user, tenant } = await environment(),
     projects = new Projects(ctx);
   const p = await projects.create(tenant.id, user.id, {
@@ -259,6 +259,7 @@ it("enforces strict source scope and topic refusals on the published API despite
       config: {
         boundaries: {
           ...p.agent!.draft.boundaries!,
+          semanticValidation: false,
           prohibitedSubjects: ["salary"],
           outOfScopeResponse: "Outside approved scope.",
         },

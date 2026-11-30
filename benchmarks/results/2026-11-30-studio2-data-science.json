@@ -1,0 +1,53 @@
+{
+  "at": "2026-11-30T15:12:55.768Z",
+  "scope": "Actual pinned Python/R library operations on synthetic numeric data; browser acceptance separately tests AI-generated code.",
+  "results": [
+    {
+      "language": "python",
+      "ok": true,
+      "output": "{\"input_rows\": 32, \"clean_rows\": 30, \"duplicates\": 1, \"missing\": 1, \"test_rows\": 8, \"heldout_mse\": 0.009875300766292174, \"slope\": 2.0020179184459512, \"p_value\": 5.9244186183448165e-47, \"forecast_x31\": 65.0365569789835}\n<exec>:18: MatplotlibDeprecationWarning: The x parameter as float was deprecated in Matplotlib 3.10 and will be removed in 3.12. Use int(x) instead.\n<exec>:18: MatplotlibDeprecationWarning: The y parameter as float was deprecated in Matplotlib 3.10 and will be removed in 3.12. Use int(y) instead.\n",
+      "files": [
+        {
+          "name": "cleaned.csv",
+          "bytes": 232
+        },
+        {
+          "name": "regression.png",
+          "bytes": 12514
+        },
+        {
+          "name": "chart.json",
+          "bytes": 776
+        },
+        {
+          "name": "report.txt",
+          "bytes": 218
+        }
+      ],
+      "durationMs": 16353,
+      "peakMemoryBytes": 855982080
+    },
+    {
+      "language": "r",
+      "ok": true,
+      "output": "input_rows= 32 clean_rows= 30 missing= 1 duplicates= 1 \n(Intercept)           x \n   2.986207    2.000890 \n       fit      lwr      upr\n1 65.01379 64.82976 65.19783\n2 67.01468 66.82950 67.19987\n3 69.01557 68.82918 69.20197\np_value= 5.924419e-47 clusters= 2 \nnull device \n          1 \n",
+      "files": [
+        {
+          "name": "cleaned.csv",
+          "bytes": 216
+        },
+        {
+          "name": "regression.pdf",
+          "bytes": 6309
+        },
+        {
+          "name": "report.txt",
+          "bytes": 581
+        }
+      ],
+      "durationMs": 11835,
+      "peakMemoryBytes": 519790592
+    }
+  ],
+  "passed": true
+}

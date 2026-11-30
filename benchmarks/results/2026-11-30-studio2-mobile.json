@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T15:55:10.258Z",
+  "passed": true,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "menuNavigation": true,
+  "sidebarClosedAfterNavigation": true,
+  "withinViewport": true,
+  "errors": [],
+  "scope": "Actual disposable application session and Edge browser; no inference or production access. Screenshot waits for the resize/navigation transition."
+}

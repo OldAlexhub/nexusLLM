@@ -1,0 +1,103 @@
+{
+  "at": "2026-11-30T19:46:45.454Z",
+  "branch": "main",
+  "baselineCommit": "4126d4a2816493770c3b4852ab3487d8376a69ed",
+  "node": "v24.22.2",
+  "checks": {
+    "productionBuild": "passed",
+    "typecheck": "passed",
+    "selectedRegression": {
+      "passed": 234,
+      "failed": 0,
+      "skipped": 0,
+      "files": 36,
+      "precedesFinalStatementAudit": true
+    },
+    "statementAudit": {
+      "passed": 11,
+      "failed": 0,
+      "files": 2,
+      "precedesClaimCohesionFix": true
+    },
+    "unitSweep": {
+      "passed": 199,
+      "failed": 0,
+      "files": 31,
+      "precedesClaimCohesionFix": true
+    },
+    "existingSpecialist": {
+      "passed": 1,
+      "failed": 0,
+      "otherTestsExcluded": 6,
+      "precedesClaimCohesionFix": true
+    },
+    "finalClaimCohesion": {
+      "passed": 11,
+      "failed": 0,
+      "files": 1
+    },
+    "fullSuiteRun": false,
+    "note": "Runs overlap; their test counts must not be added as unique coverage."
+  },
+  "command": "node scripts/test-postgres.mjs tests/unit tests/integration/project-scope.browser.test.ts tests/integration/knowledge-upload.browser.test.ts tests/integration/unified-projects.browser.test.ts tests/integration/server.e2e.test.ts tests/integration/workspace.browser.test.ts",
+  "model": {
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "bytes": 2497281120
+  },
+  "host": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 285",
+    "physicalRamBytes": 34043850752,
+    "modelThreads": 4,
+    "modelRamBudgetMb": 8192
+  },
+  "privateSourceCheck": {
+    "indexedDocuments": 19,
+    "questions": [
+      {
+        "case": "service explanation",
+        "elapsedMs": 155855,
+        "skill": "verified_policy_answer",
+        "status": "answered",
+        "quotesOnly": false,
+        "run": "before excerpt fallback; unchanged successful-answer path"
+      },
+      {
+        "case": "project overview",
+        "elapsedMs": 9,
+        "skill": "project_overview",
+        "status": "answered",
+        "quotesOnly": false,
+        "run": "before excerpt fallback; unchanged successful-answer path"
+      },
+      {
+        "case": "term explanation",
+        "elapsedMs": 158524,
+        "skill": "project_source_excerpt",
+        "status": "needs_review",
+        "quotesOnly": true,
+        "run": "after excerpt fallback"
+      }
+    ],
+    "manualReview": "The service explanation covers a supported subset of the schedule and the overview reports 19 ready documents. The short term question can still fail model verification; the new fallback exposes exact source wording with citations and needs_review status. An internal discrepancy between listed rates was not identified. This is not complete contract-analysis or general answer-quality acceptance.",
+    "privacy": "Original company PDFs, extracted text, prompts and answers remain in gitignored local storage and are not published."
+  },
+  "sourceSha256": {
+    "apps/server/src/context.ts": "09f434b45043e0ea1a46c4ebc6d3aae38d27c1790df2f588651e92f48b801ee1",
+    "apps/server/src/modules/agents/semantic-policy.ts": "a63a1eb0302c222187dd80a5d3a19e36df8541d25ff8a6b5e608c77397f6f33c",
+    "apps/server/src/modules/agents/evidence.ts": "0909a49eeaba1b0d3c5acdd46103fd33de268585e66eb290a2bc4cbe72cc2a92",
+    "apps/server/src/modules/knowledge/chunk.ts": "c34266346c5b25b74394bef8eb9ea76c7da7eb5ef2e137c79367f0333e849fa8",
+    "apps/server/src/modules/knowledge/embedder.ts": "e8a505f5ff4af665deb5021efcc25f87ee6cca7f4dda8d62a3aedcdf8dd33645",
+    "apps/server/src/modules/knowledge/index.ts": "5ef722e4ee43fef882a2a648d76bbf5c7835604813d2f882c246391314106c11",
+    "apps/server/src/modules/skills/index.ts": "8d6282fbedaea4c11b5d73da485e0c7aa5225bceef9ec164b077d44c640ce6a4",
+    "tests/unit/project-scope.test.ts": "4c87a680f2257d1396a22c8ae9a6818b7e71e2a9fdb5807e158c8cfef6595991",
+    "tests/integration/project-scope.browser.test.ts": "95acb80bd745e65e57eea3a08223cd8dfb9fd439f40f1e4d1a135abc37f86a55"
+  },
+  "compiledServerSha256": "d38b769d7abb322134555f96d5e50e9c7ca014e1bd2808fae4dab8668ff0a96f",
+  "limits": [
+    "Local development PC only; SERVER-OAH has not been inspected or redeployed by this change.",
+    "The first concurrent training regression hit the unchanged memory guard; the final sequential run passed.",
+    "Small-model factual accuracy remains limited. Quote and numeric checks supplement an independent model verifier; they are not formal proof.",
+    "The pre-existing unrelated live-search failure is outside this selected regression.",
+    "Vite retains its frontend bundle-size advisory."
+  ]
+}

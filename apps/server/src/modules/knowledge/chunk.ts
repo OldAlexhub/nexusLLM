@@ -9,7 +9,15 @@ export interface Chunk {
  * can name the section. Paragraphs are packed up to `target` characters; oversized paragraphs are split on sentence
  * boundaries. A short overlap from the previous chunk preserves context across boundaries.
  */
-export function chunkText(text: string, opts: { target?: number; max?: number; overlap?: number; format?: string } = {}): Chunk[] {
+export function chunkText(
+  text: string,
+  opts: {
+    target?: number;
+    max?: number;
+    overlap?: number;
+    format?: string;
+  } = {},
+): Chunk[] {
   const target = opts.target ?? 1100;
   const max = opts.max ?? 1800;
   const overlap = opts.overlap ?? 160;
@@ -43,8 +51,15 @@ export function chunkText(text: string, opts: { target?: number; max?: number; o
     let tail = "";
     const flush = () => {
       if (!buf.trim()) return;
-      chunks.push({ ord: chunks.length, heading: s.path, text: (tail ? `…${tail} ` : "") + buf.trim() });
-      tail = overlap > 0 && buf.length > overlap ? buf.slice(-overlap).replace(/^\S*\s/, "") : "";
+      chunks.push({
+        ord: chunks.length,
+        heading: s.path,
+        text: (tail ? `…${tail} ` : "") + buf.trim(),
+      });
+      tail =
+        overlap > 0 && buf.length > overlap
+          ? buf.slice(-overlap).replace(/^\S*\s/, "")
+          : "";
       buf = "";
     };
     for (const p of paragraphs) {
@@ -57,13 +72,19 @@ export function chunkText(text: string, opts: { target?: number; max?: number; o
 }
 
 function splitLong(p: string, target: number): string[] {
-  const sentences = p.match(/[^.!?\n]+[.!?]+["')\]]*\s*|[^.!?\n]+$|\n/g) ?? [p];
+  // The old regex skipped unterminated lines and decimal suffixes in PDF/table text.
+  // Segmenter partitions the entire string, including line breaks and numbers.
+  const sentences = new Intl.Segmenter("en", {
+    granularity: "sentence",
+  }).segment(p);
   const out: string[] = [];
   let buf = "";
-  for (const s of sentences) {
-    if (buf && buf.length + s.length > target) (out.push(buf.trim()), (buf = ""));
+  for (const { segment: s } of sentences) {
+    if (buf && buf.length + s.length > target)
+      (out.push(buf.trim()), (buf = ""));
     if (s.length > target * 1.5) {
-      for (let i = 0; i < s.length; i += target) out.push(s.slice(i, i + target).trim());
+      for (let i = 0; i < s.length; i += target)
+        out.push(s.slice(i, i + target).trim());
       continue;
     }
     buf += s;

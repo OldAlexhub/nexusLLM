@@ -1027,6 +1027,10 @@ export class Skills {
     meter(s);
     const refusal = boundaryRefusal(s.config?.boundaries, query);
     if (refusal) return { text: refusal, skill: "project_boundaries" };
+    if (!manual) {
+      const overview = await this.semantic.projectOverview(s, query);
+      if (overview) return overview;
+    }
     // Transcription prepares an owned input; it does not answer or summarize it.
     // A subsequent voice question still passes the ordinary semantic policy.
     if (manual?.id === "transcribe" && !manual.input.summarize) {

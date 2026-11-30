@@ -55,6 +55,7 @@ export interface DocumentRecord {
 }
 
 export interface SearchHit {
+  filename?: string;
   chunkId: string;
   documentId: string;
   kbId: string;
@@ -191,6 +192,45 @@ export class KnowledgeService {
 
   uploadSettings() {
     return knowledgeUploadSettings(this.settings);
+  }
+
+  /** One-time durable repair for previously lossy long-paragraph chunking. Original files are reused. */
+  async repairLegacyIndex() {
+    return this.db.transaction(async () => {
+      await this.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
+        "knowledge.indexFormat",
+      ]);
+      if ((await this.settings.get("knowledge.indexFormat", 0)) >= 1) return 0;
+      const docs = await this.db.all<{
+        id: string;
+        tenant_id: string;
+        title: string;
+      }>("SELECT id, tenant_id, title FROM documents WHERE status='indexed'");
+      for (const doc of docs) {
+        const existing = await this.db.get(
+          "SELECT id FROM jobs WHERE type='knowledge.ingest' AND status IN ('queued','running') AND payload::jsonb->>'documentId'=?",
+          [doc.id],
+        );
+        if (!existing)
+          await this.jobs.enqueue(
+            "knowledge.ingest",
+            `Refresh indexing: ${doc.title}`,
+            { documentId: doc.id },
+            { tenantId: doc.tenant_id },
+          );
+        // Do not serve incomplete old passages while the repair waits for processing.
+        await this.db.run(
+          "UPDATE documents SET status='pending', error=NULL, updated_at=? WHERE id=?",
+          [nowIso(), doc.id],
+        );
+      }
+      await this.settings.set("knowledge.indexFormat", 1);
+      if (docs.length)
+        this.log.info("queued document index repair", {
+          documents: docs.length,
+        });
+      return docs.length;
+    });
   }
 
   private async bump(kbId: string) {
@@ -487,6 +527,8 @@ export class KnowledgeService {
       [documentId],
     );
     if (!d) return { skipped: "document deleted" };
+    // A replacement may finish before an older queued repair is picked up.
+    if (d.status === "superseded") return { skipped: "document superseded" };
     try {
       ctx.progress({ phase: "reading" });
       const parsed = await this.extract(
@@ -747,27 +789,46 @@ export class KnowledgeService {
     const lexical: string[] = [];
     const fq = ftsQuery(query);
     if (fq) {
+      // Filenames often carry the acronym/division absent from the extracted PDF text.
+      // Rank metadata alongside body matches, even when generic body terms already fill the result set.
+      const metadata = `to_tsvector('simple', d.title || ' ' || d.filename || ' ' || regexp_replace(regexp_replace(d.title || ' ' || d.filename,
+        '([[:lower:]])([[:upper:]])', '\\1 \\2', 'g'), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'))`;
+      // A filename acronym can be absent from the body. Prefer passages with matching
+      // word initials (e.g. TUI -> Top Up Incentive) as retrieval candidates only.
+      // This is not evidence that the source explicitly defines the abbreviation.
+      const acronyms = [...fq.matchAll(/'([a-z]{3,6})'/g)]
+        .slice(0, 6)
+        .map((match) => match[1]!);
+      const acronymRank = acronyms.length
+        ? `CASE WHEN ${acronyms.map(() => `(${metadata} @@ to_tsquery('simple', ?) AND c.search_vector @@ to_tsquery('simple', ?))`).join(" OR ")} THEN 1 ELSE 0 END`
+        : "0";
       const rows = await this.db.all<{ id: string }>(
-        `SELECT c.id FROM chunks c JOIN documents d ON d.id = c.document_id
-         WHERE c.search_vector @@ to_tsquery('simple', ?) AND c.tenant_id = ? AND c.kb_id IN (${placeholders}) AND d.status = 'indexed' AND (d.expires_at IS NULL OR d.expires_at > ?)
-         ORDER BY ts_rank_cd(c.search_vector, to_tsquery('simple', ?)) DESC LIMIT 30`,
-        [fq, tenantId, ...ids, now, fq],
+        `WITH ranked AS (
+         SELECT c.id, d.id AS document_id, c.ord,
+           ts_rank_cd(${metadata}, to_tsquery('simple', ?), 32) AS metadata_rank,
+           ts_rank_cd(c.search_vector, to_tsquery('simple', ?), 32) AS body_rank,
+           ${acronymRank} AS acronym_rank
+         FROM chunks c JOIN documents d ON d.id = c.document_id AND d.tenant_id=c.tenant_id AND d.kb_id=c.kb_id
+         WHERE (c.search_vector @@ to_tsquery('simple', ?) OR ${metadata} @@ to_tsquery('simple', ?))
+         AND c.tenant_id = ? AND c.kb_id IN (${placeholders}) AND d.status = 'indexed' AND (d.expires_at IS NULL OR d.expires_at > ?))
+         SELECT id FROM ranked ORDER BY
+           (4 * metadata_rank + body_rank + CASE WHEN metadata_rank=MAX(metadata_rank) OVER () THEN acronym_rank ELSE 0 END) DESC,
+           document_id, ord LIMIT 30`,
+        [
+          fq,
+          fq,
+          ...acronyms.flatMap((term) => [
+            term,
+            [...term].map((letter) => `${letter}:*`).join(" <-> "),
+          ]),
+          fq,
+          fq,
+          tenantId,
+          ...ids,
+          now,
+        ],
       );
       lexical.push(...rows.map((r) => r.id));
-      // Titles often contain the topic while the body uses a synonym or plural.
-      // Prefer body/heading matches; fill missing results from current, scoped titles.
-      if (lexical.length < k) {
-        const titled = await this.db.all<{ id: string }>(
-          `SELECT c.id FROM documents d JOIN chunks c ON c.document_id=d.id AND c.tenant_id=d.tenant_id
-           WHERE to_tsvector('simple', d.title) @@ to_tsquery('simple', ?) AND d.tenant_id=?
-           AND d.kb_id IN (${placeholders}) AND c.kb_id=d.kb_id AND d.status='indexed'
-           AND (d.expires_at IS NULL OR d.expires_at>?)
-           ORDER BY ts_rank_cd(to_tsvector('simple', d.title), to_tsquery('simple', ?)) DESC, d.id, c.ord LIMIT 30`,
-          [fq, tenantId, ...ids, now, fq],
-        );
-        for (const row of titled)
-          if (!lexical.includes(row.id)) lexical.push(row.id);
-      }
     }
 
     const semantic: string[] = [];
@@ -801,6 +862,7 @@ export class KnowledgeService {
     const rows = await this.db.all<{
       id: string;
       document_id: string;
+      filename: string;
       kb_id: string;
       heading: string;
       text: string;
@@ -809,8 +871,8 @@ export class KnowledgeService {
       tenant_id: string;
       expires_at: string | null;
     }>(
-      `SELECT c.id, c.document_id, c.kb_id, c.heading, c.text, c.tenant_id, d.title, d.version, d.expires_at FROM chunks c JOIN documents d ON d.id = c.document_id
-       WHERE c.id IN (${top.map(() => "?").join(",")}) AND c.tenant_id = ?`,
+      `SELECT c.id, c.document_id, c.kb_id, c.heading, c.text, c.tenant_id, d.title, d.filename, d.version, d.expires_at FROM chunks c JOIN documents d ON d.id = c.document_id
+       WHERE c.id IN (${top.map(() => "?").join(",")}) AND c.tenant_id = ? AND d.tenant_id=c.tenant_id AND d.kb_id=c.kb_id AND d.status='indexed'`,
       [...top.map(([id]) => id), tenantId],
     );
     const byId = new Map(
@@ -825,6 +887,7 @@ export class KnowledgeService {
         return {
           chunkId: id,
           documentId: r.document_id,
+          filename: r.filename,
           kbId: r.kb_id,
           title: r.title,
           version: r.version,

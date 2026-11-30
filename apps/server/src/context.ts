@@ -332,6 +332,8 @@ export async function createContext(
     managedSearch,
   });
   chat.connectSkills(skills);
+  // Enqueue only after every job handler and the optional OCR extractor are connected.
+  await knowledge.repairLegacyIndex();
 
   return {
     config,

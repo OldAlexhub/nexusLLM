@@ -28,6 +28,11 @@ image-heavy PDF. **224/224 selected regression checks** passed; these are upload
 and workflow measurements, not model-training quality results.
 [Evidence and deployment limits](docs/KNOWLEDGE_UPLOAD_ACCEPTANCE.md).
 
+Project scope checks now consult uploaded source context, including terminology
+found only in filenames. PDF indexing preserves multiline text and decimal
+values, and existing saved originals are automatically queued for reindexing
+after this update. [Source retrieval correction and validation](docs/PROJECT_SOURCE_ACCEPTANCE.md).
+
 Studio 2.0 adds guided local SearXNG installation, isolated Python/R analysis,
 English/Arabic OCR, speech, image understanding and semantic specialist restrictions.
 Use the [browser guide](docs/STUDIO_2_GUIDE.md) to install and run these capabilities.

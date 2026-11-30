@@ -91,6 +91,12 @@ export function rrf(lists: string[][], k = 60): Map<string, number> {
 
 /** Turns free text into safe PostgreSQL tsquery terms (no operators from user input). */
 export function ftsQuery(text: string): string | null {
+  // Match filenames such as Division10/DayService against natural-language questions.
+  text +=
+    " " +
+    text
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/(\p{L})(\p{N})/gu, "$1 $2");
   const terms = [
     ...new Set(
       (text.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []).filter(

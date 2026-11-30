@@ -120,8 +120,12 @@ Qwen3 4B is the model used in local acceptance; test your own policies and langu
 
 Strict semantic answers require a scope decision, an independent scope check,
 current authorized sources, exact source quotations and an evidence-verification
-pass. Uncertainty or conflicting/missing evidence returns the configured
-refusal or escalation. A model cannot grant tools, access another tenant's data,
+pass. Scope checks consult relevant source filenames and excerpts to recognize
+company terminology. Missing models, pending indexing and answer-verification
+failures are reported separately from out-of-scope requests. Conflicting values
+may be reported with their sources, without guessing a resolution.
+[Source retrieval correction and automatic index repair](PROJECT_SOURCE_ACCEPTANCE.md).
+A model cannot grant tools, access another tenant's data,
 approve an exception or change application authorization.
 
 Use **Test** for ordinary questions, paraphrases, multilingual requests and

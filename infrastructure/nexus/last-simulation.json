@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-30T16:46:49.118Z",
-  "commit": "6d4b151faa1bdbb442d810244e8a24546c6eeb43",
+  "at": "2026-11-30T19:48:20.125Z",
+  "commit": "0df37bd251035c936619634812154af60161cb0e",
   "node": "v24.22.2",
   "database": "postgresql",
   "nexusContract": {
@@ -86,12 +86,12 @@
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index-zpJs1r6w.js",
+      "name": "Studio asset served: /assets/index-Jt-ll9HU.js",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Studio asset served: /assets/index--QrFtWoA.css",
+      "name": "Studio asset served: /assets/index-B2DC82-Q.css",
       "ok": true,
       "detail": ""
     },

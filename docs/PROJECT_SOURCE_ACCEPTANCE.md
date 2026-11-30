@@ -120,6 +120,14 @@ and [existing specialist compatibility](../benchmarks/results/2026-11-30-project
 contain the public receipts. Private question timings and outcome categories are
 reported without document text in the validation summary.
 
+The committed implementation, `0df37bd`, also passed **62/62 local Nexus release
+checks** against `G:\Smart Windows Server Platform`: clean installation/build,
+database migrations, Studio assets, current-source published project access,
+service restart, PostgreSQL backup and restore. The
+[release receipt](../benchmarks/results/2026-11-30-project-source-release.json)
+records the exact commit and each check. This used disposable local services;
+production provisioning, gateway and service-account access were not exercised.
+
 SERVER-OAH's deployed project configuration and model selection were not
 inspected in this correction. Local results do not establish production
 acceptance, general policy accuracy, model training quality or inference speedup.

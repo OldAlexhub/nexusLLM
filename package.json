@@ -1,6 +1,6 @@
 {
   "name": "nexus-llm-engine",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Nexus LLM - open-source, self-hosted, trainable and agentic AI platform for Nexus Server.",
   "license": "Apache-2.0",

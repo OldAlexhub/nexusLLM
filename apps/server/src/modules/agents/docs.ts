@@ -380,6 +380,12 @@ export function agentOpenApi(a: AgentDocInput) {
                       enum: ["low", "medium", "high"],
                     },
                     response_format: { type: "object" },
+                    nexus_application: {
+                      type: "object", additionalProperties: false,
+                      required: ["name", "instructions"],
+                      properties: { name: {type:"string",minLength:1,maxLength:100}, instructions:{type:"string",minLength:1,maxLength:12000} },
+                      description: "Application-owned actions and response contract. Requires response_format json_schema; incompatible with nexus_skill/tools. Published boundaries remain enforced. No automatic Studio shortcuts or memory writes. Not available on /tasks.",
+                    },
                     nexus_skill: {
                       type: "object",
                       required: ["id"],

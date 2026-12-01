@@ -75,6 +75,10 @@ const chatSchema = z
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
     nexus_skill: invocationSchema.optional(),
+    nexus_application: z.object({
+      name: z.string().trim().min(1).max(100),
+      instructions: z.string().trim().min(1).max(12000),
+    }).strict().optional(),
   })
   .passthrough();
 
@@ -179,6 +183,12 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
     target: { agent: Agent } | { model: InstalledModel },
   ) {
     if (body.n && body.n > 1) throw AppError.invalid("n > 1 is not supported.");
+    if (body.nexus_application && (body.response_format?.type !== "json_schema" || body.nexus_skill || body.tools?.length))
+      throw AppError.invalid("Application responses require response_format json_schema and cannot execute Nexus skills or native tools.");
+    if (body.nexus_application && !("agent" in target))
+      throw AppError.invalid("Application responses require a published specialist.");
+    if (body.nexus_application && !(body.response_format?.json_schema as any)?.schema)
+      throw AppError.invalid("Application responses require a JSON response schema.");
     const started = Date.now();
     const ctl = disconnectSignal(req, reply);
     const messages = normalizeMessages(body);
@@ -297,7 +307,10 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
             [key.tenantId, config.skillOwnerId, target.agent.id],
           )
         : undefined;
-      const direct = await ctx.chat.directReply(
+      // Application callers own their records/reminders. Studio shortcuts must
+      // not intercept their user intent. prepare() still applies every published
+      // phrase/semantic boundary and rejects unsupported strict-source mode.
+      const direct = body.nexus_application ? null : await ctx.chat.directReply(
         {
           tenantId: key.tenantId,
           userId: config.skillOwnerId,
@@ -315,7 +328,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       );
       if (direct) return sendDirect(direct);
       const remember =
-        config.memory === "customer" && customerRef
+        !body.nexus_application && config.memory === "customer" && customerRef
           ? extractRememberRequest(lastUser)
           : null;
       if (remember)
@@ -339,6 +352,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         temperature: body.temperature ?? null,
         memoryAccess,
         signal: ctl.signal,
+        application: body.nexus_application,
       });
       lease = prepared.lease;
       params = {
@@ -348,7 +362,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
           ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
           : {}),
         ...(body.seed !== undefined ? { seed: body.seed } : {}),
-        ...(body.response_format && !prepared.params.responseFormat
+        ...(body.response_format && (body.nexus_application || !prepared.params.responseFormat)
           ? { responseFormat: body.response_format }
           : {}),
       };
@@ -420,6 +434,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
             created,
             model: modelName,
             choices: [{ index: 0, delta, finish_reason: finish }],
+            ...(body.nexus_application ? { nexus: { application: body.nexus_application.name } } : {}),
           });
         try {
           chunk({ role: "assistant", content: "" }, null);
@@ -498,7 +513,8 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
           completion_tokens: 0,
           total_tokens: 0,
         },
-        ...(citations.length ? { nexus: { citations } } : {}),
+        ...(citations.length || body.nexus_application ? { nexus: { citations,
+          ...(body.nexus_application ? { application: body.nexus_application.name } : {}) } } : {}),
       });
     } catch (e) {
       status = isAppError(e) ? e.status : 500;
@@ -685,6 +701,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         citations: config?.citeSources ?? false,
         tools: false,
         asyncTasks: true,
+        applicationResponses: true,
       },
     };
   });

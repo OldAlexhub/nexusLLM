@@ -845,10 +845,23 @@ export class ChatService {
         config: input.agentConfig,
         history: [
           ...projectHistory,
-          ...history.map((m) => ({
-            role: m.role as ChatMessage["role"],
-            content: m.content,
-          })),
+          // App-generated scope decisions are not example answers or current
+          // policy. Keep the visible history, but do not teach the model to
+          // repeat a refusal after the owner changes the project's settings.
+          ...history
+            .filter(
+              (m) =>
+                !(
+                  m.role === "assistant" &&
+                  ["project_boundaries", "semantic_policy"].includes(
+                    String(m.meta.skill),
+                  )
+                ),
+            )
+            .map((m) => ({
+              role: m.role as ChatMessage["role"],
+              content: m.content,
+            })),
         ],
         query: userText,
         references: await this.attachments?.search(

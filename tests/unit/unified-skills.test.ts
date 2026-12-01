@@ -153,7 +153,8 @@ it("builds isolated projects from all templates and strips delegated credentials
     description: "Answer questions about our refund policies.",
     templateId: "company_policies",
   });
-  expect(built.agent?.draft.boundaries?.mode).toBe("strict");
+  expect(built.agent?.draft.boundaries?.mode).toBe("hybrid");
+  expect(built.agent?.draft.boundaries?.semanticValidation).toBe(false);
   expect(built.agent?.draft.knowledgeBaseIds).toEqual([
     built.knowledge_base_id,
   ]);
@@ -259,6 +260,7 @@ it("preserves legacy strict source scope and topic refusals on the published API
       config: {
         boundaries: {
           ...p.agent!.draft.boundaries!,
+          mode: "strict",
           semanticValidation: false,
           prohibitedSubjects: ["salary"],
           outOfScopeResponse: "Outside approved scope.",

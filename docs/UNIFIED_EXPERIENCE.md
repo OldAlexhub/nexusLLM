@@ -35,7 +35,12 @@ without requiring re-upload. Current-version, expiry and tenant/collection filte
 apply to both paths.
 
 **Instructions** contains responsibilities, topic/action phrases, tone, format,
-citations, refusal/escalation responses and research permission. Strict mode returns
+citations, refusal/escalation responses and research permission. As of 1 December
+2026, built-in templates start with Helpful or General replies and no automatic
+topic gate. **Use helpful settings** saves that behavior for an existing draft;
+advanced restrictions remain optional and published versions change only when
+republished. [Project settings and deletion](WORKSPACE_GUIDE.md#project-chat-and-testing)
+describes the controls. Explicitly selected strict mode returns
 approved current source excerpts or enabled skill results; it does not generate
 additional policy claims. Topic controls match normalized phrases and common
 override requests, not every possible paraphrase. Hybrid/general answers remain
@@ -54,6 +59,39 @@ provides documentation and a live tester, and embeds key rotation/revocation.
 **Settings & Versions** restores published configuration versions. Knowledge
 replacement has its own source history; rolling back configuration does not rewind
 the collection contents. **Activity & Usage** shows recorded calls and skill runs.
+**Delete project** is available on project cards and in the project header. Its
+confirmation explains which data is removed and retained. Removal is audited and
+archives the linked assistant so the published API does not remain active after
+the project disappears.
+
+### Project controls validation — 1 December 2026
+
+The correction passed **239/239 tests across 36 files** with no skips: all unit
+tests, the existing real-engine HTTP suite, project chat layout, and the new
+project-management browser workflow. TypeScript validation and production build
+passed. The legacy six-step source-only builder/API workflow also passed as a
+separate selected test; six unrelated cases were excluded by its name filter.
+
+The browser used real PostgreSQL, Edge and Qwen2.5 0.5B CPU inference with a
+fictional receipt policy. It reproduced a topic refusal, saved helpful settings,
+retried in the same conversation and received the documented deadline. An
+explicitly prohibited topic remained blocked. The final reply took 2.453 seconds
+in that small functional fixture; this is not a performance comparison with the
+larger model/document checks. Tests also cover cancel/confirm deletion, preserved
+sources and conversations, disabled published access, ownership/CSRF/permission
+checks, and rollback when audit persistence fails.
+
+An earlier repeat exposed the model copying an old scope refusal despite a new
+configuration. Studio now keeps those application-generated refusals visible but
+excludes them from inference history; helpful-mode prompts omit inactive refusal
+templates. The final regression includes this correction. No live SERVER-OAH
+deployment was performed, and these workflow tests do not establish general
+answer accuracy or completion of every project requirement.
+
+[Raw regression](../benchmarks/results/2026-12-01-project-controls-regression.json),
+[legacy builder check](../benchmarks/results/2026-12-01-project-controls-legacy-ui.json),
+and [validation details, response and source hashes](../benchmarks/results/2026-12-01-project-controls-validation.json)
+record the results.
 
 ## Shared skills and boundaries
 

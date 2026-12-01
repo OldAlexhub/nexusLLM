@@ -65,7 +65,7 @@ export class Projects {
         memory: recommendation.template.memory,
         boundaries: recommendation.boundaries,
         evaluationPrompts: recommendation.evaluationPrompts,
-        temperature: recommendation.template.mode === "strict" ? 0 : 0.3,
+        temperature: 0.3,
       }),
       model: model ? { id: model.id, name: model.name } : null,
       advice: [

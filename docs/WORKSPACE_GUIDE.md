@@ -48,6 +48,22 @@ sources and tools.
 
 ## Project chat and testing
 
+New built-in projects use Helpful or General replies. Their purpose guides the
+answer without automatically turning it into a list of permitted topics.
+Company-specific facts should come from the connected documents; general
+explanations should be distinguished from documented policy.
+
+If an existing project keeps refusing ordinary questions, open **Instructions**
+or **Guided setup → Boundaries**, then select **Use helpful settings**. This
+saves the draft immediately, selects Helpful mode and removes the topic
+allow-list and semantic scope gate. Try the question again in the same chat.
+Explicit prohibited topics/actions and tool permissions remain configured.
+**Optional topic restrictions** contains the advanced controls. Published API
+clients keep their existing version until you publish the changed draft.
+In Studio, earlier application-generated scope refusals stay visible in the chat but are
+excluded from the model's answer history, so they do not become examples for it
+to repeat after you change the settings.
+
 **Guided setup → Test** uses the saved project draft. The chat shares the screen
 with the setup steps and save actions; the save bar does not cover the message
 box. On narrower screens, the step tabs scroll horizontally to keep the selected
@@ -58,6 +74,16 @@ In the Test step, expand **Evaluation questions** to try the saved test cases,
 including deliberate attempts to override instructions. These questions are
 test inputs, not instructions that the assistant is following. Publishing still
 requires the separate Publish step.
+
+## Delete a project
+
+Use **Delete project** on its card in **My Projects**, or in the open project's
+header. Review the confirmation before deleting. The project, its project-only
+memories and coding workspace are removed. Conversations and uploaded knowledge
+sources remain available; the linked assistant is archived and its published API
+is disabled. Source collections remain accessible through the Knowledge tool.
+Deletion is restricted to the project owner with the relevant management and,
+for a published assistant, publication permissions.
 
 The 30 November layout correction passed nine Edge browser tests covering
 1634×686, 1280×720 and 390×844 viewports, real draft messaging, the Publish step,

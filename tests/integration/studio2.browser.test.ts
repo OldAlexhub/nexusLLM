@@ -489,9 +489,9 @@ it("creates, configures and publishes a semantic company specialist and enforces
   await page
     .getByRole("button", { name: "Save and continue to Boundaries" })
     .click();
-  expect(
-    await page.getByLabel("Require semantic scope validation").isChecked(),
-  ).toBe(true);
+  await page.getByLabel("Knowledge mode").selectOption("strict");
+  await page.getByText("Optional topic restrictions", { exact: true }).click();
+  await page.getByLabel("Require semantic scope validation").check();
   await page
     .getByLabel("allowed Subjects (one phrase per line)", { exact: true })
     .fill("annual leave policy\nexpense reimbursement");

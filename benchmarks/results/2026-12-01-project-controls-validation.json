@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "branch": "main",
+  "baselineCommit": "b5bf48cac5cffb1bc0f6e3de3392ff7e96bd203c",
+  "checks": {
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "regression": {
+      "passed": 239,
+      "failed": 0,
+      "skipped": 0,
+      "files": 36
+    },
+    "legacySixStepWorkflow": {
+      "passed": 1,
+      "excludedByNameFilter": 6,
+      "timing": "before final refusal-history fix; model-free source-only path unchanged"
+    }
+  },
+  "browser": {
+    "model": {
+      "name": "Project workflow fixture",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    "before": "That request is outside this project's approved responsibilities.",
+    "after": {
+      "answer": "The deadline for submitting travel receipts is 17 days after the expense. This means you need to send the receipts to the finance team within that time frame.",
+      "elapsedMs": 2453
+    },
+    "errors": [],
+    "scope": "Real Qwen2.5 0.5B CPU, Edge, PostgreSQL and synthetic receipt policy. Retry in the same conversation after saving helpful settings; explicit prohibition retained. Confirm/cancel deletion from card and open-project header.",
+    "productionExercised": false,
+    "latencyBenchmark": false,
+    "generalAccuracyAcceptance": false
+  },
+  "changeCoverage": [
+    "Helpful defaults across all built-in templates",
+    "Immediate draft save with published version unchanged",
+    "Application-generated refusal excluded from inference, visible history retained",
+    "Owner isolation, CSRF and publication permission for deletion",
+    "Published API unavailable after deletion; sources and conversations retained",
+    "Transactional rollback on failed audit persistence",
+    "Existing legacy source-only project workflow"
+  ],
+  "previousFailuresResolved": [
+    "Fixture initialization and schema/assertion errors during test development",
+    "Old refusal text copied by a model after settings changed; removed server-generated refusal examples and inactive refusal boilerplate from its answer context"
+  ],
+  "worktreeSourceSha256": {
+    "apps/server/src/http/routes/studio-projects.ts": "5af8210af900c87ac403cd2de460c9dd82b4dacddcc144ec81bc276540939b29",
+    "apps/server/src/modules/agents/boundaries.ts": "e413e28d9454b68518a8a07481a424d7a57a6d07a4f8e3e2a2d27739675b8b1a",
+    "apps/server/src/modules/chat/index.ts": "7bbc135ef103db9ba338fa951e184ced0b70304ea36875177de5d2f3849bc5ad",
+    "apps/server/src/modules/projects/index.ts": "721602b5bdfc8a6b760ce0a1e7814bf8b833820ee9afa63389c4a311a4f9c871",
+    "apps/server/src/modules/projects/templates.ts": "d37635826e0067938bcbf37d8d911e375c6aa98fc2900127c27a8f9190c4ad9c",
+    "apps/studio/src/projects.tsx": "d46ad509d43ff7bd4abcc37087f26dd50ba115a414ab23cbdd77253b7c1a5af4",
+    "apps/studio/src/style.css": "697d7b82aea6fb063cdb58314d03b77c5b70b94a8eb44ce297b6c6e1bc598435",
+    "tests/integration/studio2.browser.test.ts": "22797289142226d17c7ee017f1692cbdf6d913621a4255646f93a80589d81ded",
+    "tests/integration/unified-projects.browser.test.ts": "c87d35d5aef4a945fcd4f607d06516fd8b318a1ffed5b7df38b9f15f786cfc4d",
+    "tests/unit/unified-skills.test.ts": "fb31d0097d227fac95224553f918c732eb286bb2f68d85d5638ded3e99883753",
+    "tests/unit/project-management.test.ts": "09c4151ac89994344ad8b60762b48bfea48f46c95f3617810298d5e4e53e51fe",
+    "tests/integration/project-management.browser.test.ts": "5102e290e23f34b08e1463743d0726efafbda18ee8595aafe3d07f9e999f8e4e"
+  },
+  "notExercised": [
+    "SERVER-OAH deployment",
+    "Every optional integration/training suite",
+    "Full contract-analysis accuracy or inference performance"
+  ]
+}

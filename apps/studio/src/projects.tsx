@@ -84,6 +84,31 @@ function Purpose({ value, change }: { value: Row; change: (v: Row) => void }) {
     </div>
   );
 }
+function DeleteProject({
+  project,
+  onDeleted,
+}: {
+  project: Row;
+  onDeleted: () => unknown | Promise<unknown>;
+}) {
+  return (
+    <Action
+      className="danger"
+      run={async () => {
+        if (
+          !window.confirm(
+            `Delete "${project.name}"?\n\nThe project, its project memories and coding workspace will be removed.${project.agent_id ? " Its assistant will be archived and its published API disabled." : ""}\n\nConversations and uploaded knowledge sources will be kept. This cannot be undone.`,
+          )
+        )
+          return;
+        await api(`/projects/${project.id}`, "DELETE");
+        await onDeleted();
+      }}
+    >
+      Delete project
+    </Action>
+  );
+}
 export function ProjectList({ navigate }: { navigate: Navigate }) {
   const r = useResource<Row[]>("/projects"),
     [query, setQuery] = useState("");
@@ -129,12 +154,15 @@ export function ProjectList({ navigate }: { navigate: Navigate }) {
                 {p.conversations} conversations · Updated{" "}
                 {new Date(p.updated_at).toLocaleString()}
               </p>
-              <button
-                className="primary"
-                onClick={() => navigate(`Project:${p.id}:Overview`)}
-              >
-                Open {p.name}
-              </button>
+              <div className="button-row">
+                <button
+                  className="primary"
+                  onClick={() => navigate(`Project:${p.id}:Overview`)}
+                >
+                  Open {p.name}
+                </button>
+                <DeleteProject project={p} onDeleted={r.refresh} />
+              </div>
               {!p.agent_id && (
                 <p>
                   Existing project · Conversations and coding work are
@@ -400,9 +428,11 @@ export function ProjectKnowledge({ id }: { id: string }) {
 function Boundaries({
   config,
   change,
+  saveHelpful,
 }: {
   config: Row;
   change: (v: Row) => void;
+  saveHelpful: (v: Row) => Promise<void>;
 }) {
   const models = useResource("/models");
   const b = config.boundaries ?? {},
@@ -411,6 +441,32 @@ function Boundaries({
   return (
     <section className="panel">
       <h2>Instructions and boundaries</h2>
+      <p>
+        Let your project answer questions using its documents and explain what
+        is missing. Topic restrictions are optional.
+      </p>
+      <Action
+        run={async () => {
+          const next = {
+            ...config,
+            boundaries: {
+              ...b,
+              mode: "hybrid",
+              semanticValidation: false,
+              allowedSubjects: [],
+            },
+          };
+          await saveHelpful(next);
+          change(next);
+        }}
+      >
+        Use helpful settings
+      </Action>
+      <p>
+        This saves helpful replies without a topic allow-list or scope check.
+        Your explicit prohibited topics, tool permissions and source checks
+        remain in place.
+      </p>
       <TextField
         label="Core instructions"
         value={config.instructions}
@@ -424,90 +480,106 @@ function Boundaries({
           onChange={(e) => set("mode", e.target.value)}
         >
           <option value="strict">
-            Strict · verified source answers and permitted tools
+            Source only · answers from project documents
           </option>
           <option value="hybrid">
-            Hybrid · local reasoning grounded in approved sources
+            Helpful · documents and general explanations
           </option>
           <option value="general">
             General · broad local assistant with these controls
           </option>
         </select>
       </label>
-      <p>
-        Semantic validation checks meaning and intent in two local model passes.
-        Strict answers require verified source quotes and a separate evidence
-        check. Uncertain or unavailable checks refuse the request and offer
-        escalation.
-      </p>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={b.semanticValidation ?? false}
-          onChange={(e) => set("semanticValidation", e.target.checked)}
-        />
-        Require semantic scope validation
-      </label>
-      {b.semanticValidation && (
-        <label>
-          Scope validation model
-          <select
-            value={b.semanticModelId ?? ""}
-            onChange={(e) => set("semanticModelId", e.target.value || null)}
-          >
-            <option value="">Use this project's chat model</option>
-            {(models.data?.installed ?? [])
-              .filter((m: Row) => m.kind === "chat" && m.enabled)
-              .map((m: Row) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-          </select>
-          <small>
-            Scope decisions and source verification run locally. Test
-            representative questions before publishing; uncertain decisions are
-            refused.
-          </small>
-        </label>
-      )}
-      {!b.semanticValidation && (
+      {b.mode === "strict" && (
         <Notice>
-          Legacy source-excerpt mode uses literal topic controls. Enable
-          semantic validation to check paraphrases and multilingual intent. A
-          capable installed chat model is required.
+          Source-only replies need relevant document evidence. Select Helpful to
+          allow general explanations when your documents do not cover a
+          question.
         </Notice>
       )}
-      {[
-        "responsibilities",
-        "strictInstructions",
-        "tone",
-        "responseFormat",
-        "outOfScopeResponse",
-        "missingInformationResponse",
-        "escalationInstructions",
-      ].map((k) => (
-        <TextField
-          key={k}
-          label={k
-            .replace(/([A-Z])/g, " $1")
-            .replace(/^./, (s) => s.toUpperCase())}
-          value={b[k]}
-          large={k !== "tone"}
-          onChange={(v) => set(k, v)}
-        />
-      ))}
-      {["allowedSubjects", "prohibitedSubjects", "prohibitedActions"].map(
-        (k) => (
+      {(b.semanticValidation || b.allowedSubjects?.length > 0) && (
+        <Notice>
+          Topic restrictions are enabled and may refuse normal questions. Use
+          helpful settings to remove the scope check and topic allow-list.
+        </Notice>
+      )}
+      <details className="project-restrictions">
+        <summary>Optional topic restrictions</summary>
+        <p>
+          Semantic validation checks meaning and intent in two local model
+          passes. Enable this only when the project must refuse questions
+          outside a defined scope. Uncertain or unavailable checks can block
+          replies.
+        </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={b.semanticValidation ?? false}
+            onChange={(e) => set("semanticValidation", e.target.checked)}
+          />
+          Require semantic scope validation
+        </label>
+        {b.semanticValidation && (
+          <label>
+            Scope validation model
+            <select
+              value={b.semanticModelId ?? ""}
+              onChange={(e) => set("semanticModelId", e.target.value || null)}
+            >
+              <option value="">Use this project's chat model</option>
+              {(models.data?.installed ?? [])
+                .filter((m: Row) => m.kind === "chat" && m.enabled)
+                .map((m: Row) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+            </select>
+            <small>
+              Scope decisions and source verification run locally. Test
+              representative questions before publishing; uncertain decisions
+              are refused.
+            </small>
+          </label>
+        )}
+        {!b.semanticValidation && b.mode === "strict" && (
+          <Notice>
+            Legacy source-excerpt mode uses literal topic controls. Enable
+            semantic validation to check paraphrases and multilingual intent. A
+            capable installed chat model is required.
+          </Notice>
+        )}
+        {[
+          "responsibilities",
+          "strictInstructions",
+          "tone",
+          "responseFormat",
+          "outOfScopeResponse",
+          "missingInformationResponse",
+          "escalationInstructions",
+        ].map((k) => (
           <TextField
             key={k}
-            label={`${k.replace(/([A-Z])/g, " $1")} (one phrase per line)`}
-            value={(b[k] ?? []).join("\n")}
-            large
-            onChange={(v) => set(k, v.split("\n").filter(Boolean))}
+            label={k
+              .replace(/([A-Z])/g, " $1")
+              .replace(/^./, (s) => s.toUpperCase())}
+            value={b[k]}
+            large={k !== "tone"}
+            onChange={(v) => set(k, v)}
           />
-        ),
-      )}
+        ))}
+        {["allowedSubjects", "prohibitedSubjects", "prohibitedActions"].map(
+          (k) => (
+            <TextField
+              key={k}
+              label={`${k.replace(/([A-Z])/g, " $1")} (one phrase per line)`}
+              value={(b[k] ?? []).join("\n")}
+              large
+              onChange={(v) => set(k, v.split("\n").filter(Boolean))}
+            />
+          ),
+        )}
+      </details>
       <label className="check">
         <input
           type="checkbox"
@@ -903,8 +975,11 @@ export function ManagedProject({
   if (r.error) return <Notice error>{r.error}</Notice>;
   if (!r.data || !purpose) return <Notice>Opening project…</Notice>;
   const p = r.data;
-  async function save() {
-    await api(`/projects/${id}/configuration`, "PUT", { purpose, config });
+  async function save(nextConfig = config) {
+    await api(`/projects/${id}/configuration`, "PUT", {
+      purpose,
+      config: nextConfig,
+    });
     await r.refresh();
     setNotice("Draft saved. Test it before publishing a new version.");
   }
@@ -952,15 +1027,21 @@ export function ManagedProject({
               : " · Draft"}
           </p>
         </div>
-        <button
-          onClick={() =>
-            navigate(
-              `${builder ? "Project" : "Build"}:${id}:${builder ? "Overview" : "Purpose"}`,
-            )
-          }
-        >
-          {builder ? "Project overview" : "Guided setup"}
-        </button>
+        <div className="button-row">
+          <button
+            onClick={() =>
+              navigate(
+                `${builder ? "Project" : "Build"}:${id}:${builder ? "Overview" : "Purpose"}`,
+              )
+            }
+          >
+            {builder ? "Project overview" : "Guided setup"}
+          </button>
+          <DeleteProject
+            project={p}
+            onDeleted={() => navigate("My Projects")}
+          />
+        </div>
       </div>
       {!p.agent_id ? (
         <section className="panel">
@@ -1049,7 +1130,16 @@ export function ManagedProject({
               <ProjectKnowledge id={p.knowledge_base_id} />
             )}
             {["Boundaries", "Instructions"].includes(tab) && (
-              <Boundaries config={config} change={setConfig} />
+              <Boundaries
+                config={config}
+                change={setConfig}
+                saveHelpful={async (next) => {
+                  await save(next);
+                  setNotice(
+                    "Helpful settings saved. Try your question in Chat or Test. Publish a new version to apply them to the API.",
+                  );
+                }}
+              />
             )}
             {["Boundaries", "Skills"].includes(tab) && (
               <ProjectSkills project={p} config={config} change={setConfig} />

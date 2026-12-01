@@ -229,13 +229,33 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
       await ctx.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
         `coding:${p.tenantId}:${p.userId}`,
       ]);
-      if (
-        !(await ctx.db.get(
-          "SELECT id FROM projects WHERE id=? AND tenant_id=? AND user_id=? FOR UPDATE",
-          [id, p.tenantId, p.userId],
-        ))
-      )
-        throw AppError.notFound("Project");
+      const project = await ctx.db.get<{ id: string; agent_id: string | null }>(
+        "SELECT id,agent_id FROM projects WHERE id=? AND tenant_id=? AND user_id=? FOR UPDATE",
+        [id, p.tenantId, p.userId],
+      );
+      if (!project) throw AppError.notFound("Project");
+      if (project.agent_id) {
+        requirePerm(p, "agents.write");
+        await ctx.db.get(
+          "SELECT id FROM agents WHERE id=? AND tenant_id=? FOR UPDATE",
+          [project.agent_id, p.tenantId],
+        );
+        const agent = await ctx.agents.require(p.tenantId, project.agent_id);
+        if (agent.status === "published") requirePerm(p, "agents.publish");
+        // Removing the project must not leave its published API active.
+        await ctx.agents.archive(p.tenantId, project.agent_id);
+      }
+      await ctx.audit.record({
+        tenantId: p.tenantId,
+        actor: actor(p),
+        action: "project.delete",
+        target: { type: "project", id },
+        details: {
+          archivedAgentId: project.agent_id,
+          conversationsPreserved: true,
+          knowledgePreserved: true,
+        },
+      });
       await ctx.db.run(
         "UPDATE conversations SET project_id=NULL WHERE project_id=? AND tenant_id=? AND user_id=?",
         [id, p.tenantId, p.userId],
@@ -251,7 +271,7 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
         [id, p.tenantId, p.userId],
       );
     });
-    return { ok: true, conversationsPreserved: true };
+    return { ok: true, conversationsPreserved: true, knowledgePreserved: true };
   });
   app.put("/api/studio/conversations/:id/project", async (req) => {
     requireStudioHeader(req);

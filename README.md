@@ -21,6 +21,11 @@ AI Workspace now has a compact chat layout, mobile conversation history, title
 search and **⋯** menus to rename, export or delete conversations with confirmation.
 [Workspace guide](docs/WORKSPACE_GUIDE.md).
 
+**My Projects** includes project deletion with confirmation. New built-in
+projects use helpful replies by default; **Use helpful settings** removes the
+automatic topic gate from an existing draft. Source checks and authorized tool
+access remain in place. [Project controls](docs/WORKSPACE_GUIDE.md#project-chat-and-testing).
+
 Project knowledge now accepts large file selections through an individual upload
 queue, with progress, pause, retry and administrator-controlled file sizes. Local
 acceptance uploaded and indexed 32 documents in one selection and a 54 MB

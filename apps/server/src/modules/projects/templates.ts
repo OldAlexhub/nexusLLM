@@ -27,9 +27,9 @@ export const PROJECT_TEMPLATES = [
   {
     id: "customer_service",
     name: "Customer service",
-    summary: "Answer from approved support policies and escalate exceptions.",
+    summary: "Explain support policies and identify missing information.",
     agentTemplate: "customer_service",
-    mode: "strict",
+    mode: "hybrid",
     skills: ["knowledge"],
     memory: "none",
   },
@@ -39,7 +39,7 @@ export const PROJECT_TEMPLATES = [
     summary:
       "Cited answers from current company documents, without retraining.",
     agentTemplate: "compliance_assistant",
-    mode: "strict",
+    mode: "hybrid",
     skills: ["knowledge"],
     memory: "none",
   },
@@ -102,9 +102,10 @@ export const PROJECT_TEMPLATES = [
   {
     id: "compliance",
     name: "Compliance",
-    summary: "Quote approved policies and escalate uncertain interpretations.",
+    summary:
+      "Explain policies with sources and flag uncertain interpretations.",
     agentTemplate: "compliance_assistant",
-    mode: "strict",
+    mode: "hybrid",
     skills: ["knowledge"],
     memory: "none",
   },
@@ -165,7 +166,8 @@ export function recommendedProject(purpose: ProjectPurpose) {
     PROJECT_TEMPLATES[11];
   const boundaries = boundariesSchema.parse({
     mode: template.mode,
-    semanticValidation: template.mode === "strict",
+    // Topic gating is an explicit project choice, not a template prerequisite.
+    semanticValidation: false,
     responsibilities: purpose.responsibilities || purpose.description,
   });
   const instructions = `You are ${purpose.name}, the assistant for ${purpose.company || "this project"}.

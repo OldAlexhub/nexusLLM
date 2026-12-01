@@ -501,6 +501,18 @@ nav button.active span {
   flex-wrap: wrap;
   margin-top: 16px;
 }
+button.danger {
+  color: #a52a24;
+  border-color: #dcaaa6;
+  background: #fff;
+}
+button.danger:hover:not(:disabled) {
+  background: #fff0ee;
+}
+.project-restrictions > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
 label {
   display: flex;
   flex-direction: column;

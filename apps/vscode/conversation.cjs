@@ -17,12 +17,12 @@ async function readStream(body, emit, allowPartial = false) {
       if (!line.startsWith("data:")) continue;
       const data = line.slice(5).trim();
       if (data === "[DONE]") {
-        if (allowPartial && finish === "length" && output.trim())
+        if (allowPartial && finish === "length")
           return { text: output, meta, truncated: true };
         if (finish !== "stop" || !output.trim())
           throw Error(
             finish === "length"
-              ? "Project output limit reached. Try a smaller change."
+              ? "The model ended its reply early."
               : "Incomplete answer. Try again.",
           );
         return { text: output, meta };

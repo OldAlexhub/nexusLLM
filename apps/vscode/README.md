@@ -1,6 +1,8 @@
 # Nexus Companion
 
-Open a trusted folder and click **Nexus** in the VS Code activity bar. In Studio, enable **VS Code** in your project?s skills, save and publish. Choose **Connect to VS Code** or enter the published API URL in **Nexus ? Connect Project**. Verify the destination before entering your project-scoped key in the VS Code password prompt.
+Open a trusted folder and choose **Nexus: Open Chat** in the command palette. In Studio, enable **VS Code** in your project’s skills, save and publish. Choose **Connect to VS Code** or enter the published API URL in **Nexus → Connect Project**. Verify the destination before entering your project-scoped key in the VS Code password prompt.
+
+After updating, hover over the project name to see the version running in that window. If the window still uses the previous version, run **Developer: Reload Window**. A failed Build message from an older version now offers **Retry build**. It starts a new plan in the open folder. **Resume build** can reuse files and partial source staged in the current session. Keep the same prompt, folder and attachments to reuse that work.
 
 ## One chat per task
 

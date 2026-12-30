@@ -18,6 +18,19 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
   const requests: any[] = [];
   const key = "fake-project-key";
   const memory = new Map<string, unknown>();
+  memory.set("chat:fixture", [
+    {
+      id: "old",
+      turns: [
+        {
+          prompt: "build me the funniest calculator using javascript",
+          mode: "Build",
+          failed: true,
+          answer: "Project output limit reached. Try a smaller change.",
+        },
+      ],
+    },
+  ]);
   let receive: any,
     provider: any,
     connected = false;
@@ -108,6 +121,17 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     await page.goto("https://sidebar.invalid/");
     page.setDefaultTimeout(4000);
     await page.click("#start");
+    await page.getByRole("button", { name: "Retry build" }).click();
+    await page.waitForSelector(".reply:has-text('Saved in')");
+    expect(requests[0].messages.at(-1).content).toContain(
+      "funniest calculator",
+    );
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>result</main>",
+    );
+    await rm(join(root, "index.html"));
+    requests.length = 0;
+    await page.click("#new");
     await page.waitForSelector("#build");
     if (process.env.NXLLM_CAPTURE_CHAT)
       await page.screenshot({ path: ".nxllm-dev/nexus-sidebar.png" });
@@ -164,7 +188,7 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     );
     await page.click("#new");
     await page.waitForSelector("#build");
-    expect(await page.locator("#history option").count()).toBe(3);
+    expect(await page.locator("#history option").count()).toBe(4);
     expect(errors).toEqual([]);
   } finally {
     vi.unstubAllGlobals();

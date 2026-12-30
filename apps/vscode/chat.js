@@ -77,6 +77,7 @@ function controls() {
 function render(s) {
   state = s;
   $("project").textContent = s.project || "Nexus";
+  $("connect").title = "Nexus " + s.version + " · Change project";
   $("connect").disabled = s.busy;
   $("history").replaceChildren(new Option("History", ""));
   for (const t of s.threads) $("history").add(new Option(t.title, t.id));
@@ -107,10 +108,14 @@ function render(s) {
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
     format(lastReply, t.answer);
     $("messages").append(req, by, lastReply);
-    if (t.retry && i === s.turns.length - 1 && !s.busy)
+    if (
+      (t.retry || (t.failed && t.mode === "Build")) &&
+      i === s.turns.length - 1 &&
+      !s.busy
+    )
       $("messages").append(
         button(
-          "Resume build",
+          t.retry ? "Resume build" : "Retry build",
           () => {
             mode.value = "Build";
             promptBox.value = t.prompt;

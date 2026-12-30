@@ -124,6 +124,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     if (!web) return;
     post({
       type: "state",
+      version: require("./package.json").version,
       project: connection ? new URL(connection.url).pathname.split("/")[2] : "",
       folder: folder()?.name,
       destination: folder()?.uri.fsPath,

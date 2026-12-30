@@ -18,6 +18,65 @@ const { readStream, recent } = load("./conversation.cjs");
 const { validateAttachment } = load("./panel.cjs");
 const { optionsFor } = load("./browser-agent.cjs");
 const { route, prepare, commit, canWrite } = load("./agent.cjs");
+it("recovers from empty length frames and resumes long single-line output across an interruption", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-continuation-"));
+  const fixture = {
+    url: "https://example.org/agents/dev/v1",
+    user: "u",
+    key: "fixture",
+  };
+  const responses = [
+    ["", "length"],
+    ['{"paths":["app.js"]}', "stop"],
+    ["", "length"],
+    ['{"content":"const first = 2;const seco', "length"],
+    null,
+    [
+      '{"content":"const second = 3; document.body.textContent = first + secon',
+      "length",
+    ],
+    [
+      JSON.stringify({
+        content: "document.body.textContent = first + second;",
+      }),
+      "stop",
+    ],
+  ];
+  const opts = {
+    root,
+    history: [],
+    prompt: "Build a JavaScript project",
+    signal: new AbortController().signal,
+    checkpoint: {},
+  };
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    const pair = responses.shift();
+    if (!pair) throw Error("interrupted");
+    const [content, finish_reason] = pair;
+    return new Response(
+      "data: " +
+        JSON.stringify({ choices: [{ delta: { content }, finish_reason }] }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    await expect(prepare(fixture, opts)).rejects.toThrow("interrupted");
+    expect(await snapshot(root, "app.js")).toBeNull();
+    const plan = await prepare(fixture, opts);
+    expect(plan.changes[0].after).toBe(
+      "const first = 2;const second = 3;document.body.textContent = first + second;",
+    );
+    expect(responses).toHaveLength(0);
+  } finally {
+    vi.unstubAllGlobals();
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 it("plans and continues a short reply, then resumes after a failed request without replaying completed files", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-agent-"));

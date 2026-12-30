@@ -6,6 +6,71 @@ const { pageUrl, teach, read, validate } = requireLocal(
   "../../apps/vscode/routines.cjs",
 );
 const { projectUrl } = requireLocal("../../apps/vscode/client.cjs");
+const { parseTask, perform, decodeLink } = requireLocal(
+  "../../apps/vscode/tasks.cjs",
+);
+it("runs a reviewed sequence, follows one same-site link and reads fresh text on replay", async () => {
+  const browser = await chromium.launch({ headless: true, channel: "msedge" });
+  try {
+    const task =
+      'Open Calculator then visit https://sample.invalid then follow "Details" and read the headings';
+    const url = "https://example.org/agents/desk/v1";
+    const link = decodeLink({
+      authority: "old-alex-hub.nexus-local-companion",
+      path: "/task",
+      query: Buffer.from(JSON.stringify({ url, task })).toString("base64url"),
+    });
+    expect(link.url).toBe(url);
+    const plan = parseTask(link.task);
+    expect(plan.skills).toEqual(["desktop_apps", "browser_read"]);
+    const launched: string[] = [];
+    let count = 2;
+    const visit = async (url: string) => {
+      const page = await browser.newPage();
+      await page.route("**/*", (r) =>
+        r.fulfill({
+          contentType: "text/html",
+          body: url.endsWith("/details")
+            ? "<h1>" + count + " available</h1>"
+            : '<a href="/details">Details</a><a href="https://other.invalid">Leave</a>',
+        }),
+      );
+      await page.goto(url);
+      return page;
+    };
+    const runner = {
+      visit,
+      start: async (name: string) => launched.push(name),
+    };
+    expect((await perform(plan.steps, runner)).at(-1)).toBe("2 available");
+    count = 7;
+    expect((await perform(parseTask(task).steps, runner)).at(-1)).toBe(
+      "7 available",
+    );
+    expect(launched).toEqual(["Calculator", "Calculator"]);
+    await expect(
+      perform(
+        parseTask("Open https://sample.invalid then click Leave").steps,
+        runner,
+      ),
+    ).rejects.toThrow(/another site/);
+  } finally {
+    await browser.close();
+  }
+});
+it("keeps desktop tasks bounded to named actions", () => {
+  expect(parseTask("Run automation Morning check").saved).toBe("Morning check");
+  for (const raw of [
+    "Open cmd.exe",
+    "open Notepad & foo",
+    "open https://127.0.0.1/",
+    "visit https://user:pass@example.org",
+    "open https://example.org then submit form",
+    "open https://example.org/?token=test",
+    "open file:///private",
+  ])
+    expect(() => parseTask(raw)).toThrow();
+});
 it("teaches a page reading, repeats it and leaves forms untouched", async () => {
   const browser = await chromium.launch({ headless: true, channel: "msedge" });
   try {

@@ -1,5 +1,6 @@
 import {
   routingOptions,
+  workspaceChoice,
   selectMeasuredModel,
 } from "../../modules/evaluation/routing";
 import type { FastifyInstance } from "fastify";
@@ -26,19 +27,70 @@ const profileEnum = z.enum([
 const effortEnum = z.enum(["automatic", "low", "medium", "high", "maximum"]);
 
 export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/studio/chat/automatic", async (req, reply) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "chat.use");
+    const choice = await workspaceChoice(
+      ctx.db,
+      ctx.models,
+      ctx.engine,
+      p.tenantId,
+      p.userId,
+      disconnectSignal(req, reply).signal,
+    );
+    const runtime = await ctx.skills.runtime(p.tenantId, p.userId);
+    const available = await ctx.skills.catalog(p.tenantId, p.userId);
+    return {
+      modelId: choice?.modelId,
+      modelName: choice?.modelName,
+      reason: choice?.reason,
+      skills: available
+        .filter(
+          (s) =>
+            s.availability === "available" && runtime.skills.includes(s.id),
+        )
+        .map((s) => s.name),
+      research: runtime.researchEnabled,
+    };
+  });
   app.get("/api/studio/chat/routing", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
     return routingOptions(ctx.db, p.tenantId, p.userId);
   });
+  app.get("/api/studio/conversation-folders", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "chat.use");
+    const { projectId } = parse(
+      z.object({ projectId: z.string().max(100).optional() }),
+      req.query,
+    );
+    const rows = await ctx.db.all<{ folder: string }>(
+      "SELECT DISTINCT folder FROM conversations WHERE tenant_id=? AND user_id=? AND source='studio' AND folder<>''" +
+        (projectId ? " AND project_id=?" : "") +
+        " ORDER BY folder",
+      [p.tenantId, p.userId, ...(projectId ? [projectId] : [])],
+    );
+    return rows.map((r) => r.folder);
+  });
   app.get("/api/studio/conversations", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
-    const { q } = parse(
-      z.object({ q: z.string().max(200).optional() }),
+    const { q, folder, projectId } = parse(
+      z.object({
+        q: z.string().max(200).optional(),
+        folder: z.string().max(48).optional(),
+        projectId: z.string().max(100).optional(),
+      }),
       req.query,
     );
-    return await ctx.chat.conversations(p.tenantId, p.userId, q);
+    return await ctx.chat.conversations(
+      p.tenantId,
+      p.userId,
+      q,
+      folder,
+      projectId,
+    );
   });
 
   app.post("/api/studio/conversations", async (req) => {
@@ -48,6 +100,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
     const body = parse(
       z.object({
         title: z.string().max(120).optional(),
+        folder: z.string().trim().max(48).optional(),
         agentId: z.string().nullable().optional(),
         profile: profileEnum.optional(),
       }),
@@ -66,15 +119,30 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
   app.patch("/api/studio/conversations/:id", async (req) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);
-    const { title } = parse(
-      z.object({ title: z.string().trim().min(1).max(120) }),
+    const body = parse(
+      z.union([
+        z.object({ title: z.string().trim().min(1).max(120) }).strict(),
+        z
+          .object({ folder: z.string().trim().max(48), pinned: z.boolean() })
+          .strict(),
+      ]),
       req.body,
     );
+    if ("folder" in body) {
+      await ctx.chat.organize(
+        p.tenantId,
+        p.userId,
+        (req.params as { id: string }).id,
+        body.folder,
+        body.pinned,
+      );
+      return { ok: true };
+    }
     await ctx.chat.renameConversation(
       p.tenantId,
       p.userId,
       (req.params as { id: string }).id,
-      title,
+      body.title,
     );
     return { ok: true };
   });

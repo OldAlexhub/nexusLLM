@@ -100,8 +100,32 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 6px 0 120px;
+  padding: 6px 0 170px;
 }
+.workspace .folder-filter {
+  margin: 10px 0 0;
+  padding: 8px;
+  font-size: 12px;
+  border: 1px solid var(--chat-line);
+  border-radius: 9px;
+  background-color: white;
+  color: #414749;
+}
+.workspace .conversation .chat-folder {
+  display:block;
+  font-size:11px;
+  color:#627378;
+  margin-top:3px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.workspace .auto-details, .auto-reason {
+  font-size:12px;
+  color:#346568;
+}
+.auto-reason { margin: 7px 0; }
+.auto-reason summary { cursor:pointer; }
 .conversation-group {
   margin: 20px 10px 7px;
   color: #737373;

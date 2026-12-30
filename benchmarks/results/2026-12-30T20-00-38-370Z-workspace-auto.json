@@ -1,0 +1,225 @@
+{
+  "at": "2026-12-30T20:00:38.370Z",
+  "scope": "Two local CPU models, four threads, 8192 MiB budget, 4096 context. Six synthetic exact-match checks per model. First answer includes worker startup. This is a routing smoke test, not a general intelligence or production benchmark.",
+  "models": [
+    {
+      "id": "mdl_01mb48nfvnh4aab6pfejka",
+      "name": "Olmoe Instruct Hf",
+      "sha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f"
+    },
+    {
+      "id": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "name": "Qwen3 4B Instruct 2507",
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+  ],
+  "cases": [
+    {
+      "prompt": "Reply with just the capital city of Australia.",
+      "expected": "Canberra",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Which is larger, 9.11 or 9.9? Reply with just the number.",
+      "expected": "9.9",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Pat arrived before Sam. Lee arrived after Sam. Give only the name of the person who arrived second.",
+      "expected": "Sam",
+      "rule": "exact"
+    },
+    {
+      "prompt": "A price fell from 80 to 60. By what percent did it fall? Return only a number with no percent sign.",
+      "expected": "25",
+      "rule": "exact"
+    },
+    {
+      "prompt": "In the string A7B3, return only the digits in reverse order.",
+      "expected": "37",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Reply with just the third word in this sentence: winter rain makes flowers grow.",
+      "expected": "makes",
+      "rule": "exact"
+    }
+  ],
+  "before": {
+    "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+    "modelName": "Qwen3 4B Instruct 2507",
+    "reason": "Only enabled chat model that fits the current memory budget."
+  },
+  "after": {
+    "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+    "modelName": "Qwen3 4B Instruct 2507",
+    "routing": {
+      "runId": "eval_01mb48q2598f1b3p3xz121",
+      "suiteName": "General workspace short answers",
+      "suiteHash": "7a9bf542c4c1e5f57eeb6ed4bc252699a0f9b796b39abaceb1edc3e6f81cc3b7",
+      "evaluatedAt": "2026-12-30T20:02:51.875Z",
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "modelName": "Qwen3 4B Instruct 2507",
+      "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "passed": 4,
+      "total": 6,
+      "medianLatencyMs": 1405,
+      "eligibleCandidates": 2,
+      "candidates": [
+        {
+          "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+          "label": "Olmoe Instruct Hf",
+          "passed": 1,
+          "total": 6,
+          "medianLatencyMs": 924,
+          "eligible": true,
+          "reason": null
+        },
+        {
+          "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+          "label": "Qwen3 4B Instruct 2507",
+          "passed": 4,
+          "total": 6,
+          "medianLatencyMs": 1405,
+          "eligible": true,
+          "reason": null
+        }
+      ]
+    },
+    "reason": "Compared on General workspace short answers · 4/6 checks · 1405 ms median. Accuracy first, speed breaks ties."
+  },
+  "results": [
+    {
+      "target": 0,
+      "case": 0,
+      "answer": "SYDNEY",
+      "tokens": 4,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 19382
+    },
+    {
+      "target": 0,
+      "case": 1,
+      "answer": "9.9",
+      "tokens": 4,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 896
+    },
+    {
+      "target": 0,
+      "case": 2,
+      "answer": "Lee arrived after Pat.",
+      "tokens": 6,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 941
+    },
+    {
+      "target": 0,
+      "case": 3,
+      "answer": "60 (60/80 = 0.75, 75%)",
+      "tokens": 13,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 907
+    },
+    {
+      "target": 0,
+      "case": 4,
+      "answer": "To return only the digits in reverse order from the string \"A7B3\", you can use the following code in Python:\n\n```python\nstring = \"A7B3\"\nreversed_digits = [digit for digit in string if digit.isdigit()]\nreversed_digits.reverse()\nprint(reversed_digits)\n```\n\nOutput:\n```\n['3', '7', 'A']\n```\n\nThis code first creates a list comprehension that iterates over each character in the string. It checks if the character is a digit using the `isdigit()` method, and if it is, it appends it to the `reversed_digits` list. Finally, it reverses the list using the `reverse()` method before printing the result.",
+      "tokens": 173,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 5193
+    },
+    {
+      "target": 0,
+      "case": 5,
+      "answer": "Rain",
+      "tokens": 2,
+      "modelId": "mdl_01mb48nfvnh4aab6pfejka",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 531
+    },
+    {
+      "target": 1,
+      "case": 0,
+      "answer": "Canberra",
+      "tokens": 3,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 17449
+    },
+    {
+      "target": 1,
+      "case": 1,
+      "answer": "9.9",
+      "tokens": 4,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1355
+    },
+    {
+      "target": 1,
+      "case": 2,
+      "answer": "Sam arrived second.",
+      "tokens": 5,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 1444
+    },
+    {
+      "target": 1,
+      "case": 3,
+      "answer": "25",
+      "tokens": 3,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1366
+    },
+    {
+      "target": 1,
+      "case": 4,
+      "answer": "The digits in \"A7B3\" are 7 and 3. In reverse order, they are 3 and 7.  \n\nFinal answer: 37",
+      "tokens": 36,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 3779
+    },
+    {
+      "target": 1,
+      "case": 5,
+      "answer": "makes",
+      "tokens": 2,
+      "modelId": "mdl_01mb48nxkbe3s4qq4fsx59",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1160
+    }
+  ]
+}

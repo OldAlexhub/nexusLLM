@@ -22,6 +22,7 @@ import {
 } from "./chat-controls";
 import { useResource, Notice, Action } from "./ui";
 import { VoiceControls, normalizeAudio } from "./voice";
+import { openCompanion } from "./desktop";
 import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
@@ -417,8 +418,19 @@ function Workspace({
 } = {}) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
+  const [folder, setFolder] = useState<string | null>(null);
+  const [organization, setOrganization] = useState({
+    folder: "",
+    pinned: false,
+  });
+  const projectFilter = project
+    ? "projectId=" + encodeURIComponent(project.id)
+    : "";
+  const folders = useResource<string[]>(
+    "/conversation-folders?" + projectFilter,
+  );
   const history = useResource<Row[]>(
-    `/conversations?q=${encodeURIComponent(search)}`,
+    `/conversations?q=${encodeURIComponent(search)}${folder !== null ? "&folder=" + encodeURIComponent(folder) : ""}${projectFilter ? "&" + projectFilter : ""}`,
   );
   const models = useResource("/models");
   const agents = useResource<Row[]>("/agents");
@@ -441,6 +453,10 @@ function Workspace({
   const [text, setText] = useState("");
   const [modelId, setModel] = useState("");
   const [agentId, setAgent] = useState(project?.agent_id ?? "");
+  const automatic = useResource<Row>(
+    !agentId && !project ? "/chat/automatic" : null,
+  );
+  const autoInfo = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState("balanced");
   const [kbIds, setKbIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -508,6 +524,7 @@ function Workspace({
         .then((data) => {
           if (!active) return;
           setMessages(data.messages);
+          setOrganization({ folder: data.folder, pinned: data.pinned });
           setAgent(data.agentId || "");
           if (loadedConversation.current !== id)
             setProfile(data.profile || "balanced");
@@ -593,6 +610,7 @@ function Workspace({
           ? await api(`/projects/${project.id}/playground`, "POST")
           : await api("/conversations", "POST", {
               title: file.name,
+              folder: folder ?? "",
               agentId: agentId || null,
               profile,
             });
@@ -668,6 +686,7 @@ function Workspace({
               "POST",
               {
                 title: prompt.slice(0, 80),
+                folder: folder ?? "",
                 agentId: agentId || null,
                 profile,
               },
@@ -801,6 +820,22 @@ function Workspace({
           )}
         </div>
         {history.error && <Notice error>{history.error}</Notice>}
+        <select
+          className="folder-filter"
+          aria-label="Filter conversations by folder"
+          value={folder === null ? "all" : "folder:" + folder}
+          onChange={(e) =>
+            setFolder(e.target.value === "all" ? null : e.target.value.slice(7))
+          }
+        >
+          <option value="all">All conversations</option>
+          <option value="folder:">Unfiled</option>
+          {folders.data?.map((f) => (
+            <option value={"folder:" + f} key={f}>
+              {f}
+            </option>
+          ))}
+        </select>
         <div className="conversation-items">
           {!history.data && !history.error && (
             <p className="history-empty" role="status">
@@ -817,10 +852,14 @@ function Workspace({
           {visibleHistory.map((c, index) => (
             <React.Fragment key={c.id}>
               {(!index ||
-                conversationDate(c.updatedAt) !==
-                  conversationDate(visibleHistory[index - 1]?.updatedAt)) && (
+                c.pinned !== visibleHistory[index - 1]?.pinned ||
+                (!c.pinned &&
+                  conversationDate(c.updatedAt) !==
+                    conversationDate(
+                      visibleHistory[index - 1]?.updatedAt,
+                    ))) && (
                 <h2 className="conversation-group">
-                  {conversationDate(c.updatedAt)}
+                  {c.pinned ? "Pinned" : conversationDate(c.updatedAt)}
                 </h2>
               )}
               <div
@@ -834,9 +873,19 @@ function Workspace({
                   onClick={() => selectConversation(c.id)}
                 >
                   <b>{c.title}</b>
+                  {folder === null && c.folder && (
+                    <small className="chat-folder" aria-hidden="true">
+                      {c.folder}
+                    </small>
+                  )}
                 </button>
                 <ConversationMenu
-                  chat={{ id: c.id, title: c.title }}
+                  chat={{
+                    id: c.id,
+                    title: c.title,
+                    folder: c.folder,
+                    pinned: c.pinned,
+                  }}
                   disabled={locked}
                   onChange={setChange}
                 />
@@ -881,7 +930,11 @@ function Workspace({
             </button>
             {id && (
               <ConversationMenu
-                chat={{ id, title: conversationTitle || "Conversation" }}
+                chat={{
+                  id,
+                  title: conversationTitle || "Conversation",
+                  ...organization,
+                }}
                 disabled={locked || loading}
                 onChange={setChange}
               />
@@ -895,7 +948,11 @@ function Workspace({
             value={project?.agent?.draft?.modelId ?? modelId}
             onChange={(e) => setModel(e.target.value)}
           >
-            <option value="">Automatic model</option>
+            <option value="">
+              {!agentId && automatic.data?.modelName
+                ? "Auto · " + automatic.data.modelName
+                : "Automatic model"}
+            </option>
             {!agentId &&
               routing.data?.map((run: Row) => (
                 <option key={run.id} value={`evaluation:${run.id}`}>
@@ -904,7 +961,7 @@ function Workspace({
                 </option>
               ))}
             {models.data?.installed
-              .filter((m: Row) => m.kind === "chat")
+              .filter((m: Row) => m.kind === "chat" && m.enabled)
               .map((m: Row) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -937,6 +994,69 @@ function Workspace({
               <option key={p}>{p}</option>
             ))}
           </select>
+          {!agentId && !project && (
+            <>
+              <button
+                type="button"
+                className="text-button auto-details"
+                onClick={() => {
+                  void automatic.refresh();
+                  autoInfo.current?.showModal();
+                }}
+              >
+                Model & tools
+              </button>
+              <dialog
+                ref={autoInfo}
+                className="chat-dialog"
+                aria-label="Model and tools"
+              >
+                <h2>Model &amp; tools</h2>
+                {automatic.error && <Notice error>{automatic.error}</Notice>}
+                <strong>
+                  {modelId
+                    ? modelId.startsWith("evaluation:")
+                      ? "Evaluation routing"
+                      : models.data?.installed.find(
+                          (m: Row) => m.id === modelId,
+                        )?.name
+                    : (automatic.data?.modelName ?? "Auto")}
+                </strong>
+                <p>
+                  {modelId
+                    ? "Your selection overrides Auto for this chat."
+                    : (automatic.data?.reason ??
+                      "No eligible model found yet.")}
+                </p>
+                <h3>Available in general chat</h3>
+                <p>{automatic.data?.skills?.join(" · ")}</p>
+                <p>
+                  {automatic.data?.research
+                    ? "Live web research is enabled."
+                    : "Live web research is off."}{" "}
+                  Desktop actions need a connected VS Code project and your
+                  approval.
+                </p>
+                <div className="chat-dialog-actions">
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      autoInfo.current?.close();
+                      navigate?.("Skills & Integrations");
+                    }}
+                  >
+                    Manage skills
+                  </button>
+                  <button
+                    className="primary"
+                    onClick={() => autoInfo.current?.close()}
+                  >
+                    Done
+                  </button>
+                </div>
+              </dialog>
+            </>
+          )}
           {id && (
             <a
               className="button-link"
@@ -1065,6 +1185,30 @@ function Workspace({
                 </div>
                 <Markdown text={m.content} />
                 <FileResults files={m.meta?.files} />
+                {m.role === "assistant" &&
+                  m.meta?.skill === "desktop_review" &&
+                  m.meta?.desktop?.task && (
+                    <button
+                      className="primary"
+                      type="button"
+                      onClick={() =>
+                        openCompanion({
+                          task: m.meta.desktop.task,
+                          ...(m.meta.desktop.slug
+                            ? {
+                                url:
+                                  location.origin +
+                                  "/agents/" +
+                                  encodeURIComponent(m.meta.desktop.slug) +
+                                  "/v1",
+                              }
+                            : {}),
+                        })
+                      }
+                    >
+                      Review in VS Code
+                    </button>
+                  )}
                 {m.meta?.nextAction && (
                   <button
                     className="text-button"
@@ -1088,6 +1232,12 @@ function Workspace({
                     {m.meta.routing.eligibleCandidates} eligible candidate(s).
                     New answers still need verification.
                   </small>
+                )}
+                {m.meta?.automatic && !m.meta.routing && (
+                  <details className="auto-reason">
+                    <summary>Why this model?</summary>
+                    {m.meta.automatic}
+                  </details>
                 )}
                 {m.meta?.citations?.map((c: Row, j: number) => (
                   <small className="citation" key={j}>
@@ -1181,7 +1331,10 @@ function Workspace({
                     setError("");
                     // Start the selected local worker while the user is talking.
                     // Measured routing chooses its model at request time.
-                    const selected = modelId || models.data?.defaults?.chat;
+                    const selected =
+                      modelId ||
+                      (!agentId && automatic.data?.modelId) ||
+                      models.data?.defaults?.chat;
                     if (
                       canLoadModel &&
                       selected &&
@@ -1432,8 +1585,18 @@ function Workspace({
       {change && (
         <ConversationDialog
           change={change}
+          folders={folders.data ?? []}
           onClose={() => setChange(null)}
           onSaved={async (saved, title) => {
+            if (saved.action === "organize") {
+              if (saved.chat.id === id)
+                setOrganization({
+                  folder: saved.chat.folder ?? "",
+                  pinned: !!saved.chat.pinned,
+                });
+              if (folder !== null && folder !== saved.chat.folder)
+                setFolder(null);
+            }
             if (saved.chat.id === id) {
               if (saved.action === "delete") {
                 setId("");
@@ -1445,9 +1608,10 @@ function Workspace({
                 setKbIds([]);
                 setVoiceReply("");
                 setShowLatest(false);
-              } else setConversationTitle(title);
+              } else if (saved.action === "rename") setConversationTitle(title);
             }
-            await history.refresh();
+            await Promise.all([history.refresh(), folders.refresh()]);
+            if (saved.action === "delete" && folder) setFolder(null);
           }}
         />
       )}

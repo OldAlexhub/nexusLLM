@@ -1,6 +1,6 @@
 import { meter, skillUsage } from "../skills/inference-budget";
 import { relativeChangeEvidence } from "../reasoning/calculator";
-import type { RoutingDecision } from "../evaluation/routing";
+import { workspaceChoice, type RoutingDecision } from "../evaluation/routing";
 import type { Skills, SkillScope, SkillResult } from "../skills";
 import { boundaryInstructions, boundaryRefusal } from "../agents/boundaries";
 import { verifiedIdentity } from "../models/identity";
@@ -518,7 +518,12 @@ export class ChatService {
   async createConversation(
     tenantId: string,
     userId: string,
-    input: { title?: string; agentId?: string | null; profile?: ProfileId },
+    input: {
+      title?: string;
+      agentId?: string | null;
+      profile?: ProfileId;
+      folder?: string;
+    },
   ) {
     if (
       input.agentId &&
@@ -530,7 +535,7 @@ export class ChatService {
       throw AppError.invalid("That specialist isn't in this workspace.");
     const id = newId("cnv");
     await this.db.run(
-      "INSERT INTO conversations (id, tenant_id, user_id, agent_id, title, profile, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+      "INSERT INTO conversations (id, tenant_id, user_id, agent_id, title, profile, folder, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
       [
         id,
         tenantId,
@@ -538,6 +543,7 @@ export class ChatService {
         input.agentId ?? null,
         input.title?.trim().slice(0, 120) || "New conversation",
         input.profile ?? "balanced",
+        input.folder ?? "",
         nowIso(),
         nowIso(),
       ],
@@ -545,26 +551,52 @@ export class ChatService {
     return await this.conversation(tenantId, userId, id);
   }
 
-  async conversations(tenantId: string, userId: string, q?: string) {
+  async conversations(
+    tenantId: string,
+    userId: string,
+    q?: string,
+    folder?: string,
+    projectId?: string,
+  ) {
+    const params = [tenantId, userId];
+    let sql =
+      "SELECT c.* FROM conversations c WHERE c.tenant_id=? AND c.user_id=? AND c.source='studio'";
+    if (folder !== undefined) {
+      sql += " AND c.folder=?";
+      params.push(folder);
+    }
+    if (projectId) {
+      sql += " AND c.project_id=?";
+      params.push(projectId);
+    }
     if (q?.trim()) {
-      return (
-        await this.db.all<ConvRow>(
-          `SELECT c.* FROM conversations c
-           WHERE c.tenant_id = ? AND c.user_id = ? AND c.source = 'studio'
-           AND (position(lower(?) in lower(c.title)) > 0 OR EXISTS (
-             SELECT 1 FROM messages m WHERE m.conversation_id = c.id AND m.tenant_id = c.tenant_id
-             AND m.search_vector @@ plainto_tsquery('simple', ?)
-           )) ORDER BY c.updated_at DESC LIMIT 50`,
-          [tenantId, userId, q.trim(), q.trim()],
-        )
-      ).map(toConv);
+      sql += ` AND (position(lower(?) in lower(c.title)) > 0 OR EXISTS (
+        SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.tenant_id=c.tenant_id
+        AND m.search_vector @@ plainto_tsquery('simple', ?)))`;
+      params.push(q.trim(), q.trim());
     }
     return (
       await this.db.all<ConvRow>(
-        "SELECT * FROM conversations WHERE tenant_id = ? AND user_id = ? AND source = 'studio' ORDER BY updated_at DESC LIMIT 200",
-        [tenantId, userId],
+        sql +
+          " ORDER BY c.pinned DESC,c.updated_at DESC LIMIT " +
+          (q?.trim() ? 50 : 200),
+        params,
       )
     ).map(toConv);
+  }
+
+  async organize(
+    tenantId: string,
+    userId: string,
+    id: string,
+    folder: string,
+    pinned: boolean,
+  ) {
+    const result = await this.db.run(
+      "UPDATE conversations SET folder=?, pinned=? WHERE id=? AND tenant_id=? AND user_id=? AND source='studio'",
+      [folder, String(pinned), id, tenantId, userId],
+    );
+    if (!result.changes) throw AppError.notFound("Conversation");
   }
 
   async conversation(tenantId: string, userId: string, id: string) {
@@ -845,6 +877,7 @@ export class ChatService {
         skill: direct.skill,
         skillRunId: direct.runId ?? null,
         nextAction: direct.nextAction ?? null,
+        ...(direct.desktop ? { desktop: direct.desktop } : {}),
         stats,
       };
       await this.db.run(
@@ -944,6 +977,24 @@ export class ChatService {
         ]
       : [];
     const statusEvents: string[] = [];
+    const automatic =
+      personalChat && !input.modelId && !input.routing
+        ? await workspaceChoice(
+            this.db,
+            this.models,
+            this.engine,
+            input.tenantId,
+            input.userId,
+            input.signal,
+          )
+        : null;
+    if (automatic) {
+      input = {
+        ...input,
+        modelId: automatic.modelId,
+        ...(automatic.routing ? { routing: automatic.routing } : {}),
+      };
+    }
     let prepared: Prepared | null = null;
     try {
       prepared = await this.prepare({
@@ -1111,6 +1162,7 @@ export class ChatService {
             citations: p.citations,
             stats,
             routing: input.routing ?? null,
+            automatic: automatic?.reason ?? null,
           }),
           nowIso(),
         ],
@@ -1170,6 +1222,8 @@ export class ChatService {
 }
 
 interface ConvRow {
+  folder: string;
+  pinned: boolean;
   id: string;
   tenant_id: string;
   user_id: string | null;
@@ -1182,6 +1236,8 @@ interface ConvRow {
   updated_at: string;
 }
 const toConv = (r: ConvRow) => ({
+  folder: r.folder,
+  pinned: r.pinned,
   id: r.id,
   agentId: r.agent_id,
   projectId: r.project_id,

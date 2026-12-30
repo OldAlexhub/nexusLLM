@@ -94,10 +94,16 @@ export function ChatIcon({
   );
 }
 
-export type ChatSummary = { id: string; title: string; updatedAt?: string };
+export type ChatSummary = {
+  id: string;
+  title: string;
+  updatedAt?: string;
+  folder?: string;
+  pinned?: boolean;
+};
 export type ChatChange = {
   chat: ChatSummary;
-  action: "rename" | "delete";
+  action: "rename" | "delete" | "organize";
   focusTarget?: HTMLElement | null;
 };
 
@@ -150,6 +156,19 @@ export function ConversationMenu({
               if (ref.current) ref.current.open = false;
               onChange({
                 chat,
+                action: "organize",
+                focusTarget: ref.current?.querySelector("summary"),
+              });
+            }}
+          >
+            <ChatIcon name="history" /> Organize
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (ref.current) ref.current.open = false;
+              onChange({
+                chat,
                 action: "rename",
                 focusTarget: ref.current?.querySelector("summary"),
               });
@@ -190,10 +209,12 @@ export function ConversationMenu({
 
 export function ConversationDialog({
   change,
+  folders = [],
   onClose,
   onSaved,
 }: {
   change: ChatChange;
+  folders?: string[];
   onClose: () => void;
   onSaved: (change: ChatChange, title: string) => Promise<void>;
 }) {
@@ -203,6 +224,9 @@ export function ConversationDialog({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const deleting = change.action === "delete";
+  const organizing = change.action === "organize";
+  const [folder, setFolder] = useState(change.chat.folder ?? "");
+  const [pinned, setPinned] = useState(!!change.chat.pinned);
   useEffect(() => {
     const focus =
       change.focusTarget ?? (document.activeElement as HTMLElement | null);
@@ -240,9 +264,21 @@ export function ConversationDialog({
             await api(
               `/conversations/${change.chat.id}`,
               deleting ? "DELETE" : "PATCH",
-              deleting ? undefined : { title: title.trim() },
+              deleting
+                ? undefined
+                : organizing
+                  ? { folder: folder.trim(), pinned }
+                  : { title: title.trim() },
             );
-            await onSaved(change, title.trim());
+            await onSaved(
+              organizing
+                ? {
+                    ...change,
+                    chat: { ...change.chat, folder: folder.trim(), pinned },
+                  }
+                : change,
+              title.trim(),
+            );
             onClose();
           } catch (err) {
             setError((err as Error).message);
@@ -252,9 +288,41 @@ export function ConversationDialog({
         }}
       >
         <h2 id={heading}>
-          {deleting ? "Delete conversation?" : "Rename conversation"}
+          {deleting
+            ? "Delete conversation?"
+            : organizing
+              ? "Organize conversation"
+              : "Rename conversation"}
         </h2>
-        {deleting ? (
+        {organizing ? (
+          <>
+            <label>
+              Folder
+              <input
+                autoFocus
+                value={folder}
+                placeholder="Choose or type a folder name"
+                maxLength={48}
+                list="conversation-folders"
+                onChange={(e) => setFolder(e.target.value)}
+              />
+            </label>
+            <datalist id="conversation-folders">
+              {folders.map((f) => (
+                <option key={f} value={f} />
+              ))}
+            </datalist>
+            <small>Clear the name to remove this chat from its folder.</small>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={pinned}
+                onChange={(e) => setPinned(e.target.checked)}
+              />
+              Pin to top
+            </label>
+          </>
+        ) : deleting ? (
           <>
             <p>
               This will permanently delete <strong>{change.chat.title}</strong>,
@@ -292,7 +360,13 @@ export function ConversationDialog({
             className={deleting ? "delete-chat-confirm" : "primary"}
             disabled={busy || (!deleting && !title.trim())}
           >
-            {busy ? "Saving…" : deleting ? "Delete" : "Save name"}
+            {busy
+              ? "Saving…"
+              : deleting
+                ? "Delete"
+                : organizing
+                  ? "Save changes"
+                  : "Save name"}
           </button>
         </div>
       </form>

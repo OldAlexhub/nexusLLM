@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
+import { openCompanion } from "./desktop";
 import { KnowledgeUpload } from "./knowledge-upload";
 import { Action, Notice, useResource } from "./ui";
 import { RichText, SkillRunner } from "./skills";
@@ -643,9 +644,14 @@ function ProjectSkills({
             "Ask about selected code and preview suggested edits.",
           ],
           [
+            "desktop_apps",
+            "Windows apps",
+            "Launch Calculator, Notepad, Paint or File Explorer after review.",
+          ],
+          [
             "browser_read",
             "Browser routines",
-            "Teach and repeat read-only checks on a public page.",
+            "Visit a public page, follow named links and save read-only routines.",
           ],
         ].map(([id, name, description]) => (
           <label className="check" key={id}>
@@ -770,6 +776,22 @@ function ProjectAPI({
         >
           Publish saved project
         </Action>
+        {project.agent.status === "published" && (
+          <div>
+            <h3>VS Code companion</h3>
+            <p>
+              Open this project in Nexus Companion. Paste its key in VS Code
+              when prompted. The link only contains the project URL.
+            </p>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => openCompanion({ url })}
+            >
+              Connect to VS Code
+            </button>
+          </div>
+        )}
         {project.agent.status === "published" && (
           <Action
             run={async () => {

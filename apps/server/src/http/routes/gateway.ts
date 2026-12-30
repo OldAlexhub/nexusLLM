@@ -711,7 +711,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         asyncTasks: true,
         applicationResponses: true,
         desktopSkills: (config?.tools ?? []).filter((id) =>
-          ["vscode", "browser_read"].includes(id),
+          ["vscode", "browser_read", "desktop_apps"].includes(id),
         ),
       },
     };

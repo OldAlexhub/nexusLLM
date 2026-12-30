@@ -19,15 +19,38 @@ Nexus retrieves relevant notes and can include up to three additional short pref
 
 Use the current six-digit code from your authenticator. Nexus checks [verification time automatically](DEPLOYMENT_GUIDE.md#automatic-verification-time) by default. Five unsuccessful attempts for the same username and network address in 15 minutes can pause retries for up to 15 minutes.
 
+## Organize AI Workspace
+
+Choose **General assistant → Auto** for everyday work. Open **Model & tools** to inspect the proposed model and available skills. Project chats keep their own configuration. External connections, browser actions and private data each keep their own access controls.
+
+Open a chat’s **⋯ → Organize** menu. Type a new folder name or choose an existing one. Use **Pin to top** for important conversations. The folder selector filters history and search. New personal chats inherit the selected folder. Folders are private labels and do not grant access or change the assistant, project or memory scope.
+
+Auto checks enabled chat files and the current memory budget before generation. Without a matching evaluation it estimates capacity from the parameter count and active weight share. Within 15% of the largest estimated active capacity it favors a loaded model and then lower weight traffic. Model size alone cannot establish quality.
+
+Auto looks through your ten most recent successful evaluations for a base-model comparison involving that candidate. It uses one comparison at a time. Within that comparison, more passed checks win, with lower median response time breaking a tie. You can still choose a specific model or a measured evaluation in the selector. Different tasks can favor different models. An older test may not represent a new task.
+
 ## Choose tools per project
 
 - **Web research** uses a configured SearXNG instance with JSON search enabled. Enable research for general chat in preferences. Projects have a separate research switch. Queries can leave your machine via search providers. Keep private details out of searches.
-- In **My Projects**, open the project’s skills. Enable transcription and speech for a voice project. Enable **VS Code** for editor assistance or **Browser routines** for page reading. Publish the changes to update desktop access. Draft changes do not affect an existing published version.
+- In **My Projects**, open the project’s skills. Enable transcription and speech for a voice project. Enable **VS Code** for editor assistance, **Browser routines** for page reading and **Windows apps** to launch Calculator, Notepad, Paint or File Explorer. Save the draft and publish. Choose **Connect to VS Code** and verify the project URL in VS Code before pasting its key.
 - In VS Code, install the [extension](../apps/vscode/README.md) from the VSIX if needed. Choose **Nexus → Connect Project** in a trusted workspace. Enter the published base URL ending in `/agents/<slug>/v1` and an `agents.invoke` key limited to that project. The extension uses VS Code secret storage. Use **Disconnect** when finished.
 - Use **Explain Selection** or **Propose Edit** on non-sensitive code. You review a diff before applying an unsaved edit. **Ask Project** sends your question to the published specialist. A project can have its own tools and memory.
+- From Studio, try “Open Calculator then visit https://example.org and read the title”. Select **Review in VS Code**. The handoff passes the plain task through a local application link. Keep sensitive text out of it. From VS Code, press **Ctrl+Shift+P → Nexus: Do Task** for the same commands. Choose **Run and save**, name the task “Morning check”, then use “Run automation Morning check” next time. The published project is checked at each run. Results appear in VS Code. Use **Delete Saved Automation** to remove a sequence.
 - **Teach Browser Routine** opens a separate Edge session. Use a trusted public HTTPS address without a query or fragment. Alt-click up to 12 pieces of text, return to VS Code, choose **Finish** and review the selectors. **Run Browser Routine** asks before revisiting the page. Check that the page layout still matches. This version only re-reads selected text on one page. It does not sign in, type, submit forms or run on a schedule.
 
 ## What the measurements mean
+
+Two disposable Studio evaluations used six identical, short exact-answer prompts on the development PC with four CPU threads, one slot and an 8 GiB engine budget. The times below cover model evaluation and exclude voice playback. One cold start per model is included in each set of six requests.
+
+| Comparison | Passed checks | Median response time |
+| --- | ---: | ---: |
+| [Qwen2.5 0.5B](../benchmarks/results/2026-12-30T19-59-29-384Z-workspace-auto.json) | 1/6 | 290 ms |
+| [OLMoE Instruct](../benchmarks/results/2026-12-30T20-00-38-370Z-workspace-auto.json) | 1/6 | 924 ms |
+| Qwen3 4B in both comparisons | 4/6 each | 1,414 ms and 1,405 ms |
+
+Auto chose Qwen3 4B both times. Exact matching penalized extra words, including a correct name embedded in a sentence. These checks measure a narrow combination of reasoning and following format instructions. The development results are separate from live server evaluations. Run a comparison in your own workspace for the tasks you care about.
+
+To reproduce, run `node scripts/test-postgres.mjs --script --import tsx benchmarks/reasoning/workspace-auto.mjs` with the local model assets. Set `NXLLM_COMPARE_OLMOE=1` for the second pair.
 
 Each Edge run repeated the same short synthetic microphone question. The UI measures from detected end of turn to starting playback, excluding about 0.84 seconds of silence detection.
 

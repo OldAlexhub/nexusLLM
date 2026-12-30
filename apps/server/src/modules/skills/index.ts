@@ -36,6 +36,7 @@ import { scienceInput } from "./science";
 import { scienceSkill } from "./science-skill";
 import { mediaInput, mediaSkill } from "./media";
 import { researchAnswer } from "./research-answer";
+import { desktopIntent } from "./desktop";
 import type { NamedSource } from "../knowledge";
 import {
   completeSkill,
@@ -90,6 +91,7 @@ export interface SkillResult {
   adapterId?: string | null;
   status?: "complete" | "needs_review";
   nextAction?: { page: string; label: string };
+  desktop?: {task:string; slug?:string};
   runId?: string;
   skill?: string;
 }
@@ -1095,6 +1097,80 @@ export class Skills {
       );
       if (blocked) return { text: blocked, skill: "project_boundaries" };
       return this.execute(manual.id, manual.input, s);
+    }
+    const desktop = desktopIntent(query);
+    if (desktop && s.userId && s.conversationId && !s.apiKeyId) {
+      const browser = !s.config || s.config.tools.includes("browser_read");
+      const apps = !s.config || s.config.tools.includes("desktop_apps");
+      if (desktop.kind === "capabilities") {
+        const live =
+          (s.allowResearch ??
+            (s.config
+              ? s.config.boundaries?.allowExternalResearch === true
+              : (await this.preferences(s.tenantId, s.userId))
+                  .researchEnabled)) &&
+          (!s.config || s.config.tools.includes("research")) &&
+          (await this.provider()).enabled;
+        return {
+          skill: "capabilities",
+          text: [
+            live
+              ? "I can search the web, read public pages and cite sources here. Try “Search the web for recent NASA news.”"
+              : "Web research is off here. To search and cite sources, enable SearXNG and allow web research in " +
+                (s.config ? "this project." : "Skills & Integrations."),
+            browser || apps
+              ? "With a connected VS Code project, I can propose steps for your approval. " +
+                (apps
+                  ? "Windows apps can launch Calculator, Notepad, Paint or File Explorer. "
+                  : "") +
+                (browser
+                  ? "Browser routines can open a public page, follow a named link and read text in Edge. "
+                  : "") +
+                "Try “" +
+                (browser
+                  ? "Open https://example.org and read the page"
+                  : "Open Calculator") +
+                "”. Choose Run and save to repeat it later."
+              : "Desktop actions are disabled in this project.",
+            "I can’t take unrestricted control of your PC, sign in to websites or submit forms.",
+          ].join("\n\n"),
+          ...(!live && !s.config
+            ? {
+                nextAction: {
+                  page: "Skills & Integrations",
+                  label: "Set up web research",
+                },
+              }
+            : {}),
+        };
+      }
+      if (desktop.kind === "unsupported")
+        return {
+          skill: "desktop_help",
+          text: "I can open a public HTTPS page without credentials or a query, follow named links and read text. I haven’t run anything. Keep private information and account actions out of browser routines.",
+        };
+      if (
+        (desktop.browser && !browser) ||
+        (desktop.apps && !apps) ||
+        (!browser && !apps)
+      )
+        return {
+          skill: "desktop_help",
+          text: "This project doesn’t allow that desktop action. Enable the required Windows apps or Browser routines skill, save and publish the project.",
+        };
+      const slug = s.agentId
+        ? (await this.ctx.agents.require(s.tenantId, s.agentId)).slug
+        : undefined;
+      return {
+        skill: "desktop_review",
+        desktop: { task: desktop.task, slug },
+        text:
+          "Review this task in Nexus Companion on your PC. " +
+          (desktop.saved
+            ? "Select Run to replay the saved steps."
+            : "Choose Run once or Run and save to name this automation.") +
+          " Nothing has run yet.",
+      };
     }
     if (s.userId && s.conversationId && !s.apiKeyId) {
       const files = await this.ctx.attachments.list(

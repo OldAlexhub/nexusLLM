@@ -160,6 +160,51 @@ afterAll(async () => {
   await env?.cleanup();
 });
 
+it("answers desktop capability questions and offers a local review without running actions", async () => {
+  const { ctx } = env;
+  const conversation = await ctx.chat.createConversation(tenantId, userId, {});
+  const ask = async (content: string) => {
+    for await (const _ of ctx.chat.studioSend({
+      tenantId,
+      userId,
+      conversationId: conversation.id,
+      content,
+      agentConfig: null,
+      signal: AbortSignal.timeout(5000),
+    })) {
+    }
+    return (await ctx.chat.messages(tenantId, conversation.id)).at(-1)!;
+  };
+  const answer = await ask(
+    "can you control the pc, or access the web like for example go to a site and do something for me ?",
+  );
+  expect(answer.content).toContain("VS Code");
+  expect(answer.content).toContain("Web research is off");
+  expect((await ask("Open Calculator")).meta.desktop).toMatchObject({
+    task: "Open Calculator",
+  });
+  expect(
+    (await ask("Open https://example.org then submit the form")).meta.desktop,
+  ).toBeUndefined();
+  expect(
+    (await ask("Run automation Morning check")).meta.desktop,
+  ).toMatchObject({ task: "Run automation Morning check" });
+  const chat = await browser.newPage({
+    storageState: await page.context().storageState(),
+  });
+  try {
+    await chat.addInitScript(
+      (id) => sessionStorage.setItem("conversation", id),
+      conversation.id,
+    );
+    await chat.goto(base + "/#AI%20Workspace");
+    const buttons = chat.getByRole("button", { name: "Review in VS Code" });
+    await buttons.first().waitFor({ timeout: 5000 });
+    expect(await buttons.count()).toBe(2);
+  } finally {
+    await chat.close();
+  }
+});
 it("signs in once with a current authenticator code when the server runs 63 seconds fast", async () => {
   const user = await env.ctx.identity.createUser({
     username: "clock-fixture",
@@ -207,6 +252,30 @@ it("signs in once with a current authenticator code when the server runs 63 seco
   }
 });
 
+it("organizes private chats with persistent folder filters and pins", async () => {
+  await page.getByRole("button", { name: "Model & tools" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+  await menu("Planning the next release", "Organize");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Folder").fill("Launches");
+  await dialog.getByLabel("Pin to top").check();
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("heading", { name: "Pinned", exact: true }).waitFor();
+  await page.reload();
+  const filter = page.getByLabel("Filter conversations by folder");
+  await filter.selectOption({ label: "Launches" });
+  await expect.poll(() => page.locator(".conversation-row").count()).toBe(1);
+  expect(
+    (await env.ctx.chat.conversation(tenantId, userId, activeId)).pinned,
+  ).toBe(true);
+  const forbidden = await page.request.patch(
+    base + "/api/studio/conversations/" + privateId,
+    { headers, data: { folder: "Launches", pinned: true } },
+  );
+  expect(forbidden.status()).toBe(404);
+  await filter.selectOption({ label: "All conversations" });
+  await row("Old draft").waitFor();
+});
 it("renames an existing conversation, persists the title and finds it by its new name", async () => {
   let resume!: () => void;
   const pending = new Promise<void>((resolve) => {

@@ -204,12 +204,12 @@ it("requires Studio access and project speech permissions and publishes desktop 
   await ctx.agents.update(
     tenantId,
     agent.id,
-    { config: { tools: ["browser_read", "calculate"] } },
+    { config: { tools: ["browser_read", "desktop_apps", "calculate"] } },
     userId,
   );
   expect(await info()).toEqual(["vscode"]);
   await ctx.agents.publish(tenantId, agent.id, "v2", userId);
-  expect(await info()).toEqual(["browser_read"]);
+  expect(await info()).toEqual(["browser_read", "desktop_apps"]);
   const disabled = await app.inject({
     method: "POST",
     url: "/agents/" + agent.slug + "/v1/chat/completions",

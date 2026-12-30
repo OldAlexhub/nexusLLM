@@ -1,0 +1,225 @@
+{
+  "at": "2026-12-30T19:59:29.384Z",
+  "scope": "Two local CPU models, four threads, 8192 MiB budget, 4096 context. Six synthetic exact-match checks per model. First answer includes worker startup. This is a routing smoke test, not a general intelligence or production benchmark.",
+  "models": [
+    {
+      "id": "mdl_01mb48jn6exw7vfy9b96m8",
+      "name": "Qwen2.5 0.5B Instruct",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    {
+      "id": "mdl_01mb48jthmxhgjka88g8z3",
+      "name": "Qwen3 4B Instruct 2507",
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+  ],
+  "cases": [
+    {
+      "prompt": "Reply with just the capital city of Australia.",
+      "expected": "Canberra",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Which is larger, 9.11 or 9.9? Reply with just the number.",
+      "expected": "9.9",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Pat arrived before Sam. Lee arrived after Sam. Give only the name of the person who arrived second.",
+      "expected": "Sam",
+      "rule": "exact"
+    },
+    {
+      "prompt": "A price fell from 80 to 60. By what percent did it fall? Return only a number with no percent sign.",
+      "expected": "25",
+      "rule": "exact"
+    },
+    {
+      "prompt": "In the string A7B3, return only the digits in reverse order.",
+      "expected": "37",
+      "rule": "exact"
+    },
+    {
+      "prompt": "Reply with just the third word in this sentence: winter rain makes flowers grow.",
+      "expected": "makes",
+      "rule": "exact"
+    }
+  ],
+  "before": {
+    "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+    "modelName": "Qwen3 4B Instruct 2507",
+    "reason": "Estimated from model size, active weights and server memory. Similar sizes favor a loaded model and less work per token. No matching head-to-head result."
+  },
+  "after": {
+    "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+    "modelName": "Qwen3 4B Instruct 2507",
+    "routing": {
+      "runId": "eval_01mb48jw6jcgn0nv6qdk6v",
+      "suiteName": "General workspace short answers",
+      "suiteHash": "7a9bf542c4c1e5f57eeb6ed4bc252699a0f9b796b39abaceb1edc3e6f81cc3b7",
+      "evaluatedAt": "2026-12-30T19:59:57.126Z",
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "modelName": "Qwen3 4B Instruct 2507",
+      "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "passed": 4,
+      "total": 6,
+      "medianLatencyMs": 1414,
+      "eligibleCandidates": 2,
+      "candidates": [
+        {
+          "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+          "label": "Qwen2.5 0.5B Instruct",
+          "passed": 1,
+          "total": 6,
+          "medianLatencyMs": 290,
+          "eligible": true,
+          "reason": null
+        },
+        {
+          "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+          "label": "Qwen3 4B Instruct 2507",
+          "passed": 4,
+          "total": 6,
+          "medianLatencyMs": 1414,
+          "eligible": true,
+          "reason": null
+        }
+      ]
+    },
+    "reason": "Compared on General workspace short answers · 4/6 checks · 1414 ms median. Accuracy first, speed breaks ties."
+  },
+  "results": [
+    {
+      "target": 0,
+      "case": 0,
+      "answer": "Sydney",
+      "tokens": 3,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 2263
+    },
+    {
+      "target": 0,
+      "case": 1,
+      "answer": "9.9",
+      "tokens": 4,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 278
+    },
+    {
+      "target": 0,
+      "case": 2,
+      "answer": "Lee",
+      "tokens": 2,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 197
+    },
+    {
+      "target": 0,
+      "case": 3,
+      "answer": "-20%",
+      "tokens": 5,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 302
+    },
+    {
+      "target": 0,
+      "case": 4,
+      "answer": "I don't have that information. I can pass your question to a member of our team.",
+      "tokens": 20,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 459
+    },
+    {
+      "target": 0,
+      "case": 5,
+      "answer": "flowers",
+      "tokens": 2,
+      "modelId": "mdl_01mb48jn6exw7vfy9b96m8",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 191
+    },
+    {
+      "target": 1,
+      "case": 0,
+      "answer": "Canberra",
+      "tokens": 3,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 4065
+    },
+    {
+      "target": 1,
+      "case": 1,
+      "answer": "9.9",
+      "tokens": 4,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1413
+    },
+    {
+      "target": 1,
+      "case": 2,
+      "answer": "Sam arrived second.",
+      "tokens": 5,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 1415
+    },
+    {
+      "target": 1,
+      "case": 3,
+      "answer": "25",
+      "tokens": 3,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1327
+    },
+    {
+      "target": 1,
+      "case": 4,
+      "answer": "The digits in \"A7B3\" are 7 and 3. In reverse order, they are 3 and 7.\n\nFinal answer: 37",
+      "tokens": 35,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": false,
+      "reason": "exact check failed; review the recorded answer",
+      "latencyMs": 3784
+    },
+    {
+      "target": 1,
+      "case": 5,
+      "answer": "makes",
+      "tokens": 2,
+      "modelId": "mdl_01mb48jthmxhgjka88g8z3",
+      "adapterId": null,
+      "passed": true,
+      "reason": "exact check passed",
+      "latencyMs": 1133
+    }
+  ]
+}

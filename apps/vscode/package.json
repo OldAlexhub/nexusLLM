@@ -2,7 +2,8 @@
   "name": "nexus-local-companion",
   "displayName": "Nexus Companion",
   "description": "Ask a self-hosted Nexus project, review selected code and teach browser reading routines.",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "activationEvents": ["onUri"],
   "publisher": "old-alex-hub",
   "license": "Apache-2.0",
   "engines": {
@@ -56,6 +57,21 @@
       {
         "command": "nexus.remove",
         "title": "Delete Browser Routine",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.task",
+        "title": "Do Task",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.saved",
+        "title": "Run Saved Automation",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.forget",
+        "title": "Delete Saved Automation",
         "category": "Nexus"
       },
       {

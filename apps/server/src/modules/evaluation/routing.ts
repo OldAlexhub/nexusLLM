@@ -1,10 +1,139 @@
 import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
 import type { Db } from "../db";
 import type { Engine } from "../engine";
-import type { ModelRegistry } from "../models";
+import type { InstalledModel, ModelRegistry } from "../models";
 import { verifiedIdentity, type ModelIdentity } from "../models/identity";
 import { AppError } from "../shared";
 import { evaluationCaseSchema, scoreAnswer } from "./scoring";
+
+export type WorkspaceChoice = {
+  modelId: string;
+  modelName: string;
+  reason: string;
+  routing?: RoutingDecision;
+};
+
+/** General Studio only. Never replace a project, API or explicit model choice. */
+export async function workspaceChoice(
+  db: Db,
+  models: ModelRegistry,
+  engine: Engine,
+  tenantId: string,
+  userId: string,
+  signal: AbortSignal,
+): Promise<WorkspaceChoice | null> {
+  const ready = new Set(
+    engine.pool
+      .status()
+      .filter((w) => w.state === "ready")
+      .map((w) => w.modelId),
+  );
+  const candidates: {
+    m: InstalledModel;
+    scale: number;
+    active: number;
+    warm: boolean;
+    template: boolean;
+  }[] = [];
+  for (const m of await models.list()) {
+    signal.throwIfAborted();
+    if (m.kind !== "chat" || !m.enabled) continue;
+    const file = await stat(m.filePath).catch(() => null);
+    if (!file?.isFile() || file.size !== m.fileSize) continue;
+    const preview = await engine.pool.preview(models.workerModel(m));
+    if (!preview.fits) continue;
+    const active = m.facts?.activeBytesPerToken || m.fileSize;
+    // Approximate active capacity for routed experts instead of treating every
+    // stored expert as active. This is a fallback estimate, not a quality score.
+    const scale =
+      (m.facts?.parameters || m.fileSize) *
+      Math.min(1, active / (m.facts?.weightBytes || m.fileSize));
+    candidates.push({
+      m,
+      scale,
+      active,
+      warm: ready.has(m.id),
+      template: !!m.facts?.hasChatTemplate,
+    });
+  }
+  if (!candidates.length) return null;
+  const chat = candidates.some((c) => c.template)
+    ? candidates.filter((c) => c.template)
+    : candidates;
+  const largest = Math.max(...chat.map((c) => c.scale));
+  const shortlist = chat.filter((c) => c.scale >= largest * 0.85);
+  shortlist.sort(
+    (a, b) =>
+      Number(b.warm) - Number(a.warm) ||
+      a.active - b.active ||
+      b.scale - a.scale ||
+      a.m.id.localeCompare(b.m.id),
+  );
+  const best = shortlist[0]!;
+  if (candidates.length > 1) {
+    // Compare only scores from the same run. A benchmark of two small models
+    // cannot displace a stronger untested contender that was never compared.
+    const rows = await db.all<Evidence>(
+      query + " AND r.status='succeeded' ORDER BY r.updated_at DESC LIMIT 10",
+      [tenantId, userId],
+    );
+    for (const row of rows) {
+      let pair: Target[];
+      try {
+        pair = evidence(row).targets.filter(base);
+      } catch {
+        continue;
+      }
+      if (
+        pair.length !== 2 ||
+        !pair.some((t) => t.config.modelId === best.m.id) ||
+        !pair.every((t) => candidates.some((c) => c.m.id === t.config.modelId))
+      )
+        continue;
+      const result = await selectMeasuredModel(
+        db,
+        models,
+        engine,
+        tenantId,
+        userId,
+        row.id,
+        signal,
+      ).catch(() => null);
+      signal.throwIfAborted();
+      if (
+        !result ||
+        result.candidates.some(
+          (c) => !c.eligible && c.reason !== "No recorded checks passed",
+        )
+      )
+        continue;
+      return {
+        modelId: result.modelId,
+        modelName: result.modelName,
+        routing: result,
+        reason:
+          "Compared on " +
+          result.suiteName +
+          " · " +
+          result.passed +
+          "/" +
+          result.total +
+          " checks · " +
+          Math.round(result.medianLatencyMs) +
+          " ms median. Accuracy first, speed breaks ties.",
+      };
+    }
+  }
+  return {
+    modelId: best.m.id,
+    modelName: best.m.name,
+    reason:
+      candidates.length === 1
+        ? "Only enabled chat model that fits the current memory budget."
+        : "Estimated from model size, active weights and server memory. Similar sizes favor a loaded model and less work per token. No matching head-to-head result.",
+  };
+}
 
 type Evidence = {
   id: string;

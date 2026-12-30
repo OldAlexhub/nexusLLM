@@ -6,6 +6,7 @@ import { testContext } from "../helpers";
 import {
   routingOptions,
   selectMeasuredModel,
+  workspaceChoice,
 } from "../../apps/server/src/modules/evaluation/routing";
 import { buildServer } from "../../apps/server/src/http/server";
 import { verifiedIdentity } from "../../apps/server/src/modules/models/identity";
@@ -90,6 +91,40 @@ async function fixture() {
     );
   return { ...env, user, tenant, suite, run, results, save, preview, choose };
 }
+it("automatically prefers measured accuracy, breaks ties by speed and respects memory limits", async () => {
+  const f = await fixture();
+  const choose = () =>
+    workspaceChoice(
+      f.ctx.db,
+      f.ctx.models,
+      f.ctx.engine,
+      f.tenant.id,
+      f.user.id,
+      AbortSignal.timeout(10000),
+    );
+  expect(await choose()).toMatchObject({
+    modelId: "precise",
+    routing: { passed: 4 },
+  });
+  f.results[7]!.answer = "4";
+  await f.save();
+  expect(await choose()).toMatchObject({
+    modelId: "fast",
+    routing: { passed: 4 },
+  });
+  f.preview.mockImplementation(async (model) => ({
+    fits: model.id === "precise",
+    reason: null,
+    plan: null,
+  }));
+  expect((await choose())?.modelId).toBe("precise");
+  f.preview.mockResolvedValue({
+    fits: false,
+    reason: "over budget",
+    plan: null,
+  });
+  expect(await choose()).toBeNull();
+});
 it("ranks actual answer checks before latency and uses latency only to break equal scores", async () => {
   const f = await fixture();
   const result = await f.choose();

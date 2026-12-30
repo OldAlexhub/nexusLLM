@@ -4,6 +4,12 @@ function pageUrl(raw) {
   const url = new URL(raw);
   if (
     url.protocol !== "https:" ||
+    url.port ||
+    !url.hostname.includes(".") ||
+    /(?:\.(?:localhost|local|lan|internal|home|corp)|\.)$/i.test(
+      url.hostname,
+    ) ||
+    require("node:net").isIP(url.hostname.replace(/^\[|\]$/g, "")) ||
     url.username ||
     url.password ||
     url.search ||
@@ -36,7 +42,11 @@ async function openPage(browser, raw) {
   context.on("page", (other) => {
     if (other !== page) void other.close().catch(() => {});
   });
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25000 });
+  const response = await page.goto(url, {
+    waitUntil: "domcontentloaded",
+    timeout: 25000,
+  });
+  if (!response?.ok()) throw Error("The page did not load successfully.");
   if (page.url() !== url)
     throw Error("The page redirected. Use its final address.");
   return page;

@@ -325,6 +325,20 @@ async function send(data, signal) {
         drafts.set(t, checkpoint);
         const draft = await agent.prepare(connection, {
           prompt: input,
+          userPrompt: prompt,
+          confirmRead: (names) =>
+            confirm(
+              "Include current files in this build?",
+              [
+                root,
+                ...names,
+                "",
+                "Send these saved files to " +
+                  connection.url +
+                  " for this build. You will review the changes before saving.",
+              ].join("\n"),
+              "Include files",
+            ),
           files,
           root,
           signal,

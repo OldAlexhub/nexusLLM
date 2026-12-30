@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest";
 import { createRequire } from "node:module";
 import { chromium } from "@playwright/test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 const load = createRequire(
@@ -74,7 +74,7 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
       registerWebviewViewProvider: (_: string, p: any) => {
         provider = p;
       },
-      showWarningMessage: async () => "Apply files",
+      showWarningMessage: vi.fn(async (_title, _opts, button) => button),
     },
   };
   const panel = register(ctx, vscode, {
@@ -99,7 +99,11 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
                 summary: "Done",
                 paths: ["index.html"],
               }
-            : { content: "<main>result</main>" },
+            : {
+                content: body.messages.at(-1).content.includes("3d earth")
+                  ? "<main>Earth</main>"
+                  : "<main>result</main>",
+              },
         )
       : "Answer <img src=x> ✓";
     return new Response(
@@ -167,8 +171,13 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
       "build me the funniest calculator using javascript",
     );
     await page.click("#send");
-    await page.waitForSelector(
-      ".failed:has-text('Attach the current version')",
+    await page.waitForSelector(".failed:has-text('unchanged')");
+    expect(vscode.window.showWarningMessage).toHaveBeenLastCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        detail: expect.stringContaining("index.html"),
+      }),
+      "Include files",
     );
     expect(await readFile(join(root, "index.html"), "utf8")).toBe(
       "<main>result</main>",
@@ -185,6 +194,28 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     );
     expect(JSON.stringify([...memory.values()])).not.toContain(
       "attachment sample",
+    );
+    await writeFile(
+      join(root, "index.html"),
+      "<main>manually edited calculator</main>",
+    );
+    requests.length = 0;
+    vscode.window.showWarningMessage.mockClear();
+    await page.fill(
+      "#prompt",
+      "ok delete this project, and build me a html, css and javascript 3d earth in the galaxy that i can control",
+    );
+    await page.click("#send");
+    await page.waitForSelector("#proposal .file");
+    expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+    expect(JSON.stringify(requests)).not.toContain("calculator");
+    expect(await readFile(join(root, "index.html"), "utf8")).toContain(
+      "manually edited",
+    );
+    await page.click("#proposal .primary");
+    await page.waitForSelector(".reply:has-text('Applied')");
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>Earth</main>",
     );
     await page.click("#new");
     await page.waitForSelector("#build");

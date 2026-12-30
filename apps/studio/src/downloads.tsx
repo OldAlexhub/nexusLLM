@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, bytes } from "./api";
 import { useResource, Notice } from "./ui";
 import "./downloads.css";
@@ -15,6 +15,18 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
   const { data, error, refresh } = useResource<Release>("/desktop");
   const [publishing, setPublishing] = useState(false);
   const [issue, setIssue] = useState("");
+  useEffect(() => {
+    if (data?.available !== false || publishing) return;
+    const check = () => {
+      if (!document.hidden) void refresh();
+    };
+    const timer = window.setInterval(check, 30000);
+    window.addEventListener("focus", check);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, [data?.available, publishing, refresh]);
   async function upload(file: File) {
     setIssue("");
     if (file.size !== data?.bytes) {
@@ -25,10 +37,15 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
     try {
       const body = new FormData();
       body.append("installer", file);
-      await api("/desktop/windows", "POST", body);
+      await api("/desktop/windows", "POST", body, AbortSignal.timeout(300000));
       await refresh();
     } catch (e) {
-      setIssue((e as Error).message);
+      setIssue(
+        (e as Error).name === "TimeoutError"
+          ? "Upload timed out. Check your connection and try again."
+          : (e as Error).message,
+      );
+      await refresh();
     } finally {
       setPublishing(false);
     }
@@ -67,23 +84,39 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
               ↓ Download for Windows
             </a>
           ) : (
-            <b>Installer pending</b>
+            <b role="status">
+              {publishing
+                ? "Uploading and verifying…"
+                : data.canPublish
+                  ? "Upload required"
+                  : "Installer not published"}
+            </b>
           )}
           <span>{bytes(data.bytes)} · EXE · Unsigned</span>
-          {compact && <a href="#Downloads">Setup and release details →</a>}
+          {compact && (
+            <a href="#Downloads">
+              {!data.available && data.canPublish
+                ? "Publish installer →"
+                : "Setup and release details →"}
+            </a>
+          )}
         </div>
       </section>
       {!compact && (
         <>
           {!data.available && (
             <section className="panel">
-              <h2>Installer not on this server yet</h2>
+              <h2>
+                {data.canPublish
+                  ? "Publish the Windows installer"
+                  : "How to make this download available"}
+              </h2>
               {data.canPublish ? (
                 <>
                   <p>
-                    Select <b>{data.name}</b> from your PC. Studio checks it
-                    against the approved release before making it available to
-                    signed-in users.
+                    Choose <b>{data.name}</b> from your PC to start the upload.
+                    Studio verifies the file before sharing it with signed-in
+                    users.
                   </p>
                   <label>
                     Publish Windows installer
@@ -98,14 +131,19 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
                       }}
                     />
                   </label>
-                  {publishing && <p role="status">Uploading and verifying…</p>}
                   {issue && <Notice error>{issue}</Notice>}
                 </>
               ) : (
                 <p>
-                  The platform owner can publish this release from the private
-                  Studio network.
+                  The platform owner needs to upload <b>{data.name}</b> once
+                  from Downloads in private Studio. This page updates
+                  automatically after the upload.
                 </p>
+              )}
+              {!publishing && (
+                <button type="button" onClick={() => void refresh()}>
+                  Check again
+                </button>
               )}
             </section>
           )}

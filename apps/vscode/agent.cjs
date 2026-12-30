@@ -12,14 +12,29 @@ function localScript(mode, prompt) {
     );
   if (match) return match[1].toLowerCase() === "build" ? "build" : "test";
 }
-function route(mode, prompt, continuing = false) {
-  if (mode !== "Agent") return mode;
-  const goal = prompt
+function requestGoal(prompt) {
+  return prompt
     .trim()
     .replace(
-      /^(?:please\s+|(?:can|could|would) you (?:please )?|i (?:need|want) you to )+/i,
+      /^(?:(?:ok(?:ay)?|please|now)[,\s]+|(?:can|could|would) you |i (?:need|want) you to )+/i,
       "",
     );
+}
+function replacingProject(goal) {
+  const match = goal.match(
+    /^(delete|remove|clear|scrap|replace) (?:(?:this|the|my|our) )?(?:(?:current|old) )?(?:project|app|website|site)\b[\s,.!]*/i,
+  );
+  if (!match) return false;
+  const next = goal.slice(match[0].length);
+  return match[1].toLowerCase() === "replace"
+    ? /^with\b/i.test(next)
+    : /^(?:and )?(?:then )?(?:build|create|make|start|develop|write)\b/i.test(
+        next,
+      );
+}
+function route(mode, prompt, continuing = false) {
+  if (mode !== "Agent") return mode;
+  const goal = requestGoal(prompt);
   if (
     /^(?:do not|don't|never|explain|what|why|how|show me how|plan|suggest|describe|review|compare|teach)\b/i.test(
       goal,
@@ -29,6 +44,7 @@ function route(mode, prompt, continuing = false) {
     )
   )
     return "Chat";
+  if (replacingProject(goal)) return "Build";
   if (
     /^(?:build|create|scaffold|implement|code|develop|generate|write|design|make|fix|edit|refactor|modify|update|add|change|convert|rebuild|rewrite|save|patch)\b/i.test(
       goal,
@@ -67,9 +83,12 @@ async function prepare(connection, options) {
   const { root, history = [], signal, progress, dirty = () => false } = options;
   const files = [...(options.files || [])];
   const known = priorFiles(history, root);
+  const replace = replacingProject(
+    requestGoal(options.userPrompt ?? options.prompt),
+  );
   let budget = 20000 - files.reduce((n, f) => n + f.content.length, 0);
   // Only reuse files written by this conversation if they still match exactly.
-  for (const [name, hash] of [...known].reverse()) {
+  for (const [name, hash] of replace ? [] : [...known].reverse()) {
     if (
       files.length >= 10 ||
       files.some((f) => f.path === name) ||
@@ -84,9 +103,16 @@ async function prepare(connection, options) {
   }
   signal.throwIfAborted();
   progress?.("Planning files in " + path.basename(root) + "…");
-  return propose(connection, { ...options, files });
+  return propose(connection, {
+    ...options,
+    history: replace ? [] : history,
+    files,
+    replace,
+    knownPaths: [...known.keys()].slice(-30),
+  });
 }
 function canWrite(plan, access, history) {
+  if (plan.review) return false;
   if (!["Workspace", "Computer"].includes(access)) return false;
   const known = priorFiles(history, plan.root);
   return plan.changes.every(

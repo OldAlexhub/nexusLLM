@@ -333,6 +333,20 @@ function register(context, vscode, { dispatch, taskCommand }) {
           const proposal = await agent.prepare(connection, {
             checkpoint,
             prompt: request,
+            userPrompt: prompt,
+            confirmRead: (names) =>
+              confirm(
+                "Include current files in this build?",
+                [
+                  base,
+                  ...names,
+                  "",
+                  "Send these saved files to " +
+                    connection.url +
+                    " for this build. You will review the changes before saving.",
+                ].join("\n"),
+                "Include files",
+              ),
             root: base,
             history,
             files,
@@ -374,7 +388,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       turn.failed = true;
       turn.answer = signal.aborted ? "Stopped." : e.message;
       if (mode === "Build" && builds.has(t)) {
-        turn.retry = true;
+        turn.retry = !!(builds.get(t).partial || builds.get(t).output?.length);
         if (builds.get(t).output?.length)
           turn.answer +=
             "\n" +

@@ -142,6 +142,87 @@ it("plans and continues a short reply, then resumes after a failed request witho
   }
 });
 
+it("asks once for changed files, protects unsaved edits and invalidates stale staged work", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-edits-"));
+  const index = join(root, "index.html");
+  const css = join(root, "style.css");
+  const connection = {
+    url: "https://example.org/agents/dev/v1",
+    user: "u",
+    key: "fixture",
+  };
+  const confirmRead = vi.fn(async () => true);
+  const opts = {
+    root,
+    prompt: "Update the site",
+    checkpoint: {},
+    signal: AbortSignal.timeout(10000),
+    confirmRead,
+    history: [
+      { written: { root, files: [{ name: "index.html", digest: "old" }] } },
+    ],
+  };
+  const prompts: string[] = [];
+  let interrupt = true;
+  vi.stubGlobal("fetch", async (url: string, options: any) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    const prompt = JSON.parse(options.body).messages.at(-1).content;
+    prompts.push(prompt);
+    if (prompt.includes("Write only style.css") && interrupt) {
+      interrupt = false;
+      throw Error("interrupted");
+    }
+    const content = JSON.stringify(
+      prompt.includes("planner")
+        ? { paths: ["index.html", "style.css"] }
+        : {
+            content: prompt.includes("Write only index.html")
+              ? "<main>new</main>"
+              : "main {color:red}",
+          },
+    );
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content }, finish_reason: "stop" }],
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    await writeFile(index, "local edit");
+    await writeFile(css, "main {color:blue}");
+    await expect(
+      prepare(connection, { ...opts, dirty: () => true }),
+    ).rejects.toThrow("unsaved");
+    expect(confirmRead).not.toHaveBeenCalled();
+    confirmRead.mockResolvedValueOnce(false);
+    await expect(prepare(connection, opts)).rejects.toThrow("declined");
+    expect(prompts.join(" ")).not.toContain("local edit");
+    expect(confirmRead).toHaveBeenCalledWith(["index.html", "style.css"]);
+    await expect(prepare(connection, opts)).rejects.toThrow("interrupted");
+    expect(prompts[1]).toContain("local edit");
+    await writeFile(index, "newer saved version");
+    const plan = await prepare(connection, opts);
+    expect(
+      prompts.filter((p) => p.includes("Write only index.html")),
+    ).toHaveLength(2);
+    expect(prompts.at(-2)).toContain("newer saved version");
+    expect(canWrite(plan, "Workspace", opts.history)).toBe(false);
+    expect(await readFile(index, "utf8")).toBe("newer saved version");
+    await writeFile(css, "changed after review");
+    await expect(applyPlan(plan)).rejects.toThrow("changed");
+    expect(await readFile(index, "utf8")).toBe("newer saved version");
+  } finally {
+    vi.unstubAllGlobals();
+    await rm(root, { force: true, recursive: true });
+  }
+});
+
 it("reassembles split UTF-8, rejects truncated model output and excludes local activity from history", async () => {
   const bytes = Buffer.from(
     'data: {"choices":[{"delta":{"content":"✓"}}]}\r\n\r\ndata: {"choices":[{"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',

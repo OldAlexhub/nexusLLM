@@ -85,6 +85,16 @@ it("makes the verified release available to signed-in users and rejects a differ
         await page.locator(".release-steps").waitFor({ timeout: 4000 });
         ctx.config.desktopDir = env.dir;
         await page.reload();
+        await page.getByText("Upload required").waitFor({ timeout: 5000 });
+        expect(await page.getByText("Installer pending").count()).toBe(0);
+        ctx.config.desktopDir = dir;
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await page.locator(".download-exe").waitFor({ timeout: 5000 });
+        ctx.config.desktopDir = env.dir;
+        await page.reload();
+        await page
+          .getByRole("button", { name: "Check again" })
+          .click({ timeout: 5000 });
         await page
           .locator('input[type="file"][accept=".exe"]')
           .setInputFiles(join(dir, release.name), { timeout: 5000 });

@@ -30,6 +30,7 @@ export interface AppConfig {
   /** Built Studio SPA, if present. */
   studioDir: string | null;
   publicBaseUrl: string | null;
+  verifyNetworkTime: boolean;
   limits: {
     ramBudgetMb: number | null;
     maxThreads: number | null;
@@ -145,6 +146,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     modelsDir,
     runtimeDir,
     studioDir: studioCandidates[0] ? resolve(studioCandidates[0]) : null,
+    verifyNetworkTime: env.NXLLM_TOTP_CLOCK !== "system",
     publicBaseUrl:
       env.NXLLM_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "") || null,
     limits: {

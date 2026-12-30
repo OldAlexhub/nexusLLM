@@ -17,7 +17,7 @@ Try “Remember that I prefer paper notebooks for weather observations.” Open 
 
 Nexus retrieves relevant notes and can include up to three additional short preferences or goals when space permits. It can miss a connection. Keep important standing instructions in the profile. Avoid saving secrets.
 
-Sign-in throttling checks the username and network address before the server can verify ownership. Five failures in 15 minutes can pause retries for up to 15 minutes. Check the displayed remaining time and the saved login details. An ordinary sign-in screen alone does not indicate a lockout.
+Use the current six-digit code from your authenticator. Nexus checks [verification time automatically](DEPLOYMENT_GUIDE.md#automatic-verification-time) by default. Five unsuccessful attempts for the same username and network address in 15 minutes can pause retries for up to 15 minutes.
 
 ## Choose tools per project
 

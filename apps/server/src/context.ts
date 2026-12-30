@@ -30,6 +30,7 @@ import {
 } from "./modules/security";
 import type { Logger } from "./modules/shared";
 import { Settings, Tenants } from "./modules/tenancy";
+import { VerificationClock } from "./modules/security/verification-clock";
 import { Skills } from "./modules/skills";
 import {
   StudioRuntimes,
@@ -129,7 +130,7 @@ export async function createContext(
   const settings = new Settings(db);
   const box = await openSecretBox(config, settings, log);
   const audit = new AuditLog(db);
-  const identity = new Identity(db, box, config.dataDir);
+  const identity = new Identity(db, box, config.dataDir, new VerificationClock(config.verifyNetworkTime));
   const tenants = new Tenants(db);
   const apiKeys = new ApiKeys(db);
   const engine = new Engine(config, settings, log);

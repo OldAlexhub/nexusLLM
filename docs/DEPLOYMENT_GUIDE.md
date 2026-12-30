@@ -9,6 +9,28 @@ persistent runtime directory; extra model weights use `C:\models\studio-2`.
 No original GGUF is moved, replaced or deleted. Allow outbound HTTPS for the
 verified downloads and public research; SearXNG itself binds only to loopback.
 
+### Automatic verification time
+
+By default, two-step enrollment and sign-in use a server-side time check.
+During sign-in this runs only after password verification and receipt of a
+six-digit code. The server sends HTTPS HEAD requests to Google
+(`www.gstatic.com`), Apple (`www.apple.com`) and Cloudflare
+(`www.cloudflare.com`). These hosts can see the server's outgoing IP and
+request time. Requests contain no account data, cookies or authentication
+codes. Set `NXLLM_TOTP_CLOCK=system` and restart to use only the OS clock
+and disable these requests.
+
+Two fresh response dates must agree within two seconds. The server uses the
+estimated time for a single normal code check. It does not change the Windows
+clock, trust the browser clock, or try additional codes. A confirmed difference
+of over five minutes requires an administrator to sync the OS clock.
+Successful checks are cached for 15 minutes. Unavailable sources are retried
+on demand after a minute. A server starting offline uses system time.
+If refresh fails, a previous estimate can be used for up to an hour.
+After that, a significant remaining difference requires a fresh check or
+an OS clock repair. Keep Windows time synchronization enabled for sessions,
+logs and scheduled tasks.
+
 Keep Nexus-managed `DATABASE_URL`, `APP_SECRET`, storage and port injection.
 Do not upload an empty `DATABASE_URL` override. The local platform checkout at
 `G:\Smart Windows Server Platform`, commit `c58d8da`, composes the same database

@@ -46,10 +46,6 @@ export function registerStudioAuth(app: FastifyInstance, ctx: AppContext) {
       expires: new Date(expiresAt),
     });
 
-  // Use the same clock as the authenticator check, even behind a proxy.
-  // A client clock is never an input to verification.
-  app.get("/api/studio/time", async () => ({ serverTimeMs: Date.now() }));
-
   app.get("/api/studio/session", async (req) => {
     if (await ctx.identity.needsSetup())
       return { setupRequired: true, setupAllowed: req.surface === "private" };
@@ -186,10 +182,10 @@ export function registerStudioAuth(app: FastifyInstance, ctx: AppContext) {
     }
     if (user.totp_enabled && !body.code)
       return reply.status(200).send({ ok: false, mfaRequired: true });
-    if (!ctx.identity.checkTotp(user, body.code)) {
+    if (!(await ctx.identity.checkTotp(user, body.code))) {
       ctx.loginGuard.fail(body.username, ip);
       throw AppError.unauthorized(
-        "Verification failed. Check the Nexus LLM entry in your authenticator and sync the clocks on your phone and server before trying a fresh code.",
+        "Verification failed. Use a fresh six-digit code from your Nexus LLM authenticator entry.",
       );
     }
     if (req.surface === "public" && !user.totp_enabled)

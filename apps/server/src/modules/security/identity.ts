@@ -14,6 +14,7 @@ import {
 } from "./crypto";
 import type { PlatformRole, TenantRole } from "./rbac";
 import { newTotpSecret, otpauthUri, verifyTotp } from "./totp";
+import type { VerificationClock } from "./verification-clock";
 
 export interface UserRow {
   id: string;
@@ -50,6 +51,7 @@ export class Identity {
     private readonly db: Db,
     private readonly box: SecretBox,
     private readonly dataDir: string,
+    private readonly clock: VerificationClock,
   ) {}
 
   // ------------------------------------------------------------------ first run
@@ -215,7 +217,7 @@ export class Identity {
     const u = await this.requireUser(userId);
     if (!u.totp_secret)
       throw AppError.conflict("Start two-step verification setup first.");
-    if (!verifyTotp(this.box.open(u.totp_secret), code))
+    if (!verifyTotp(this.box.open(u.totp_secret), code, await this.clock.now()))
       throw AppError.invalid(
         "That code didn't match. Check your phone's clock and try the newest code.",
       );
@@ -231,9 +233,12 @@ export class Identity {
     );
   }
 
-  checkTotp(u: UserRow, code: string | undefined): boolean {
-    if (!u.totp_enabled || !u.totp_secret) return true;
-    return !!code && verifyTotp(this.box.open(u.totp_secret), code);
+  async checkTotp(u: UserRow, code: string | undefined): Promise<boolean> {
+    if (!u.totp_enabled) return true;
+    if (!u.totp_secret || !code || !/^\d{6}$/.test(code.replace(/\s+/g, "")))
+      return false;
+    const now = await this.clock.now();
+    return verifyTotp(this.box.open(u.totp_secret), code, now);
   }
 
   // ------------------------------------------------------------------ sessions

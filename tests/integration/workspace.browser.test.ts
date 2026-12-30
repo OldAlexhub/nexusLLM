@@ -1,5 +1,7 @@
 import { chromium, type Browser, type Page } from "@playwright/test";
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { VerificationClock } from "../../apps/server/src/modules/security/verification-clock";
+import { totpCode } from "../../apps/server/src/modules/security/totp";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { testContext } from "../helpers";
 import { buildServer } from "../../apps/server/src/http/server";
@@ -158,7 +160,22 @@ afterAll(async () => {
   await env?.cleanup();
 });
 
-it("warns about a 63 second clock difference and rechecks without a login attempt", async () => {
+it("signs in once with a current authenticator code when the server runs 63 seconds fast", async () => {
+  const user = await env.ctx.identity.createUser({
+    username: "clock-fixture",
+    displayName: "Clock",
+    password: "temporary time check password",
+    platformRole: "owner",
+  });
+  const current = () => Date.now() - 63000;
+  const corrected = new VerificationClock(
+    true,
+    async () => current() - performance.now(),
+  );
+  const getTime = corrected.now.bind(corrected);
+  const clock = vi
+    .spyOn(VerificationClock.prototype, "now")
+    .mockImplementation(getTime);
   const login = await browser.newPage({
     viewport: { width: 390, height: 820 },
   });
@@ -167,23 +184,25 @@ it("warns about a 63 second clock difference and rechecks without a login attemp
     if (req.url().endsWith("/api/studio/login")) attempts++;
   });
   try {
-    await login.clock.setFixedTime(new Date(Date.now() - 63000));
+    const { secret } = await env.ctx.identity.beginTotp(user.id);
+    await env.ctx.identity.confirmTotp(user.id, totpCode(secret, current()));
+    await login.clock.setFixedTime(new Date(current()));
     await login.goto(base);
-    const notice = login.getByRole("alert");
-    await notice.waitFor({ timeout: 6000 });
-    expect(await notice.innerText()).toMatch(
-      /6\d seconds ahead of this device/,
-    );
-    expect(
-      await login.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
-    await login.clock.setFixedTime(new Date());
-    await login.getByRole("button", { name: "Check clocks again" }).click();
-    await login.getByText(/within 30 seconds/).waitFor({ timeout: 6000 });
-    expect(attempts).toBe(0);
+    await login.getByLabel("Username").fill(user.username);
+    await login.getByLabel("Password").fill("temporary time check password");
+    expect(await login.getByText("Check clocks again").count()).toBe(0);
+    await login
+      .getByLabel(/Verification code/)
+      .fill(totpCode(secret, current()));
+    const result = login.waitForResponse("**/api/studio/login");
+    await login.getByRole("button", { name: "Sign in" }).click();
+    expect((await result).status()).toBe(200);
+    const session = await login.request.get(base + "/api/studio/session");
+    expect((await session.json()).user?.id).toBe(user.id);
+    expect(attempts).toBe(1);
+    expect(clock).toHaveBeenCalledTimes(2);
   } finally {
+    clock.mockRestore();
     await login.close();
   }
 });

@@ -194,6 +194,66 @@ function JsonDetails({
   );
 }
 
+function SignInClock() {
+  const [offset, setOffset] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [checking, setChecking] = useState(true);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const ctl = new AbortController();
+    const started = Date.now();
+    setChecking(true);
+    setFailed(false);
+    void api<{ serverTimeMs: number }>(
+      "/time",
+      "GET",
+      undefined,
+      AbortSignal.any([ctl.signal, AbortSignal.timeout(5000)]),
+    )
+      .then(({ serverTimeMs }) => {
+        if (ctl.signal.aborted) return;
+        const end = Date.now();
+        if (
+          !Number.isFinite(serverTimeMs) ||
+          end < started ||
+          end - started > 5000
+        )
+          throw Error("Clock check unavailable");
+        setOffset(Math.round((serverTimeMs - (started + end) / 2) / 1000));
+      })
+      .catch(() => {
+        if (!ctl.signal.aborted) setFailed(true);
+      })
+      .finally(() => {
+        if (!ctl.signal.aborted) setChecking(false);
+      });
+    return () => ctl.abort();
+  }, [attempt]);
+  if (offset === null) return null;
+  if (Math.abs(offset) < 30)
+    return attempt ? (
+      <Notice>
+        The server and this device are within 30 seconds. Use a fresh code.
+      </Notice>
+    ) : null;
+  return (
+    <Notice error>
+      The server clock is about {Math.abs(offset)} seconds{" "}
+      {offset > 0 ? "ahead of" : "behind"} this device. Verification codes may
+      fail. Sync the server and your authenticator device before trying again.
+      {failed && " Could not refresh the clock check."}
+      <button
+        type="button"
+        className="secondary"
+        disabled={checking}
+        onClick={() => setAttempt((n) => n + 1)}
+      >
+        {checking ? "Checking…" : "Check clocks again"}
+      </button>
+    </Notice>
+  );
+}
+
 function Auth({
   session,
   refresh,
@@ -256,11 +316,14 @@ function Auth({
             <Field label="Username" name="username" />
             <Field label="Password" name="password" type="password" />
             {!setup && (
-              <Field
-                label="Verification code (if enabled)"
-                name="code"
-                required={false}
-              />
+              <>
+                <Field
+                  label="Verification code (if enabled)"
+                  name="code"
+                  required={false}
+                />
+                <SignInClock />
+              </>
             )}
           </Form>
         )}

@@ -158,6 +158,36 @@ afterAll(async () => {
   await env?.cleanup();
 });
 
+it("warns about a 63 second clock difference and rechecks without a login attempt", async () => {
+  const login = await browser.newPage({
+    viewport: { width: 390, height: 820 },
+  });
+  let attempts = 0;
+  login.on("request", (req) => {
+    if (req.url().endsWith("/api/studio/login")) attempts++;
+  });
+  try {
+    await login.clock.setFixedTime(new Date(Date.now() - 63000));
+    await login.goto(base);
+    const notice = login.getByRole("alert");
+    await notice.waitFor({ timeout: 6000 });
+    expect(await notice.innerText()).toMatch(
+      /6\d seconds ahead of this device/,
+    );
+    expect(
+      await login.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await login.clock.setFixedTime(new Date());
+    await login.getByRole("button", { name: "Check clocks again" }).click();
+    await login.getByText(/within 30 seconds/).waitFor({ timeout: 6000 });
+    expect(attempts).toBe(0);
+  } finally {
+    await login.close();
+  }
+});
+
 it("renames an existing conversation, persists the title and finds it by its new name", async () => {
   let resume!: () => void;
   const pending = new Promise<void>((resolve) => {

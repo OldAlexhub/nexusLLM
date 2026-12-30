@@ -46,6 +46,8 @@ import {
 } from "./inference-budget";
 
 export interface SkillScope {
+  /** Set only by the Studio microphone endpoint, never by skill arguments. */
+  voiceTurn?: { recording?: Buffer; reply?: Buffer };
   /** Server-owned generated-token budget across classification and skill inference. */
   tokenBudget?: number;
   [inferenceMeter]?: InferenceMeter;
@@ -134,6 +136,13 @@ export const invocationSchema = z.object({
 export const preferencesSchema = z.object({
   timeZone: z.string().max(100),
   researchEnabled: z.boolean().default(false),
+  companion: z
+    .object({
+      name: z.string().trim().max(80),
+      creator: z.boolean(),
+      preferences: z.string().trim().max(500),
+    })
+    .optional(),
 });
 const CORE = [
   "time",
@@ -902,7 +911,12 @@ export class Skills {
           ))
       );
     });
-    return { clock: clockContext(settings.timeZone), skills, researchEnabled };
+    return {
+      clock: clockContext(settings.timeZone),
+      skills,
+      researchEnabled,
+      companion: !config && userId ? settings.companion : undefined,
+    };
   }
   async execute(id: string, raw: unknown, s: SkillScope): Promise<SkillResult> {
     meter(s);
@@ -1028,6 +1042,12 @@ export class Skills {
     manual?: z.infer<typeof invocationSchema>,
   ): Promise<SkillResult | null> {
     meter(s);
+    // The mic contains audio, not a text question. Apply project scope when
+    // the transcript enters chat. Skill and user checks still run in execute.
+    if (s.voiceTurn?.recording && manual?.id === "transcribe" && !manual.input.summarize) {
+      this.authorizedScopes.add(s);
+      return this.execute("transcribe",manual.input,s);
+    }
     const refusal = boundaryRefusal(s.config?.boundaries, query);
     if (refusal) return { text: refusal, skill: "project_boundaries" };
     if (!manual) {

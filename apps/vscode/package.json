@@ -1,0 +1,102 @@
+{
+  "name": "nexus-local-companion",
+  "displayName": "Nexus Companion",
+  "description": "Ask a self-hosted Nexus project, review selected code and teach browser reading routines.",
+  "version": "0.1.0",
+  "publisher": "old-alex-hub",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "nexus.connect",
+        "title": "Connect Project",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.ask",
+        "title": "Ask Project",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.explain",
+        "title": "Explain Selection",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.edit",
+        "title": "Propose Edit",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.teach",
+        "title": "Teach Browser Routine",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.replay",
+        "title": "Run Browser Routine",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.remove",
+        "title": "Delete Browser Routine",
+        "category": "Nexus"
+      },
+      {
+        "command": "nexus.disconnect",
+        "title": "Disconnect Project",
+        "category": "Nexus"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "nexus",
+          "title": "Nexus",
+          "icon": "nexus.svg"
+        }
+      ]
+    },
+    "views": {
+      "nexus": [
+        {
+          "id": "nexus.home",
+          "name": "Companion"
+        }
+      ]
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "nexus.explain",
+          "when": "editorHasSelection",
+          "group": "nexus@0"
+        },
+        {
+          "command": "nexus.edit",
+          "when": "editorHasSelection",
+          "group": "nexus@1"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

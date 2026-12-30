@@ -14,6 +14,7 @@ import { buildServer } from "../../apps/server/src/http/server";
 import { createContext } from "../../apps/server/src/context";
 import { silentLogger } from "../../apps/server/src/modules/shared";
 import { databaseToolFixture } from "../database-tool-fixture";
+import { localMedia } from "../../apps/server/src/modules/skills/media";
 
 let env: Awaited<ReturnType<typeof testContext>>,
   app: Awaited<ReturnType<typeof buildServer>>,
@@ -50,7 +51,7 @@ afterEach(async (c) => {
           lastAnswer: await page
             .locator(".message.assistant .markdown")
             .last()
-            .innerText()
+            .innerText({ timeout: 1500 })
             .catch(() => ""),
         }
       : {}),
@@ -448,6 +449,146 @@ it("records fixture audio in the browser and completes local transcription, chat
       .innerText(),
     audioBytes: wav.length,
   };
+}, 240000);
+it("handles two hands-free turns, mute, interruption and stop without retaining audio", async () => {
+  await fresh();
+  const { ctx } = env;
+  const before = await ctx.db.get("SELECT count(*) AS n FROM generated_files");
+  page.on("response", (r) => {
+    if (
+      r.url().endsWith("/skills/voice") ||
+      r.url().endsWith("/load") ||
+      r.url().endsWith("/messages")
+    )
+      console.log("Voice endpoint", r.url(), r.status());
+  });
+  const fixture = await localMedia(
+    ctx,
+    "speak",
+    { text: "What is the capital of France?" },
+    AbortSignal.timeout(30000),
+  );
+  if (!("audio" in fixture) || !fixture.audio) throw Error("Missing fixture");
+  // Drive an actual MediaStream with synthetic audio. No physical mic or user data.
+  await page.evaluate((base64) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ac = new AudioContext();
+      const sink = ac.createMediaStreamDestination();
+      const buffer = await ac.decodeAudioData(
+        Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0)).buffer,
+      );
+      (window as any).micTrack = sink.stream.getAudioTracks()[0];
+      (window as any).speakFixture = () => {
+        const clip = ac.createBufferSource();
+        clip.buffer = buffer;
+        clip.connect(sink);
+        clip.start();
+      };
+      return sink.stream;
+    };
+  }, fixture.audio.toString("base64"));
+  const status = page.locator(".voice-state strong");
+  const waitForPhase = async (phase: string) => {
+    await expect
+      .poll(
+        async () => {
+          const error = await page.locator(".notice.error").allTextContents();
+          if (error.length) throw Error(error.join(" "));
+          return status.textContent({ timeout: 1000 });
+        },
+        { timeout: 90000 },
+      )
+      .toBe(phase);
+  };
+  await page.getByRole("button", { name: "Start hands-free voice" }).click();
+  await waitForPhase("Listening");
+  await page.screenshot({ path: join(root, "hands-free.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: join(root, "hands-free-mobile.png"),
+    animations: "disabled",
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 2,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Mute", exact: true }).click();
+  await waitForPhase("Muted");
+  expect(await page.evaluate(() => (window as any).micTrack.enabled)).toBe(
+    false,
+  );
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const turns = [];
+  for (let i = 0; i < 2; i++) {
+    await waitForPhase("Listening");
+    const start = Date.now();
+    await page.evaluate(() => (window as any).speakFixture());
+    const response = await Promise.race([
+      page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/skills/voice") &&
+          r
+            .request()
+            .headers()
+            ["content-type"]?.includes("application/json") === true,
+        { timeout: 90000 },
+      ),
+      page
+        .locator(".notice.error")
+        .first()
+        .waitFor({ timeout: 90000 })
+        .then(async () => {
+          throw Error(await page.locator(".notice.error").first().innerText());
+        }),
+    ]);
+    expect(response.status()).toBe(200);
+    const wav = await response.body();
+    expect(wav.toString("ascii", 0, 4)).toBe("RIFF");
+    if (ctx.studioRuntimes.describe("kokoro").ready)
+      expect(wav.readUInt32LE(24)).toBe(24000);
+    await waitForPhase("Speaking");
+    expect(await page.evaluate(() => (window as any).micTrack.enabled)).toBe(
+      false,
+    );
+    const reply = await page
+      .locator(".message.assistant .markdown")
+      .last()
+      .innerText();
+    const transcript = await page
+      .locator(".message.user .markdown")
+      .last()
+      .innerText();
+    turns.push({
+      transcript,
+      reply,
+      delay: await page.locator(".voice-state small").innerText(),
+      fixtureToSpeechMs: Date.now() - start,
+      worker: ctx.engine.pool.status().find((w) => w.modelId === modelId)?.id,
+    });
+    console.log("Hands-free voice", turns.at(-1));
+    expect(transcript).toMatch(/France/i);
+    expect(reply).toMatch(/Paris/i);
+    if (i === 1) await page.getByRole("button", { name: "Skip reply" }).click();
+  }
+  await waitForPhase("Listening");
+  await page.getByRole("button", { name: "Stop mic" }).click();
+  expect(await page.evaluate(() => (window as any).micTrack.readyState)).toBe(
+    "ended",
+  );
+  expect(await page.locator(".message.user").count()).toBe(2);
+  expect(await page.locator(".attachment-chip").count()).toBe(0);
+  expect(await ctx.db.get("SELECT count(*) AS n FROM generated_files")).toEqual(
+    before,
+  );
+  expect(turns[0]?.worker).toBeTruthy();
+  expect(turns[0]?.worker).toBe(turns[1]?.worker);
+  evidence.handsFree = {
+    turns,
+    voice: ctx.studioRuntimes.describe("kokoro").ready ? "af_heart" : "Piper",
+  };
+  await page.reload();
 }, 240000);
 it("creates, configures and publishes a semantic company specialist and enforces scope through the API", async () => {
   await navigate("Home");

@@ -20,7 +20,7 @@ On Windows x64, Studio manages these separate optional components:
 | Web research        | SearXNG and Waitress                             | Searches public providers; availability depends on their policies and the server's internet connection.                         |
 | Data science        | Pyodide, webR and Deno                           | Python scientific packages and base R in a restricted execution environment.                                                    |
 | OCR                 | Tesseract with English and Arabic data           | Images and up to ten pages of scanned PDF; check recognition errors.                                                            |
-| Speech              | whisper.cpp multilingual base and Piper LJSpeech | Local transcription and English speech output. Arabic transcription is supported by the model but is not yet acceptance-tested. |
+| Speech              | whisper.cpp multilingual base, Piper LJSpeech and optional Kokoro Heart | Local transcription and English speech output. Arabic transcription is supported by the model but is not yet acceptance-tested. |
 | Image understanding | SmolVLM 500M and llama.cpp                       | Small local vision model; descriptions can omit details or be wrong. OCR is preferable for reading text.                        |
 
 The inference engine is installed through **Administration → Model Manager**.
@@ -96,7 +96,8 @@ Use the skill panel's **Attached source** selector when more than one file
 could match. Images and PDFs can also be added to project knowledge; OCR runs
 locally before indexing scanned content.
 
-Choose **Start voice conversation**, allow microphone access in the browser,
+Choose **Talk** for an ongoing [voice conversation](COMPANION.md). For a saved
+recording, choose **Voice note** or **Start voice conversation**, allow microphone access in the browser,
 then **Stop and send voice**. Nexus transcribes the recording, answers locally
 and provides an audio player. HTTPS or localhost is required for microphone
 capture. **Cancel recording** discards the current capture. Supported audio
@@ -104,7 +105,7 @@ uploads are converted in the browser to mono 16 kHz PCM WAV. Recordings are
 limited to two minutes and the normal private-attachment quota.
 
 Ask to transcribe or summarize an uploaded recording. Transcripts and synthesized
-WAV files are private downloads. The installed Piper voice reads English;
+WAV files are private downloads. Both Heart and Piper read English.
 Arabic text-to-speech requires another verified voice and is not claimed here.
 Transcription and synthesis remain CPU-based. Optional GPU vision does not
 change Python/R isolation or enable arbitrary generated GPU code.

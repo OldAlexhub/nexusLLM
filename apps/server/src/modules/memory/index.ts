@@ -142,12 +142,14 @@ function accessWhere(a: MemoryAccess): { sql: string; params: string[] } {
 
 /** Explicit memory requests in a user's own words: "remember that…", "please remember:…", "note that I…". */
 export function extractRememberRequest(text: string): string | null {
+  if (/\?\s*$/.test(text)) return null;
   const m = text
     .trim()
     .match(
-      /^(?:please\s+)?(?:remember|note|keep in mind)(?:\s+that)?\s*[:,-]?\s+([\s\S]{3,800})$/i,
+      /^(?:(?:hey\s+)?nexus[,!]?\s+)?(?:please\s+)?(?:remember|note|keep in mind)(?:\s+that)?\s*[:,-]?\s+([\s\S]{3,800})$/i,
     );
-  if (!m) return null;
+  if (!m || /^(?:when|whether|what|how|if|to|that$)\b/i.test(m[1]!))
+    return null;
   return m[1]!.trim().replace(/[.!]+$/, "") + ".";
 }
 
@@ -996,6 +998,21 @@ export class MemoryService {
         params,
       )
     ).changes;
+  }
+
+  /** Supplement topic retrieval in private Studio chat with a bounded set
+   * of personal preferences. Use the same expiry and conflict exclusions. */
+  async personalContext(tenantId: string, userId: string, limit: number) {
+    const w = accessWhere({ tenantId, userId });
+    const rows = await this.db.all<Row>(
+      `SELECT m.* FROM memories m WHERE ${w.sql}
+       AND length(m.content) <= 300
+       AND (m.kind = 'preference' OR m.fact_key IN ('name','preferred name','goal','main goal')
+         OR lower(m.content) LIKE 'i prefer %' OR lower(m.content) LIKE 'i want to %')
+       ORDER BY m.importance DESC, m.updated_at DESC, m.id DESC LIMIT ?`,
+      [...w.params, limit],
+    );
+    return rows.map(toMemory);
   }
 
   /** Ranks memories by relevance (BM25 + cosine via RRF), then importance and recency; respects access rules. */

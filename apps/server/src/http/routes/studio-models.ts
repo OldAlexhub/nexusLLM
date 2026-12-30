@@ -218,6 +218,24 @@ export function registerStudioModels(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     requirePerm(p, "models.manage");
     const m = await ctx.models.require((req.params as { id: string }).id);
+    if (
+      (req.body as { voiceWarmup?: boolean } | undefined)?.voiceWarmup === true
+    ) {
+      // Do not start an optional preload that crowds out the microphone job.
+      // The normal chat request still uses the full configured model budget.
+      const pool = ctx.engine.pool;
+      if (pool.status().some((w) => w.modelId === m.id && w.state === "ready"))
+        return { ok: true, alreadyLoaded: true };
+      const preview = await pool.preview(ctx.models.workerModel(m));
+      const budget = await ctx.engine.budget();
+      if (
+        !preview.fits ||
+        !preview.plan ||
+        pool.usedBytes() + preview.plan.estimateBytes + 1536 * 1024 ** 2 >
+          budget.ramBytes
+      )
+        return { ok: true, deferred: true };
+    }
     const lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m));
     lease.release();
     return {

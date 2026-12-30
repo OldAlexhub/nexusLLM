@@ -125,6 +125,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
       z.object({
         content: z.string().max(100_000).optional(),
         regenerate: z.boolean().default(false),
+        spoken: z.boolean().default(false),
         profile: profileEnum.optional(),
         effort: effortEnum.optional(),
         modelId: z.string().nullable().optional(),
@@ -172,6 +173,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         conversationId: id,
         ...(body.content !== undefined ? { content: body.content } : {}),
         regenerate: body.regenerate,
+        spoken: body.spoken,
         ...(body.profile ? { profile: body.profile } : {}),
         ...(body.effort ? { effort: body.effort } : {}),
         modelId: routing?.modelId ?? body.modelId ?? null,

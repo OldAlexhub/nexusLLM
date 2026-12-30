@@ -19,6 +19,33 @@
       }
     ]
   },
+  "kokoro": {
+    "version": "kokoro-82m-v1.0-1939ad2a8e41",
+    "license": "Kokoro-82M v1.0 ONNX and af_heart voice, Apache-2.0. Uses the installed local speech runtime for eSpeak and ONNX Runtime.",
+    "files": [
+      {
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx",
+        "destination": "model_quantized.onnx",
+        "storage": "models",
+        "sha256": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478",
+        "size": 92361116
+      },
+      {
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+        "destination": "af_heart.bin",
+        "storage": "models",
+        "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b",
+        "size": 522240
+      },
+      {
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json",
+        "destination": "tokenizer.json",
+        "storage": "models",
+        "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+        "size": 3497
+      }
+    ]
+  },
   "speech": {
     "version": "whisper-b5907_piper-1.8.0",
     "license": "whisper.cpp and Whisper models MIT; Piper GPL-3.0-or-later; LJSpeech voice MIT with public-domain training recordings; CPython PSF-2.0; dependencies retain bundled licenses",

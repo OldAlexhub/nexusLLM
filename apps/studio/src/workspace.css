@@ -552,6 +552,130 @@
 .workspace .voice-controls > span {
   font-size: 11px;
 }
+.workspace .voice-controls > .voice-talk {
+  background: #153e41;
+  color: white;
+  border-radius: 20px;
+  padding: 9px 15px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: 4px;
+}
+.workspace .voice-controls > .voice-talk:hover {
+  background: #206064;
+}
+.workspace .talking .composer-tools > details,
+.workspace .talking > .composer,
+.workspace .talking > .composer-footer {
+  display: none;
+}
+.workspace .voice-live {
+  width: 100%;
+  padding: 14px;
+  background: #f5f9f9;
+  border: 1px solid #d7e6e5;
+  box-shadow: 0 5px 22px #153e4110;
+  border-radius: 24px;
+  gap: 10px;
+}
+.voice-state {
+  flex: 1;
+  color: #143b3d;
+  font-size: 15px;
+}
+.voice-state small {
+  display: block;
+  color: #4d696a;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.voice-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  gap: 3px;
+  background: #153e41;
+  border-radius: 50%;
+}
+.voice-indicator i {
+  width: 2px;
+  height: 7px;
+  background: #bef8e8;
+  border-radius: 2px;
+}
+.voice-indicator i:nth-child(even) {
+  height: 14px;
+}
+.voice-indicator i:nth-child(3) {
+  height: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-indicator[data-active="true"] i {
+    animation: voice-wave 0.42s ease-in-out infinite alternate;
+  }
+  .voice-indicator i:nth-child(even) {
+    animation-delay: -0.25s;
+  }
+  .voice-indicator i:nth-child(3) {
+    animation-delay: -0.12s;
+  }
+}
+@keyframes voice-wave {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.25);
+  }
+}
+.workspace .voice-live > button {
+  min-height: 40px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #234d50;
+  border-radius: 20px;
+}
+.workspace .voice-live > button:hover {
+  background: #e2ebeb;
+}
+.workspace .voice-controls > .voice-stop {
+  color: #952d28;
+  background: #fff0ed;
+  padding: 8px 14px;
+}
+.workspace .voice-controls > .voice-stop:hover {
+  background: #ffe1dc;
+}
+@media (max-width: 480px) {
+  .workspace .voice-live {
+    gap: 5px;
+    padding: 10px;
+  }
+  .workspace .voice-live > button {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .voice-state {
+    font-size: 13px;
+  }
+  .voice-state small {
+    font-size: 10px;
+  }
+  .voice-indicator {
+    width: 34px;
+    height: 34px;
+  }
+}
+.workspace .voice-controls > .voice-stop::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
 .workspace .composer-area > audio {
   width: 100%;
   height: 36px;

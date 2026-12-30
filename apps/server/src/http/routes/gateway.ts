@@ -75,6 +75,7 @@ const chatSchema = z
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
     nexus_skill: invocationSchema.optional(),
+    nexus_editor: z.enum(["ask", "selection"]).optional(),
     nexus_application: z.object({
       name: z.string().trim().min(1).max(100),
       instructions: z.string().trim().min(1).max(12000),
@@ -183,6 +184,8 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
     target: { agent: Agent } | { model: InstalledModel },
   ) {
     if (body.n && body.n > 1) throw AppError.invalid("n > 1 is not supported.");
+    if (body.nexus_editor && (!("agent" in target) || body.nexus_skill || body.nexus_application || body.tools?.length))
+      throw AppError.invalid("Editor requests require a published project and cannot include tool calls.");
     if (body.nexus_application && (body.response_format?.type !== "json_schema" || body.nexus_skill || body.tools?.length))
       throw AppError.invalid("Application responses require response_format json_schema and cannot execute Nexus skills or native tools.");
     if (body.nexus_application && !("agent" in target))
@@ -294,6 +297,8 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         throw AppError.invalid(
           "Tool calling isn't available on specialist routes yet.",
         );
+      if (body.nexus_editor && !config.tools.includes("vscode"))
+        throw AppError.forbidden("VS Code is disabled for this published project.");
       const customerRef = body.user?.trim() || null;
       const memoryAccess =
         config.memory === "customer" && customerRef
@@ -310,7 +315,10 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       // Application callers own their records/reminders. Studio shortcuts must
       // not intercept their user intent. prepare() still applies every published
       // phrase/semantic boundary and rejects unsupported strict-source mode.
-      const direct = body.nexus_application ? null : await ctx.chat.directReply(
+      // Selection text may contain URLs or web-search instructions. Never route
+      // code through automatic skills or persist it as a memory request.
+      const selection = body.nexus_editor === "selection";
+      const direct = body.nexus_application || selection ? null : await ctx.chat.directReply(
         {
           tenantId: key.tenantId,
           userId: config.skillOwnerId,
@@ -328,7 +336,7 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       );
       if (direct) return sendDirect(direct);
       const remember =
-        !body.nexus_application && config.memory === "customer" && customerRef
+        !body.nexus_application && !selection && config.memory === "customer" && customerRef
           ? extractRememberRequest(lastUser)
           : null;
       if (remember)
@@ -702,6 +710,9 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         tools: false,
         asyncTasks: true,
         applicationResponses: true,
+        desktopSkills: (config?.tools ?? []).filter((id) =>
+          ["vscode", "browser_read"].includes(id),
+        ),
       },
     };
   });

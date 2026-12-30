@@ -629,6 +629,39 @@ function ProjectSkills({
         this project and its published API. Connection owners must retain
         permission.
       </p>
+      <h3>Desktop companion</h3>
+      <p>
+        Publish changes to update the VS Code companion. Browser routines run on
+        your computer. For Talk in Studio, enable Speech transcription and Read
+        aloud below.
+      </p>
+      <div className="grid two">
+        {[
+          [
+            "vscode",
+            "VS Code",
+            "Ask about selected code and preview suggested edits.",
+          ],
+          [
+            "browser_read",
+            "Browser routines",
+            "Teach and repeat read-only checks on a public page.",
+          ],
+        ].map(([id, name, description]) => (
+          <label className="check" key={id}>
+            <input
+              type="checkbox"
+              checked={(config.tools ?? []).includes(id)}
+              onChange={(e) => toggle("tools", id!, e.target.checked)}
+            />
+            <span>
+              <b>{name}</b>
+              <small>{description}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+      <h3>Server skills</h3>
       <div className="grid two">
         {r.data?.skills.map((s: Row) => (
           <label className="check" key={s.id}>

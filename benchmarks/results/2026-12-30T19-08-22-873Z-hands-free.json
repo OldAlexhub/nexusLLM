@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-30T19:08:22.873Z",
+  "scope": "Local Edge synthetic microphone. Turn delays exclude 840 ms of pause detection. Playback start is measured in the client, not acoustic output.",
+  "model": {
+    "name": "Qwen3 4B Studio 2 acceptance",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "bytes": 2497281120,
+    "engine": {
+      "build": "b12774",
+      "release": "v1.1.0",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "license": "MIT",
+      "installedVariant": "custom",
+      "custom": true
+    },
+    "limits": {
+      "ramBudgetMb": 8192,
+      "maxThreads": 4,
+      "idleUnloadMinutes": 15
+    }
+  },
+  "turns": [
+    {
+      "transcript": "What is the capital of France?",
+      "reply": "The capital of France is Paris.",
+      "delay": "Last reply in 11.9 s",
+      "fixtureToSpeechMs": 14461,
+      "worker": "wrk_01mb45n7najc6rsy3db4ae"
+    },
+    {
+      "transcript": "What is the capital of France?",
+      "reply": "Paris is the capital of France.",
+      "delay": "Last reply in 4.9 s",
+      "fixtureToSpeechMs": 7476,
+      "worker": "wrk_01mb45n7najc6rsy3db4ae"
+    }
+  ],
+  "voice": "af_heart"
+}

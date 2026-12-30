@@ -745,6 +745,7 @@ function LocalSkillRuntimes({
                       search: "Local web research",
                       ocr: "English & Arabic OCR",
                       speech: "Local speech and voice",
+                      kokoro: "Kokoro · Heart",
                       vision: "Image understanding",
                     } as Row
                   )[x.kind]
@@ -761,6 +762,8 @@ function LocalSkillRuntimes({
                       ocr: "Read text from images and scanned PDFs in English and Arabic.",
                       speech:
                         "Transcribe recordings locally and read English responses aloud.",
+                      kokoro:
+                        "Use Heart, a female American English voice, for spoken replies on this server. Requires Local speech and voice.",
                       vision:
                         "Interpret images with a small CPU vision model. Requires the inference engine; visual descriptions may contain errors.",
                     } as Row
@@ -859,12 +862,19 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
     files = useResource<Row[]>("/skills/files"),
     [provider, setProvider] = useState<Row | null>(null),
     [zone, setZone] = useState(""),
+    [name, setName] = useState(""),
+    [creator, setCreator] = useState(false),
+    [preferences, setPreferences] = useState(""),
     [research, setResearch] = useState(false),
     [notice, setNotice] = useState("");
   useEffect(() => {
     if (r.data) {
       setProvider(r.data.provider);
       setZone(r.data.preferences.timeZone);
+      const profile = r.data.preferences.companion;
+      setName(profile?.name ?? "");
+      setCreator(profile?.creator ?? false);
+      setPreferences(profile?.preferences ?? "");
       setResearch(r.data.preferences.researchEnabled);
     }
   }, [r.data]);
@@ -882,8 +892,43 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
         <LocalSkillRuntimes onSearchEnabled={() => void r.refresh()} />
       )}
       <section className="panel">
-        <h2>Time and research preferences</h2>
+        <h2>Personal companion</h2>
         {!r.data && !r.error && <Notice>Loading your preferences...</Notice>}
+        <p>
+          For your general chat and voice conversations in this workspace. Clear
+          these fields and save to remove the profile. Past chats stay in
+          history.
+        </p>
+        <label>
+          What should Nexus call you?
+          <input
+            value={name}
+            maxLength={80}
+            disabled={!provider || !!r.error}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={creator}
+            disabled={!provider || !!r.error}
+            onChange={(e) => setCreator(e.target.checked)}
+          />
+          I created this personal Nexus companion
+        </label>
+        <label>
+          Goals and preferences
+          <textarea
+            rows={3}
+            value={preferences}
+            maxLength={500}
+            disabled={!provider || !!r.error}
+            placeholder="I want to run my tools locally and avoid recurring fees."
+            onChange={(e) => setPreferences(e.target.value)}
+          />
+        </label>
+        <h3>Time and research preferences</h3>
         <label>
           Your time zone
           <input
@@ -919,6 +964,10 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
             await api("/skills/preferences", "PUT", {
               timeZone: zone,
               researchEnabled: research,
+              companion:
+                name.trim() || preferences.trim() || creator
+                  ? { name, preferences, creator }
+                  : undefined,
             });
             setNotice("Preferences saved.");
           }}

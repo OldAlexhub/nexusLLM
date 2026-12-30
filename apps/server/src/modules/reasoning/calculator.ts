@@ -93,3 +93,53 @@ export function calculate(expression: string): number {
   if (at !== tokens.length) throw new Error("Unexpected input in calculation.");
   return bounded(result);
 }
+
+/** Supply checked arithmetic for a single, plainly expressed relative change.
+ * Never pass the user's prose through as an instruction or verify the premise. */
+export function relativeChangeEvidence(query: string): string {
+  if (!/%|\bpercent(?:age)?\b/i.test(query)) return "";
+  const pairs = [
+    ...query.matchAll(
+      /\bfrom\s+(\d{1,9}(?:\.\d{1,4})?)(?:\s+([a-z]+))?\s+to\s+(\d{1,9}(?:\.\d{1,4})?)(?![\w%]|[.,]\d)(?:\s+([a-z]+))?/gi,
+    ),
+  ];
+  if (pairs.length !== 1) return "";
+  const [, start, before, end, after] = pairs[0]!;
+  if (Number(start) === 0) return "";
+  const unit = before?.toLowerCase() ?? "";
+  const next = after?.toLowerCase() ?? "";
+  if (
+    next &&
+    next !== unit &&
+    !/^(is|was|be|would|in|over|by|for|and|or|a|an|as|this|last|during)$/.test(
+      next,
+    )
+  )
+    return "";
+  if (
+    /^(thousand|million|billion|trillion|k|m|b|percent|percentage)$/.test(
+      unit,
+    ) &&
+    next !== unit
+  )
+    return "";
+  const difference = calculate("abs(" + end + "-" + start + ")");
+  const percent = calculate(difference + "/" + start + "*100");
+  const direction = Number(end) < Number(start) ? "decrease" : "increase";
+  const result = difference
+    ? Number(percent.toPrecision(8)) + "% " + direction
+    : "0% change";
+  return (
+    "Local calculator, assuming comparable units from " +
+    start +
+    " to " +
+    end +
+    ". Checked equation: " +
+    Number(difference.toPrecision(12)) +
+    " divided by " +
+    start +
+    " gives a " +
+    result +
+    ". If relevant, report this result once. Do not add a second calculation. The underlying figures are unverified."
+  );
+}

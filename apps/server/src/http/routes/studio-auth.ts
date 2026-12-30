@@ -153,7 +153,7 @@ export function registerStudioAuth(app: FastifyInstance, ctx: AppContext) {
     requireStudioHeader(req);
     const body = parse(
       z.object({
-        username: z.string().min(1).max(64),
+        username: z.string().trim().min(1).max(64),
         password: z.string().min(1).max(256),
         code: z.string().max(12).optional(),
       }),
@@ -164,7 +164,7 @@ export function registerStudioAuth(app: FastifyInstance, ctx: AppContext) {
     if (!gate.allowed)
       throw new AppError(
         "rate_limited",
-        "Too many sign-in attempts. Please wait a few minutes.",
+        `Five unsuccessful attempts from this address. Try again in ${Math.floor(gate.retryAfterSeconds / 60)}m ${gate.retryAfterSeconds % 60}s.`,
         { retryAfterSeconds: gate.retryAfterSeconds },
       );
     const user = await ctx.identity.verifyCredentials(

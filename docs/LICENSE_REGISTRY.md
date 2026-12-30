@@ -23,6 +23,8 @@ remain in the runtime download cache. Compatibility patches are readable in
 | Tesseract.js / English+Arabic tessdata_fast | 7.0.0 / `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0                                                                       |
 | whisper.cpp / multilingual base weights     | b5907 / pinned ggerganov release in manifest       | MIT                                                                              |
 | Piper / ONNX Runtime                        | 1.8.0 / 1.32.0                                     | GPL-3.0 / MIT                                                                    |
+| [Kokoro ONNX and Heart](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231) | Optional pinned v1.0 quantized model, tokenizer and af_heart | Apache-2.0 |
+| Playwright Core for the desktop extension | Pinned in apps/vscode/package-lock.json | Apache-2.0 with third-party notices included in the extension |
 | LJSpeech medium voice                       | Pinned `rhasspy/piper-voices` model and model card | Repository MIT; LJSpeech data public domain, trained from scratch per model card |
 | SmolVLM 500M Instruct GGUF + projector      | `72e986006ef53e37cdd3f6d4241c90b0f01df376`         | Apache-2.0                                                                       |
 | @napi-rs/canvas                             | 1.2.1                                              | MIT; bundled native dependencies retain their notices                            |

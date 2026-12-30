@@ -1,0 +1,96 @@
+{
+  "at": "2026-12-30T18:50:34.215Z",
+  "cpu": "Intel(R) Core(TM) Ultra 9 285",
+  "speech": "whisper-b5907_piper-1.8.0",
+  "scope": "Local Windows job, 25% CPU and 1536 MiB. Fresh process per synthesis. Three synthetic replies in ABBA order. Checks nonempty WAV, does not score naturalness or total turn time.",
+  "medianMs": {
+    "default": 2460.5,
+    "four": 1047
+  },
+  "trials": [
+    {
+      "text": "Yes, let's try it.",
+      "threads": "default",
+      "durationMs": 5955,
+      "peakMemoryBytes": 978755584,
+      "bytes": 78892
+    },
+    {
+      "text": "Yes, let's try it.",
+      "threads": 4,
+      "durationMs": 953,
+      "peakMemoryBytes": 970203136,
+      "bytes": 78892
+    },
+    {
+      "text": "Yes, let's try it.",
+      "threads": 4,
+      "durationMs": 849,
+      "peakMemoryBytes": 970444800,
+      "bytes": 77868
+    },
+    {
+      "text": "Yes, let's try it.",
+      "threads": "default",
+      "durationMs": 1823,
+      "peakMemoryBytes": 979427328,
+      "bytes": 75308
+    },
+    {
+      "text": "The train is faster. Take the bus if you have more time and want to save money.",
+      "threads": "default",
+      "durationMs": 2339,
+      "peakMemoryBytes": 1049980928,
+      "bytes": 207916
+    },
+    {
+      "text": "The train is faster. Take the bus if you have more time and want to save money.",
+      "threads": 4,
+      "durationMs": 1121,
+      "peakMemoryBytes": 1040797696,
+      "bytes": 202284
+    },
+    {
+      "text": "The train is faster. Take the bus if you have more time and want to save money.",
+      "threads": 4,
+      "durationMs": 1051,
+      "peakMemoryBytes": 1040629760,
+      "bytes": 207916
+    },
+    {
+      "text": "The train is faster. Take the bus if you have more time and want to save money.",
+      "threads": "default",
+      "durationMs": 3128,
+      "peakMemoryBytes": 1050128384,
+      "bytes": 202796
+    },
+    {
+      "text": "I'd start with a small test this afternoon. Then we can check the results together and decide what to change tomorrow.",
+      "threads": "default",
+      "durationMs": 2348,
+      "peakMemoryBytes": 1045680128,
+      "bytes": 281132
+    },
+    {
+      "text": "I'd start with a small test this afternoon. Then we can check the results together and decide what to change tomorrow.",
+      "threads": 4,
+      "durationMs": 1102,
+      "peakMemoryBytes": 1040519168,
+      "bytes": 279084
+    },
+    {
+      "text": "I'd start with a small test this afternoon. Then we can check the results together and decide what to change tomorrow.",
+      "threads": 4,
+      "durationMs": 1043,
+      "peakMemoryBytes": 1040621568,
+      "bytes": 283180
+    },
+    {
+      "text": "I'd start with a small test this afternoon. Then we can check the results together and decide what to change tomorrow.",
+      "threads": "default",
+      "durationMs": 2573,
+      "peakMemoryBytes": 1046065152,
+      "bytes": 286252
+    }
+  ]
+}

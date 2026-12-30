@@ -166,7 +166,15 @@ function Field({
         defaultValue={value}
         placeholder={placeholder}
         required={required}
-        autoComplete={type === "password" ? "current-password" : "off"}
+        autoComplete={
+          name === "username"
+            ? "username"
+            : name === "code"
+              ? "one-time-code"
+              : type === "password"
+                ? "current-password"
+                : "off"
+        }
       />
     </label>
   );
@@ -400,7 +408,9 @@ function Workspace({
   project,
   navigate,
   testing = false,
+  canLoadModel = false,
 }: {
+  canLoadModel?: boolean;
   project?: Row;
   navigate?: (page: string) => void;
   testing?: boolean;
@@ -437,6 +447,7 @@ function Workspace({
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [voiceReply, setVoiceReply] = useState<string>("");
+  const [talking, setTalking] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth > 950);
   const [change, setChange] = useState<ChatChange | null>(null);
   const [conversationTitle, setConversationTitle] = useState("");
@@ -450,7 +461,8 @@ function Workspace({
   const loadedConversation = useRef("");
   const controller = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
-  const locked = busy || uploading || !!removingAttachment || !!change;
+  const locked =
+    talking || busy || uploading || !!removingAttachment || !!change;
   const visibleHistory =
     history.data?.filter((c) => !project || c.projectId === project.id) ?? [];
   function selectConversation(next: string) {
@@ -618,9 +630,14 @@ function Workspace({
   }
   async function send(
     regenerate = false,
-    voice?: { prompt: string; conversationId: string },
+    voice?: { prompt: string; conversationId: string; session?: AbortSignal },
   ) {
-    if (locked || loading || (!regenerate && !(voice?.prompt ?? text).trim()))
+    if (
+      (locked && !voice?.session) ||
+      busy ||
+      loading ||
+      (!regenerate && !(voice?.prompt ?? text).trim())
+    )
       return;
     followLatest.current = true;
     setShowLatest(false);
@@ -629,6 +646,10 @@ function Workspace({
     setStatus("Preparing your response…");
     const ctl = new AbortController();
     controller.current = ctl;
+    const signal = voice?.session
+      ? AbortSignal.any([voice.session, ctl.signal])
+      : ctl.signal;
+    let streamFailed = false;
     let current = voice?.conversationId ?? id;
     const prompt = voice?.prompt ?? text;
     let reply = "";
@@ -636,12 +657,23 @@ function Workspace({
     try {
       if (!current) {
         const c = project
-          ? await api(`/projects/${project.id}/playground`, "POST")
-          : await api("/conversations", "POST", {
-              title: prompt.slice(0, 80),
-              agentId: agentId || null,
-              profile,
-            });
+          ? await api(
+              `/projects/${project.id}/playground`,
+              "POST",
+              undefined,
+              signal,
+            )
+          : await api(
+              "/conversations",
+              "POST",
+              {
+                title: prompt.slice(0, 80),
+                agentId: agentId || null,
+                profile,
+              },
+              signal,
+            );
+        signal.throwIfAborted();
         current = c.id;
         setId(current);
       }
@@ -651,7 +683,7 @@ function Workspace({
           { role: "user", content: prompt },
           { role: "assistant", content: "", temporary: true },
         ]);
-        setText("");
+        if (!voice) setText("");
       } else
         setMessages((prev) => [
           ...prev.filter(
@@ -663,6 +695,7 @@ function Workspace({
         `/conversations/${current}/messages`,
         {
           content: regenerate ? undefined : prompt,
+          spoken: !!voice,
           regenerate,
           profile,
           modelId: modelId.startsWith("evaluation:") ? null : modelId || null,
@@ -671,7 +704,7 @@ function Workspace({
             : null,
           kbIds,
         },
-        ctl.signal,
+        signal,
         (event, data) => {
           if (event === "start")
             replyDetails = {
@@ -691,9 +724,14 @@ function Workspace({
             ]);
           }
           if (event === "status") setStatus(data.message);
-          if (event === "error") setError(data.message);
+          if (event === "error") {
+            streamFailed = true;
+            setError(data.message);
+          }
         },
       );
+      if (streamFailed || signal.aborted) return;
+      if (voice?.session) return reply.trim();
       if (voice && reply.trim()) {
         setStatus("Creating local speech…");
         const spoken = await api("/skills/execute", "POST", {
@@ -853,7 +891,7 @@ function Workspace({
         <div className="chat-options">
           <select
             aria-label="Model"
-            disabled={!!project}
+            disabled={!!project || talking}
             value={project?.agent?.draft?.modelId ?? modelId}
             onChange={(e) => setModel(e.target.value)}
           >
@@ -876,7 +914,7 @@ function Workspace({
           <select
             aria-label="Specialist"
             value={agentId}
-            disabled={!!id || !!project}
+            disabled={!!id || !!project || talking}
             onChange={(e) => {
               setAgent(e.target.value);
               if (modelId.startsWith("evaluation:")) setModel("");
@@ -891,6 +929,7 @@ function Workspace({
           </select>
           <select
             aria-label="Reasoning profile"
+            disabled={talking}
             value={profile}
             onChange={(e) => setProfile(e.target.value)}
           >
@@ -936,37 +975,47 @@ function Workspace({
             <div className="chat-welcome">
               <span className="large-mark">✦</span>
               <h1>
-                {project ? "Ask about your project" : "What’s on your mind?"}
+                {talking
+                  ? "Let’s talk"
+                  : project
+                    ? "Ask about your project"
+                    : "What’s on your mind?"}
               </h1>
               <p>
-                {project
-                  ? "Explore your documents and ask questions, with sources you can check."
-                  : "Your models. Your knowledge. A little more room to think."}
+                {talking
+                  ? "Pause to send each thought. Your words stay in chat. The microphone pauses during replies."
+                  : project
+                    ? "Explore your documents and ask questions, with sources you can check."
+                    : agentId
+                      ? "Ask your specialist a question."
+                      : "Type a message or choose Talk for a hands-free conversation."}
               </p>
-              <div className="suggestions">
-                {(project
-                  ? [
-                      "What do you know about this project?",
-                      "Summarize the key points in my documents",
-                    ]
-                  : [
-                      "What is today's date?",
-                      "Calculate 18% of 250",
-                      "Analyze the spreadsheet I attached",
-                    ]
-                ).map((s: string) => (
-                  <button
-                    className="secondary"
-                    key={s}
-                    onClick={() => {
-                      setText(s);
-                      composer.current?.focus();
-                    }}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+              {!talking && (
+                <div className="suggestions">
+                  {(project
+                    ? [
+                        "What do you know about this project?",
+                        "Summarize the key points in my documents",
+                      ]
+                    : [
+                        "What is today's date?",
+                        "Calculate 18% of 250",
+                        "Analyze the spreadsheet I attached",
+                      ]
+                  ).map((s: string) => (
+                    <button
+                      className="secondary"
+                      key={s}
+                      onClick={() => {
+                        setText(s);
+                        composer.current?.focus();
+                      }}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
               {testing &&
                 !!project?.agent?.draft?.evaluationPrompts?.length && (
                   <details className="chat-evaluation-prompts">
@@ -1091,7 +1140,7 @@ function Workspace({
           )}
           <div ref={bottom} />
         </div>
-        <div className="composer-area">
+        <div className={talking ? "composer-area talking" : "composer-area"}>
           {showLatest && messages.length > 0 && (
             <button
               className="jump-latest"
@@ -1118,35 +1167,67 @@ function Workspace({
             />
           )}
           <div className="composer-tools">
-            <VoiceControls
-              compact
-              disabled={locked || loading}
-              onRecording={async (file) => {
-                const uploaded = await attach(file);
-                if (!uploaded)
-                  throw new Error("The recording could not be attached.");
-                const transcript = await api("/skills/execute", "POST", {
-                  id: "transcribe",
-                  input: {
-                    attachmentId: uploaded.attachmentId,
-                    language: "auto",
-                  },
-                  conversationId: uploaded.conversationId,
-                  ...(project ? { projectId: project.id } : {}),
-                });
-                if (
-                  transcript.status === "needs_review" ||
-                  !transcript.files?.some(
-                    (f: Row) => f.filename === "transcript.txt",
+            {(!project ||
+              ["transcribe", "speak"].every((tool) =>
+                project.agent?.draft?.tools?.includes(tool),
+              )) && (
+              <VoiceControls
+                compact
+                projectId={project?.id}
+                disabled={locked || loading}
+                onSession={(active) => {
+                  if (active) {
+                    setVoiceReply("");
+                    setError("");
+                    // Start the selected local worker while the user is talking.
+                    // Measured routing chooses its model at request time.
+                    const selected = modelId || models.data?.defaults?.chat;
+                    if (
+                      canLoadModel &&
+                      selected &&
+                      !selected.startsWith("evaluation:")
+                    )
+                      void api(`/models/${selected}/load`, "POST", {
+                        voiceWarmup: true,
+                      }).catch(() => {
+                        // Normal chat retries admission and reports any failure.
+                      });
+                  }
+                  setTalking(active);
+                }}
+                onTurn={
+                  project || !agentId
+                    ? (prompt, session) =>
+                        send(false, { prompt, conversationId: id, session })
+                    : undefined
+                }
+                onRecording={async (file) => {
+                  const uploaded = await attach(file);
+                  if (!uploaded)
+                    throw new Error("The recording could not be attached.");
+                  const transcript = await api("/skills/execute", "POST", {
+                    id: "transcribe",
+                    input: {
+                      attachmentId: uploaded.attachmentId,
+                      language: "auto",
+                    },
+                    conversationId: uploaded.conversationId,
+                    ...(project ? { projectId: project.id } : {}),
+                  });
+                  if (
+                    transcript.status === "needs_review" ||
+                    !transcript.files?.some(
+                      (f: Row) => f.filename === "transcript.txt",
+                    )
                   )
-                )
-                  throw new Error(transcript.text);
-                await send(false, {
-                  prompt: transcript.text,
-                  conversationId: uploaded.conversationId,
-                });
-              }}
-            />
+                    throw new Error(transcript.text);
+                  await send(false, {
+                    prompt: transcript.text,
+                    conversationId: uploaded.conversationId,
+                  });
+                }}
+              />
+            )}
             <details className="knowledge-picker composer-picker">
               <summary>Skills and file creation</summary>
               <div className="composer-popover">
@@ -4685,7 +4766,10 @@ function App() {
           ) : page === "Home" ? (
             <Home navigate={navigate} session={s} />
           ) : page === "AI Workspace" ? (
-            <Workspace navigate={navigate} />
+            <Workspace
+              navigate={navigate}
+              canLoadModel={s.permissions.includes("models.manage")}
+            />
           ) : page === "Coding Workspace" ? (
             <CodingWorkspace />
           ) : page === "Projects" ? (

@@ -15,6 +15,7 @@ export const STUDIO_RUNTIME_KINDS = [
   "search",
   "ocr",
   "speech",
+  "kokoro",
   "vision",
 ] as const;
 export type StudioRuntimeKind = (typeof STUDIO_RUNTIME_KINDS)[number];

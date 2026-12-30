@@ -122,8 +122,15 @@ export async function localMedia(
     throw AppError.unavailable(
       `Install the ${kind} capability in Skills & Integrations first.`,
     );
-  const memoryMb = kind === "vision" ? 3072 : kind === "speech" ? 1536 : 1024,
-    release = await ctx.engine.reserveExternal(memoryMb * 1024 ** 2);
+  const memoryMb = kind === "vision" ? 3072 : kind === "speech" ? 1536 : 1024;
+  const release = await ctx.engine
+    .reserveExternal(memoryMb * 1024 ** 2)
+    .catch((error) => {
+      if (kind !== "speech") throw error;
+      throw AppError.unavailable(
+        "Voice needs 1.5 GiB of available server memory in addition to the system reserve. Wait for running jobs or choose a smaller model.",
+      );
+    });
   const parent = join(ctx.studioRuntimes.root, "tasks");
   let work: string;
   try {
@@ -162,6 +169,9 @@ export async function localMedia(
           ...options,
           stdin: JSON.stringify({
             model: join(models, "voice.onnx"),
+            kokoro: ctx.studioRuntimes.describe("kokoro").ready
+              ? ctx.studioRuntimes.modelPath("kokoro")
+              : undefined,
             text: input.text,
             output,
           }),
@@ -373,6 +383,28 @@ export async function mediaSkill(
   input: z.infer<typeof mediaInput>,
   s: SkillScope,
 ): Promise<SkillResult> {
+  if (s.voiceTurn) {
+    if (
+      !s.userId ||
+      s.apiKeyId ||
+      (s.config && !s.projectId) ||
+      !["transcribe", "speak"].includes(operation)
+    )
+      throw AppError.forbidden("Voice sessions require Studio access.");
+    const result = await localMedia(
+      ctx,
+      operation,
+      {
+        ...input,
+        ...(operation === "transcribe"
+          ? { content: s.voiceTurn.recording, filename: "turn.wav" }
+          : {}),
+      },
+      s.signal,
+    );
+    if ("audio" in result) s.voiceTurn.reply = result.audio;
+    return { text: result.text };
+  }
   let file: Awaited<ReturnType<Context["attachments"]["download"]>> | undefined;
   if (operation !== "speak") {
     if (!s.userId || !s.conversationId || s.apiKeyId)

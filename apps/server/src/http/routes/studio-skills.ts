@@ -290,6 +290,74 @@ export function registerStudioSkills(app: FastifyInstance, ctx: AppContext) {
       [p.tenantId, p.userId],
     );
   });
+  // Audio is transient. Use the normal skill permission, rate, audit and resource
+  // checks, without creating an attachment or a generated file for each turn.
+  app.post("/api/studio/skills/voice", async (req, reply) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "chat.use");
+    const voiceTurn: { recording?: Buffer; reply?: Buffer } = {};
+    const { projectId } = parse(
+      z.object({ projectId: z.string().min(1).max(100).optional() }),
+      req.query,
+    );
+    const project = projectId
+      ? await ctx.db.get<{ agent_id: string | null }>(
+          "SELECT agent_id FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
+          [projectId, p.tenantId, p.userId],
+        )
+      : null;
+    if (projectId && !project?.agent_id) throw AppError.notFound("Project");
+    const config = project?.agent_id
+      ? (await ctx.agents.require(p.tenantId, project.agent_id)).draft
+      : null;
+    if (
+      config &&
+      !["transcribe", "speak"].every((id) => config.tools.includes(id))
+    )
+      throw AppError.forbidden(
+        "Enable Speech transcription and Read aloud for this project.",
+      );
+    const scope = {
+      tenantId: p.tenantId,
+      userId: p.userId,
+      projectId,
+      agentId: project?.agent_id,
+      config,
+      voiceTurn,
+      signal: disconnectSignal(req, reply).signal,
+    };
+    if (req.isMultipart()) {
+      const file = await req.file({
+        limits: { files: 1, fields: 0, fileSize: 44 + 120 * 32000 },
+      });
+      if (!file) throw AppError.invalid("A voice recording is required.");
+      voiceTurn.recording = await file.toBuffer();
+      const result = await ctx.skills.respond(scope, "", {
+        id: "transcribe",
+        input: { language: "en" },
+      });
+      if (result?.skill !== "transcribe")
+        throw AppError.forbidden(
+          "Transcription is unavailable for this project.",
+        );
+      return { text: result.text };
+    }
+    const body = parse(
+      z.object({ text: z.string().trim().min(1).max(2500) }),
+      req.body,
+    );
+    const spoken = await ctx.skills.respond(scope, body.text, {
+      id: "speak",
+      input: body,
+    });
+    if (spoken?.skill !== "speak")
+      throw AppError.forbidden(
+        "This project did not authorize reading that reply aloud.",
+      );
+    if (!voiceTurn.reply) throw AppError.unavailable("No audio was generated.");
+    return reply.type("audio/wav").send(voiceTurn.reply);
+  });
   app.post("/api/studio/skills/execute", async (req, reply) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

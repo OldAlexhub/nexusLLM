@@ -11,6 +11,9 @@ strongest unmodified upstream baseline (llama.cpp) before any improvement is cla
 On top of the engine, Nexus LLM provides persistent memory, company knowledge, specialists, an OpenAI-compatible API
 and Nexus LLM Studio, deployable on [Nexus Server](docs/NEXUS_COMPATIBILITY.md).
 
+[Set up the personal companion](docs/COMPANION.md) for click-to-talk voice,
+cross-thread memory, local web research and project skills in VS Code.
+
 Studio now groups everyday work into **AI Workspace, My Projects, Automations,
 Skills & Integrations, and Administration**. **Create AI Project** connects purpose,
 sources, boundaries, learning, testing and publication in one guided flow. Existing

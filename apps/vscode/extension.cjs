@@ -298,6 +298,10 @@ exports.activate = (context) => {
           await vscode.commands.executeCommand("nexus.home.focus");
         return;
       }
+      if (panel.access() === "Read only" && id !== "addSelection")
+        throw Error(
+          "Change access in the Nexus sidebar before running a task.",
+        );
       let connection = raw && JSON.parse(raw);
       if (!connection || (url && connection.url !== url)) {
         connection = await connect(context, url);

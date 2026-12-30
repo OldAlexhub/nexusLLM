@@ -1,0 +1,58 @@
+{
+  "name": "nexus-ai-workspace",
+  "productName": "Nexus AI Workspace",
+  "version": "0.1.0",
+  "description": "A folder-based desktop assistant for your self-hosted Nexus project",
+  "author": "Old Alex Hub, LLC",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-builder --win nsis --x64 && node release.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.oldalexhub.nexus.workspace",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "workspace.*",
+      "index.html",
+      "*.css",
+      "*.js",
+      "*.png",
+      {
+        "from": "../vscode",
+        "to": "core",
+        "filter": [
+          "client.cjs",
+          "builder.cjs",
+          "conversation.cjs",
+          "browser-agent.cjs",
+          "routines.cjs",
+          "tasks.cjs",
+          "agent.cjs"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "Nexus-AI-Workspace-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

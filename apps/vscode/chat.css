@@ -348,6 +348,18 @@ input {
   margin-left: auto;
   flex: 0 1 auto;
 }
+#permissions {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 0.88em;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+#access {
+  padding: 3px;
+  color: var(--accent);
+}
 .chip {
   background: var(--line);
   max-width: 98%;

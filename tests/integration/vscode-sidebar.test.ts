@@ -80,10 +80,14 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     const body = JSON.parse(options.body);
     requests.push(body);
     const content = body.response_format
-      ? JSON.stringify({
-          summary: "Done",
-          files: [{ path: "index.html", content: "<main>result</main>" }],
-        })
+      ? JSON.stringify(
+          body.response_format.json_schema.schema.properties.paths
+            ? {
+                summary: "Done",
+                paths: ["index.html"],
+              }
+            : { content: "<main>result</main>" },
+        )
       : "Answer <img src=x> ✓";
     return new Response(
       "data: " +
@@ -119,7 +123,8 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     expect(await page.locator("img").count()).toBe(0);
     expect(requests[0].messages[0].content).toContain("attachment sample");
     expect(await page.content()).not.toContain(key);
-    await page.selectOption("#mode", "Build");
+    expect(await page.inputValue("#mode")).toBe("Agent");
+    await page.selectOption("#access", "Review");
     await page.fill("#prompt", "Make the project");
     await page.click("#send");
     await page.waitForSelector("#proposal .file");
@@ -130,12 +135,36 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     expect(await readFile(join(root, "index.html"), "utf8")).toBe(
       "<main>result</main>",
     );
+    await page.selectOption("#access", "Workspace");
+    await page.click("#new");
+    await page.waitForSelector("#build");
+    await page.fill(
+      "#prompt",
+      "build me the funniest calculator using javascript",
+    );
+    await page.click("#send");
+    await page.waitForSelector(
+      ".failed:has-text('Attach the current version')",
+    );
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>result</main>",
+    );
+    await rm(join(root, "index.html"));
+    await page.fill(
+      "#prompt",
+      "build me the funniest calculator using javascript",
+    );
+    await page.click("#send");
+    await page.waitForSelector(".reply:has-text('Saved in')");
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>result</main>",
+    );
     expect(JSON.stringify([...memory.values()])).not.toContain(
       "attachment sample",
     );
     await page.click("#new");
     await page.waitForSelector("#build");
-    expect(await page.locator("#history option").count()).toBe(2);
+    expect(await page.locator("#history option").count()).toBe(3);
     expect(errors).toEqual([]);
   } finally {
     vi.unstubAllGlobals();

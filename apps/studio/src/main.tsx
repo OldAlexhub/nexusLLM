@@ -23,6 +23,7 @@ import {
 import { useResource, Notice, Action } from "./ui";
 import { VoiceControls, normalizeAudio } from "./voice";
 import { openCompanion } from "./desktop";
+import { DesktopDownload } from "./downloads";
 import { CodingWorkspace } from "./coding";
 import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
@@ -49,6 +50,7 @@ import {
 type Row = Record<string, any>;
 const nav = [
   "Home",
+  "Downloads",
   "AI Workspace",
   "Projects",
   "Coding Workspace",
@@ -295,6 +297,7 @@ function Home({
           Start a conversation
         </button>
       </div>
+      <DesktopDownload compact />
       {data.alerts.map((a: Row, i: number) => (
         <Notice key={i}>
           {a.message}{" "}
@@ -4746,10 +4749,12 @@ function App() {
     ) : null;
   const projectRoute = /^(Project|Build):([^:]+):(.+)$/.exec(page);
   const primary = [
+    "Home",
     "AI Workspace",
     "My Projects",
     "Automations",
     "Skills & Integrations",
+    "Downloads",
     "Administration",
   ];
   return (
@@ -4929,6 +4934,8 @@ function App() {
             </>
           ) : page === "Home" ? (
             <Home navigate={navigate} session={s} />
+          ) : page === "Downloads" ? (
+            <DesktopDownload />
           ) : page === "AI Workspace" ? (
             <Workspace
               navigate={navigate}

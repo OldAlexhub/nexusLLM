@@ -3,7 +3,8 @@ const path = require("node:path");
 const { randomBytes, randomUUID } = require("node:crypto");
 const { authorize } = require("./client.cjs");
 const { complete, describe, research } = require("./conversation.cjs");
-const { snapshot, propose, applyPlan } = require("./builder.cjs");
+const { snapshot } = require("./builder.cjs");
+const agent = require("./agent.cjs");
 const { browse } = require("./browser-agent.cjs");
 
 function html() {
@@ -56,11 +57,53 @@ function register(context, vscode, { dispatch, taskCommand }) {
   const busy = () => !!controller || locked;
   const post = (data) => web?.postMessage(data);
   const thread = () => threads.find((t) => t.id === active);
-  const folder = () => ws.workspaceFolders?.[0];
-  async function root() {
+  let destination,
+    access = "Workspace";
+  const builds = new WeakMap();
+  const folder = () =>
+    ws.workspaceFolders?.length === 1
+      ? ws.workspaceFolders[0]
+      : ws.workspaceFolders?.length
+        ? ws.workspaceFolders.find(
+            (f) => f.uri.fsPath === destination?.uri.fsPath,
+          )
+        : destination;
+  async function chooseFolder() {
+    if (ws.workspaceFolders?.length) {
+      if (ws.workspaceFolders.length === 1) {
+        await vscode.commands.executeCommand("workbench.view.explorer");
+        return;
+      }
+      const choice = await ui.showWorkspaceFolderPick({
+        placeHolder: "Choose an open workspace folder for Nexus",
+      });
+      if (!choice) throw Error("Choose an open project folder to build here.");
+      destination = choice;
+      render();
+      return;
+    }
+    const result = await ui.showOpenDialog({
+      title: "Where should Nexus build this project?",
+      openLabel: "Use this folder",
+      canSelectMany: false,
+      canSelectFolders: true,
+      canSelectFiles: false,
+    });
+    if (!result?.length)
+      throw Error(
+        "Select a folder to build files. Your request is still here.",
+      );
+    const uri = result[0];
+    if (uri.scheme !== "file") throw Error("Select a local folder.");
+    await agent.workspaceRoot(uri.fsPath);
+    destination = { uri, name: path.basename(uri.fsPath) };
+    render();
+  }
+  async function root(pick = false) {
+    if (!folder() && pick) await chooseFolder();
     if (folder()?.uri.scheme !== "file")
-      throw Error("Open a local project folder in VS Code first.");
-    return fs.promises.realpath(folder().uri.fsPath);
+      throw Error("Choose a local project folder first.");
+    return agent.workspaceRoot(folder().uri.fsPath);
   }
   const save = () => context.workspaceState.update(store, threads);
   const progress = (text) => {
@@ -83,6 +126,8 @@ function register(context, vscode, { dispatch, taskCommand }) {
       type: "state",
       project: connection ? new URL(connection.url).pathname.split("/")[2] : "",
       folder: folder()?.name,
+      destination: folder()?.uri.fsPath,
+      access,
       active,
       threads: threads.map((t) => ({
         id: t.id,
@@ -154,7 +199,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     }
     if (doc.uri.scheme !== "file" || doc.isDirty)
       throw Error("Save the file inside the open folder before attaching it.");
-    const base = await root();
+    const base = await root(true);
     const relative = path
       .relative(base, doc.fileName)
       .split(path.sep)
@@ -163,8 +208,17 @@ function register(context, vscode, { dispatch, taskCommand }) {
     attach({ name: relative, path: relative, content });
   }
   async function submit(msg) {
-    const prompt = msg.prompt?.trim(),
-      mode = msg.mode;
+    const prompt = msg.prompt?.trim();
+    const script = agent.localScript(msg.mode, prompt || "");
+    if (script && !plan && !attachments.length && !msg.query) {
+      await runScript(script);
+      return;
+    }
+    const mode = agent.route(
+      msg.mode,
+      prompt || "",
+      thread()?.turns.some((t) => t.written),
+    );
     if (
       !prompt ||
       prompt.length > 12000 ||
@@ -177,7 +231,11 @@ function register(context, vscode, { dispatch, taskCommand }) {
       (attachments.length || msg.query)
     )
       throw Error("Remove attachments and Web for this mode.");
-    const base = mode === "Build" ? await root() : null;
+    if (access === "Read only" && mode !== "Chat")
+      throw Error(
+        "Read only is on. Switch access to Review or Workspace for actions.",
+      );
+    const base = mode === "Build" ? await root(true) : null;
     let t = thread();
     if (!t) t = { id: randomUUID(), turns: [] };
     active = t.id;
@@ -269,18 +327,35 @@ function register(context, vscode, { dispatch, taskCommand }) {
             : "") + prompt;
         if (mode === "Build") {
           progress("Planning files…");
-          const proposal = await propose(connection, {
+          const checkpoint = builds.get(t) || {};
+          builds.set(t, checkpoint);
+          const proposal = await agent.prepare(connection, {
+            checkpoint,
             prompt: request,
             root: base,
             history,
             files,
             signal,
             progress,
+            dirty,
           });
           signal.throwIfAborted();
-          plan = proposal;
-          turn.local = true;
-          turn.answer = "Proposed changes\n" + plan.summary;
+          if (agent.canWrite(proposal, access, history)) {
+            Object.assign(
+              turn,
+              await agent.commit(connection, proposal, {
+                root: await root(),
+                signal,
+                dirty,
+                progress,
+              }),
+            );
+          } else {
+            plan = proposal;
+            turn.local = true;
+            turn.answer = "Proposed changes\n" + plan.summary;
+          }
+          builds.delete(t);
         } else {
           progress("Thinking…");
           turn.answer = await complete(connection, {
@@ -297,6 +372,14 @@ function register(context, vscode, { dispatch, taskCommand }) {
     } catch (e) {
       turn.failed = true;
       turn.answer = signal.aborted ? "Stopped." : e.message;
+      if (mode === "Build" && builds.has(t)) {
+        turn.retry = true;
+        if (builds.get(t).output?.length)
+          turn.answer +=
+            "\n" +
+            builds.get(t).output.length +
+            " files staged locally for this session.";
+      }
       attachments = input;
     } finally {
       controller = undefined;
@@ -305,7 +388,9 @@ function register(context, vscode, { dispatch, taskCommand }) {
     }
   }
   async function runScript(script) {
-    const base = await root();
+    if (access === "Read only")
+      throw Error("Switch out of Read only to run project scripts.");
+    const base = await root(true);
     const json = JSON.parse((await snapshot(base, "package.json")) || "{}");
     if (!json.scripts?.[script])
       throw Error("No npm " + script + " script in this folder.");
@@ -327,7 +412,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     await authorize(connection, "vscode");
     const task = new vscode.Task(
       { type: "nexus", script },
-      folder(),
+      ws.getWorkspaceFolder(folder().uri) ?? vscode.TaskScope.Workspace,
       "Nexus · " + script,
       "Nexus",
       new vscode.ShellExecution("npm run " + script, { cwd: base }),
@@ -369,8 +454,31 @@ function register(context, vscode, { dispatch, taskCommand }) {
       )
     )
       return dispatch({ id: m.id });
-    if (m.type === "folder")
-      return vscode.commands.executeCommand("vscode.openFolder");
+    if (
+      m.type === "access" &&
+      ["Read only", "Review", "Workspace"].includes(m.value)
+    ) {
+      if (plan) throw Error("Apply or discard pending edits first.");
+      access = m.value;
+    }
+    if (m.type === "folder") {
+      if (plan) throw Error("Apply or discard the proposal first.");
+      return chooseFolder();
+    }
+    if (m.type === "openFile") {
+      const record = thread()?.turns[m.turn]?.written;
+      const file = record?.files[m.index];
+      if (
+        !file ||
+        record.root !== (await root()) ||
+        (await snapshot(record.root, file.name)) === null
+      )
+        throw Error("Choose the original project folder to open this file.");
+      return ui.showTextDocument(
+        vscode.Uri.file(path.join(record.root, file.name)),
+        { preview: false },
+      );
+    }
     if (m.type === "send") {
       locked = true;
       try {
@@ -450,11 +558,12 @@ function register(context, vscode, { dispatch, taskCommand }) {
           return;
         if (plan.root !== (await root()))
           throw Error("Project folder changed.");
-        await authorize(connection, "vscode");
-        await applyPlan(plan, dirty);
         const last = thread().turns.at(-1);
+        Object.assign(
+          last,
+          await agent.commit(connection, plan, { root: await root(), dirty }),
+        );
         last.answer = "Applied · " + names.join(", ") + "\n\n" + plan.summary;
-        last.local = false;
         plan = undefined;
         await save();
       } finally {
@@ -498,6 +607,11 @@ function register(context, vscode, { dispatch, taskCommand }) {
         if (e.key === "nexusProject") void sync();
       }),
     );
-  return { sync, busy, addSelection: () => attachEditor(true) };
+  return {
+    sync,
+    busy,
+    access: () => access,
+    addSelection: () => attachEditor(true),
+  };
 }
 module.exports = { register, html, validateAttachment };

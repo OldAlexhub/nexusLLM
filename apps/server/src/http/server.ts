@@ -1,4 +1,5 @@
 import { registerStudioProjects } from "./routes/studio-projects";
+import { registerDesktop } from "./routes/studio-desktop";
 import { registerStudioSkills } from "./routes/studio-skills";
 import { readiness } from "../modules/diagnostics";
 import cookie from "@fastify/cookie";
@@ -191,6 +192,7 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioAttachments(app, ctx);
   registerStudioCoding(app, ctx);
   registerStudioProjects(app, ctx);
+  registerDesktop(app, ctx);
   registerStudioSkills(app, ctx);
   registerStudioKnowledge(app, ctx);
   registerStudioMemory(app, ctx);

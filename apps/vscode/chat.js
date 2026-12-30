@@ -57,7 +57,7 @@ function format(container, text) {
   });
 }
 function controls() {
-  const code = ["Chat", "Build"].includes(mode.value);
+  const code = ["Agent", "Chat", "Build"].includes(mode.value);
   $("web").hidden =
     $("add").hidden =
     $("selection").hidden =
@@ -66,6 +66,7 @@ function controls() {
   url.hidden = mode.value !== "Browser";
   query.hidden = !code || $("web").getAttribute("aria-pressed") !== "true";
   promptBox.placeholder = {
+    Agent: "Ask a question or build a project…",
     Chat: "Ask Nexus anything…",
     Build: "Describe the project or change…",
     Browser: "What should I find on this site?",
@@ -86,6 +87,14 @@ function render(s) {
   $("ideas").hidden = footer.hidden = !s.project;
   $("welcome").hidden = !!s.turns.length;
   $("folder").textContent = s.folder ? "▱ " + s.folder : "Open folder";
+  $("folder").title = s.destination || "Choose a destination folder";
+  $("access").value = s.access;
+  $("access").disabled = s.busy || !!s.files;
+  $("scope").textContent = {
+    Workspace: "Saves new code automatically",
+    Review: "Review every file first",
+    "Read only": "Chat and attachments only",
+  }[s.access];
   $("messages").replaceChildren();
   s.turns.forEach((t, i) => {
     const req = node("div", t.prompt, "request");
@@ -98,6 +107,46 @@ function render(s) {
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
     format(lastReply, t.answer);
     $("messages").append(req, by, lastReply);
+    if (t.retry && i === s.turns.length - 1 && !s.busy)
+      $("messages").append(
+        button(
+          "Resume build",
+          () => {
+            mode.value = "Build";
+            promptBox.value = t.prompt;
+            if (t.query) {
+              $("web").setAttribute("aria-pressed", "true");
+              query.value = t.query;
+            }
+            controls();
+            $("send").click();
+          },
+          "primary",
+        ),
+      );
+    t.written?.files.forEach((file, index) => {
+      const link = button(
+        "✓ " + file.name + "  ↗",
+        () => send("openFile", { turn: i, index }),
+        "source",
+      );
+      link.title = "Open in editor";
+      $("messages").append(link);
+    });
+    if (t.mode === "Chat" && t.answer.includes("\x60\x60\x60") && !t.failed) {
+      $("messages").append(
+        button(
+          "Build this in my folder",
+          () => {
+            mode.value = "Build";
+            controls();
+            promptBox.value = t.prompt;
+            promptBox.focus();
+          },
+          "primary",
+        ),
+      );
+    }
     if (t.mode === "Browser" && t.sources?.length)
       $("messages").append(node("div", "Pages visited", "small"));
     t.sources?.forEach((ref, index) => {
@@ -164,7 +213,7 @@ window.addEventListener("message", ({ data: m }) => {
     promptBox.value = query.value = url.value = "";
     notice("");
     $("web").setAttribute("aria-pressed", "false");
-    if (m.type === "reset") mode.value = "Chat";
+    if (m.type === "reset") mode.value = "Agent";
     controls();
   }
   if (m.type === "progress") {
@@ -221,6 +270,7 @@ $("explain").onclick = () => {
   promptBox.focus();
 };
 mode.onchange = controls;
+$("access").onchange = () => send("access", { value: $("access").value });
 $("web").onclick = () => {
   $("web").setAttribute(
     "aria-pressed",

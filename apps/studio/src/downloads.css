@@ -1,0 +1,94 @@
+.desktop-release {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: linear-gradient(108deg, #132e34, #15443f);
+  color: #fff;
+  padding: 34px clamp(22px, 3vw, 48px);
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+.desktop-release.compact {
+  padding: 20px 24px;
+  gap: 18px;
+}
+.desktop-release svg {
+  width: 64px;
+  height: 64px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff2e;
+  color: #88efd2;
+  border-radius: 16px;
+}
+.desktop-release.compact svg {
+  width: 50px;
+  height: 50px;
+}
+.desktop-release > div:first-of-type {
+  flex: 1 1 300px;
+}
+.desktop-release h1,
+.desktop-release h2 {
+  color: #fff;
+  margin: 4px 0 6px;
+  line-height: 1.16;
+}
+.desktop-release small {
+  color: #9fe2ce;
+  letter-spacing: 0.11em;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.desktop-release p {
+  color: #daece9;
+  margin: 0;
+  font-size: 0.95rem;
+  max-width: 58ch;
+}
+.release-action {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+}
+.release-action span,
+.release-action a {
+  color: #d3e9e5;
+  font-size: 0.82rem;
+}
+.release-action a.download-exe {
+  background: #93eed3;
+  color: #10302e;
+  padding: 12px 18px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.release-action a.download-exe:hover {
+  background: #bff9e8;
+}
+.release-steps {
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+.release-steps li {
+  margin: 12px 0;
+}
+.release-hash {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+@media (max-width: 720px) {
+  .desktop-release {
+    gap: 12px;
+  }
+  .release-action {
+    justify-items: start;
+  }
+  .desktop-release svg {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nexus AI Workspace</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="workspace.css" />
+    <script src="workspace.js" defer></script>
+  </head>
+  <body>
+    <section id="login" hidden>
+      <div class="signin">
+        <div class="brand"><i>И</i> NEXUS</div>
+        <h1>Connect your workspace</h1>
+        <p>
+          Use a published Nexus project with the VS Code skill enabled. Your
+          model runs on your server.
+        </p>
+        <label
+          >Server or project API URL<input
+            id="url"
+            placeholder="https://your-server"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <label
+          >Project key<input
+            type="password"
+            id="key"
+            autocomplete="off"
+            placeholder="Paste your project key"
+        /></label>
+        <button class="primary" id="connect">Connect to Nexus →</button>
+        <div id="choices"></div>
+        <p class="small">
+          Windows protects your saved key and local chats. Desktop permissions
+          reset each time the app opens.
+        </p>
+      </div>
+    </section>
+    <div id="app" hidden>
+      <aside>
+        <div class="brand"><i>И</i> NEXUS</div>
+        <button class="outline" id="new">＋ &nbsp; New chat</button>
+        <h4>WORKSPACE</h4>
+        <button id="folder">▱ &nbsp; Choose folder</button>
+        <button id="show">Show in Explorer ↗</button>
+        <div id="scripts">
+          <button id="build">▷ &nbsp; Run build</button
+          ><button id="test">✓ &nbsp; Run tests</button>
+        </div>
+        <h4>RECENT</h4>
+        <div id="history"></div>
+        <div id="account">
+          <span id="project"></span
+          ><button id="logout" title="Disconnect project">Disconnect</button>
+        </div>
+      </aside>
+      <section id="work">
+        <header>
+          <strong id="title">New chat</strong
+          ><select id="access" aria-label="Access">
+            <option>Read only</option>
+            <option selected>Review</option>
+            <option>Workspace</option>
+            <option>Computer</option>
+          </select>
+        </header>
+        <main>
+          <section id="welcome">
+            <div class="tag">NEXUS AI WORKSPACE</div>
+            <h1>What are we building?</h1>
+            <p>Work with files on this PC and your model on the server.</p>
+            <div class="tiles">
+              <button data-mode="Build"><b>◇</b> Build a project</button
+              ><button data-mode="Browser"><b>◎</b> Browse a site</button
+              ><button data-mode="Task"><b>⌘</b> Run a PC task</button>
+            </div>
+          </section>
+          <div id="messages"></div>
+          <div id="review"></div>
+          <div id="live"></div>
+        </main>
+        <footer>
+          <div id="progress" role="status"></div>
+          <div class="composer">
+            <div id="chips"></div>
+            <input
+              id="query"
+              placeholder="Public search query or URL"
+              maxlength="500"
+              hidden
+            />
+            <input
+              id="start"
+              placeholder="Starting page • https://example.org/"
+              hidden
+            />
+            <textarea
+              id="prompt"
+              placeholder="Ask a question or describe a project…"
+              maxlength="12000"
+              rows="3"
+              aria-label="Message"
+            ></textarea>
+            <div class="tools">
+              <button id="attach" title="Attach files or an image">
+                ＋ Attach
+              </button>
+              <select id="mode" aria-label="Mode">
+                <option>Agent</option>
+                <option>Chat</option>
+                <option>Build</option>
+                <option>Browser</option>
+                <option>Task</option>
+              </select>
+              <button id="web">◎ Web</button
+              ><button id="send" class="primary">Send ↑</button>
+            </div>
+          </div>
+          <div id="scope" class="small"></div>
+        </footer>
+      </section>
+    </div>
+    <button id="notice" hidden role="alert"></button>
+  </body>
+</html>

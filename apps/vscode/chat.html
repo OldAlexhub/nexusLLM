@@ -50,12 +50,13 @@
     <div id="tools">
       <button class="icon" id="add" title="Attach files or an image" aria-label="Attach files">＋</button>
       <input id="picker" type="file" multiple hidden>
-      <select id="mode" aria-label="Mode"><option>Chat</option><option>Build</option><option>Browser</option><option>Task</option></select>
+      <select id="mode" aria-label="Mode"><option>Agent</option><option>Chat</option><option>Build</option><option>Browser</option><option>Task</option></select>
       <button id="web" title="Search the web with a separate query" aria-pressed="false">◎ Web</button>
       <button id="send" class="primary" title="Send (Enter)" aria-label="Send">↑</button>
     </div>
   </div>
   <div id="context"><button id="editor" title="Attach saved file for editing">＋ File</button><button id="selection">＋ Selection</button><button id="folder" title="Open folder"></button></div>
+  <div id="permissions"><select id="access" aria-label="File access"><option>Read only</option><option>Review</option><option selected>Workspace</option></select><span id="scope"></span></div>
 </footer>
 <script nonce="$nonce">$script</script>
 </body></html>

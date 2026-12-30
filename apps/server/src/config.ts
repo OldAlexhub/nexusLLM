@@ -29,6 +29,7 @@ export interface AppConfig {
   runtimeDir: string;
   /** Built Studio SPA, if present. */
   studioDir: string | null;
+  desktopDir?: string;
   publicBaseUrl: string | null;
   verifyNetworkTime: boolean;
   limits: {
@@ -146,6 +147,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     modelsDir,
     runtimeDir,
     studioDir: studioCandidates[0] ? resolve(studioCandidates[0]) : null,
+    desktopDir: join(dirname(fileURLToPath(import.meta.url)), "..", "..", "desktop", "dist"),
     verifyNetworkTime: env.NXLLM_TOTP_CLOCK !== "system",
     publicBaseUrl:
       env.NXLLM_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "") || null,

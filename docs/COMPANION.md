@@ -29,12 +29,18 @@ Auto checks enabled chat files and the current memory budget before generation. 
 
 Auto looks through your ten most recent successful evaluations for a base-model comparison involving that candidate. It uses one comparison at a time. Within that comparison, more passed checks win, with lower median response time breaking a tie. You can still choose a specific model or a measured evaluation in the selector. Different tasks can favor different models. An older test may not represent a new task.
 
+## Install Nexus AI Workspace
+
+Open **Home → Download for Windows** in Studio. The [Windows client](../apps/desktop/README.md) connects to the published project with its own key. Your PC runs local builds and tests. The project server runs inference.
+
+For a new server release, package the desktop client on Windows first. Include the generated `apps/desktop/release.json` with the server source. The installer itself is excluded from Git. On the private network, the platform owner can open **Downloads** and upload that release’s `Nexus-AI-Workspace-Setup.exe` once. Studio verifies its size and SHA-256, then stores the installer under the runtime directory and makes it available to signed-in users. If the matching installer is already in `apps/desktop/dist`, no upload is needed.
+
 ## Choose tools per project
 
 - **Web research** uses a configured SearXNG instance with JSON search enabled. Enable research for general chat in preferences. Projects have a separate research switch. Queries can leave your machine via search providers. Keep private details out of searches.
 - In **My Projects**, open the project’s skills. Enable transcription and speech for a voice project. Enable **VS Code** for editor assistance, **Browser routines** for page reading and **Windows apps** to launch Calculator, Notepad, Paint or File Explorer. Save the draft and publish. Choose **Connect to VS Code** and verify the project URL in VS Code before pasting its key.
 - In VS Code, install the [extension](../apps/vscode/README.md) from the VSIX if needed. Choose **Nexus → Connect Project** in a trusted workspace. Enter the published base URL ending in `/agents/<slug>/v1` and an `agents.invoke` key limited to that project. The extension uses VS Code secret storage. Use **Disconnect** when finished.
-- Open **Nexus → Chat**. Right-click non-sensitive code and choose **Add Selection to Chat**. In **Build**, use **+ File** for existing files, review the proposed diffs and choose **Apply files**. **Browser** can follow same-site links, read more and request approval to expand sections in an isolated Edge session.
+- Open **Nexus → Chat**. **Agent** defaults to Workspace access and can save new source files directly in the open folder. Use **Review** for approval before every write. Use **+ File** for existing files. **Browser** can follow same-site links, read more and request approval to expand sections in an isolated Edge session.
 - From Studio, try “Open Calculator then visit https://example.org and read the title”. Select **Review in VS Code**. The handoff passes the plain task through a local application link. Keep sensitive text out of it. From VS Code, press **Ctrl+Shift+P → Nexus: Do Task** for the same commands. Choose **Run and save**, name the task “Morning check”, then use “Run automation Morning check” next time. The published project is checked at each run. Results appear in VS Code. Use **Delete Saved Automation** to remove a sequence.
 - **Teach Browser Routine** opens a separate Edge session. Use a trusted public HTTPS address without a query or fragment. Alt-click up to 12 pieces of text, return to VS Code, choose **Finish** and review the selectors. **Run Browser Routine** asks before revisiting the page. Check that the page layout still matches. This version only re-reads selected text on one page. It does not sign in, type, submit forms or run on a schedule.
 

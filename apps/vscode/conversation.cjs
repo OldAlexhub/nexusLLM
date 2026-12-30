@@ -1,7 +1,7 @@
 const { authorize, request } = require("./client.cjs");
 
 // A single UTF-8 character or SSE record can span multiple network packets.
-async function readStream(body, emit) {
+async function readStream(body, emit, allowPartial = false) {
   const decoder = new TextDecoder();
   let pending = "",
     output = "",
@@ -17,6 +17,8 @@ async function readStream(body, emit) {
       if (!line.startsWith("data:")) continue;
       const data = line.slice(5).trim();
       if (data === "[DONE]") {
+        if (allowPartial && finish === "length" && output.trim())
+          return { text: output, meta, truncated: true };
         if (finish !== "stop" || !output.trim())
           throw Error(
             finish === "length"
@@ -57,7 +59,15 @@ function recent(history) {
 }
 async function complete(
   connection,
-  { prompt, history = [], signal, emit = () => {}, schema, maxTokens = 1400 },
+  {
+    prompt,
+    history = [],
+    signal,
+    emit = () => {},
+    schema,
+    maxTokens = 1400,
+    partial = false,
+  },
 ) {
   await authorize(connection, "vscode", signal);
   const res = await request(
@@ -82,10 +92,10 @@ async function complete(
     },
     signal,
   );
-  const result = await readStream(res.body, emit);
+  const result = await readStream(res.body, emit, partial);
   if (result.meta?.status === "needs_review" || result.meta?.skill)
     throw Error("The project could not complete this request.");
-  return result.text;
+  return partial ? result : result.text;
 }
 async function research(connection, query, signal) {
   if (!query.trim() || query.length > 500)

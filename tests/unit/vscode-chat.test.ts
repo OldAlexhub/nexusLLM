@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import { createRequire } from "node:module";
 import {
   mkdtemp,
@@ -17,6 +17,71 @@ const { applyPlan, snapshot, safePath } = load("./builder.cjs");
 const { readStream, recent } = load("./conversation.cjs");
 const { validateAttachment } = load("./panel.cjs");
 const { optionsFor } = load("./browser-agent.cjs");
+const { route, prepare, commit, canWrite } = load("./agent.cjs");
+
+it("plans and continues a short reply, then resumes after a failed request without replaying completed files", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-agent-"));
+  const prompt = "build me the funniest calculator using javascript";
+  expect(route("Agent", prompt)).toBe("Build");
+  expect(route("Agent", "How can I build a calculator?")).toBe("Chat");
+  expect(route("Agent", "Do not build any files")).toBe("Chat");
+  expect(route("Chat", prompt)).toBe("Chat");
+  const connection = {
+    user: "u",
+    key: "fixture",
+    url: "https://example.org/agents/test/v1",
+  };
+  const replies = [
+    JSON.stringify({ summary: "Plan", paths: ["index.html", "app.js"] }),
+    JSON.stringify({ content: '<script src="app.js"></script>' }),
+    null,
+    '{"content":"const x = 1;\\ncon',
+    JSON.stringify({ content: "console.log(x);" }),
+  ];
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    const content = replies.shift();
+    if (!content) throw Error("temporary outage");
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [
+            {
+              delta: { content },
+              finish_reason: content.endsWith("con") ? "length" : "stop",
+            },
+          ],
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    const opts = {
+      root,
+      prompt,
+      signal: new AbortController().signal,
+      checkpoint: {},
+    };
+    await expect(prepare(connection, opts)).rejects.toThrow("temporary outage");
+    expect(await snapshot(root, "index.html")).toBeNull();
+    const plan = await prepare(connection, opts);
+    expect(canWrite(plan, "Review", [])).toBe(false);
+    expect(canWrite(plan, "Read only", [])).toBe(false);
+    expect(canWrite(plan, "Workspace", [])).toBe(true);
+    await commit(connection, plan, opts);
+    expect(await snapshot(root, "app.js")).toBe(
+      "const x = 1;\nconsole.log(x);",
+    );
+    expect(replies).toHaveLength(0);
+  } finally {
+    vi.unstubAllGlobals();
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 it("reassembles split UTF-8, rejects truncated model output and excludes local activity from history", async () => {
   const bytes = Buffer.from(

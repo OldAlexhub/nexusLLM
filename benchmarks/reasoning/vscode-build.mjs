@@ -57,7 +57,7 @@ try {
         },
         instructions:
           "You are a practical software developer. Follow requested output formats exactly. Produce complete working code.",
-        maxOutputTokens: 3000,
+        maxOutputTokens: process.env.NXLLM_CALCULATOR ? 1024 : 3000,
       },
     },
     user.id,
@@ -151,6 +151,78 @@ try {
         )
       ).map((c) => c.url),
     );
+  } else if (process.env.NXLLM_CALCULATOR) {
+    const agent = load("../../apps/vscode/agent.cjs");
+    const root = mkdtempSync(resolve(".nxllm-dev/Calculator-"));
+    const sample = process.env.NXLLM_REPAIR_SAMPLE;
+    const files = [];
+    if (sample) {
+      if (!/^Calculator-[a-zA-Z0-9]+$/.test(sample))
+        throw Error("Use a generated calculator folder");
+      for (const name of ["index.html", "style.css", "app.js"]) {
+        const content = readFileSync(
+          resolve(".nxllm-dev", sample, name),
+          "utf8",
+        );
+        (await import("node:fs")).writeFileSync(join(root, name), content, {
+          flag: "wx",
+        });
+        files.push({ path: name, content });
+      }
+    }
+    const prompt = sample
+      ? "Fix only app.js. The browser test clicking 2 + 3 = leaves 3 on screen. Keep the funny calculator modes. Use querySelectorAll('.operator') and each button's textContent, store left operand separately before accepting the second one, then compute on equals. Use concise ordinary JS, under 1600 characters. Only app.js changes."
+      : "build me the funniest calculator using javascript";
+    if (agent.route("Agent", prompt) !== "Build") throw Error("Routing failed");
+    const plan = await agent.prepare(connection, {
+      root,
+      prompt,
+      files,
+      signal,
+      progress: (message) => {
+        if (!message.includes("characters")) console.log(message);
+      },
+    });
+    if (!sample && !agent.canWrite(plan, "Workspace", []))
+      throw Error("Expected workspace files");
+    console.log(
+      (await agent.commit(connection, plan, { root, signal })).answer,
+    );
+    console.log(plan.changes.map((f) => f.name));
+    browser = await chromium.launch({ channel: "msedge", headless: true });
+    const page = await browser.newPage({
+      serviceWorkers: "block",
+      acceptDownloads: false,
+    });
+    await page.route("**/*", (r) => {
+      const file = [
+        ...plan.changes,
+        ...files.map((f) => ({ name: f.path })),
+      ].find((f) => r.request().url() === "https://project.invalid/" + f.name);
+      return file
+        ? r.fulfill({
+            path: join(root, file.name),
+            headers: {
+              "content-security-policy":
+                "default-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'",
+            },
+          })
+        : r.abort();
+    });
+    await page.goto("https://project.invalid/index.html");
+    page.on("dialog", (d) => d.dismiss());
+    for (const label of ["2", "+", "3", "="])
+      await page
+        .getByText(label, { exact: true })
+        .first()
+        .click({ timeout: 3000 });
+    const result = await page.evaluate(() =>
+      [...document.querySelectorAll("input,output,div,span,p,h1,h2")]
+        .map((el) => el.value || el.innerText)
+        .find((v) => /^5(?:\.0+)?(?:\s|$)/.test(v?.trim())),
+    );
+    console.log("Calculator result", result);
+    if (!result) throw Error("Expected 5");
   } else {
     const root = mkdtempSync(resolve(".nxllm-dev/Counter-"));
     let chunks = 0;

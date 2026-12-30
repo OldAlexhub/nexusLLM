@@ -189,17 +189,37 @@ it("requires Studio access and project speech permissions and publishes desktop 
     ).json().capabilities.desktopSkills;
   await ctx.agents.publish(tenantId, agent.id, "v1", userId);
   expect(await info()).toEqual(["vscode"]);
-  const { makeConnection, ask, authorize } = createRequire(import.meta.url)(
-    "../../apps/vscode/client.cjs",
-  );
+  const editorImage = (image: boolean) =>
+    app.inject({
+      method: "POST",
+      url: "/agents/" + agent.slug + "/v1/chat/completions",
+      headers: { authorization: "Bearer " + key },
+      payload: {
+        messages: [{ role: "user", content: "What do you see?" }],
+        nexus_editor: "image",
+        ...(image
+          ? { nexus_image: { format: "png", base64: "aW52YWxpZA==" } }
+          : {}),
+      },
+    });
+  expect((await editorImage(false)).statusCode).toBe(400);
+  expect((await editorImage(true)).statusCode).toBe(403);
+  const {
+    makeConnection,
+    request: invoke,
+    authorize,
+  } = createRequire(import.meta.url)("../../apps/vscode/client.cjs");
   const base = await app.listen({ host: "127.0.0.1", port: 0 });
   const connection = makeConnection(
     base + "/agents/" + agent.slug + "/v1",
     key,
   );
-  expect(await ask(connection, "Calculate 21 times 2", "", false)).toContain(
-    "42",
-  );
+  const result = await invoke(connection, "/chat/completions", {
+    user: connection.user,
+    nexus_editor: "ask",
+    messages: [{ role: "user", content: "Calculate 21 times 2" }],
+  });
+  expect(result.choices[0].message.content).toContain("42");
   await expect(authorize(connection, "browser_read")).rejects.toThrow(/Enable/);
   await ctx.agents.update(
     tenantId,
@@ -220,8 +240,6 @@ it("requires Studio access and project speech permissions and publishes desktop 
     },
   });
   expect(disabled.statusCode).toBe(403);
-  await expect(
-    ask(connection, "Calculate 21 times 2", "", false),
-  ).rejects.toThrow(/Enable/);
+  await expect(authorize(connection, "vscode")).rejects.toThrow(/Enable/);
   expect((await authorize(connection, "browser_read")).version).toBe(2);
 });

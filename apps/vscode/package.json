@@ -1,9 +1,11 @@
 {
   "name": "nexus-local-companion",
   "displayName": "Nexus Companion",
-  "description": "Ask a self-hosted Nexus project, review selected code and teach browser reading routines.",
-  "version": "0.2.0",
-  "activationEvents": ["onUri"],
+  "description": "Chat with a self-hosted Nexus project, build files, research the web and guide Edge.",
+  "version": "0.3.0",
+  "activationEvents": [
+    "onUri"
+  ],
   "publisher": "old-alex-hub",
   "license": "Apache-2.0",
   "engines": {
@@ -31,18 +33,14 @@
       },
       {
         "command": "nexus.ask",
-        "title": "Ask Project",
+        "title": "Open Chat",
         "category": "Nexus"
       },
       {
-        "command": "nexus.explain",
-        "title": "Explain Selection",
-        "category": "Nexus"
-      },
-      {
-        "command": "nexus.edit",
-        "title": "Propose Edit",
-        "category": "Nexus"
+        "command": "nexus.addSelection",
+        "title": "Add Selection to Chat",
+        "category": "Nexus",
+        "enablement": "editorHasSelection"
       },
       {
         "command": "nexus.teach",
@@ -93,21 +91,17 @@
       "nexus": [
         {
           "id": "nexus.home",
-          "name": "Companion"
+          "type": "webview",
+          "name": "Chat"
         }
       ]
     },
     "menus": {
       "editor/context": [
         {
-          "command": "nexus.explain",
+          "command": "nexus.addSelection",
           "when": "editorHasSelection",
           "group": "nexus@0"
-        },
-        {
-          "command": "nexus.edit",
-          "when": "editorHasSelection",
-          "group": "nexus@1"
         }
       ]
     }

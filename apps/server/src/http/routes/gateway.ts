@@ -16,6 +16,7 @@ import {
   type Usage,
 } from "../../modules/chat";
 import { extractRememberRequest } from "../../modules/memory";
+import { mediaKind } from "../../modules/skills/media";
 import type { InstalledModel } from "../../modules/models";
 import { keyAllowsAgent, type KeyPrincipal } from "../../modules/security";
 import { AppError, isAppError } from "../../modules/shared";
@@ -75,7 +76,11 @@ const chatSchema = z
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
     nexus_skill: invocationSchema.optional(),
-    nexus_editor: z.enum(["ask", "selection"]).optional(),
+    nexus_editor: z.enum(["ask", "selection", "image"]).optional(),
+    nexus_image: z.object({
+      format: z.enum(["png", "jpeg", "webp"]),
+      base64: z.string().min(8).max(2_800_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    }).strict().optional(),
     nexus_application: z.object({
       name: z.string().trim().min(1).max(100),
       instructions: z.string().trim().min(1).max(12000),
@@ -184,6 +189,8 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
     target: { agent: Agent } | { model: InstalledModel },
   ) {
     if (body.n && body.n > 1) throw AppError.invalid("n > 1 is not supported.");
+    if ((body.nexus_editor === "image") !== !!body.nexus_image)
+      throw AppError.invalid("Editor image requests require exactly one image.");
     if (body.nexus_editor && (!("agent" in target) || body.nexus_skill || body.nexus_application || body.tools?.length))
       throw AppError.invalid("Editor requests require a published project and cannot include tool calls.");
     if (body.nexus_application && (body.response_format?.type !== "json_schema" || body.nexus_skill || body.tools?.length))
@@ -318,6 +325,23 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
       // Selection text may contain URLs or web-search instructions. Never route
       // code through automatic skills or persist it as a memory request.
       const selection = body.nexus_editor === "selection";
+      if (body.nexus_image) {
+        if (!config.tools.includes("vision"))
+          throw AppError.forbidden("Image understanding is disabled for this project.");
+        const filename = "attachment." + body.nexus_image.format;
+        const content = Buffer.from(body.nexus_image.base64,"base64");
+        if (content.length > 2 * 1024 ** 2 || mediaKind(filename, content) !== "image")
+          throw AppError.invalid("Choose a PNG, JPEG or WebP up to 2 MiB.");
+        const result = await ctx.chat.directReply({
+          tenantId: key.tenantId, userId: config.skillOwnerId,
+          apiKeyId: key.keyId, agentId: target.agent.id,
+          projectId: project?.id ?? null, config, policyHistory: messages,
+          memoryAccess: null, allowResearch: false, signal: ctl.signal,
+          editorImage: { filename, content },
+        },lastUser,{id:"vision",input:{question:lastUser.slice(0,2000)}});
+        if(!result)throw AppError.unavailable("Image analysis is unavailable.");
+        return sendDirect(result);
+      }
       const direct = body.nexus_application || selection ? null : await ctx.chat.directReply(
         {
           tenantId: key.tenantId,
@@ -710,6 +734,8 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
         tools: false,
         asyncTasks: true,
         applicationResponses: true,
+        editorVision: !!config?.tools.includes("vscode") && config.tools.includes("vision") && ctx.studioRuntimes.describe("vision").ready,
+        editorResearch: !!config?.tools.includes("research") && config.boundaries?.allowExternalResearch === true && (await ctx.skills.provider()).enabled,
         desktopSkills: (config?.tools ?? []).filter((id) =>
           ["vscode", "browser_read", "desktop_apps"].includes(id),
         ),

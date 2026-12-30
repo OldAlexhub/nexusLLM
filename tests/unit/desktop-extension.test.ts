@@ -32,9 +32,13 @@ it("reviews, saves and replays a task only under the connected project's current
       registerCommand: (name: string, fn: () => Promise<void>) =>
         commands.set(name, fn),
     },
-    workspace: { isTrusted: true, openTextDocument: vi.fn() },
+    workspace: {
+      registerTextDocumentContentProvider: vi.fn(),
+      isTrusted: true,
+      openTextDocument: vi.fn(),
+    },
     window: {
-      registerTreeDataProvider: vi.fn(),
+      registerWebviewViewProvider: vi.fn(),
       registerUriHandler: vi.fn(),
       showInputBox: async () => prompts.shift(),
       showInformationMessage: async () => decisions.shift(),

@@ -47,6 +47,7 @@ import {
 } from "./inference-budget";
 
 export interface SkillScope {
+  editorImage?: { filename: string; content: Buffer };
   /** Set only by the Studio microphone endpoint, never by skill arguments. */
   voiceTurn?: { recording?: Buffer; reply?: Buffer };
   /** Server-owned generated-token budget across classification and skill inference. */

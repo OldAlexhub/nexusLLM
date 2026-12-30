@@ -1,22 +1,10 @@
 const vscode = require("vscode");
-const { authorize, ask, makeConnection } = require("./client.cjs");
+const { authorize, makeConnection } = require("./client.cjs");
 const routines = require("./routines.cjs");
 const tasks = require("./tasks.cjs");
 const ui = vscode.window;
 const { commands } = require("./package.json").contributes;
-const icons = [
-  "plug",
-  "comment-discussion",
-  "code",
-  "diff",
-  "record",
-  "play",
-  "trash",
-  "run-all",
-  "history",
-  "trash",
-  "sign-out",
-];
+
 const secret = "nexusProject";
 const show = async (content) =>
   ui.showTextDocument(
@@ -61,90 +49,6 @@ async function connect(context, suggested) {
       (info.capabilities.desktopSkills.join(", ") || "none"),
   );
   return connection;
-}
-async function editorTask(id, connection) {
-  const editor = ui.activeTextEditor;
-  const range = editor?.selection,
-    doc = editor?.document,
-    version = doc?.version;
-  const selection = id === "ask" ? "" : doc?.getText(range);
-  if (id !== "ask" && (!selection || range.isEmpty))
-    throw Error("Select the code to review first.");
-  if (selection.length > 12000) throw Error("Select up to 12,000 characters.");
-  const edit = id === "edit";
-  const prompt = await ui.showInputBox({
-    title:
-      id === "ask"
-        ? "Ask Nexus"
-        : edit
-          ? "What should change?"
-          : "Explain this selection",
-    value:
-      id === "explain" ? "Explain this code and point out any problems." : "",
-    prompt:
-      "Send " +
-      (selection
-        ? selection.length + " selected characters and your request"
-        : "only this question") +
-      " to " +
-      connection.url,
-    ignoreFocusOut: true,
-  });
-  if (!prompt?.trim()) return;
-  const result = await ui.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: "Asking Nexus",
-      cancellable: true,
-    },
-    async (_, token) => {
-      const ctl = new AbortController();
-      token.onCancellationRequested(() => ctl.abort());
-      return ask(connection, prompt, selection, edit, ctl.signal);
-    },
-  );
-  if (!edit) return show(result);
-  const replacement = result.replace(/^```[^\n]*\n([\s\S]*?)\n```\s*$/, "$1");
-  if (!replacement.trim() || doc.isClosed || doc.version !== version)
-    throw Error(
-      "Empty proposal or document changed. Request a fresh proposal.",
-    );
-  const before = await vscode.workspace.openTextDocument({
-    language: doc.languageId,
-    content: selection,
-  });
-  const after = await vscode.workspace.openTextDocument({
-    language: doc.languageId,
-    content: replacement,
-  });
-  const afterVersion = after.version;
-  await vscode.commands.executeCommand(
-    "vscode.diff",
-    before.uri,
-    after.uri,
-    "Nexus · Selected code ↔ Proposal",
-  );
-  if (
-    (await ui.showInformationMessage(
-      "Review the diff before replacing the original selection.",
-      "Apply to selection",
-    )) !== "Apply to selection"
-  )
-    return;
-  await authorize(connection, "vscode");
-  if (
-    doc.isClosed ||
-    doc.version !== version ||
-    doc.getText(range) !== selection ||
-    after.isClosed ||
-    after.version !== afterVersion
-  )
-    throw Error("The original or preview changed. Request a new proposal.");
-  const change = new vscode.WorkspaceEdit();
-  change.replace(doc.uri, range, replacement);
-  if (!(await vscode.workspace.applyEdit(change)))
-    throw Error("Editor declined the change.");
-  await ui.showTextDocument(doc);
 }
 async function browserCommand(id, context, connection, named) {
   const storage = "read:" + connection.url;
@@ -239,7 +143,7 @@ async function browserCommand(id, context, connection, named) {
     ),
   );
 }
-async function taskCommand(id, context, connection, request) {
+async function taskCommand(id, context, connection, request, report = show) {
   const storage = "tasks:" + connection.url;
   const saved = context.globalState.get(storage, []);
   const matching = (list, name) =>
@@ -359,7 +263,7 @@ async function taskCommand(id, context, connection, request) {
     : await execute();
   if (action === "Run and save")
     await context.globalState.update(storage, [...saved, { task, name }]);
-  await show(
+  await report(
     [
       name || "Nexus task",
       new Date().toLocaleString(),
@@ -371,33 +275,14 @@ async function taskCommand(id, context, connection, request) {
   );
 }
 exports.activate = (context) => {
-  const refresh = new vscode.EventEmitter();
-  context.subscriptions.push(
-    refresh,
-    ui.registerTreeDataProvider("nexus.home", {
-      onDidChangeTreeData: refresh.event,
-      getTreeItem: (item) => item,
-      async getChildren() {
-        const stored = await context.secrets.get(secret);
-        return commands.flatMap(({ title, command }, i) => {
-          if (!stored && i !== 0) return [];
-          const item = new vscode.TreeItem(
-            i === 0 && stored ? "Change project" : title,
-          );
-          item.command = { command, title };
-          item.iconPath = new vscode.ThemeIcon(icons[i]);
-          if (i === 0 && stored)
-            item.description = new URL(JSON.parse(stored).url).pathname.split(
-              "/",
-            )[2];
-          return [item];
-        });
-      },
-    }),
-  );
+  const panel = require("./panel.cjs").register(context, vscode, {
+    dispatch,
+    taskCommand,
+  });
   let busy = false;
   async function dispatch({ id, task, url }) {
-    if (busy)
+    if (id === "ask") return vscode.commands.executeCommand("nexus.home.focus");
+    if (busy || panel.busy())
       return ui.showInformationMessage("Finish the current Nexus task first.");
     busy = true;
     try {
@@ -408,7 +293,11 @@ exports.activate = (context) => {
         return;
       }
       const raw = await context.secrets.get(secret);
-      if (id === "connect") return void (await connect(context, url));
+      if (id === "connect") {
+        if (await connect(context, url))
+          await vscode.commands.executeCommand("nexus.home.focus");
+        return;
+      }
       let connection = raw && JSON.parse(raw);
       if (!connection || (url && connection.url !== url)) {
         connection = await connect(context, url);
@@ -418,14 +307,17 @@ exports.activate = (context) => {
       }
       if (["task", "saved", "forget"].includes(id))
         return await taskCommand(id, context, connection, task);
-      if (["ask", "explain", "edit"].includes(id))
-        await editorTask(id, connection);
-      else await browserCommand(id, context, connection);
+      if (id === "addSelection") {
+        await vscode.commands.executeCommand("nexus.home.focus");
+        await panel.sync();
+        return await panel.addSelection();
+      }
+      await browserCommand(id, context, connection);
     } catch (error) {
       ui.showErrorMessage("Nexus · " + error.message);
     } finally {
       busy = false;
-      refresh.fire();
+      await panel.sync();
     }
   }
   context.subscriptions.push(

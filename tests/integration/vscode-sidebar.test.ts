@@ -1,0 +1,179 @@
+import { it, expect, vi } from "vitest";
+import { createRequire } from "node:module";
+import { chromium } from "@playwright/test";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+const load = createRequire(
+  new URL("../../apps/vscode/extension.cjs", import.meta.url),
+);
+const { register } = load("./panel.cjs");
+const { navigate } = load("./browser-agent.cjs");
+it("runs a full sidebar request with a text attachment and applies reviewed files only", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-sidebar-"));
+  const browser = await chromium.launch({ headless: true, channel: "msedge" });
+  const page = await browser.newPage({ viewport: { width: 330, height: 715 } });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const requests: any[] = [];
+  const key = "fake-project-key";
+  const memory = new Map<string, unknown>();
+  let receive: any,
+    provider: any,
+    connected = false;
+  const view: any = {
+    onDidDispose: () => {},
+    webview: {
+      onDidReceiveMessage: (fn: any) => {
+        receive = fn;
+      },
+      postMessage: (m: unknown) =>
+        page.evaluate((data) => window.postMessage(data, "*"), m),
+    },
+  };
+  const ctx = {
+    secrets: {
+      get: async () =>
+        connected
+          ? JSON.stringify({
+              user: "fixture",
+              url: "https://server.example.org/agents/developer/v1",
+              key,
+            })
+          : undefined,
+    },
+    subscriptions: [],
+    workspaceState: {
+      get: (k: string, d: unknown) => memory.get(k) ?? d,
+      update: (k: string, v: unknown) => memory.set(k, v),
+    },
+  };
+  const vscode = {
+    workspace: {
+      registerTextDocumentContentProvider: () => {},
+      textDocuments: [],
+      isTrusted: true,
+      workspaceFolders: [
+        { uri: { scheme: "file", fsPath: root }, name: "Workspace" },
+      ],
+    },
+    window: {
+      registerWebviewViewProvider: (_: string, p: any) => {
+        provider = p;
+      },
+      showWarningMessage: async () => "Apply files",
+    },
+  };
+  const panel = register(ctx, vscode, {
+    dispatch: async () => {
+      connected = true;
+      await panel.sync();
+    },
+  });
+  provider.resolveWebviewView(view);
+  vi.stubGlobal("fetch", async (url: string, options: any) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    const content = body.response_format
+      ? JSON.stringify({
+          summary: "Done",
+          files: [{ path: "index.html", content: "<main>result</main>" }],
+        })
+      : "Answer <img src=x> ✓";
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content }, finish_reason: "stop" }],
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    await page.exposeFunction("sendToHost", (m: unknown) => receive(m));
+    await page.addInitScript(
+      "window.acquireVsCodeApi=()=>({postMessage:window.sendToHost})",
+    );
+    await page.route("**/*", (route) =>
+      route.fulfill({ contentType: "text/html", body: view.webview.html }),
+    );
+    await page.goto("https://sidebar.invalid/");
+    page.setDefaultTimeout(4000);
+    await page.click("#start");
+    await page.waitForSelector("#build");
+    if (process.env.NXLLM_CAPTURE_CHAT)
+      await page.screenshot({ path: ".nxllm-dev/nexus-sidebar.png" });
+    await page.setInputFiles("#picker", {
+      name: "example.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("attachment sample"),
+    });
+    await page.waitForSelector(".chip");
+    await page.fill("#prompt", "Explain the note");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".reply:has-text('Answer')");
+    expect(await page.locator("img").count()).toBe(0);
+    expect(requests[0].messages[0].content).toContain("attachment sample");
+    expect(await page.content()).not.toContain(key);
+    await page.selectOption("#mode", "Build");
+    await page.fill("#prompt", "Make the project");
+    await page.click("#send");
+    await page.waitForSelector("#proposal .file");
+    expect(requests[1].messages[0].content).toBe("Explain the note");
+    await expect(readFile(join(root, "index.html"))).rejects.toThrow();
+    await page.click("#proposal .primary");
+    await page.waitForSelector(".reply:has-text('Applied')");
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>result</main>",
+    );
+    expect(JSON.stringify([...memory.values()])).not.toContain(
+      "attachment sample",
+    );
+    await page.click("#new");
+    await page.waitForSelector("#build");
+    expect(await page.locator("#history option").count()).toBe(2);
+    expect(errors).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+    await browser.close();
+    await rm(root, { force: true, recursive: true });
+  }
+});
+it("requires click approval to expand a section in Edge and re-reads the result", async () => {
+  const browser = await chromium.launch({ headless: true, channel: "msedge" });
+  try {
+    const page = await browser.newPage();
+    const start = "https://browser.invalid/";
+    await page.route("**/*", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<main><details><summary>Pricing</summary>Annual rate $29</details><form><button aria-expanded="false">Pay now</button></form></main>',
+      }),
+    );
+    const approveClick = vi.fn(async () => true);
+    const result = await navigate({
+      start,
+      goal: "Find annual rate",
+      signal: AbortSignal.timeout(10000),
+      progress: () => {},
+      visit: async (url: string) => {
+        await page.goto(url);
+        return page;
+      },
+      approveClick,
+      choose: async (prompt: string) =>
+        prompt.includes("$29")
+          ? { action: "finish", answer: "$29" }
+          : { action: "click_1" },
+    });
+    expect(approveClick).toHaveBeenCalledWith(start, "Pricing");
+    expect(result.answer).toBe("$29");
+    expect(result.sources[0].number).toBe(1);
+  } finally {
+    await browser.close();
+  }
+});

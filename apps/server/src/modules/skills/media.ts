@@ -383,6 +383,12 @@ export async function mediaSkill(
   input: z.infer<typeof mediaInput>,
   s: SkillScope,
 ): Promise<SkillResult> {
+  if (s.editorImage) {
+    if (operation !== "vision" || !s.apiKeyId || !s.agentId || !s.config?.tools.includes("vscode") || !s.config.tools.includes("vision"))
+      throw AppError.forbidden("Editor images require an authorized project.");
+    const result = await localMedia(ctx, "vision", { ...s.editorImage, question: input.question }, s.signal);
+    return {text:result.text};
+  }
   if (s.voiceTurn) {
     if (
       !s.userId ||

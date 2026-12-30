@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-$nonce'; script-src 'nonce-$nonce';">
+<style nonce="$nonce">$styles</style>
+</head>
+<body>
+<header>
+  <button id="connect" title="Change project"><span class="dot"></span><span id="project">Nexus</span>⌄</button>
+  <select id="history" aria-label="Chat history" title="Chat history"></select>
+  <button id="new" class="icon" title="New chat" aria-label="New chat">＋</button>
+  <button id="menu" class="icon" title="More actions" aria-label="More actions">•••</button>
+</header>
+<nav hidden>
+  <button data-run="build">Run npm build</button><button data-run="test">Run npm test</button>
+  <hr><button data-command="saved">Run saved automation</button>
+  <button data-command="teach">Teach a browser routine</button>
+  <button data-command="replay">Replay browser routine</button>
+  <button data-command="forget">Remove automation</button>
+  <button data-command="remove">Remove browser routine</button>
+  <hr><button id="delete">Delete chat</button>
+  <button data-command="disconnect">Disconnect project</button>
+</nav>
+<main tabindex="0">
+<section id="welcome">
+  <div class="mark"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8"><path d="M6 25V7l20 18V7M6 7h6m14 18h-6"/></svg></div>
+  <div class="eyebrow">NEXUS</div>
+  <div id="setup"><h1>Connect your project</h1><p>Enable VS Code in your project’s skills, then publish it in Studio.</p><p>Use your API URL and project key in the VS Code prompts.</p>
+  <button class="primary" id="start">Connect project →</button></div>
+  <div id="ideas" hidden>
+    <h1>What are we building?</h1>
+    <button id="build"><i>◇</i> Build a project <b>↗</b></button>
+    <button id="explain"><i>&lt;/&gt;</i> Explain selection <b>↗</b></button>
+    <button id="browse"><i>◎</i> Explore a website <b>↗</b></button>
+  </div>
+</section>
+<div id="messages"></div>
+<div id="proposal" hidden></div>
+</main>
+<footer hidden>
+  <div id="status" role="status" hidden></div>
+  <button id="notice" title="Dismiss" role="alert" hidden></button>
+  <div id="composer">
+    <div id="chips"></div>
+    <input id="url" aria-label="Starting website" placeholder="https://example.org/" maxlength="1000" hidden>
+    <input id="query" aria-label="Public web query" placeholder="Public search query or HTTPS URL" maxlength="500" hidden>
+    <textarea rows="3" id="prompt" aria-label="Message Nexus" placeholder="Ask Nexus anything…" maxlength="12000"></textarea>
+    <div id="tools">
+      <button class="icon" id="add" title="Attach files or an image" aria-label="Attach files">＋</button>
+      <input id="picker" type="file" multiple hidden>
+      <select id="mode" aria-label="Mode"><option>Chat</option><option>Build</option><option>Browser</option><option>Task</option></select>
+      <button id="web" title="Search the web with a separate query" aria-pressed="false">◎ Web</button>
+      <button id="send" class="primary" title="Send (Enter)" aria-label="Send">↑</button>
+    </div>
+  </div>
+  <div id="context"><button id="editor" title="Attach saved file for editing">＋ File</button><button id="selection">＋ Selection</button><button id="folder" title="Open folder"></button></div>
+</footer>
+<script nonce="$nonce">$script</script>
+</body></html>

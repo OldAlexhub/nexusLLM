@@ -1,0 +1,306 @@
+const api = acquireVsCodeApi();
+const $ = (id) => document.getElementById(id);
+const main = document.querySelector("main"),
+  nav = document.querySelector("nav"),
+  footer = document.querySelector("footer");
+const mode = $("mode"),
+  promptBox = $("prompt"),
+  query = $("query"),
+  url = $("url");
+let state = {},
+  lastReply;
+const send = (type, fields = {}) => api.postMessage({ type, ...fields });
+function node(tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text ?? "";
+  if (cls) el.className = cls;
+  return el;
+}
+function button(text, fn, cls) {
+  const el = node("button", text, cls);
+  el.onclick = fn;
+  return el;
+}
+function notice(text) {
+  $("notice").hidden = !text;
+  $("notice").textContent = text;
+}
+function copy(text) {
+  const btn = button(
+    "Copy",
+    async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+      } catch {
+        notice("Select text and press Ctrl+C to copy.");
+      }
+    },
+    "copy",
+  );
+  return btn;
+}
+function format(container, text) {
+  text.split("\x60\x60\x60").forEach((part, i) => {
+    if (i % 2) {
+      const code = part.replace(/^[\w.+#-]*\r?\n/, "");
+      container.append(copy(code), node("pre", code));
+    } else {
+      for (const segment of part.split(/(\*\*[^*]+\*\*|\x60[^\x60]+\x60)/g)) {
+        if (segment.startsWith("**") && segment.endsWith("**"))
+          container.append(node("strong", segment.slice(2, -2)));
+        else if (segment.startsWith("\x60") && segment.endsWith("\x60"))
+          container.append(node("code", segment.slice(1, -1)));
+        else container.append(segment);
+      }
+    }
+  });
+}
+function controls() {
+  const code = ["Chat", "Build"].includes(mode.value);
+  $("web").hidden =
+    $("add").hidden =
+    $("selection").hidden =
+    $("editor").hidden =
+      !code;
+  url.hidden = mode.value !== "Browser";
+  query.hidden = !code || $("web").getAttribute("aria-pressed") !== "true";
+  promptBox.placeholder = {
+    Chat: "Ask Nexus anything…",
+    Build: "Describe the project or change…",
+    Browser: "What should I find on this site?",
+    Task: "Open Calculator then open Notepad",
+  }[mode.value];
+  $("send").disabled = !!(state.busy ? !state.stoppable : state.files);
+}
+function render(s) {
+  state = s;
+  $("project").textContent = s.project || "Nexus";
+  $("connect").disabled = s.busy;
+  $("history").replaceChildren(new Option("History", ""));
+  for (const t of s.threads) $("history").add(new Option(t.title, t.id));
+  $("history").disabled = !s.threads.length || s.busy;
+  for (const id of ["history", "new", "menu"]) $(id).hidden = !s.project;
+  $("delete").disabled = !s.active;
+  $("setup").hidden = !!s.project;
+  $("ideas").hidden = footer.hidden = !s.project;
+  $("welcome").hidden = !!s.turns.length;
+  $("folder").textContent = s.folder ? "▱ " + s.folder : "Open folder";
+  $("messages").replaceChildren();
+  s.turns.forEach((t, i) => {
+    const req = node("div", t.prompt, "request");
+    if (t.names?.length) req.append(node("div", t.names.join(" · "), "small"));
+    if (t.query || t.start)
+      req.append(node("div", t.query || t.start, "small"));
+    const by = node("div", "Nexus", "byline");
+    by.append(node("span", " / " + t.mode, "small"));
+    if (t.answer) by.append(copy(t.answer));
+    lastReply = node("div", "", t.failed ? "reply failed" : "reply");
+    format(lastReply, t.answer);
+    $("messages").append(req, by, lastReply);
+    if (t.mode === "Browser" && t.sources?.length)
+      $("messages").append(node("div", "Pages visited", "small"));
+    t.sources?.forEach((ref, index) => {
+      const link = button(
+        "[" + ref.number + "] " + (ref.title || ref.url),
+        () => send("source", { turn: i, index }),
+        "source",
+      );
+      link.title = ref.url;
+      $("messages").append(link);
+    });
+  });
+  const review = $("proposal");
+  review.hidden = !s.files;
+  review.replaceChildren();
+  if (s.files) {
+    review.append(node("strong", "Review files · " + s.folder));
+    s.files.forEach((f, index) =>
+      review.append(
+        button(
+          (f.create ? "＋ " : "Δ ") + f.name + "  ↗",
+          () => send("preview", { index }),
+          "file",
+        ),
+      ),
+    );
+    review.append(
+      button("Apply files", () => send("apply"), "primary"),
+      button("Discard", () => send("discard")),
+    );
+  }
+  $("chips").replaceChildren(
+    ...s.attachments.map((a, index) =>
+      button(
+        (a.editable ? "✎ " : "") + a.name + "  ×",
+        () => send("detach", { index }),
+        "chip",
+      ),
+    ),
+  );
+  $("status").textContent = s.status;
+  $("status").hidden = !s.status;
+  $("send").textContent = s.busy ? "■" : "↑";
+  $("send").title = s.busy ? "Stop" : "Send (Enter)";
+  $("send").setAttribute("aria-label", s.busy ? "Stop" : "Send");
+  for (const id of [
+    "new",
+    "menu",
+    "editor",
+    "selection",
+    "folder",
+    "mode",
+    "add",
+    "web",
+  ])
+    $(id).disabled = s.busy;
+  controls();
+  main.scrollTop = main.scrollHeight;
+}
+window.addEventListener("message", ({ data: m }) => {
+  if (m.type === "state") render(m);
+  if (m.type === "notice") notice(m.text);
+  if (m.type === "accepted" || m.type === "reset") {
+    promptBox.value = query.value = url.value = "";
+    notice("");
+    $("web").setAttribute("aria-pressed", "false");
+    if (m.type === "reset") mode.value = "Chat";
+    controls();
+  }
+  if (m.type === "progress") {
+    $("status").hidden = false;
+    $("status").textContent = m.text;
+  }
+  if (m.type === "delta" && lastReply) {
+    const stick = main.scrollHeight - main.scrollTop - main.clientHeight < 55;
+    lastReply.append(m.text);
+    $("status").hidden = true;
+    if (stick) main.scrollTop = main.scrollHeight;
+  }
+});
+$("connect").onclick = $("start").onclick = () => send("connect");
+$("new").onclick = () => send("new");
+$("delete").onclick = () => send("delete");
+$("history").onchange = (e) => {
+  if (e.target.value) send("switch", { id: e.target.value });
+};
+$("menu").onclick = () => (nav.hidden = !nav.hidden);
+document.addEventListener("click", (e) => {
+  if (e.target !== $("menu")) nav.hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") nav.hidden = true;
+});
+nav
+  .querySelectorAll("[data-command]")
+  .forEach(
+    (b) => (b.onclick = () => send("command", { id: b.dataset.command })),
+  );
+nav
+  .querySelectorAll("[data-run]")
+  .forEach((b) => (b.onclick = () => send("run", { script: b.dataset.run })));
+$("notice").onclick = () => notice("");
+$("folder").onclick = () => send("folder");
+$("editor").onclick = () => send("editor");
+$("selection").onclick = () => send("editor", { selection: true });
+$("build").onclick = () => {
+  mode.value = "Build";
+  controls();
+  promptBox.focus();
+};
+$("browse").onclick = () => {
+  mode.value = "Browser";
+  controls();
+  url.focus();
+};
+$("explain").onclick = () => {
+  mode.value = "Chat";
+  controls();
+  send("editor", { selection: true });
+  promptBox.value = "Explain this selection and suggest improvements.";
+  promptBox.focus();
+};
+mode.onchange = controls;
+$("web").onclick = () => {
+  $("web").setAttribute(
+    "aria-pressed",
+    $("web").getAttribute("aria-pressed") === "true" ? "false" : "true",
+  );
+  controls();
+  if (!query.hidden) query.focus();
+};
+$("send").onclick = () => {
+  if (state.busy) return send("stop");
+  if (!query.hidden && !query.value.trim())
+    return notice("Enter a public query for Web.");
+  if (!url.hidden && !url.value.trim())
+    return notice("Enter a public HTTPS starting page.");
+  if (!promptBox.value.trim()) return promptBox.focus();
+  send("send", {
+    mode: mode.value,
+    prompt: promptBox.value,
+    query: query.hidden ? "" : query.value.trim(),
+    start: url.hidden ? "" : url.value.trim(),
+  });
+};
+promptBox.onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if (!state.busy) $("send").click();
+  }
+};
+async function files(list) {
+  if (state.busy || !state.project || $("add").hidden) return;
+  for (const file of Array.from(list).slice(0, 6)) {
+    try {
+      if (file.size > 2097152) throw Error("Choose a file up to 2 MiB.");
+      const name = file.name || "clipboard.png";
+      const format = /^image\/(png|jpeg|webp)$/.exec(file.type)?.[1];
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (format) {
+        let raw = "";
+        for (let n = 0; n < bytes.length; n += 8192)
+          raw += String.fromCharCode(...bytes.subarray(n, n + 8192));
+        send("attach", { name, format, base64: btoa(raw) });
+      } else {
+        if (bytes.length > 80000 || bytes.includes(0))
+          throw Error("Choose text, code, PNG, JPEG or WebP.");
+        send("attach", {
+          name,
+          content: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+        });
+      }
+    } catch (e) {
+      notice(e.message);
+    }
+  }
+}
+$("add").onclick = () => $("picker").click();
+$("picker").onchange = (e) => {
+  void files(e.target.files);
+  e.target.value = "";
+};
+document.addEventListener("paste", (e) => {
+  if (e.clipboardData.files.length) {
+    e.preventDefault();
+    void files(e.clipboardData.files);
+  }
+});
+document.ondragover = (e) => {
+  e.preventDefault();
+  document.body.classList.add("dropping");
+};
+document.ondragleave = () => document.body.classList.remove("dropping");
+document.ondrop = (e) => {
+  e.preventDefault();
+  document.body.classList.remove("dropping");
+  if (e.dataTransfer.files.length) void files(e.dataTransfer.files);
+  else if (e.dataTransfer.getData("text/plain"))
+    promptBox.setRangeText(
+      e.dataTransfer.getData("text/plain"),
+      promptBox.selectionStart,
+      promptBox.selectionEnd,
+      "end",
+    );
+};
+send("ready");

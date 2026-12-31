@@ -47,6 +47,7 @@ import {
   Reminders,
 } from "./skills";
 
+import {Laboratory} from "./laboratory";
 type Row = Record<string, any>;
 const nav = [
   "Home",
@@ -64,6 +65,7 @@ const nav = [
   "API Center",
   "Clients",
   "Evaluation",
+  "Intelligence Laboratory",
   "Activity",
   "System Settings",
 ];
@@ -4817,7 +4819,7 @@ function App() {
           <details className="advanced-navigation">
             <summary>Workspace tools</summary>
             {nav
-              .filter((item) => !primary.includes(item))
+              .filter((item) => !primary.includes(item) && (item!=="Intelligence Laboratory"||s.permissions.includes("training.manage")))
               .map((item) => (
                 <button
                   key={item}
@@ -4971,6 +4973,8 @@ function App() {
             </>
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
+          ) : page === "Intelligence Laboratory" && s.permissions.includes("training.manage") ? (
+            <Laboratory />
           ) : page === "Evaluation" ? (
             <Evaluations session={s} />
           ) : (

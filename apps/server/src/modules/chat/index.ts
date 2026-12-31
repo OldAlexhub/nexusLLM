@@ -8,6 +8,7 @@ import type { Db } from "../db";
 import { fromJson, toJson } from "../db";
 import type { AgentConfig } from "../agents";
 import type { Engine, WorkerLease } from "../engine";
+import { evaluationWorker } from "../engine/workers";
 import type { KnowledgeService, SearchHit } from "../knowledge";
 import type { Memory, MemoryAccess, MemoryService } from "../memory";
 import { extractRememberRequest } from "../memory";
@@ -78,6 +79,8 @@ export function memoryBlock(mems: Memory[]): string {
 }
 
 export interface PrepareInput {
+  /** Optional comparison context, never read from an incoming chat request. */
+  evaluationContext?: number;
   /** Selected by studioSend only for the signed-in user's personal chat. */
   personalStudio?: boolean;
   spoken?: boolean;
@@ -283,7 +286,7 @@ export class ChatService {
           w.modelId === model.id && w.kind === "chat" && w.state === "ready",
       );
     if (!loaded) input.onStatus?.(`Loading ${model.name}…`);
-    const lease = await this.engine.pool.acquire(
+    const worker =
       input.config?.adapterId && this.training
         ? input.adapterEvaluation
           ? (
@@ -300,7 +303,9 @@ export class ChatService {
               input.config.adapterId,
               model.id,
             )
-        : this.models.workerModel(model),
+        : this.models.workerModel(model);
+    const lease = await this.engine.pool.acquire(
+      evaluationWorker(worker, input.evaluationContext),
       { signal: input.signal },
     );
 

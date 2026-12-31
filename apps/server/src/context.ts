@@ -233,6 +233,8 @@ export async function createContext(
   });
   automation.start();
   const evaluation = new Evaluation({
+    config,
+    engine,
     db,
     jobs,
     chat,

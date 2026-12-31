@@ -1,0 +1,337 @@
+.lab {
+  --deep: #163b3e;
+  --accent: #087767;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  font-size: 14px;
+  color: #1c373d;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 2rem;
+}
+.lab * {
+  min-width: 0;
+}
+.lab header,
+.lrow,
+.lhistory,
+.lstatus,
+.lcase {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lab header,
+.lhistory,
+.lstatus {
+  justify-content: space-between;
+}
+.lab h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin: 5px 0;
+  letter-spacing: -1px;
+}
+.lab h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+  margin: 0 0 12px;
+}
+.lab h3 {
+  font-size: 15px;
+  margin: 12px 0 6px;
+}
+.lab p {
+  line-height: 1.55;
+  font-size: 14px;
+  color: #53696f;
+  margin: 6px 0;
+}
+.lab small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #546e74;
+  line-height: 1.5;
+}
+.lab header small,
+.lstatus small {
+  font-weight: 750;
+  color: var(--accent);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.lab button {
+  border: 1px solid #d9e4e3;
+  font-size: 13px;
+  padding: 9px 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lab button:not(:disabled):hover,
+.lab button[aria-pressed="true"] {
+  background: #e1f5ee;
+  border-color: #6eb7a6;
+  color: #075849;
+}
+.lab .primary,
+.lab .primary:not(:disabled):hover {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+.lab .primary:hover {
+  filter: brightness(0.9);
+}
+.ltabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  padding: 4px 0 12px;
+}
+.ltabs button {
+  background: transparent;
+  border-color: transparent;
+  color: #466167;
+  padding: 7px 10px;
+}
+.lcard,
+.lmetrics button,
+.lstatus {
+  background: white;
+  border: 1px solid #dfe8e8;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 3px 6px #152d3404;
+}
+.lcard {
+  overflow-wrap: anywhere;
+}
+.lstatus {
+  background: linear-gradient(105deg, #122f36, #135348);
+  color: white;
+  border: none;
+}
+.lstatus small {
+  color: #8cebd4;
+}
+.lstatus h2 {
+  color: white;
+  margin: 6px 0 2px;
+  font-size: 21px;
+}
+.lstatus p {
+  color: #cfe5e4;
+  margin: 0;
+  font-size: 13px;
+}
+.lstatus progress {
+  display: block;
+  accent-color: #65e1bf;
+  width: 100%;
+  height: 9px;
+  margin-top: 6px;
+}
+.lstatus button {
+  background: #ffffff11;
+  border-color: #ffffff40;
+  color: white;
+}
+.lab form {
+  display: grid;
+  gap: 12px;
+}
+.lfields,
+.lgrid,
+.lmetrics,
+.lprofiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.lgrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.lmetrics button,
+.lprofiles button {
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+}
+.lmetrics strong {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+}
+.lmetrics small {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 650;
+  font-size: 11px;
+}
+.lab label {
+  margin: 0;
+  font-size: 13px;
+  color: #38575c;
+  display: grid;
+  gap: 5px;
+}
+.lab input,
+.lab select,
+.lab textarea {
+  font-size: 14px;
+  margin: 0;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #ccdcdc;
+  border-radius: 8px;
+}
+.lab .lcheck {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+}
+.lab input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.lcard > .lrow,
+.lcard > label,
+.lcard > button:not(.lbar),
+.lab form button,
+.lprofiles + .lfields {
+  margin-top: 12px;
+}
+.lab [role="alert"] {
+  border: 1px solid #edc2ab;
+  background: #fff3ee;
+  border-radius: 10px;
+  color: #923827;
+  padding: 12px;
+}
+.lradar,
+.lplot {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: 245px;
+  font-size: 12px;
+  fill: #425962;
+}
+.lplot circle {
+  cursor: pointer;
+}
+.lab .lbar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  padding: 8px 2px;
+  border-color: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+.lbar strong {
+  text-align: right;
+}
+.lbar i {
+  background: #e9eff0;
+  border-radius: 6px;
+  height: 8px;
+}
+.lbar b {
+  display: block;
+  min-height: 8px;
+  border-radius: 6px;
+  background: #128775;
+}
+.lab .lhistory {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+}
+.lcase,
+.lab details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 550;
+  line-height: 1.65;
+}
+.lab .lcase details {
+  flex: 1;
+  border: 0;
+  padding: 0;
+}
+.lab pre,
+.lab textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-family: Consolas, monospace;
+  background: #f4f8f8;
+  line-height: 1.55;
+  padding: 14px;
+  border-radius: 8px;
+  max-height: 450px;
+  overflow: auto;
+}
+.ltable {
+  overflow: auto;
+}
+.lab table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.lab td,
+.lab th {
+  font-size: 13px;
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 1050px) {
+  .lgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lmetrics,
+  .lprofiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab .lbar {
+    grid-template-columns: 1fr 60px 42px;
+  }
+  .lcard {
+    padding: 14px;
+  }
+}
+@media (max-width: 500px) {
+  .lab .lmetrics strong {
+    font-size: 18px;
+  }
+  .lab .ltabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .ltabs button {
+    white-space: nowrap;
+    min-width: max-content;
+  }
+  .lstatus {
+    padding: 14px;
+  }
+}

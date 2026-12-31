@@ -2,6 +2,13 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import {
+  actions,
+  packSchema,
+  reviewSchema,
+} from "../../modules/evaluation/lab";
+import { protocol } from "../../modules/evaluation/protocol";
+import type { FastifyRequest } from "fastify";
+import {
   evaluationCaseSchema,
   evaluationTargetSchema,
 } from "../../modules/evaluation";
@@ -15,6 +22,39 @@ export function registerStudioEvaluation(
   app: FastifyInstance,
   ctx: AppContext,
 ) {
+  const lab = ctx.evaluation.lab,
+    root = "/api/studio/evaluation/lab";
+  const owner = async (req: FastifyRequest) => {
+    if (req.method !== "GET") requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "training.manage");
+    return [p.tenantId, p.userId] as const;
+  };
+  const id = (r: FastifyRequest) => (r.params as { id: string }).id;
+  app.get(root, async (req) => lab.inventory(...(await owner(req))));
+  app.get(root + "/packs/:id", async (req) =>
+    lab.exportPack(...(await owner(req)), id(req)),
+  );
+  app.post(root + "/packs", { bodyLimit: 32 * 1024 ** 2 }, async (req) =>
+    lab.savePack(...(await owner(req)), parse(packSchema, req.body)),
+  );
+  app.get(root + "/runs", async (req) => lab.list(...(await owner(req))));
+  app.post(root + "/runs", async (req) =>
+    lab.start(...(await owner(req)), parse(protocol, req.body)),
+  );
+  app.get(root + "/runs/:id", async (req) =>
+    lab.detail(...(await owner(req)), id(req)),
+  );
+  app.post(root + "/runs/:id/review", async (req) =>
+    lab.review(...(await owner(req)), id(req), parse(reviewSchema, req.body)),
+  );
+  app.post(root + "/runs/:id/state", async (req) =>
+    lab.change(
+      ...(await owner(req)),
+      id(req),
+      parse(z.object({ action: actions }), req.body).action,
+    ),
+  );
   app.get("/api/studio/evaluation", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "agents.write");

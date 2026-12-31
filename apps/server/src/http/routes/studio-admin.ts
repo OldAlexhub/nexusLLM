@@ -294,6 +294,7 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
         "agents.run",
         "training.run",
         "evaluation.run",
+        "evaluation.lab",
         "coding.propose",
         "coding.test",
       ].includes(j.type) &&
@@ -318,6 +319,10 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     if (j.type === "training.run") {
       await ctx.training.cancel(p.tenantId, String(j.payload.runId), p.userId);
       return ctx.jobs.require(id, p.tenantId);
+    }
+    if (j.type === "evaluation.lab") {
+      await ctx.evaluation.lab.change(p.tenantId,p.userId,String(j.payload.runId),"cancel");
+      return ctx.jobs.require(id,p.tenantId);
     }
     if (j.type === "evaluation.run") {
       await ctx.evaluation.cancel(

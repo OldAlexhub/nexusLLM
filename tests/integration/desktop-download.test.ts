@@ -206,7 +206,11 @@ it("makes the verified release available to signed-in users and rejects a differ
       }
     }
   } finally {
-    await app.close();
+    // The local fetch pool can hold installer keep-alive sockets beyond this
+    // test's deadline. Only this disposable server owns these connections.
+    const closing = app.close();
+    app.server.closeAllConnections();
+    await closing;
     await env.cleanup();
   }
 }, 60000);

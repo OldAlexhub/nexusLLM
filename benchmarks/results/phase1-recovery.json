@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-31T03:10:02.047Z",
+  "processExit": 23,
+  "before": 2,
+  "after": 40,
+  "unchangedPriorResults": true,
+  "afterRetry": 80,
+  "ramLimitMB": 1,
+  "scored": 0,
+  "workers": 0,
+  "cancellation": true,
+  "hash": "64f9338d1e27752d238598b255c9e8ca79806e0c76cbacac2d7f916a15bdf0f5"
+}

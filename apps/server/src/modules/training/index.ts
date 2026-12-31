@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { guardTraining } from "../evaluation/contamination";
 import {
   existsSync,
   mkdirSync,
@@ -288,6 +289,7 @@ export class Training {
       seen.add(key);
       return parsed.data;
     });
+    await guardTraining(this.ctx.db, tenantId, rows);
     const sources = new Map(
       rows
         .filter((row) => row.source)
@@ -373,6 +375,15 @@ export class Training {
       throw error;
     }
   }
+  private async checkProtected(tenantId: string, data: Dataset) {
+    const content = readFileSync(data.storage_path, "utf8");
+    if (sha(content) !== data.sha256)
+      throw AppError.invalid("The approved dataset checksum changed.");
+    const rows = content.trim().split(/\r?\n/).map((line) =>
+      recordSchema.parse(JSON.parse(line)),
+    );
+    await guardTraining(this.ctx.db, tenantId, rows);
+  }
   async datasets(tenantId: string, by: string) {
     return this.ctx.db.all(
       "SELECT id,name,sha256,train_examples,validation_examples,created_at FROM training_datasets WHERE tenant_id=? AND created_by=? ORDER BY created_at DESC",
@@ -419,7 +430,7 @@ export class Training {
     }>(
       `SELECT r.id,s.name,r.targets,r.results,s.cases,s.sha256 FROM evaluation_runs r
        JOIN evaluation_suites s ON s.id=r.suite_id AND s.tenant_id=r.tenant_id AND s.created_by=r.created_by
-       WHERE r.tenant_id=? AND r.created_by=? AND r.status='succeeded'
+       WHERE r.lab_config IS NULL AND r.tenant_id=? AND r.created_by=? AND r.status='succeeded'
        AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.targets::jsonb) t WHERE t->'config'->>'adapterId'=?)
        ORDER BY r.created_at DESC,r.id DESC LIMIT 100`,
       [tenantId, by, id],
@@ -568,6 +579,7 @@ export class Training {
       throw AppError.invalid(
         `This model and device require at least ${minimumRam} MB of host RAM budget, plus the system reserve.`,
       );
+    await this.checkProtected(tenantId, data);
     if (config.retentionWeight > 0) {
       const content = readFileSync(data.storage_path, "utf8");
       if (sha(content) !== data.sha256)
@@ -878,6 +890,7 @@ export class Training {
       );
       if (!claimed.changes) return { skipped: true };
       await this.authorize(tenantId, by);
+      await this.checkProtected(tenantId, data);
       const base = await this.ctx.models.require(run.base_model_id),
         manifest = trainingBases.find(
           (m) => m.ggufCatalogId === base.catalogId,

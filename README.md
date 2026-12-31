@@ -20,6 +20,16 @@ sources, boundaries, learning, testing and publication in one guided flow. Exist
 specialists and tools remain available under **Workspace tools**.
 [Unified experience, practical skills and acceptance evidence](docs/UNIFIED_EXPERIENCE.md).
 
+Open **Workspace tools → Intelligence Laboratory** as a workspace administrator
+to run a 20-case Quick Check, a 100-case Standard run or the full 1,000-case
+library. Compare local GGUF models, adapters and read-only NEXUS workflows,
+inspect answers and timings, and create versioned JSON or JSONL packs.
+Results stay separate from legacy model selection and training approval.
+[Run the laboratory](docs/INTELLIGENCE_LABORATORY.md) ·
+[Scoring and uncertainty](docs/EVALUATION_METHODOLOGY.md) ·
+[Acceptance evidence](docs/PHASE_1_ACCEPTANCE.md) ·
+[NEXUS 3.0 roadmap](docs/NEXUS_3_ROADMAP.md)
+
 AI Workspace now has a compact chat layout, mobile conversation history, title
 search and **⋯** menus to rename, export or delete conversations with confirmation.
 [Workspace guide](docs/WORKSPACE_GUIDE.md).

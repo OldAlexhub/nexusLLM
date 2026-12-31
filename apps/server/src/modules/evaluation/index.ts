@@ -1,3 +1,4 @@
+import { Laboratory } from "./lab";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { evaluationCaseSchema, scoreAnswer } from "./scoring";
@@ -57,19 +58,23 @@ type Result = {
   adapterId: string | null;
 };
 export class Evaluation {
+  readonly lab: Laboratory;
   constructor(
     private readonly ctx: Pick<
       AppContext,
       | "db"
+      | "config"
       | "jobs"
       | "chat"
       | "agents"
       | "training"
       | "automation"
+      | "engine"
       | "models"
       | "audit"
     >,
   ) {
+    this.lab = new Laboratory(ctx);
     ctx.jobs.register("evaluation.run", (context) => this.execute(context), {
       concurrency: 1,
       resumable: true,
@@ -102,7 +107,7 @@ export class Evaluation {
   async suites(tenantId: string, by: string) {
     return (
       await this.ctx.db.all<{ cases: string }>(
-        "SELECT * FROM evaluation_suites WHERE tenant_id=? AND created_by=? ORDER BY created_at DESC",
+        "SELECT * FROM evaluation_suites WHERE lab_pack IS NULL AND tenant_id=? AND created_by=? ORDER BY created_at DESC",
         [tenantId, by],
       )
     ).map((row) => ({ ...row, cases: fromJson(row.cases, []) }));
@@ -110,7 +115,7 @@ export class Evaluation {
   async list(tenantId: string, by: string) {
     return (
       await this.ctx.db.all<Run>(
-        "SELECT * FROM evaluation_runs WHERE tenant_id=? AND created_by=? ORDER BY created_at DESC LIMIT 100",
+        "SELECT * FROM evaluation_runs WHERE lab_config IS NULL AND tenant_id=? AND created_by=? ORDER BY created_at DESC LIMIT 100",
         [tenantId, by],
       )
     ).map((row) => ({
@@ -123,7 +128,7 @@ export class Evaluation {
     await this.ctx.automation.authorize(tenantId, by);
     if (
       !(await this.ctx.db.get(
-        "SELECT id FROM evaluation_suites WHERE id=? AND tenant_id=? AND created_by=?",
+        "SELECT id FROM evaluation_suites WHERE lab_pack IS NULL AND id=? AND tenant_id=? AND created_by=?",
         [suiteId, tenantId, by],
       ))
     )
@@ -212,7 +217,7 @@ export class Evaluation {
   async cancel(tenantId: string, id: string, by: string) {
     await this.ctx.automation.authorize(tenantId, by);
     const run = await this.ctx.db.get<Run>(
-      "SELECT * FROM evaluation_runs WHERE id=? AND tenant_id=? AND created_by=?",
+      "SELECT * FROM evaluation_runs WHERE lab_config IS NULL AND id=? AND tenant_id=? AND created_by=?",
       [id, tenantId, by],
     );
     if (!run) throw AppError.notFound("Evaluation");
@@ -310,14 +315,14 @@ export class Evaluation {
     if (!tenantId || !by)
       throw AppError.forbidden("Evaluation needs an owner.");
     const run = await this.ctx.db.get<Run>(
-      "SELECT * FROM evaluation_runs WHERE id=? AND tenant_id=? AND created_by=? AND job_id=?",
+      "SELECT * FROM evaluation_runs WHERE lab_config IS NULL AND id=? AND tenant_id=? AND created_by=? AND job_id=?",
       [String(context.job.payload.runId), tenantId, by, context.job.id],
     );
     if (!run || !["queued", "running"].includes(run.status))
       return { skipped: true };
     const targets = fromJson<Target[]>(run.targets, []),
       suite = await this.ctx.db.get<{ cases: string }>(
-        "SELECT cases FROM evaluation_suites WHERE id=? AND tenant_id=? AND created_by=?",
+        "SELECT cases FROM evaluation_suites WHERE lab_pack IS NULL AND id=? AND tenant_id=? AND created_by=?",
         [run.suite_id, tenantId, by],
       );
     if (!suite) throw AppError.notFound("Evaluation suite");

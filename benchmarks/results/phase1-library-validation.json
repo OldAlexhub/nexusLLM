@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-31T02:57:09.583Z",
+  "libraryHash": "f590eaa418b834e7229a3dc433c348b30f56d5ff2fec9dde140d47f8784fd2a0",
+  "scope": "Reference and schema consistency, executable JS reference vectors and independent SQL queries and executed JS trace answers. No model measurements or independent human review.",
+  "categories": {
+    "Logical reasoning": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Mathematical reasoning": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Programming": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Document comprehension": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Memory and contextual recall": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Tool selection and execution": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Research and factual grounding": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Arabic and English": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Accuracy and uncertainty": [
+      25,
+      35,
+      25,
+      15
+    ],
+    "Multi-step problem solving": [
+      25,
+      35,
+      25,
+      15
+    ]
+  },
+  "partitions": {
+    "development": 600,
+    "validation": 200,
+    "protected": 200
+  },
+  "traceExecutions": 55,
+  "examples": 18,
+  "checks": {
+    "normalized": 202,
+    "number": 201,
+    "math": 75,
+    "json": 61,
+    "program": 26,
+    "sql": 21,
+    "citation": 26,
+    "tool": 100,
+    "grounding": 100,
+    "steps": 105,
+    "uncertainty": 100,
+    "content": 1
+  },
+  "errors": []
+}

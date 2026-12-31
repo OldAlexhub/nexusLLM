@@ -29,6 +29,24 @@ export interface WorkerModel {
   facts: ModelFacts | null;
 }
 
+export function evaluationWorker(
+  worker: WorkerModel,
+  limit?: number,
+): WorkerModel {
+  if (!limit) return worker;
+  if (!worker.facts)
+    throw AppError.invalid("Model metadata is required to change context length.");
+  return {
+    ...worker,
+    id: worker.id + ":lab:" + limit,
+    baseModelId: worker.baseModelId ?? worker.id,
+    facts: {
+      ...worker.facts,
+      contextLength: Math.min(limit, worker.facts.contextLength ?? 4096),
+    },
+  };
+}
+
 export interface ResourceBudget {
   /** RAM Nexus LLM may use for all loaded models together. */
   ramBytes: number;

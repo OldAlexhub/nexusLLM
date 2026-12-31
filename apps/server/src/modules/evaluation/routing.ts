@@ -183,7 +183,7 @@ export type RoutingDecision = {
 };
 const query = `SELECT r.id,r.targets,r.results,r.status,r.updated_at,s.name,s.cases,s.sha256 FROM evaluation_runs r
  JOIN evaluation_suites s ON s.id=r.suite_id AND s.tenant_id=r.tenant_id AND s.created_by=r.created_by
- WHERE r.tenant_id=? AND r.created_by=?`;
+ WHERE r.lab_config IS NULL AND r.tenant_id=? AND r.created_by=?`;
 function evidence(row: Evidence) {
   if (row.status !== "succeeded")
     throw AppError.invalid("Routing requires a completed evaluation.");

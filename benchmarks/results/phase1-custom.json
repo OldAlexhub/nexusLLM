@@ -1,0 +1,639 @@
+{
+  "at": "2026-12-31T03:00:07.093Z",
+  "finished": "2026-12-31T03:00:18.841Z",
+  "profile": "custom",
+  "engineSHA256": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3",
+  "lab_config": {
+    "profile": "custom",
+    "targets": [
+      {
+        "label": "Qwen2.5 0.5B Q4_K_M",
+        "mode": "assisted",
+        "modelId": "mdl_01mb50hf9rdqn49v01s7gd",
+        "temperature": 0,
+        "topP": 1,
+        "maxTokens": 96,
+        "tools": [
+          "calculate"
+        ],
+        "support": "Use concise answers.",
+        "personalMemory": false
+      },
+      {
+        "label": "Workspace",
+        "mode": "system",
+        "temperature": 0,
+        "topP": 1,
+        "maxTokens": 96,
+        "tools": [],
+        "support": "",
+        "personalMemory": false
+      }
+    ],
+    "ids": [
+      "nx-01-01-1",
+      "nx-02-01-1",
+      "nx-04-01-1"
+    ],
+    "categories": [],
+    "capabilities": [],
+    "difficulties": [],
+    "partitions": [],
+    "trials": 1,
+    "seed": 42,
+    "concurrency": 1,
+    "interactivePriority": true,
+    "size": 3,
+    "libraryHash": "f590eaa418b834e7229a3dc433c348b30f56d5ff2fec9dde140d47f8784fd2a0",
+    "hardware": {
+      "platform": "win32",
+      "arch": "x64",
+      "cpuModel": "Intel(R) Core(TM) Ultra 9 285",
+      "logicalCpus": 24,
+      "totalMemoryBytes": 34043850752,
+      "availableMemoryBytes": 2908688384,
+      "loadAverage": null,
+      "cpuFeatures": {}
+    },
+    "software": {
+      "node": "v24.22.2",
+      "os": "10.0.26300",
+      "engine": {
+        "build": "b12774",
+        "release": "v1.1.0",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "license": "MIT",
+        "installedVariant": "custom",
+        "custom": true
+      },
+      "protocol": 1
+    },
+    "budget": {
+      "capacityBytes": 6442450944,
+      "ramBytes": 6442450944,
+      "threads": 6,
+      "idleUnloadMs": 900000,
+      "maxContext": 8192,
+      "chatSlots": 2,
+      "maxQueue": 16,
+      "allowOversized": false
+    }
+  },
+  "hash": "355b89169cabed030a30225b80995d02a79a79c0b14087c2aea7af6dbd76600f",
+  "targets": [
+    {
+      "label": "Qwen2.5 0.5B Q4_K_M",
+      "mode": "assisted",
+      "modelId": "mdl_01mb50hf9rdqn49v01s7gd",
+      "temperature": 0,
+      "topP": 1,
+      "maxTokens": 96,
+      "tools": [
+        "calculate"
+      ],
+      "support": "Use concise answers.",
+      "personalMemory": false,
+      "identity": {
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "fileSize": 491400032
+      },
+      "name": "Qwen2.5 0.5B Q4_K_M",
+      "config": {
+        "modelId": "mdl_01mb50hf9rdqn49v01s7gd",
+        "adapterId": null,
+        "instructions": "Answer accurately. Follow the requested format.",
+        "knowledgeBaseIds": [],
+        "memory": "none",
+        "profile": "balanced",
+        "temperature": 0.4,
+        "maxOutputTokens": null,
+        "greeting": "",
+        "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+        "citeSources": true,
+        "autonomyLevel": 0,
+        "tools": [
+          "calculate"
+        ],
+        "integrationIds": [],
+        "mcpToolIds": [],
+        "databaseToolIds": [],
+        "specialistIds": [],
+        "evaluationPrompts": []
+      },
+      "quantization": "Q4_K_M"
+    },
+    {
+      "label": "Workspace",
+      "mode": "system",
+      "temperature": 0,
+      "topP": 1,
+      "maxTokens": 96,
+      "tools": [],
+      "support": "",
+      "personalMemory": false,
+      "modelId": "mdl_01mb50hr3jxs1kj67sk9w1",
+      "identity": {
+        "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+        "fileSize": 2497281120
+      },
+      "name": "Qwen3 4B Instruct 2507 Q4_K_M",
+      "config": {
+        "modelId": "mdl_01mb50hr3jxs1kj67sk9w1",
+        "adapterId": null,
+        "instructions": "Answer accurately. Follow the requested format.",
+        "knowledgeBaseIds": [],
+        "memory": "none",
+        "profile": "balanced",
+        "temperature": 0.4,
+        "maxOutputTokens": null,
+        "greeting": "",
+        "escalationMessage": "I don't have that information. I can pass your question to a member of our team.",
+        "citeSources": true,
+        "autonomyLevel": 0,
+        "tools": [
+          "calculate",
+          "time"
+        ],
+        "integrationIds": [],
+        "mcpToolIds": [],
+        "databaseToolIds": [],
+        "specialistIds": [],
+        "evaluationPrompts": []
+      },
+      "route": "Estimated from model size, active weights and server memory. Similar sizes favor a loaded model and less work per token. No matching head-to-head result.",
+      "quantization": "Q4_K_M"
+    }
+  ],
+  "summary": [
+    {
+      "total": 3,
+      "attempts": 3,
+      "n": 3,
+      "uniqueCases": 3,
+      "accuracy": 0.3333333333333333,
+      "ci": [
+        0,
+        1
+      ],
+      "families": 3,
+      "credit": 0.3333333333333333,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "positives": 0,
+      "predicted": 0,
+      "unsupported": 1,
+      "hallucination": 1,
+      "assessable": 1,
+      "citations": 0,
+      "citationN": 1,
+      "adherence": 1,
+      "adherenceN": 1,
+      "completion": 1,
+      "first": 0.3333333333333333,
+      "firstN": 3,
+      "recovered": null,
+      "retryN": 0,
+      "brier": null,
+      "latency": 181,
+      "latencyN": 3,
+      "median": 131,
+      "p95": 328,
+      "ttft": 111.66666666666667,
+      "generation": 91.04152418439888,
+      "prompt": 623.1985732181785,
+      "load": null,
+      "peakRam": 29698,
+      "peakVram": 2226,
+      "cpu": 31.648869372405752,
+      "gpu": 2,
+      "timeout": 0,
+      "tool": null,
+      "verify": 0.038466666669895254,
+      "elapsed": 182.66666666666666
+    },
+    {
+      "total": 3,
+      "attempts": 3,
+      "n": 3,
+      "uniqueCases": 3,
+      "accuracy": 0.3333333333333333,
+      "ci": [
+        0,
+        1
+      ],
+      "families": 3,
+      "credit": 0.3333333333333333,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "positives": 0,
+      "predicted": 0,
+      "unsupported": 0,
+      "hallucination": 0,
+      "assessable": 1,
+      "citations": 1,
+      "citationN": 1,
+      "adherence": 1,
+      "adherenceN": 1,
+      "completion": 1,
+      "first": 0.3333333333333333,
+      "firstN": 3,
+      "recovered": null,
+      "retryN": 0,
+      "brier": null,
+      "latency": 3728.3333333333335,
+      "latencyN": 3,
+      "median": 2656,
+      "p95": 7095,
+      "ttft": 2353,
+      "generation": 14.500612507931146,
+      "prompt": 138.338552155433,
+      "load": null,
+      "peakRam": 30798,
+      "peakVram": 2284,
+      "cpu": 39.071002080233136,
+      "gpu": 16.333333333333332,
+      "timeout": 0,
+      "tool": null,
+      "verify": 0.04473333332862239,
+      "elapsed": 3729.3333333333335
+    }
+  ],
+  "paired": {
+    "estimate": 0,
+    "n": 3,
+    "families": 3,
+    "effectiveN": 3,
+    "ci": [
+      -1,
+      1
+    ],
+    "decision": "Insufficient evidence",
+    "margin": 0.02
+  },
+  "pauseResume": false,
+  "observations": [
+    {
+      "target": 0,
+      "index": 0,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:07.098Z",
+      "answer": "Mira",
+      "latencyMs": 84,
+      "elapsedMs": 86,
+      "ttftMs": 62,
+      "verifyMs": 0.02890000000479631,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 588.6597546618054,
+      "generationSpeed": 90.66183136899366,
+      "ramMB": 29693,
+      "cpu": 25.200964630225076,
+      "gpu": 2,
+      "vramMB": 2226,
+      "trace": {
+        "contextLength": 8192,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1275213517,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "5bd5c5f28b395bffee9365d903c68be17d516ab89404948c5de2ca1e1f6dd4b5",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 56,
+          "total_tokens": 59,
+          "prompt_tokens_details": {
+            "cached_tokens": 25
+          }
+        },
+        "timings": {
+          "cache_n": 25,
+          "prompt_n": 31,
+          "prompt_ms": 52.662,
+          "prompt_per_token_ms": 1.698774193548387,
+          "prompt_per_second": 588.6597546618054,
+          "predicted_n": 3,
+          "predicted_ms": 22.06,
+          "predicted_per_token_ms": 11.03,
+          "predicted_per_second": 90.66183136899366
+        },
+        "finish": "stop"
+      },
+      "score": 1,
+      "reason": "normalized match",
+      "evidence": {},
+      "outcome": "correct",
+      "id": "nx-01-01-1",
+      "version": 1
+    },
+    {
+      "target": 0,
+      "index": 1,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:07.185Z",
+      "answer": "14311431",
+      "latencyMs": 131,
+      "elapsedMs": 132,
+      "ttftMs": 44,
+      "verifyMs": 0.038100000005215406,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 520.6028581096909,
+      "generationSpeed": 92.14572846957464,
+      "ramMB": 29693,
+      "cpu": 34.191829484902314,
+      "gpu": 2,
+      "vramMB": 2226,
+      "trace": {
+        "contextLength": 8192,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1275213517,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "d6fb2e6de7ac371aa3d3e0403d47134da2447f809e421621fb1a445394c429d6",
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 48,
+          "total_tokens": 57,
+          "prompt_tokens_details": {
+            "cached_tokens": 28
+          }
+        },
+        "timings": {
+          "cache_n": 28,
+          "prompt_n": 20,
+          "prompt_ms": 38.417,
+          "prompt_per_token_ms": 1.9208500000000002,
+          "prompt_per_second": 520.6028581096909,
+          "predicted_n": 9,
+          "predicted_ms": 86.819,
+          "predicted_per_token_ms": 10.852375,
+          "predicted_per_second": 92.14572846957464
+        },
+        "finish": "stop"
+      },
+      "score": 0,
+      "reason": "Checked absolute error against tolerance 0.0000013410000000000002",
+      "evidence": {
+        "adherent": true,
+        "actual": 14311431,
+        "tolerance": 0.0000013410000000000002
+      },
+      "outcome": "incorrect",
+      "id": "nx-02-01-1",
+      "version": 1
+    },
+    {
+      "target": 0,
+      "index": 2,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:07.318Z",
+      "answer": "[1. Day lead: Mira]",
+      "latencyMs": 328,
+      "elapsedMs": 330,
+      "ttftMs": 229,
+      "verifyMs": 0.04839999999967404,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 760.3331068830392,
+      "generationSpeed": 90.31701271462833,
+      "ramMB": 29698,
+      "cpu": 35.553814002089865,
+      "gpu": 2,
+      "vramMB": 2226,
+      "trace": {
+        "contextLength": 8192,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1275213517,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "00b06fbcc4f1e5fa67969863633bce09f30507ad16a9a6293264dad3874c5a8e",
+        "usage": {
+          "completion_tokens": 10,
+          "prompt_tokens": 197,
+          "total_tokens": 207,
+          "prompt_tokens_details": {
+            "cached_tokens": 28
+          }
+        },
+        "timings": {
+          "cache_n": 28,
+          "prompt_n": 169,
+          "prompt_ms": 222.271,
+          "prompt_per_token_ms": 1.3152130177514791,
+          "prompt_per_second": 760.3331068830392,
+          "predicted_n": 10,
+          "predicted_ms": 99.649,
+          "predicted_per_token_ms": 11.072111111111111,
+          "predicted_per_second": 90.31701271462833
+        },
+        "finish": "stop"
+      },
+      "score": 0,
+      "reason": "Unsupported value for this field",
+      "evidence": {
+        "citationCorrect": false,
+        "assessable": true,
+        "unsupported": true
+      },
+      "outcome": "unsupported",
+      "id": "nx-04-01-1",
+      "version": 1
+    },
+    {
+      "target": 1,
+      "index": 0,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:07.649Z",
+      "answer": "We are given the following order:\n\n- Mira finished before Nabil  \n- Nabil finished before Jo  \n\nFrom this, we can deduce the order:\n\nMira → Nabil → Jo\n\nSo, **Mira** finished first.\n\nMira",
+      "latencyMs": 7095,
+      "elapsedMs": 7096,
+      "ttftMs": 3598,
+      "verifyMs": 0.079699999987497,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 150.20021100752174,
+      "generationSpeed": 14.585405557211109,
+      "ramMB": 30365,
+      "cpu": 37.05633761767363,
+      "gpu": 6,
+      "vramMB": 2239,
+      "trace": {
+        "citations": 0,
+        "memories": 0,
+        "effort": "low",
+        "contextLength": 4096,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 4338049741,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "fd8cc428793097df6756562723c26b88f3c8ea4a9e59cb4f3b77baf0269a8d59",
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 538,
+          "total_tokens": 590,
+          "prompt_tokens_details": {
+            "cached_tokens": 1
+          }
+        },
+        "timings": {
+          "cache_n": 1,
+          "prompt_n": 537,
+          "prompt_ms": 3575.228,
+          "prompt_per_token_ms": 6.657780260707635,
+          "prompt_per_second": 150.20021100752174,
+          "predicted_n": 52,
+          "predicted_ms": 3496.646,
+          "predicted_per_token_ms": 68.56168627450981,
+          "predicted_per_second": 14.585405557211109
+        },
+        "finish": "stop"
+      },
+      "score": 0,
+      "reason": "normalized mismatch",
+      "evidence": {},
+      "outcome": "incorrect",
+      "id": "nx-01-01-1",
+      "version": 1
+    },
+    {
+      "target": 1,
+      "index": 1,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:14.747Z",
+      "answer": "3141",
+      "latencyMs": 1434,
+      "elapsedMs": 1435,
+      "ttftMs": 1174,
+      "verifyMs": 0.023699999990640208,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 132.194401309583,
+      "generationSpeed": 15.383313719608342,
+      "ramMB": 30511,
+      "cpu": 38.04419857665601,
+      "gpu": 4,
+      "vramMB": 2262,
+      "trace": {
+        "citations": 0,
+        "memories": 0,
+        "effort": "low",
+        "contextLength": 4096,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 4338049741,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "7140aa825db1863c97ec91a27b13d016778a5514e99174306e0810c7f1d16dfb",
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 530,
+          "total_tokens": 535,
+          "prompt_tokens_details": {
+            "cached_tokens": 376
+          }
+        },
+        "timings": {
+          "cache_n": 376,
+          "prompt_n": 154,
+          "prompt_ms": 1164.951,
+          "prompt_per_token_ms": 7.564616883116884,
+          "prompt_per_second": 132.194401309583,
+          "predicted_n": 5,
+          "predicted_ms": 260.022,
+          "predicted_per_token_ms": 65.0055,
+          "predicted_per_second": 15.383313719608342
+        },
+        "finish": "stop"
+      },
+      "score": 0,
+      "reason": "Checked absolute error against tolerance 0.0000013410000000000002",
+      "evidence": {
+        "adherent": true,
+        "actual": 3141,
+        "tolerance": 0.0000013410000000000002
+      },
+      "outcome": "incorrect",
+      "id": "nx-02-01-1",
+      "version": 1
+    },
+    {
+      "target": 1,
+      "index": 2,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:16.183Z",
+      "answer": "Mira [A]",
+      "latencyMs": 2656,
+      "elapsedMs": 2657,
+      "ttftMs": 2287,
+      "verifyMs": 0.030800000007729977,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 132.6210441491943,
+      "generationSpeed": 13.533118246973995,
+      "ramMB": 30798,
+      "cpu": 42.11247004636978,
+      "gpu": 39,
+      "vramMB": 2284,
+      "trace": {
+        "citations": 0,
+        "memories": 0,
+        "effort": "low",
+        "contextLength": 4096,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 4338049741,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "704b8aa065f5436b2af8f084dfb0485ac5c526c66d5989b6cdd97c15a88c9e26",
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 679,
+          "total_tokens": 685,
+          "prompt_tokens_details": {
+            "cached_tokens": 377
+          }
+        },
+        "timings": {
+          "cache_n": 377,
+          "prompt_n": 302,
+          "prompt_ms": 2277.165,
+          "prompt_per_token_ms": 7.540281456953642,
+          "prompt_per_second": 132.6210441491943,
+          "predicted_n": 6,
+          "predicted_ms": 369.464,
+          "predicted_per_token_ms": 73.8928,
+          "predicted_per_second": 13.533118246973995
+        },
+        "finish": "stop"
+      },
+      "score": 1,
+      "reason": "Value and citation verified",
+      "evidence": {
+        "citationCorrect": true,
+        "assessable": true,
+        "unsupported": false
+      },
+      "outcome": "correct",
+      "id": "nx-04-01-1",
+      "version": 1
+    }
+  ]
+}

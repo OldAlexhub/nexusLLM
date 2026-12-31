@@ -1,0 +1,18 @@
+# NEXUS LLM 3.0 roadmap
+
+This roadmap covers independent execution on one computer at a time. Distributed computing is outside its scope. A phase requires acceptance evidence before sign-off. Later phases are planning entries only.
+
+| Phase | Work | State | Depends on | Outstanding work and required evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Intelligence Evaluation Laboratory | Implemented locally, sign-off open | Existing registry, Jobs, Studio, PostgreSQL | [Baseline](NEXUS_3_IMPLEMENTATION_STATUS.md) and [acceptance register](PHASE_1_ACCEPTANCE.md). Remaining evidence covers editorial calibration, the second host and a clean single-pass regression run. |
+| 2 | Intelligent Model and Tool Routing | Not started | 1 | Design and independently evaluate choices against frozen baselines. No acceptance evidence. |
+| 3 | Advanced Reasoning and Self-Correction | Not started | 1–2 | Verify correction gains and latency costs on untouched examples. No acceptance evidence. |
+| 4 | Evolving Long-Term Memory | Not started | 1–3 | Verify recall, updates, deletion and privacy over time. No acceptance evidence. |
+| 5 | Autonomous Task Execution | Not started | 2–4 | Verify permissions, execution outcomes and interruption handling. No acceptance evidence. |
+| 6 | Experience Collection and Weakness Discovery | Not started | 1, 4–5 | Validate collection consent, leakage controls and diagnostic precision. No acceptance evidence. |
+| 7 | Self-Directed Research and Practice | Not started | 3, 6 | Establish source quality and practice isolation. No acceptance evidence. |
+| 8 | Continuous Automated Model Training | Not started | 1, 6–7 | Require independently validated data and reproducible training evidence. No acceptance evidence. |
+| 9 | Model Competition, Promotion and Rollback | Not started | 1, 8 | Demonstrate promotion controls and tested rollback. No acceptance evidence. |
+| 10 | Continuous Learning Dashboard and Optimization | Not started | 1–9 | Trace a complete approved cycle to its measurements and resource costs. No acceptance evidence. |
+
+Update the state, remaining work and links together when a phase changes. Existing features with related names retain their previous behavior.

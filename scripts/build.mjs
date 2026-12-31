@@ -97,6 +97,10 @@ cpSync(
   join(root, "apps/server/dist/repository-worker.mjs"),
 );
 cpSync(
+  join(root, "apps/server/src/modules/evaluation/sql-worker.mjs"),
+  join(root, "apps/server/dist/sql-worker.mjs"),
+);
+cpSync(
   join(root, "apps/server/src/modules/coding/test-worker.mjs"),
   join(root, "apps/server/dist/test-worker.mjs"),
 );

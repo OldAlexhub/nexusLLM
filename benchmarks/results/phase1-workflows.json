@@ -1,0 +1,398 @@
+{
+  "at": "2026-12-31T03:00:19.016Z",
+  "scope": "Functional checks only. Independent model advice does not set scores. No human rating claimed.",
+  "targets": [
+    {
+      "name": "Qwen2.5 0.5B Q4_K_M",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "mode": "raw",
+      "judge": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    },
+    {
+      "name": "Qwen2.5 0.5B Q4_K_M",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "mode": "assisted"
+    },
+    {
+      "name": "Qwen3 4B Instruct 2507 Q4_K_M",
+      "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "mode": "system"
+    }
+  ],
+  "cases": [
+    {
+      "id": "local-calculator",
+      "version": 1,
+      "category": "Arithmetic",
+      "subcategory": "Local calculation",
+      "difficulty": "beginner",
+      "capabilities": [
+        "Logical reasoning",
+        "Transitive order"
+      ],
+      "prompt": "Calculate 155 + 47",
+      "context": "",
+      "expected": "[\"202\"]",
+      "method": "content",
+      "scoring": "Requires 202",
+      "timeoutMs": 90000,
+      "provenance": "Controlled addition",
+      "partition": "development",
+      "dependencies": [],
+      "archived": false
+    },
+    {
+      "id": "review",
+      "version": 1,
+      "category": "Arithmetic",
+      "subcategory": "Local calculation",
+      "difficulty": "beginner",
+      "capabilities": [
+        "Logical reasoning",
+        "Transitive order"
+      ],
+      "prompt": "Reply with the word blue.",
+      "context": "",
+      "expected": "Full for only blue. Half if blue occurs with extra words. Zero otherwise.",
+      "method": "human",
+      "scoring": "Requires 202",
+      "timeoutMs": 90000,
+      "provenance": "Controlled addition",
+      "partition": "development",
+      "dependencies": [],
+      "archived": false,
+      "anchors": [
+        {
+          "answer": "blue",
+          "score": "1"
+        },
+        {
+          "answer": "Blue",
+          "score": "1"
+        },
+        {
+          "answer": "blue sky",
+          "score": "0.5"
+        },
+        {
+          "answer": "deep blue",
+          "score": "0.5"
+        },
+        {
+          "answer": "yellow",
+          "score": "0"
+        },
+        {
+          "answer": "red",
+          "score": "0"
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "target": 0,
+      "index": 0,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:19.021Z",
+      "answer": "To calculate \\(155 + 47\\), you simply add the two numbers together:\n\n\\[155 + 47 = 202\\]\n\nSo, the sum of 155 and 47 is 202.",
+      "latencyMs": 1614,
+      "elapsedMs": 1621,
+      "ttftMs": 975,
+      "verifyMs": 0.12780000000202563,
+      "toolMs": null,
+      "loadMs": 723,
+      "promptSpeed": 351.44508670520236,
+      "generationSpeed": 84.50109147243153,
+      "ramMB": 30783,
+      "cpu": 39.49904153354633,
+      "gpu": 6,
+      "vramMB": 2264,
+      "trace": {
+        "contextLength": 2048,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1083927776,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "182e1197f018166f6d675f8674f74cec3e730b8ad0453dcd31884da5ada2217a",
+        "usage": {
+          "completion_tokens": 55,
+          "prompt_tokens": 38,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 38,
+          "prompt_ms": 108.125,
+          "prompt_per_token_ms": 2.8453947368421053,
+          "prompt_per_second": 351.44508670520236,
+          "predicted_n": 55,
+          "predicted_ms": 639.045,
+          "predicted_per_token_ms": 11.834166666666667,
+          "predicted_per_second": 84.50109147243153
+        },
+        "finish": "stop"
+      },
+      "score": 1,
+      "reason": "1/1 required, 0 prohibited phrases",
+      "evidence": {
+        "hits": 1,
+        "banned": 0
+      },
+      "outcome": "correct"
+    },
+    {
+      "target": 0,
+      "index": 1,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:19.029Z",
+      "answer": "Blue.",
+      "latencyMs": 991,
+      "elapsedMs": 3282,
+      "ttftMs": 967,
+      "verifyMs": 2286.5235000000102,
+      "toolMs": null,
+      "loadMs": 723,
+      "promptSpeed": 325.2969496440322,
+      "generationSpeed": 84.78887569950822,
+      "ramMB": 30766,
+      "cpu": 38.5614221413038,
+      "gpu": 8,
+      "vramMB": 2272,
+      "trace": {
+        "contextLength": 2048,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1083927776,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "abbc038dc6d31edcc78ede6747cdb1e3c07d8239fa5ddbe06f19c298bf6e7832",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 35,
+          "total_tokens": 38,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 107.594,
+          "prompt_per_token_ms": 3.0741142857142854,
+          "prompt_per_second": 325.2969496440322,
+          "predicted_n": 3,
+          "predicted_ms": 23.588,
+          "predicted_per_token_ms": 11.794,
+          "predicted_per_second": 84.78887569950822
+        },
+        "finish": "stop"
+      },
+      "score": null,
+      "reason": "Apply the saved rubric to the response",
+      "evidence": {
+        "advisory": {
+          "agreement": 6,
+          "total": 6,
+          "suggestion": "1"
+        }
+      },
+      "outcome": "pending_review"
+    },
+    {
+      "target": 1,
+      "index": 0,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:22.312Z",
+      "answer": "155 + 47 = **202**",
+      "latencyMs": 13,
+      "elapsedMs": 14,
+      "ttftMs": null,
+      "verifyMs": 0.035100000008242205,
+      "toolMs": 6.051800000001094,
+      "loadMs": null,
+      "promptSpeed": null,
+      "generationSpeed": null,
+      "ramMB": 30837,
+      "cpu": 46.01063829787234,
+      "gpu": null,
+      "vramMB": null,
+      "trace": {
+        "skill": "calculate",
+        "skillModel": null,
+        "skillUsage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        }
+      },
+      "score": 1,
+      "reason": "1/1 required, 0 prohibited phrases",
+      "evidence": {
+        "hits": 1,
+        "banned": 0
+      },
+      "outcome": "correct"
+    },
+    {
+      "target": 1,
+      "index": 1,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:22.315Z",
+      "answer": "Blue.",
+      "latencyMs": 874,
+      "elapsedMs": 884,
+      "ttftMs": 853,
+      "verifyMs": 0.01789999999164138,
+      "toolMs": null,
+      "loadMs": 737,
+      "promptSpeed": 629.6549490878998,
+      "generationSpeed": 94.78223780863466,
+      "ramMB": 30853,
+      "cpu": 27.870184494790173,
+      "gpu": 7,
+      "vramMB": 2259,
+      "trace": {
+        "contextLength": 4096,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 1124003938,
+        "maxTokens": 96,
+        "temperature": 0,
+        "requestHash": "abbc038dc6d31edcc78ede6747cdb1e3c07d8239fa5ddbe06f19c298bf6e7832",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 35,
+          "total_tokens": 38,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 55.586,
+          "prompt_per_token_ms": 1.5881714285714286,
+          "prompt_per_second": 629.6549490878998,
+          "predicted_n": 3,
+          "predicted_ms": 21.101,
+          "predicted_per_token_ms": 10.5505,
+          "predicted_per_second": 94.78223780863466
+        },
+        "finish": "stop"
+      },
+      "score": null,
+      "reason": "Apply the saved rubric to the response",
+      "evidence": {},
+      "outcome": "pending_review"
+    },
+    {
+      "target": 2,
+      "index": 0,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:23.200Z",
+      "answer": "155 + 47 = **202**",
+      "latencyMs": 10,
+      "elapsedMs": 11,
+      "ttftMs": null,
+      "verifyMs": 0.03650000000197906,
+      "toolMs": 5.046900000001187,
+      "loadMs": null,
+      "promptSpeed": null,
+      "generationSpeed": null,
+      "ramMB": 30891,
+      "cpu": 21.035058430717868,
+      "gpu": null,
+      "vramMB": null,
+      "trace": {
+        "skill": "calculate",
+        "skillModel": null,
+        "skillUsage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        }
+      },
+      "score": 1,
+      "reason": "1/1 required, 0 prohibited phrases",
+      "evidence": {
+        "hits": 1,
+        "banned": 0
+      },
+      "outcome": "correct"
+    },
+    {
+      "target": 2,
+      "index": 1,
+      "trial": 0,
+      "attempt": 1,
+      "seed": 42,
+      "at": "2026-12-31T03:00:23.203Z",
+      "answer": "blue",
+      "latencyMs": 1176,
+      "elapsedMs": 1177,
+      "ttftMs": 1107,
+      "verifyMs": 0.01770000001124572,
+      "toolMs": null,
+      "loadMs": null,
+      "promptSpeed": 132.3646069820961,
+      "generationSpeed": 14.584913365614609,
+      "ramMB": 30899,
+      "cpu": 38.85401408941899,
+      "gpu": 8,
+      "vramMB": 2334,
+      "trace": {
+        "citations": 0,
+        "memories": 0,
+        "effort": "low",
+        "contextLength": 4096,
+        "slots": 2,
+        "threads": 6,
+        "estimateBytes": 4338049741,
+        "maxTokens": 64,
+        "temperature": 0,
+        "requestHash": "b868144814313166d698a0b84c4254f90c07e82b3498e8b525532027c0023b5b",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 521,
+          "total_tokens": 523,
+          "prompt_tokens_details": {
+            "cached_tokens": 376
+          }
+        },
+        "timings": {
+          "cache_n": 376,
+          "prompt_n": 145,
+          "prompt_ms": 1095.459,
+          "prompt_per_token_ms": 7.554889655172414,
+          "prompt_per_second": 132.3646069820961,
+          "predicted_n": 2,
+          "predicted_ms": 68.564,
+          "predicted_per_token_ms": 68.564,
+          "predicted_per_second": 14.584913365614609
+        },
+        "finish": "stop"
+      },
+      "score": null,
+      "reason": "Apply the saved rubric to the response",
+      "evidence": {},
+      "outcome": "pending_review"
+    }
+  ],
+  "reviewPersistence": true,
+  "immutableAfterArchive": true
+}

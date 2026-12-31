@@ -887,7 +887,12 @@ export class TaskStore {
       artifacts,
       resources: this.resources.sample(),
       settings: (await this.settings(t, u))[0],
-      briefing: briefing?.report,
+      briefing: briefing
+        ? {
+            ...(briefing.report as object),
+            learning: await this.ctx.automation.learning?.briefing(t, u),
+          }
+        : undefined,
     };
   }
   async details(t: string, u: string, id: string) {

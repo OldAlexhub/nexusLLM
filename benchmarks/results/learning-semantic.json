@@ -1,0 +1,24 @@
+{
+  "fallback": {
+    "pairs": [
+      {
+        "first": 2,
+        "second": 1,
+        "cosine": null
+      }
+    ],
+    "mode": "taxonomy",
+    "ms": 38
+  },
+  "semantic": {
+    "pairs": [
+      {
+        "first": 2,
+        "second": 1,
+        "cosine": 0.9715292158690964
+      }
+    ],
+    "mode": "nomic-embed-text-v1.5.Q4_K_M.gguf",
+    "ms": 258
+  }
+}

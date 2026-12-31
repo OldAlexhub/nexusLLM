@@ -22,6 +22,8 @@
     "nexus:simulate": "node scripts/test-postgres.mjs --script infrastructure/nexus/simulate-release.mjs",
     "bench": "node benchmarks/bench.mjs",
     "bench:tasks": "node scripts/test-postgres.mjs --script --import tsx benchmarks/tasks/laboratory.mjs",
+    "bench:learning": "node scripts/test-postgres.mjs --script --import tsx benchmarks/learning/laboratory.mjs",
+    "test:learning": "node scripts/test-postgres.mjs tests/integration/learning.test.ts tests/integration/learning-center.browser.test.ts",
     "test:tasks": "node scripts/test-postgres.mjs tests/integration/assignments.test.ts tests/integration/task-center.browser.test.ts",
     "bench:anatomy": "node --import tsx benchmarks/anatomy.mjs",
     "trace:collect": "node benchmarks/trace/collect.mjs",

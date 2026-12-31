@@ -437,13 +437,14 @@ it("20 retrieves changing resources, the objective and prior advice together", a
 it("round trips a pre-existing record through migration and offline downgrade", async () => {
   const { db } = await testDatabase(false);
   try {
-    await db.migrate(schemaMigrations.slice(0, -1));
+    const throughMemory = schemaMigrations.filter((m) => m.id < "pg_023");
+    await db.migrate(throughMemory.slice(0, -1));
     await db.exec(
       "INSERT INTO tenants(id,slug,name,created_at) VALUES('t','t','Tenant','2026-01-01');INSERT INTO memories(id,tenant_id,scope,content,source,created_at,updated_at) VALUES('m','t','organization','Legacy','api','2026-01-01','2026-01-01')",
     );
-    await db.migrate(schemaMigrations);
+    await db.migrate(throughMemory);
     await db.exec(readFileSync("scripts/rollback-phase4.sql", "utf8"));
-    expect(await db.migrate(schemaMigrations)).toEqual(["pg_022_memory"]);
+    expect(await db.migrate(throughMemory)).toEqual(["pg_022_memory"]);
     expect(await db.get("SELECT content FROM memories WHERE id='m'")).toEqual({
       content: "Legacy",
     });

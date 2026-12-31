@@ -1111,6 +1111,31 @@ export function TaskCenter() {
                       ))}
                       <FileLinks files={brief.files} />
                       <p>{brief.candidates} reviewed candidates</p>
+                      {brief.learning && (
+                        <article>
+                          <strong>
+                            Learning review · {date(brief.learning.at)}
+                          </strong>
+                          <p>
+                            {brief.learning.counts.failed} verified failures ·{" "}
+                            {brief.learning.counts.validated} validated
+                            corrections · {brief.learning.active} supported
+                            weaknesses · {brief.learning.counts.pending} pending
+                            checks
+                          </p>
+                          <p>
+                            {brief.learning.priority ??
+                              "No supported priority yet"}
+                          </p>
+                          <p>
+                            {brief.learning.cause} {brief.learning.gap}{" "}
+                            {brief.learning.strategy}
+                          </p>
+                          <p>
+                            No model training or measured improvement claimed.
+                          </p>
+                        </article>
+                      )}
                       {brief.events.map((e: Row, i: number) => (
                         <p key={i}>{e.event}</p>
                       ))}

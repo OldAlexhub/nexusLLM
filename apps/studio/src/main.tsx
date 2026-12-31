@@ -31,6 +31,7 @@ import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
 import {TaskCenter,TaskCard,AssignmentMode,openAssignment} from "./task-center"
+import {LearningCenter} from "./learning-center"
 import {MemoryCenter} from "./memory-center"
 import { SemanticMemory } from "./memory-semantic";
 import { AdapterReview } from "./adapter-review";
@@ -4825,6 +4826,7 @@ function App() {
     "AI Workspace",
     "My Projects",
     ...(s.permissions.includes("agents.write")?["Task Center"]:[]),
+    ...(s.permissions.includes("memory.write")&&s.permissions.includes("chat.use")?["Learning Center"]:[]),
     "Automations",
     "Skills & Integrations",
     "Downloads",
@@ -5036,6 +5038,8 @@ function App() {
               refreshSession={session.refresh}
               navigate={navigate}
             />
+          ) : page==="Learning Center"&&s.permissions.includes("memory.write")&&s.permissions.includes("chat.use")?(
+            <LearningCenter/>
           ) : page==="Task Center"&&s.permissions.includes("agents.write")?(
             <TaskCenter/>
           ) : page === "Activity" ? (

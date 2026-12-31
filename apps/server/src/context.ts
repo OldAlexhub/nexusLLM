@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { AppConfig } from "./config";
 import { Agents } from "./modules/agents";
 import { Assignments } from "./modules/automation/assignments";
+import { Learning } from "./modules/learning";
 import { Automation } from "./modules/automation";
 import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
@@ -61,6 +62,7 @@ export interface AppContext {
   agents: Agents;
   automation: Automation;
   assignments: Assignments;
+  learning: Learning;
   training: Training;
   evaluation: Evaluation;
   tuning: CpuTuning;
@@ -388,6 +390,15 @@ export async function createContext(
     log,
   });
   automation.assignments = assignments;
+  const learning = new Learning({
+    db,
+    memory,
+    assignments,
+    automation,
+    embedder,
+    log,
+  });
+  automation.learning = learning;
   automation.start();
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
@@ -422,6 +433,7 @@ export async function createContext(
     databaseTools,
     chat,
     assignments,
+    learning,
     orchestrator,
     skills,
     studioRuntimes,

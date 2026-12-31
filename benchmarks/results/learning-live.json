@@ -1,0 +1,253 @@
+{
+  "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "elapsed": 2601,
+  "processingMs": 291,
+  "rows": [
+    {
+      "prompt": "3763 * 8412",
+      "text": "32800732",
+      "expected": "31654356",
+      "correction": "The correct answer is 31654356",
+      "ms": 699
+    },
+    {
+      "prompt": "8941 * 7253",
+      "text": "64850199",
+      "expected": "64849073",
+      "correction": "The correct answer is 64849073",
+      "ms": 157
+    },
+    {
+      "prompt": "4371 * 9647",
+      "text": "4196659",
+      "expected": "42167037",
+      "correction": "The correct answer is 42167037",
+      "ms": 133
+    },
+    {
+      "prompt": "3163 * 8717",
+      "text": "27960799",
+      "expected": "27571871",
+      "correction": "The correct answer is 27571871",
+      "ms": 155
+    },
+    {
+      "prompt": "7439 * 8791",
+      "text": "6356579",
+      "expected": "65396249",
+      "correction": "The correct answer is 65396249",
+      "ms": 139
+    },
+    {
+      "prompt": "7564 * 3937",
+      "text": "2700009",
+      "expected": "29779468",
+      "correction": "The correct answer is 29779468",
+      "ms": 134
+    },
+    {
+      "prompt": "6581 * 2437",
+      "text": "15685799",
+      "expected": "16037897",
+      "correction": "The correct answer is 16037897",
+      "ms": 152
+    },
+    {
+      "prompt": "2141 * 8789",
+      "text": "18080019",
+      "expected": "18817249",
+      "correction": "The correct answer is 18817249",
+      "ms": 152
+    },
+    {
+      "prompt": "3519 * 6257",
+      "text": "22699425",
+      "expected": "22018383",
+      "correction": "The correct answer is 22018383",
+      "ms": 147
+    },
+    {
+      "prompt": "6127 * 3851",
+      "text": "23000175",
+      "expected": "23595077",
+      "correction": "The correct answer is 23595077",
+      "ms": 153
+    },
+    {
+      "prompt": "7937 * 1903",
+      "text": "14160319",
+      "expected": "15104111",
+      "correction": "The correct answer is 15104111",
+      "ms": 154
+    },
+    {
+      "prompt": "1937 * 3959",
+      "text": "714713",
+      "expected": "7668583",
+      "correction": "The correct answer is 7668583",
+      "ms": 133
+    }
+  ],
+  "counts": {
+    "total": 24,
+    "today": 24,
+    "verified": 0,
+    "failed": 12,
+    "unverified": 12,
+    "feedback": 12,
+    "validated": 12,
+    "incorrect": 0,
+    "pending": 0,
+    "synthetic": 24,
+    "generated": 0,
+    "strong": 24,
+    "recovered": 12
+  },
+  "weakness": {
+    "domain": "mathematics",
+    "capability": "arithmetic",
+    "population": "raw",
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "language": "und",
+    "difficulty": "unspecified",
+    "strategy": "chat",
+    "adapter": null,
+    "tools": null,
+    "role": null,
+    "reasoning": null,
+    "retrieval": "none",
+    "revision": null,
+    "sha": null,
+    "opportunities": 12,
+    "failed": 12,
+    "passed": 0,
+    "unknown": 0,
+    "first": 0,
+    "recovered": 0,
+    "recent": 12,
+    "recentbad": 12,
+    "older": 0,
+    "olderbad": 0,
+    "controlled": 0,
+    "cause": "tool use",
+    "detail": "missing required tool",
+    "action": "tool improvement",
+    "quality": 0.9000000000000002,
+    "severity": 3,
+    "workflows": 1,
+    "latency": null,
+    "cost": null,
+    "median": null,
+    "p95": null,
+    "ram": null,
+    "start": 1798698578054,
+    "last": 1798698579664,
+    "lastverified": 1798698579664,
+    "latest": "failure",
+    "sample": 23,
+    "id": "a0c464c081e21180b4d82a9a",
+    "n": 12,
+    "ratio": 1,
+    "ci": [
+      0.7574992425007574,
+      0.9999999999999998
+    ],
+    "trend": null,
+    "state": "confirmed",
+    "regressed": false,
+    "supported": true,
+    "modelGap": false,
+    "score": 70,
+    "level": "high",
+    "factors": {
+      "rate": 22.724977275022724,
+      "frequency": 12,
+      "severity": 9,
+      "trend": 0,
+      "impact": 2,
+      "quality": 9.000000000000002,
+      "cost": 5,
+      "opportunity": 10
+    },
+    "focus": false,
+    "weight": 1,
+    "remediation": [
+      "tool improvement"
+    ]
+  },
+  "curriculum": [
+    {
+      "id": "a0c464c081e21180b4d82a9a",
+      "domain": "mathematics",
+      "capability": "arithmetic",
+      "scope": "raw",
+      "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "evidence": 23,
+      "priority": "high",
+      "score": 70,
+      "title": "Check arithmetic with the calculator before answering",
+      "baseline": 0,
+      "interval": [
+        2.220446049250313e-16,
+        0.2425007574992426
+      ],
+      "target": 0.9,
+      "dependencies": [],
+      "status": "proposed",
+      "difficulty": "unspecified",
+      "method": "two independent calculations",
+      "exercises": [
+        "New synthetic arithmetic examples",
+        "Boundary conditions and negative controls"
+      ],
+      "requirements": "Independent unseen evaluation with matched conditions and confidence bounds. Retain general skills.",
+      "costMs": null,
+      "action": [
+        "tool improvement"
+      ]
+    }
+  ],
+  "candidates": [
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review",
+    "pending review"
+  ],
+  "quality": {
+    "quality": {
+      "version": "experience-v1",
+      "evidence": 1,
+      "importance": 1,
+      "usefulness": 0.9,
+      "trainingReady": true,
+      "privacyEligible": true
+    },
+    "version": "experience-v1",
+    "diagnosis": {
+      "causes": [
+        {
+          "action": "tool improvement",
+          "detail": "arithmetic error",
+          "category": "mathematics"
+        }
+      ],
+      "detail": "arithmetic error",
+      "actions": [
+        "tool improvement"
+      ],
+      "primary": "mathematics",
+      "version": "experience-v1",
+      "confidence": "suspected",
+      "controlled": false
+    }
+  },
+  "trainingRuns": 0
+}

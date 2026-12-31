@@ -1,0 +1,147 @@
+{
+  "ms": 10600,
+  "rows": [
+    {
+      "id": 1,
+      "name": "Verified percentage correction",
+      "ok": true,
+      "ms": 67,
+      "status": "independently verified",
+      "evidence": 1
+    },
+    {
+      "id": 2,
+      "name": "Reject mistaken correction",
+      "ok": true,
+      "ms": 10
+    },
+    {
+      "id": 3,
+      "name": "Recurring failure",
+      "ok": true,
+      "ms": 67,
+      "n": 16,
+      "failures": 9,
+      "interval": [
+        0.3317819560677652,
+        0.7690163666481449
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Isolated failure",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "id": 5,
+      "name": "Wrong source",
+      "ok": true,
+      "ms": 1,
+      "action": "knowledge retrieval"
+    },
+    {
+      "id": 6,
+      "name": "Controlled reasoning replay",
+      "ok": true,
+      "ms": 12,
+      "controlled": 10
+    },
+    {
+      "id": 7,
+      "name": "Controlled model resource timeout",
+      "ok": true,
+      "ms": 62,
+      "causes": 2
+    },
+    {
+      "id": 8,
+      "name": "Repeated checked analytical workflow",
+      "ok": true,
+      "ms": 9978,
+      "success": 1,
+      "n": 7
+    },
+    {
+      "id": 9,
+      "name": "Personal preference via Phase 4",
+      "ok": true,
+      "ms": 31
+    },
+    {
+      "id": 10,
+      "name": "Restricted content",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "id": 11,
+      "name": "Different project permissions",
+      "ok": true,
+      "ms": 28
+    },
+    {
+      "id": 12,
+      "name": "Temporary conversation",
+      "ok": true,
+      "ms": 1
+    },
+    {
+      "id": 13,
+      "name": "Repeated corrections",
+      "ok": true,
+      "ms": 81,
+      "occurrences": 4,
+      "unique": 1
+    },
+    {
+      "id": 14,
+      "name": "Protected exact and paraphrased prompt",
+      "ok": true,
+      "ms": 26
+    },
+    {
+      "id": 15,
+      "name": "Prioritized objectives",
+      "ok": true,
+      "ms": 11,
+      "goals": 2
+    },
+    {
+      "id": 16,
+      "name": "Egyptian Arabic",
+      "ok": true,
+      "ms": 25
+    },
+    {
+      "id": 17,
+      "name": "Corrupt one analytical step",
+      "ok": true,
+      "ms": 68,
+      "operation": "analysis"
+    },
+    {
+      "id": 18,
+      "name": "Deletion and derived records",
+      "ok": true,
+      "ms": 50
+    },
+    {
+      "id": 19,
+      "name": "Nightly tick and duplicate suppression",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "id": 20,
+      "name": "Reference to the independent local model run",
+      "ok": true,
+      "ms": 2,
+      "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "n": 12
+    }
+  ],
+  "migrations": [
+    "pg_024_learning"
+  ]
+}

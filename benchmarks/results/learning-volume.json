@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "n": 1000,
+      "batch": 1000,
+      "eventMs": 11.155899999999974,
+      "eventsPerSecond": 89638.66653519683,
+      "processMs": 14.1416999999999,
+      "aggregateMs": 2.2946999999999207,
+      "pageMs": 0.3225999999999658,
+      "dashboardMs": 23.649999999999864,
+      "weaknessMs": 8.78819999999996,
+      "duplicateMs": 0.12708999999999832,
+      "bytes": 2236416,
+      "peakNodeMiB": 155.78515625,
+      "cpuPct": 16.451612903225808,
+      "elapsed": 84.19659999999999
+    },
+    {
+      "n": 10000,
+      "batch": 9000,
+      "eventMs": 117.33540000000039,
+      "eventsPerSecond": 76703.19443237054,
+      "processMs": 140.2763,
+      "aggregateMs": 9.981900000000223,
+      "pageMs": 0.43429999999989377,
+      "dashboardMs": 5.919300000000021,
+      "weaknessMs": 63.928300000000036,
+      "duplicateMs": 0.20610599999999976,
+      "bytes": 17883136,
+      "peakNodeMiB": 157.71875,
+      "cpuPct": 20.76692076692077,
+      "elapsed": 356.0682999999999
+    },
+    {
+      "n": 100000,
+      "batch": 90000,
+      "eventMs": 1135.6189000000004,
+      "eventsPerSecond": 79251.9391848797,
+      "processMs": 1601.0863999999988,
+      "aggregateMs": 147.01040000000012,
+      "pageMs": 0.322400000000016,
+      "dashboardMs": 13.52980000000025,
+      "weaknessMs": 814.2876999999999,
+      "duplicateMs": 0.12702400000000125,
+      "bytes": 174333952,
+      "peakNodeMiB": 164.31640625,
+      "cpuPct": 23.852062207215774,
+      "elapsed": 3730.8694000000005
+    },
+    {
+      "n": 1000000,
+      "batch": 900000,
+      "eventMs": 11519.611399999992,
+      "eventsPerSecond": 78127.63545131397,
+      "processMs": 15378.2137,
+      "aggregateMs": 2609.6667000000016,
+      "pageMs": 0.43029999999998836,
+      "dashboardMs": 271.81470000000263,
+      "weaknessMs": 9034.236899999996,
+      "duplicateMs": 0.11946000000010827,
+      "bytes": 1739849728,
+      "peakNodeMiB": 164.98828125,
+      "cpuPct": 19.792752199538732,
+      "elapsed": 38834.004400000005
+    }
+  ],
+  "preMigrationPairMs": 0.4749466666666687,
+  "disabled": {
+    "insertPairMs": 0.4289200000000013,
+    "processed": 0,
+    "drainMs": 0.9011000000000422
+  },
+  "enabled": {
+    "insertPairMs": 0.547006666666664,
+    "processed": 120,
+    "drainMs": 241.5847000000001
+  }
+}

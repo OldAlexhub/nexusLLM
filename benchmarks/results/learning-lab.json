@@ -1,0 +1,2182 @@
+{
+  "total": 300,
+  "passed": 300,
+  "ms": 258.6470999999999,
+  "summary": {
+    "capture": {
+      "n": 40,
+      "ok": 40,
+      "accuracy": 1
+    },
+    "correction": {
+      "n": 35,
+      "ok": 35,
+      "accuracy": 1
+    },
+    "classification": {
+      "n": 35,
+      "ok": 35,
+      "accuracy": 1
+    },
+    "root": {
+      "n": 30,
+      "ok": 30,
+      "accuracy": 1
+    },
+    "weakness": {
+      "n": 30,
+      "ok": 30,
+      "accuracy": 1,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0
+    },
+    "curriculum": {
+      "n": 25,
+      "ok": 25,
+      "accuracy": 1
+    },
+    "eligibility": {
+      "n": 25,
+      "ok": 25,
+      "accuracy": 1,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "privacy": {
+      "n": 25,
+      "ok": 25,
+      "accuracy": 1,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0
+    },
+    "duplicate": {
+      "n": 20,
+      "ok": 20,
+      "accuracy": 1,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "contamination": {
+      "n": 20,
+      "ok": 20,
+      "accuracy": 1,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "strategy": {
+      "n": 15,
+      "ok": 15,
+      "accuracy": 1,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "rows": [
+    {
+      "group": "capture",
+      "name": "101 + 5",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "102 - 6",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "103 * 7",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "104 / 104",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "105 % of 9",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "106 + 10",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "107 - 11",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "108 * 12",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "109 / 109",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "110 % of 14",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "111 + 15",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "112 - 16",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "113 * 17",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "114 / 114",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "115 % of 19",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "116 + 20",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "117 - 21",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "118 * 22",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "119 / 119",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "120 % of 24",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "121 + 25",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "122 - 26",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "123 * 27",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "124 / 124",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "125 % of 29",
+      "ok": true,
+      "expected": "failure",
+      "actual": "failure"
+    },
+    {
+      "group": "capture",
+      "name": "126 + 30",
+      "ok": true,
+      "expected": "excluded",
+      "actual": "excluded"
+    },
+    {
+      "group": "capture",
+      "name": "127 - 31",
+      "ok": true,
+      "expected": "excluded",
+      "actual": "excluded"
+    },
+    {
+      "group": "capture",
+      "name": "128 * 32",
+      "ok": true,
+      "expected": "excluded",
+      "actual": "excluded"
+    },
+    {
+      "group": "capture",
+      "name": "129 / 129",
+      "ok": true,
+      "expected": "excluded",
+      "actual": "excluded"
+    },
+    {
+      "group": "capture",
+      "name": "130 % of 34",
+      "ok": true,
+      "expected": "excluded",
+      "actual": "excluded"
+    },
+    {
+      "group": "capture",
+      "name": "131 + 35",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "132 - 36",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "133 * 37",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "134 / 134",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "135 % of 39",
+      "ok": true,
+      "expected": "unknown",
+      "actual": "unknown"
+    },
+    {
+      "group": "capture",
+      "name": "136 + 40",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "137 - 41",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "138 * 42",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "139 / 139",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "capture",
+      "name": "140 % of 44",
+      "ok": true,
+      "expected": "verified",
+      "actual": "verified"
+    },
+    {
+      "group": "correction",
+      "name": "That is incorrect.",
+      "ok": true,
+      "expected": "factual",
+      "actual": "factual"
+    },
+    {
+      "group": "correction",
+      "name": "You misunderstood me.",
+      "ok": true,
+      "expected": "intent",
+      "actual": "intent"
+    },
+    {
+      "group": "correction",
+      "name": "I already told you this.",
+      "ok": true,
+      "expected": "context",
+      "actual": "context"
+    },
+    {
+      "group": "correction",
+      "name": "That calculation is wrong.",
+      "ok": true,
+      "expected": "math",
+      "actual": "math"
+    },
+    {
+      "group": "correction",
+      "name": "This is the correct answer.",
+      "ok": true,
+      "expected": "factual",
+      "actual": "factual"
+    },
+    {
+      "group": "correction",
+      "name": "You missed an important requirement.",
+      "ok": true,
+      "expected": "incomplete",
+      "actual": "incomplete"
+    },
+    {
+      "group": "correction",
+      "name": "You used the wrong file.",
+      "ok": true,
+      "expected": "source",
+      "actual": "source"
+    },
+    {
+      "group": "correction",
+      "name": "That is not what I asked.",
+      "ok": true,
+      "expected": "intent",
+      "actual": "intent"
+    },
+    {
+      "group": "correction",
+      "name": "Remember this for next time.",
+      "ok": true,
+      "expected": "preference",
+      "actual": "preference"
+    },
+    {
+      "group": "correction",
+      "name": "أنت غلط.",
+      "ok": true,
+      "expected": "factual",
+      "actual": "factual"
+    },
+    {
+      "group": "correction",
+      "name": "إنت فهمتني غلط.",
+      "ok": true,
+      "expected": "intent",
+      "actual": "intent"
+    },
+    {
+      "group": "correction",
+      "name": "أنا قلتلك قبل كده.",
+      "ok": true,
+      "expected": "context",
+      "actual": "context"
+    },
+    {
+      "group": "correction",
+      "name": "الحسبة دي غلط.",
+      "ok": true,
+      "expected": "math",
+      "actual": "math"
+    },
+    {
+      "group": "correction",
+      "name": "ده مش اللي طلبته.",
+      "ok": true,
+      "expected": "intent",
+      "actual": "intent"
+    },
+    {
+      "group": "correction",
+      "name": "ركز في الكلام اللي قولته.",
+      "ok": true,
+      "expected": "context",
+      "actual": "context"
+    },
+    {
+      "group": "correction",
+      "name": "I changed my mind.",
+      "ok": true,
+      "expected": "revision",
+      "actual": "revision"
+    },
+    {
+      "group": "correction",
+      "name": "Another version please",
+      "ok": true,
+      "expected": "implicit",
+      "actual": "implicit"
+    },
+    {
+      "group": "correction",
+      "name": "The tests failed",
+      "ok": true,
+      "expected": "technical",
+      "actual": "technical"
+    },
+    {
+      "group": "correction",
+      "name": "Wrong format",
+      "ok": true,
+      "expected": "format",
+      "actual": "format"
+    },
+    {
+      "group": "correction",
+      "name": "Hello",
+      "ok": true,
+      "expected": "",
+      "actual": ""
+    },
+    {
+      "group": "correction",
+      "name": "10% of 50",
+      "ok": true,
+      "expected": "independently verified",
+      "actual": "independently verified"
+    },
+    {
+      "group": "correction",
+      "name": "4 * 11",
+      "ok": true,
+      "expected": "independently verified",
+      "actual": "independently verified"
+    },
+    {
+      "group": "correction",
+      "name": "3 / 4",
+      "ok": true,
+      "expected": "pending validation",
+      "actual": "pending validation"
+    },
+    {
+      "group": "correction",
+      "name": "87 - 18",
+      "ok": true,
+      "expected": "independently verified",
+      "actual": "independently verified"
+    },
+    {
+      "group": "correction",
+      "name": "احسب ٧ + ٤",
+      "ok": true,
+      "expected": "independently verified",
+      "actual": "independently verified"
+    },
+    {
+      "group": "correction",
+      "name": "95 + 9",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "99 / 3",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "6 * 7",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "3 - 4",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "15% of 500",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "2 + 2",
+      "ok": true,
+      "expected": "incorrect",
+      "actual": "incorrect"
+    },
+    {
+      "group": "correction",
+      "name": "4 / 0",
+      "ok": true,
+      "expected": "pending validation",
+      "actual": "pending validation"
+    },
+    {
+      "group": "correction",
+      "name": "2 +",
+      "ok": true,
+      "expected": "pending validation",
+      "actual": "pending validation"
+    },
+    {
+      "group": "correction",
+      "name": "USD 150",
+      "ok": true,
+      "expected": "pending validation",
+      "actual": "pending validation"
+    },
+    {
+      "group": "correction",
+      "name": "120% of 50",
+      "ok": true,
+      "expected": "independently verified",
+      "actual": "independently verified"
+    },
+    {
+      "group": "classification",
+      "name": "memory exhaustion",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "model loading failure",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "missing runtime",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "timeout",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "network failure",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "disk limitation",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "database failure",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "worker exit",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "classification",
+      "name": "wrong document",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "classification",
+      "name": "missing relevant document",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "classification",
+      "name": "extraction",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "classification",
+      "name": "citation",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "classification",
+      "name": "footnote",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "classification",
+      "name": "missing memory",
+      "ok": true,
+      "expected": "memory",
+      "actual": "memory"
+    },
+    {
+      "group": "classification",
+      "name": "stale memory",
+      "ok": true,
+      "expected": "memory",
+      "actual": "memory"
+    },
+    {
+      "group": "classification",
+      "name": "irrelevant memory",
+      "ok": true,
+      "expected": "memory",
+      "actual": "memory"
+    },
+    {
+      "group": "classification",
+      "name": "unavailable tool",
+      "ok": true,
+      "expected": "tool use",
+      "actual": "tool use"
+    },
+    {
+      "group": "classification",
+      "name": "tool selection",
+      "ok": true,
+      "expected": "tool use",
+      "actual": "tool use"
+    },
+    {
+      "group": "classification",
+      "name": "tool execution",
+      "ok": true,
+      "expected": "tool use",
+      "actual": "tool use"
+    },
+    {
+      "group": "classification",
+      "name": "context capacity",
+      "ok": true,
+      "expected": "model routing",
+      "actual": "model routing"
+    },
+    {
+      "group": "classification",
+      "name": "wrong model",
+      "ok": true,
+      "expected": "model routing",
+      "actual": "model routing"
+    },
+    {
+      "group": "classification",
+      "name": "arithmetic",
+      "ok": true,
+      "expected": "mathematics",
+      "actual": "mathematics"
+    },
+    {
+      "group": "classification",
+      "name": "percentage change",
+      "ok": true,
+      "expected": "mathematics",
+      "actual": "mathematics"
+    },
+    {
+      "group": "classification",
+      "name": "percentage-point",
+      "ok": true,
+      "expected": "mathematics",
+      "actual": "mathematics"
+    },
+    {
+      "group": "classification",
+      "name": "syntax error",
+      "ok": true,
+      "expected": "programming",
+      "actual": "programming"
+    },
+    {
+      "group": "classification",
+      "name": "failed test",
+      "ok": true,
+      "expected": "programming",
+      "actual": "programming"
+    },
+    {
+      "group": "classification",
+      "name": "failed build",
+      "ok": true,
+      "expected": "programming",
+      "actual": "programming"
+    },
+    {
+      "group": "classification",
+      "name": "missed deadline",
+      "ok": true,
+      "expected": "autonomous execution",
+      "actual": "autonomous execution"
+    },
+    {
+      "group": "classification",
+      "name": "missing deliverable",
+      "ok": true,
+      "expected": "autonomous execution",
+      "actual": "autonomous execution"
+    },
+    {
+      "group": "classification",
+      "name": "missing dependency",
+      "ok": true,
+      "expected": "autonomous execution",
+      "actual": "autonomous execution"
+    },
+    {
+      "group": "classification",
+      "name": "outdated facts",
+      "ok": true,
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "group": "classification",
+      "name": "missing knowledge",
+      "ok": true,
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "group": "classification",
+      "name": "unsupported claim",
+      "ok": true,
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "group": "classification",
+      "name": "dialect",
+      "ok": true,
+      "expected": "language",
+      "actual": "language"
+    },
+    {
+      "group": "classification",
+      "name": "format",
+      "ok": true,
+      "expected": "communication",
+      "actual": "communication"
+    },
+    {
+      "group": "root",
+      "name": "network and citation",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "root",
+      "name": "worker and failed test",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "root",
+      "name": "timeout with missing knowledge",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "root",
+      "name": "invalid evaluation with arithmetic",
+      "ok": true,
+      "expected": "reasoning",
+      "actual": "reasoning"
+    },
+    {
+      "group": "root",
+      "name": "database and tool selection",
+      "ok": true,
+      "expected": "infrastructure",
+      "actual": "infrastructure"
+    },
+    {
+      "group": "root",
+      "name": "not retrieved and unsupported",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "root",
+      "name": "wrong document and reasoning",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "root",
+      "name": "wrong file with outdated data",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "root",
+      "name": "extraction and missing knowledge",
+      "ok": true,
+      "expected": "retrieval",
+      "actual": "retrieval"
+    },
+    {
+      "group": "root",
+      "name": "stale memory with reasoning",
+      "ok": true,
+      "expected": "memory",
+      "actual": "memory"
+    },
+    {
+      "group": "root",
+      "name": "irrelevant memory plus wrong model",
+      "ok": true,
+      "expected": "memory",
+      "actual": "memory"
+    },
+    {
+      "group": "root",
+      "name": "context excluded during reasoning",
+      "ok": true,
+      "expected": "model routing",
+      "actual": "model routing"
+    },
+    {
+      "group": "root",
+      "name": "model selection with arithmetic",
+      "ok": true,
+      "expected": "model routing",
+      "actual": "model routing"
+    },
+    {
+      "group": "root",
+      "name": "failed build and inference",
+      "ok": true,
+      "expected": "programming",
+      "actual": "programming"
+    },
+    {
+      "group": "root",
+      "name": "deadline and reasoning",
+      "ok": true,
+      "expected": "autonomous execution",
+      "actual": "autonomous execution"
+    },
+    {
+      "group": "root",
+      "name": "tool execution and unsupported",
+      "ok": true,
+      "expected": "tool use",
+      "actual": "tool use"
+    },
+    {
+      "group": "root",
+      "name": "tool selection and percentage",
+      "ok": true,
+      "expected": "tool use",
+      "actual": "tool use"
+    },
+    {
+      "group": "root",
+      "name": "terminology confusion",
+      "ok": true,
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "group": "root",
+      "name": "inference failure",
+      "ok": true,
+      "expected": "reasoning",
+      "actual": "reasoning"
+    },
+    {
+      "group": "root",
+      "name": "not enough data",
+      "ok": true,
+      "expected": "unattributed",
+      "actual": "unattributed"
+    },
+    {
+      "group": "root",
+      "name": "route verification",
+      "ok": true,
+      "expected": "reasoning strategy",
+      "actual": "reasoning strategy"
+    },
+    {
+      "group": "root",
+      "name": "route missing private information",
+      "ok": true,
+      "expected": "memory correction",
+      "actual": "memory correction"
+    },
+    {
+      "group": "root",
+      "name": "route wrong model",
+      "ok": true,
+      "expected": "model routing",
+      "actual": "model routing"
+    },
+    {
+      "group": "root",
+      "name": "route context missing",
+      "ok": true,
+      "expected": "context management",
+      "actual": "context management"
+    },
+    {
+      "group": "root",
+      "name": "route missing knowledge",
+      "ok": true,
+      "expected": "knowledge acquisition",
+      "actual": "knowledge acquisition"
+    },
+    {
+      "group": "root",
+      "name": "route ocr",
+      "ok": true,
+      "expected": "knowledge retrieval",
+      "actual": "knowledge retrieval"
+    },
+    {
+      "group": "root",
+      "name": "route unknown",
+      "ok": true,
+      "expected": "human review",
+      "actual": "human review"
+    },
+    {
+      "group": "root",
+      "name": "route memory exhaustion",
+      "ok": true,
+      "expected": "infrastructure improvement",
+      "actual": "infrastructure improvement"
+    },
+    {
+      "group": "root",
+      "name": "route failed test",
+      "ok": true,
+      "expected": "engineering improvement",
+      "actual": "engineering improvement"
+    },
+    {
+      "group": "root",
+      "name": "route dialect",
+      "ok": true,
+      "expected": "targeted practice",
+      "actual": "targeted practice"
+    },
+    {
+      "group": "weakness",
+      "name": "1/1",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "2/2",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "3/3",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "4/4",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "5/5",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "3/6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "2/6",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "6/6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "1/7",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "5/7",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "0/8",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "4/8",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "3/10",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "5/10",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "6/10",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "7/12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "6/14",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "2/20",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "6/20",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "8/20",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "10/30",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "12/40",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "8/50",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "20/50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "10/60",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "20/80",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "15/100",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "26/100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "weakness",
+      "name": "85/500",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "weakness",
+      "name": "100/500",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "priority 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "severity 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "low support 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "prerequisite 6",
+      "ok": true,
+      "expected": "pending evidence",
+      "actual": "pending evidence"
+    },
+    {
+      "group": "curriculum",
+      "name": "goal 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "priority 12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "severity 12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "low support 12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "prerequisite 12",
+      "ok": true,
+      "expected": "pending evidence",
+      "actual": "pending evidence"
+    },
+    {
+      "group": "curriculum",
+      "name": "goal 12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "priority 25",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "severity 25",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "low support 25",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "prerequisite 25",
+      "ok": true,
+      "expected": "pending evidence",
+      "actual": "pending evidence"
+    },
+    {
+      "group": "curriculum",
+      "name": "goal 25",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "priority 50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "severity 50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "low support 50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "prerequisite 50",
+      "ok": true,
+      "expected": "pending evidence",
+      "actual": "pending evidence"
+    },
+    {
+      "group": "curriculum",
+      "name": "goal 50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "priority 100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "severity 100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "low support 100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "curriculum",
+      "name": "prerequisite 100",
+      "ok": true,
+      "expected": "pending evidence",
+      "actual": "pending evidence"
+    },
+    {
+      "group": "curriculum",
+      "name": "goal 100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "personal",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "project",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "synthetic",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "no review",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no consent",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no project",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no personal",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no corrections",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no synthetic",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "off",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "no chat",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "synthetic only",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "review only",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "no organization",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "no telemetry",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1110",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 0110",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1010",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1100",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1111",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 0011",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 0000",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 0100",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1000",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "eligibility",
+      "name": "gates 1011",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 0",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 1",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 2",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 3",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 4",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 5",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 7",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 8",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 9",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 10",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 11",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 12",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 13",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 14",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 15",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 16",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 17",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 18",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 19",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 20",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 21",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 22",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 23",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "privacy",
+      "name": "restricted type 24",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 0",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 1",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 2",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 3",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 4",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 5",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 7",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 8",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 9",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 10",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 11",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 12",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 13",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 14",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 15",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 16",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 17",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 18",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "duplicate",
+      "name": "pair 19",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 0",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 1",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 2",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 3",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 4",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 5",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 7",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 8",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 9",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 10",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 11",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 12",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 13",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 14",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 15",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 16",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 17",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 18",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "contamination",
+      "name": "overlap 19",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/1",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/2",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/4",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/5",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/6",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "1/6",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/10",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "1/10",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "1/20",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "4/20",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "5/50",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "6/50",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "group": "strategy",
+      "name": "0/100",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "group": "strategy",
+      "name": "20/100",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

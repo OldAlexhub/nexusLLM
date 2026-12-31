@@ -1,0 +1,64 @@
+[
+  {
+    "id": "8055e34b28f554a4e1ae6505",
+    "domain": "reasoning",
+    "capability": "entailment",
+    "scope": "raw",
+    "model": "controlled",
+    "evidence": 31,
+    "priority": "high",
+    "score": 73,
+    "title": "Review entailment · reasoning strategy",
+    "baseline": 0,
+    "interval": [
+      0,
+      0.2775401687666166
+    ],
+    "target": 0.9,
+    "dependencies": [],
+    "status": "proposed",
+    "difficulty": "unspecified",
+    "method": "independent reference and qualified review",
+    "exercises": [
+      "New synthetic entailment examples",
+      "Boundary conditions and negative controls"
+    ],
+    "requirements": "Independent unseen evaluation with matched conditions and confidence bounds. Retain general skills.",
+    "costMs": null,
+    "action": [
+      "reasoning strategy",
+      "targeted practice",
+      "model training assessment"
+    ]
+  },
+  {
+    "id": "3d0022cb3bb52632de8c87d5",
+    "domain": "mathematics",
+    "capability": "percentage",
+    "scope": "operational",
+    "model": null,
+    "evidence": 12,
+    "priority": "medium",
+    "score": 50,
+    "title": "Check percentages with the calculator before answering",
+    "baseline": 0.4375,
+    "interval": [
+      0.23098363335185512,
+      0.6682180439322347
+    ],
+    "target": 0.9,
+    "dependencies": [],
+    "status": "proposed",
+    "difficulty": "unspecified",
+    "method": "two independent calculations",
+    "exercises": [
+      "Distinguish rates from percentage points",
+      "Recompute synthetic changes with a zero-base check"
+    ],
+    "requirements": "Independent unseen evaluation with matched conditions and confidence bounds. Retain general skills.",
+    "costMs": null,
+    "action": [
+      "tool improvement"
+    ]
+  }
+]

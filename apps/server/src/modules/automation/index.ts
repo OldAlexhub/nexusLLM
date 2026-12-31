@@ -118,6 +118,8 @@ type Dependencies = Pick<
 
 export class Automation {
   assignments?: import("./assignments").Assignments;
+  learning?: import("../learning").Learning;
+  private analysis?: Promise<void>;
   private timer: NodeJS.Timeout | null = null;
   private scheduling: Promise<void> | null = null;
   constructor(private readonly ctx: Dependencies) {
@@ -1062,6 +1064,13 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
   }
   async scheduleDue(now = Date.now()) {
     if (!this.ctx.jobs.isLeader) return;
+    if (this.learning && !this.analysis)
+      this.analysis = this.learning
+        .tick(now)
+        .catch(() => this.ctx.log.warn("Learning analysis deferred"))
+        .finally(() => {
+          this.analysis = undefined;
+        });
     await this.assignments
       ?.due(now)
       .catch(() => this.ctx.log.warn("Assignment scheduling deferred"));
@@ -1123,5 +1132,6 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
   async stop() {
     if (this.timer) clearInterval(this.timer);
     await this.scheduling;
+    await this.analysis;
   }
 }

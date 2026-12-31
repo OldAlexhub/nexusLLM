@@ -61,4 +61,8 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 
 ## Phase 5 · 31 December 2026
 
-[Autonomous execution](AUTONOMOUS_EXECUTION.md) extends the existing Automation and Jobs services with versioned graphs, a Task Center, owner policies, explicit client links, scheduled work, recovery, and checked deliverables. The reversible migration is `pg_023_assignments`. See [measured acceptance](PHASE_5_ACCEPTANCE.md) for the 200-case laboratory, runtime trials, process termination drill and remaining release gates. Local implementation only. Production deployment and Phase 6 remain closed.
+[Autonomous execution](AUTONOMOUS_EXECUTION.md) extends the existing Automation and Jobs services with versioned graphs, a Task Center, owner policies, explicit client links, scheduled work, recovery, and checked deliverables. The reversible migration is `pg_023_assignments`. See [measured acceptance](PHASE_5_ACCEPTANCE.md) for the 200-case laboratory, runtime trials, process termination drill and remaining release gates. Local implementation only.
+
+## Phase 6 · 31 December 2026
+
+[Experience intelligence](EXPERIENCE_INTELLIGENCE.md) adds opt-in event collection, correction checks, evidence profiles, diagnostic review, curriculum proposals and restricted local candidate preparation. The reversible migration is `pg_024_learning`. The [acceptance register](PHASE_6_ACCEPTANCE.md) records the laboratory, local inference, data-volume trials, browser checks and limitations. No training or production deployment occurred. Phase 7 remains closed.

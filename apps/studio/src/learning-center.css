@@ -1,0 +1,257 @@
+.lc {
+  max-width: 1240px;
+  margin: auto;
+  padding: 8px 10px 60px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.lc h1,
+.lc h2,
+.lc h3,
+.lc p {
+  margin: 0 0 8px;
+  letter-spacing: -0.025em;
+}
+.lc h1 {
+  font-size: 28px;
+}
+.lc h2 {
+  font-size: 20px;
+}
+.lc h3 {
+  font-size: 16px;
+}
+.lc small,
+.lc label {
+  font-size: 12px;
+  color: #486067;
+}
+.lc label {
+  font-weight: 600;
+}
+.lc small {
+  display: block;
+  letter-spacing: 0;
+}
+.lc-row,
+.lc header,
+.lc-actions,
+.lc nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lc-row,
+.lc header {
+  justify-content: space-between;
+}
+.lc nav {
+  gap: 4px;
+  margin: 18px 0;
+  border-bottom: 1px solid #dbe4e4;
+  padding-bottom: 13px;
+}
+.lc button {
+  font-size: 13px;
+  border: 1px solid #ccdcdc;
+  background: white;
+  color: #1e4748;
+  box-shadow: none;
+  margin: 0;
+  min-height: 34px;
+  border-radius: 8px;
+  padding: 7px 12px;
+  width: auto;
+}
+.lc nav button {
+  border: 0;
+  background: transparent;
+  color: #536a72;
+  padding: 7px 10px;
+}
+.lc button:hover,
+.lc button[aria-current="true"] {
+  background: #dff3ed;
+  color: #075d50;
+}
+.lc .lc-main {
+  background: #126f60;
+  color: white;
+  border-color: #126f60;
+}
+.lc .lc-main:hover {
+  background: #074f48;
+  color: white;
+}
+.lc button:disabled {
+  opacity: 0.6;
+}
+.lc .lc-danger {
+  color: #99382d;
+}
+.lc input,
+.lc select {
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid #ccdcdc;
+  background: #fff;
+  color: #18363b;
+  font-size: 14px;
+  margin: 0;
+  min-height: 36px;
+  padding: 7px 9px;
+}
+.lc input[type="checkbox"] {
+  accent-color: #126f60;
+  min-height: auto;
+  margin-right: 8px;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.lc .lc-grid input:not([type="checkbox"]) {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+.lc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.lc-box,
+.lc details,
+.lc-item {
+  padding: 18px;
+  background: white;
+  border: 1px solid #dae5e4;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.lc-grid .lc-box {
+  margin: 0;
+}
+.lc .lc-number {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+.lc .lc-banner {
+  color: white;
+  background: #153e42;
+  border: none;
+  padding: 24px;
+}
+.lc .lc-banner small {
+  color: #bbded6;
+}
+.lc .lc-banner h2 {
+  color: white;
+  font-size: 22px;
+}
+.lc .lc-kicker {
+  color: #127360;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.lc .lc-pill {
+  background: #e8f5f1;
+  color: #086754;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 12px;
+}
+.lc .lc-bad {
+  background: #fff0e6;
+  color: #94401b;
+}
+.lc .lc-muted {
+  font-size: 13px;
+  color: #52656a;
+}
+.lc summary {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lc .lc-chart {
+  height: 9px;
+  display: flex;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 12px 0;
+  background: #e5ebed;
+}
+.lc .lc-chart i:first-child {
+  background: #198976;
+}
+.lc .lc-chart i:last-child {
+  background: #c56640;
+}
+.lc pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f7f7;
+  color: #19434a;
+  padding: 14px;
+  max-height: 490px;
+  overflow: auto;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.lc .lc-error {
+  padding: 12px;
+  background: #ffefe9;
+  color: #9c392a;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.lc .lc-line {
+  border-top: 1px solid #e1eaea;
+  padding: 13px 0;
+}
+.lc dialog {
+  max-width: min(780px, 94vw);
+  width: 100%;
+  max-height: 90vh;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #c3d3d3;
+  color: inherit;
+}
+.lc dialog::backdrop {
+  background: #0c24286b;
+}
+@media (max-width: 650px) {
+  .lc {
+    padding: 0;
+  }
+  .lc nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .lc nav button {
+    white-space: nowrap;
+  }
+  .lc .lc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lc .lc-box {
+    padding: 13px;
+  }
+  .lc .lc-number {
+    font-size: 22px;
+  }
+  .lc .lc-actions {
+    gap: 6px;
+  }
+}

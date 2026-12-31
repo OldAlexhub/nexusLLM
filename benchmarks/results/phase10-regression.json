@@ -1,0 +1,919 @@
+{
+  "date": "2026-12-31",
+  "note": "Selected test runs on a changing development checkout. These counts overlap. Original failure names are preserved. See the engineering report for causes and retest scope.",
+  "runs": [
+    {
+      "scope": "npm.cmd test",
+      "results": "6 failed | 1036 passed (1042)",
+      "files": "4 failed | 79 passed (83)",
+      "duration": "1453.24s (tests 95%, import 4%)",
+      "startLocal": "10:20:45",
+      "failures": [
+        "uploads Excel and executes AI-generated Python and R analyses with actual downloadable results",
+        "handles two hands-free turns, mute, interruption and stop without retaining audio",
+        "retains sessions, private downloads, runtime settings and the published API after restarting the application",
+        "prepares examples from project documents, trains actual weights, compares answers and publishes an approved adapter",
+        "trains, approves and selects a real adapter entirely through Studio",
+        "directs lifecycle work and emergency stops in a signed-in workspace"
+      ],
+      "suites": [
+        {
+          "suite": "tests/integration/memory-semantic.browser.test.ts",
+          "counts": "1 test",
+          "ms": 36636
+        },
+        {
+          "suite": "tests/integration/companion.test.ts",
+          "counts": "3 tests",
+          "ms": 14466
+        },
+        {
+          "suite": "tests/integration/studio2.browser.test.ts",
+          "counts": "8 tests | 3 failed",
+          "ms": 324770
+        },
+        {
+          "suite": "tests/integration/project-scope.browser.test.ts",
+          "counts": "2 tests",
+          "ms": 294743
+        },
+        {
+          "suite": "tests/integration/unified-projects.browser.test.ts",
+          "counts": "7 tests | 1 failed",
+          "ms": 207410
+        },
+        {
+          "suite": "tests/integration/training.e2e.test.ts",
+          "counts": "1 test",
+          "ms": 64639
+        },
+        {
+          "suite": "tests/integration/studio.browser.test.ts",
+          "counts": "14 tests | 1 failed",
+          "ms": 45387
+        },
+        {
+          "suite": "tests/integration/cpu-tuning.browser.test.ts",
+          "counts": "1 test",
+          "ms": 41189
+        },
+        {
+          "suite": "tests/integration/laboratory.browser.test.ts",
+          "counts": "1 test",
+          "ms": 18500
+        },
+        {
+          "suite": "tests/integration/vscode-sidebar.test.ts",
+          "counts": "2 tests",
+          "ms": 9020
+        },
+        {
+          "suite": "tests/integration/browser-routines.test.ts",
+          "counts": "4 tests",
+          "ms": 8276
+        },
+        {
+          "suite": "tests/integration/server.e2e.test.ts",
+          "counts": "16 tests",
+          "ms": 14867
+        },
+        {
+          "suite": "tests/unit/coding.test.ts",
+          "counts": "9 tests",
+          "ms": 10239
+        },
+        {
+          "suite": "tests/integration/database-tools.browser.test.ts",
+          "counts": "1 test",
+          "ms": 9556
+        },
+        {
+          "suite": "tests/integration/mcp.browser.test.ts",
+          "counts": "1 test",
+          "ms": 9426
+        },
+        {
+          "suite": "tests/unit/advanced-reasoning.test.ts",
+          "counts": "21 tests",
+          "ms": 9399
+        },
+        {
+          "suite": "tests/unit/coding-remotes.test.ts",
+          "counts": "9 tests",
+          "ms": 9117
+        },
+        {
+          "suite": "tests/unit/unified-skills.test.ts",
+          "counts": "11 tests",
+          "ms": 15675
+        },
+        {
+          "suite": "tests/unit/coding-sandbox.test.ts",
+          "counts": "5 tests",
+          "ms": 6245
+        },
+        {
+          "suite": "tests/integration/evaluation-routing.browser.test.ts",
+          "counts": "1 test",
+          "ms": 5743
+        },
+        {
+          "suite": "tests/integration/lifecycle.test.ts",
+          "counts": "5 tests",
+          "ms": 51659
+        },
+        {
+          "suite": "tests/integration/workspace.browser.test.ts",
+          "counts": "9 tests",
+          "ms": 5066
+        },
+        {
+          "suite": "tests/integration/task-center.browser.test.ts",
+          "counts": "1 test",
+          "ms": 4787
+        },
+        {
+          "suite": "tests/unit/automation.test.ts",
+          "counts": "10 tests",
+          "ms": 5272
+        },
+        {
+          "suite": "tests/integration/project-management.browser.test.ts",
+          "counts": "2 tests",
+          "ms": 5142
+        },
+        {
+          "suite": "tests/unit/orchestration.test.ts",
+          "counts": "11 tests",
+          "ms": 5329
+        },
+        {
+          "suite": "tests/integration/lifecycle.browser.test.ts",
+          "counts": "1 test | 1 failed",
+          "ms": 23463
+        },
+        {
+          "suite": "tests/integration/assignments.test.ts",
+          "counts": "6 tests",
+          "ms": 4801
+        },
+        {
+          "suite": "tests/unit/mcp.test.ts",
+          "counts": "7 tests",
+          "ms": 4598
+        },
+        {
+          "suite": "tests/unit/database-tools.test.ts",
+          "counts": "5 tests",
+          "ms": 5419
+        },
+        {
+          "suite": "tests/unit/evaluation-routing.test.ts",
+          "counts": "8 tests",
+          "ms": 4500
+        },
+        {
+          "suite": "tests/integration/knowledge-upload.browser.test.ts",
+          "counts": "5 tests",
+          "ms": 4030
+        },
+        {
+          "suite": "tests/unit/training.test.ts",
+          "counts": "8 tests",
+          "ms": 3942
+        },
+        {
+          "suite": "tests/unit/api-tasks.test.ts",
+          "counts": "4 tests",
+          "ms": 3551
+        },
+        {
+          "suite": "tests/unit/named-document.test.ts",
+          "counts": "11 tests",
+          "ms": 3137
+        },
+        {
+          "suite": "tests/unit/system-assistant.test.ts",
+          "counts": "6 tests",
+          "ms": 3744
+        },
+        {
+          "suite": "tests/unit/project-management.test.ts",
+          "counts": "6 tests",
+          "ms": 3441
+        },
+        {
+          "suite": "tests/integration/evolution.browser.test.ts",
+          "counts": "1 test",
+          "ms": 2485
+        },
+        {
+          "suite": "tests/integration/learning-center.browser.test.ts",
+          "counts": "1 test",
+          "ms": 3082
+        },
+        {
+          "suite": "tests/unit/attachments.test.ts",
+          "counts": "5 tests",
+          "ms": 2953
+        },
+        {
+          "suite": "tests/unit/memory-assessment.test.ts",
+          "counts": "5 tests",
+          "ms": 3398
+        },
+        {
+          "suite": "tests/integration/project-chat-layout.browser.test.ts",
+          "counts": "3 tests",
+          "ms": 2480
+        },
+        {
+          "suite": "tests/unit/memory-semantic.test.ts",
+          "counts": "6 tests",
+          "ms": 2573
+        },
+        {
+          "suite": "tests/integration/academy.browser.test.ts",
+          "counts": "1 test",
+          "ms": 2495
+        },
+        {
+          "suite": "tests/integration/remote-git.browser.test.ts",
+          "counts": "1 test",
+          "ms": 2365
+        },
+        {
+          "suite": "tests/unit/application-gateway.test.ts",
+          "counts": "4 tests",
+          "ms": 2580
+        },
+        {
+          "suite": "tests/unit/integrations.test.ts",
+          "counts": "6 tests",
+          "ms": 2659
+        },
+        {
+          "suite": "tests/unit/cpu-tuning.test.ts",
+          "counts": "6 tests",
+          "ms": 2762
+        },
+        {
+          "suite": "tests/unit/memory-review.test.ts",
+          "counts": "5 tests",
+          "ms": 2703
+        },
+        {
+          "suite": "tests/integration/memory-center.browser.test.ts",
+          "counts": "1 test",
+          "ms": 2462
+        },
+        {
+          "suite": "tests/integration/continuous.browser.test.ts",
+          "counts": "1 test",
+          "ms": 16867
+        },
+        {
+          "suite": "tests/unit/project-scope.test.ts",
+          "counts": "11 tests",
+          "ms": 2164
+        },
+        {
+          "suite": "tests/integration/orchestration.browser.test.ts",
+          "counts": "1 test",
+          "ms": 1981
+        },
+        {
+          "suite": "tests/integration/memory-continuity.test.ts",
+          "counts": "17 tests",
+          "ms": 1734
+        },
+        {
+          "suite": "tests/unit/coding-context.test.ts",
+          "counts": "3 tests",
+          "ms": 1418
+        },
+        {
+          "suite": "tests/unit/laboratory.test.ts",
+          "counts": "5 tests",
+          "ms": 1668
+        },
+        {
+          "suite": "tests/unit/engine-reservations.test.ts",
+          "counts": "3 tests",
+          "ms": 1518
+        },
+        {
+          "suite": "tests/unit/document-parsers.test.ts",
+          "counts": "6 tests",
+          "ms": 1997
+        },
+        {
+          "suite": "tests/unit/security.test.ts",
+          "counts": "10 tests",
+          "ms": 1466
+        },
+        {
+          "suite": "tests/integration/desktop-download.test.ts",
+          "counts": "1 test",
+          "ms": 1346
+        },
+        {
+          "suite": "tests/unit/modules.test.ts",
+          "counts": "18 tests",
+          "ms": 1307
+        },
+        {
+          "suite": "tests/unit/vscode-chat.test.ts",
+          "counts": "9 tests",
+          "ms": 1143
+        },
+        {
+          "suite": "tests/integration/continuous.test.ts",
+          "counts": "1 test",
+          "ms": 918
+        },
+        {
+          "suite": "tests/integration/academy.test.ts",
+          "counts": "1 test",
+          "ms": 921
+        },
+        {
+          "suite": "tests/unit/download.test.ts",
+          "counts": "4 tests",
+          "ms": 1043
+        },
+        {
+          "suite": "tests/integration/learning.test.ts",
+          "counts": "9 tests",
+          "ms": 981
+        },
+        {
+          "suite": "tests/unit/postgres.test.ts",
+          "counts": "2 tests",
+          "ms": 1100
+        },
+        {
+          "suite": "tests/integration/evolution.test.ts",
+          "counts": "1 test",
+          "ms": 860
+        },
+        {
+          "suite": "tests/unit/recovery.test.ts",
+          "counts": "2 tests",
+          "ms": 1365
+        },
+        {
+          "suite": "tests/unit/evaluation.test.ts",
+          "counts": "2 tests",
+          "ms": 728
+        },
+        {
+          "suite": "tests/unit/memory-policies.test.ts",
+          "counts": "3 tests",
+          "ms": 740
+        },
+        {
+          "suite": "tests/unit/evolution.test.ts",
+          "counts": "305 tests",
+          "ms": 353
+        },
+        {
+          "suite": "tests/unit/companion-work.test.ts",
+          "counts": "5 tests",
+          "ms": 38
+        },
+        {
+          "suite": "tests/unit/studio2-security.test.ts",
+          "counts": "5 tests",
+          "ms": 39
+        },
+        {
+          "suite": "tests/unit/academy.test.ts",
+          "counts": "312 tests",
+          "ms": 37
+        },
+        {
+          "suite": "tests/unit/desktop-extension.test.ts",
+          "counts": "1 test",
+          "ms": 25
+        },
+        {
+          "suite": "tests/unit/desktop-files.test.ts",
+          "counts": "2 tests",
+          "ms": 18
+        },
+        {
+          "suite": "tests/unit/voice.test.ts",
+          "counts": "4 tests",
+          "ms": 15
+        },
+        {
+          "suite": "tests/unit/trace-sim.test.ts",
+          "counts": "4 tests",
+          "ms": 13
+        },
+        {
+          "suite": "tests/unit/continuous.test.ts",
+          "counts": "4 tests",
+          "ms": 11
+        },
+        {
+          "suite": "tests/unit/research-validation.test.ts",
+          "counts": "14 tests",
+          "ms": 9
+        },
+        {
+          "suite": "tests/unit/adapter-review.test.ts",
+          "counts": "3 tests",
+          "ms": 8
+        },
+        {
+          "suite": "tests/unit/verification-clock.test.ts",
+          "counts": "5 tests",
+          "ms": 5
+        }
+      ]
+    },
+    {
+      "scope": "studio2.browser",
+      "results": "4 failed | 4 passed (8)",
+      "files": "1 failed (1)",
+      "duration": "277.70s (tests 97%, import 3%)",
+      "startLocal": "10:46:46",
+      "failures": [
+        "connects local SearXNG in Studio and answers a live current-information question with citations",
+        "uploads Excel and executes AI-generated Python and R analyses with actual downloadable results",
+        "handles two hands-free turns, mute, interruption and stop without retaining audio",
+        "retains sessions, private downloads, runtime settings and the published API after restarting the application"
+      ],
+      "suites": [
+        {
+          "suite": "tests/integration/studio2.browser.test.ts",
+          "counts": "8 tests | 4 failed",
+          "ms": 269277
+        }
+      ]
+    },
+    {
+      "scope": "studio.browser",
+      "results": "14 passed (14)",
+      "files": "1 passed (1)",
+      "duration": "123.22s (tests 92%, import 5%, transform 3%)",
+      "startLocal": "10:51:31",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/studio.browser.test.ts",
+          "counts": "14 tests",
+          "ms": 112378
+        }
+      ]
+    },
+    {
+      "scope": "unified-projects.browser",
+      "results": "7 passed (7)",
+      "files": "1 passed (1)",
+      "duration": "52.04s (tests 97%, import 2%, transform 1%)",
+      "startLocal": "10:54:12",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/unified-projects.browser.test.ts",
+          "counts": "7 tests",
+          "ms": 50154
+        }
+      ]
+    },
+    {
+      "scope": "training.e2e",
+      "results": "1 passed (1)",
+      "files": "1 passed (1)",
+      "duration": "26.83s (tests 97%, import 2%, transform 1%)",
+      "startLocal": "10:56:07",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/training.e2e.test.ts",
+          "counts": "1 test",
+          "ms": 25945
+        }
+      ]
+    },
+    {
+      "scope": "lifecycle browser, integration and unit",
+      "results": "26 passed (26)",
+      "files": "3 passed (3)",
+      "duration": "18.75s (tests 89%, import 9%, transform 2%)",
+      "startLocal": "10:46:19",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/lifecycle.test.ts",
+          "counts": "6 tests",
+          "ms": 8315
+        },
+        {
+          "suite": "tests/integration/lifecycle.browser.test.ts",
+          "counts": "1 test",
+          "ms": 8082
+        },
+        {
+          "suite": "tests/unit/lifecycle.test.ts",
+          "counts": "19 tests",
+          "ms": 17
+        }
+      ]
+    },
+    {
+      "scope": "studio2.browser",
+      "results": "1 failed | 7 passed (8)",
+      "files": "1 failed (1)",
+      "duration": "467.82s (tests 98%, import 2%)",
+      "startLocal": "10:56:41",
+      "failures": [
+        "handles two hands-free turns, mute, interruption and stop without retaining audio"
+      ],
+      "suites": [
+        {
+          "suite": "tests/integration/studio2.browser.test.ts",
+          "counts": "8 tests | 1 failed",
+          "ms": 458064
+        }
+      ]
+    },
+    {
+      "scope": "lifecycle, lifecycle.browser, continuous integration and lifecycle unit",
+      "results": "28 passed (28)",
+      "files": "4 passed (4)",
+      "duration": "44.82s (tests 67%, import 22%, transform 11%)",
+      "startLocal": "11:04:38",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/lifecycle.test.ts",
+          "counts": "7 tests",
+          "ms": 13608
+        },
+        {
+          "suite": "tests/integration/lifecycle.browser.test.ts",
+          "counts": "1 test",
+          "ms": 14848
+        },
+        {
+          "suite": "tests/integration/continuous.test.ts",
+          "counts": "1 test",
+          "ms": 960
+        },
+        {
+          "suite": "tests/unit/lifecycle.test.ts",
+          "counts": "19 tests",
+          "ms": 20
+        }
+      ]
+    },
+    {
+      "scope": "studio2.browser hands-free",
+      "results": "1 failed | 7 skipped (8)",
+      "files": "1 failed (1)",
+      "duration": "57.05s (tests 83%, import 17%, transform 1%)",
+      "startLocal": "11:07:20",
+      "failures": [
+        "handles two hands-free turns, mute, interruption and stop without retaining audio"
+      ],
+      "suites": [
+        {
+          "suite": "tests/integration/studio2.browser.test.ts",
+          "counts": "8 tests | 1 failed | 7 skipped",
+          "ms": 47030
+        }
+      ]
+    },
+    {
+      "scope": "intermediate lifecycle, lifecycle.browser, continuous integration and lifecycle unit",
+      "results": "1 failed | 27 passed (28)",
+      "files": "1 failed | 3 passed (4)",
+      "duration": "28.90s (tests 90%, import 8%, transform 3%)",
+      "startLocal": "11:08:31",
+      "failures": [
+        "directs lifecycle work and emergency stops in a signed-in workspace"
+      ],
+      "suites": [
+        {
+          "suite": "tests/integration/lifecycle.browser.test.ts",
+          "counts": "1 test | 1 failed",
+          "ms": 12808
+        },
+        {
+          "suite": "tests/integration/lifecycle.test.ts",
+          "counts": "7 tests",
+          "ms": 11754
+        },
+        {
+          "suite": "tests/integration/continuous.test.ts",
+          "counts": "1 test",
+          "ms": 904
+        },
+        {
+          "suite": "tests/unit/lifecycle.test.ts",
+          "counts": "19 tests",
+          "ms": 21
+        }
+      ]
+    },
+    {
+      "scope": "studio2.browser hands-free CPU memory retest",
+      "results": "1 passed | 7 skipped (8)",
+      "files": "1 passed (1)",
+      "duration": "36.37s (tests 79%, import 20%, transform 1%)",
+      "startLocal": "11:09:47",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/studio2.browser.test.ts",
+          "counts": "8 tests | 7 skipped",
+          "ms": 28487
+        }
+      ]
+    },
+    {
+      "scope": "final Control Center regression, lifecycle unit, lifecycle and continuous integration",
+      "results": "28 passed (28)",
+      "files": "4 passed (4)",
+      "duration": "19.44s (tests 88%, import 10%, transform 2%)",
+      "startLocal": "11:10:35",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/integration/lifecycle.browser.test.ts",
+          "counts": "1 test",
+          "ms": 5693
+        },
+        {
+          "suite": "tests/integration/lifecycle.test.ts",
+          "counts": "7 tests",
+          "ms": 10337
+        },
+        {
+          "suite": "tests/integration/continuous.test.ts",
+          "counts": "1 test",
+          "ms": 725
+        },
+        {
+          "suite": "tests/unit/lifecycle.test.ts",
+          "counts": "19 tests",
+          "ms": 15
+        }
+      ]
+    },
+    {
+      "scope": "unit directory",
+      "results": "929 passed (929)",
+      "files": "48 passed (48)",
+      "duration": "149.18s (tests 87%, import 12%, transform 1%)",
+      "startLocal": "11:11:04",
+      "failures": [],
+      "suites": [
+        {
+          "suite": "tests/unit/unified-skills.test.ts",
+          "counts": "11 tests",
+          "ms": 7798
+        },
+        {
+          "suite": "tests/unit/coding.test.ts",
+          "counts": "9 tests",
+          "ms": 11371
+        },
+        {
+          "suite": "tests/unit/advanced-reasoning.test.ts",
+          "counts": "21 tests",
+          "ms": 9406
+        },
+        {
+          "suite": "tests/unit/coding-remotes.test.ts",
+          "counts": "9 tests",
+          "ms": 9681
+        },
+        {
+          "suite": "tests/unit/coding-sandbox.test.ts",
+          "counts": "5 tests",
+          "ms": 6047
+        },
+        {
+          "suite": "tests/unit/database-tools.test.ts",
+          "counts": "5 tests",
+          "ms": 4617
+        },
+        {
+          "suite": "tests/unit/orchestration.test.ts",
+          "counts": "11 tests",
+          "ms": 5734
+        },
+        {
+          "suite": "tests/unit/automation.test.ts",
+          "counts": "10 tests",
+          "ms": 5527
+        },
+        {
+          "suite": "tests/unit/mcp.test.ts",
+          "counts": "7 tests",
+          "ms": 5366
+        },
+        {
+          "suite": "tests/unit/evaluation-routing.test.ts",
+          "counts": "8 tests",
+          "ms": 4931
+        },
+        {
+          "suite": "tests/unit/training.test.ts",
+          "counts": "8 tests",
+          "ms": 4213
+        },
+        {
+          "suite": "tests/unit/system-assistant.test.ts",
+          "counts": "6 tests",
+          "ms": 3695
+        },
+        {
+          "suite": "tests/unit/api-tasks.test.ts",
+          "counts": "4 tests",
+          "ms": 4070
+        },
+        {
+          "suite": "tests/unit/project-management.test.ts",
+          "counts": "6 tests",
+          "ms": 3636
+        },
+        {
+          "suite": "tests/unit/memory-assessment.test.ts",
+          "counts": "5 tests",
+          "ms": 3381
+        },
+        {
+          "suite": "tests/unit/named-document.test.ts",
+          "counts": "11 tests",
+          "ms": 3325
+        },
+        {
+          "suite": "tests/unit/attachments.test.ts",
+          "counts": "5 tests",
+          "ms": 2924
+        },
+        {
+          "suite": "tests/unit/cpu-tuning.test.ts",
+          "counts": "6 tests",
+          "ms": 3089
+        },
+        {
+          "suite": "tests/unit/memory-review.test.ts",
+          "counts": "5 tests",
+          "ms": 2310
+        },
+        {
+          "suite": "tests/unit/integrations.test.ts",
+          "counts": "6 tests",
+          "ms": 2330
+        },
+        {
+          "suite": "tests/unit/application-gateway.test.ts",
+          "counts": "4 tests",
+          "ms": 2545
+        },
+        {
+          "suite": "tests/unit/memory-semantic.test.ts",
+          "counts": "6 tests",
+          "ms": 2529
+        },
+        {
+          "suite": "tests/unit/project-scope.test.ts",
+          "counts": "11 tests",
+          "ms": 2063
+        },
+        {
+          "suite": "tests/unit/document-parsers.test.ts",
+          "counts": "6 tests",
+          "ms": 1167
+        },
+        {
+          "suite": "tests/unit/laboratory.test.ts",
+          "counts": "5 tests",
+          "ms": 1429
+        },
+        {
+          "suite": "tests/unit/engine-reservations.test.ts",
+          "counts": "3 tests",
+          "ms": 1568
+        },
+        {
+          "suite": "tests/unit/security.test.ts",
+          "counts": "10 tests",
+          "ms": 1362
+        },
+        {
+          "suite": "tests/unit/coding-context.test.ts",
+          "counts": "3 tests",
+          "ms": 1192
+        },
+        {
+          "suite": "tests/unit/recovery.test.ts",
+          "counts": "2 tests",
+          "ms": 1204
+        },
+        {
+          "suite": "tests/unit/modules.test.ts",
+          "counts": "18 tests",
+          "ms": 1420
+        },
+        {
+          "suite": "tests/unit/vscode-chat.test.ts",
+          "counts": "9 tests",
+          "ms": 1144
+        },
+        {
+          "suite": "tests/unit/postgres.test.ts",
+          "counts": "2 tests",
+          "ms": 1255
+        },
+        {
+          "suite": "tests/unit/download.test.ts",
+          "counts": "4 tests",
+          "ms": 1047
+        },
+        {
+          "suite": "tests/unit/memory-policies.test.ts",
+          "counts": "3 tests",
+          "ms": 582
+        },
+        {
+          "suite": "tests/unit/evaluation.test.ts",
+          "counts": "2 tests",
+          "ms": 821
+        },
+        {
+          "suite": "tests/unit/evolution.test.ts",
+          "counts": "305 tests",
+          "ms": 344
+        },
+        {
+          "suite": "tests/unit/studio2-security.test.ts",
+          "counts": "5 tests",
+          "ms": 41
+        },
+        {
+          "suite": "tests/unit/companion-work.test.ts",
+          "counts": "5 tests",
+          "ms": 39
+        },
+        {
+          "suite": "tests/unit/academy.test.ts",
+          "counts": "312 tests",
+          "ms": 37
+        },
+        {
+          "suite": "tests/unit/desktop-extension.test.ts",
+          "counts": "1 test",
+          "ms": 35
+        },
+        {
+          "suite": "tests/unit/desktop-files.test.ts",
+          "counts": "2 tests",
+          "ms": 18
+        },
+        {
+          "suite": "tests/unit/voice.test.ts",
+          "counts": "4 tests",
+          "ms": 18
+        },
+        {
+          "suite": "tests/unit/lifecycle.test.ts",
+          "counts": "19 tests",
+          "ms": 16
+        },
+        {
+          "suite": "tests/unit/trace-sim.test.ts",
+          "counts": "4 tests",
+          "ms": 14
+        },
+        {
+          "suite": "tests/unit/continuous.test.ts",
+          "counts": "4 tests",
+          "ms": 12
+        },
+        {
+          "suite": "tests/unit/research-validation.test.ts",
+          "counts": "14 tests",
+          "ms": 9
+        },
+        {
+          "suite": "tests/unit/adapter-review.test.ts",
+          "counts": "3 tests",
+          "ms": 9
+        },
+        {
+          "suite": "tests/unit/verification-clock.test.ts",
+          "counts": "5 tests",
+          "ms": 5
+        }
+      ]
+    }
+  ]
+}

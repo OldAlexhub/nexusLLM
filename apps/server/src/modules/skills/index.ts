@@ -36,6 +36,7 @@ import { exportInput, renderFile, storeFile } from "./files";
 import { scienceInput } from "./science";
 import { scienceSkill } from "./science-skill";
 import { mediaInput, mediaSkill } from "./media";
+import { reviewWeb } from "../reasoning/evidence";
 import { researchAnswer } from "./research-answer";
 import { desktopIntent } from "./desktop";
 import type { NamedSource } from "../knowledge";
@@ -49,6 +50,13 @@ import {
 
 export interface SkillScope {
   inlineCheck?: boolean;
+  inlineTypes?: boolean;
+  checks?: {
+    deep: boolean;
+    spend: (id: string) => void;
+    remaining: () => number;
+    retry: () => boolean;
+  };
   manualOnly?: boolean;
   blockedAutomatic?: string[];
   editorImage?: { filename: string; content: Buffer };
@@ -257,7 +265,73 @@ export class Skills {
           provider.url = await this.ctx.managedSearch.ensure();
           provider.allowPrivateProvider = true;
         }
-        const result = await research(provider, input, s.signal);
+        let result = await research(provider, input, s.signal);
+        if (
+          s.checks &&
+          input.query &&
+          input.operation === "search" &&
+          input.readPages
+        ) {
+          const query = input.query;
+          const review = reviewWeb(result.sources, query);
+          if (
+            !review.enough &&
+            s.checks.deep &&
+            s.checks.remaining() &&
+            s.checks.retry()
+          ) {
+            s.checks.spend("research");
+            try {
+              const next = await research(
+                provider,
+                {
+                  ...input,
+                  query:
+                    query.slice(0, 940) +
+                    " official primary source effective date",
+                },
+                s.signal,
+              );
+              const combined = [...result.sources, ...next.sources].sort(
+                (a, b) =>
+                  Number(a.kind !== "page_excerpt") -
+                  Number(b.kind !== "page_excerpt"),
+              );
+              const sources = combined
+                .filter(
+                  (v, i) => combined.findIndex((x) => x.url === v.url) === i,
+                )
+                .slice(0, 6);
+              if (sources.length)
+                result = {
+                  ...result,
+                  sources,
+                  text: sources
+                    .map(
+                      (v, i) =>
+                        "[" +
+                        (i + 1) +
+                        "] " +
+                        v.title +
+                        "\n\n" +
+                        v.excerpt +
+                        "\n\n" +
+                        v.url +
+                        " · " +
+                        v.retrievedAt +
+                        " · " +
+                        v.kind,
+                    )
+                    .join("\n\n"),
+                };
+            } catch {
+              s.signal.throwIfAborted();
+              result.text += "\nAdditional source retrieval failed.";
+            }
+          }
+          result.text =
+            reviewWeb(result.sources, query).summary + "\n\n" + result.text;
+        }
         const answer = await researchAnswer(
           this.ctx,
           result.sources,
@@ -601,14 +675,18 @@ export class Skills {
             384 * 1024 ** 2,
           );
           try {
+            const path = s.inlineTypes ? "inline.test.ts" : "inline.test.js";
             const report = await runSandbox(
-              [{ path: "inline.test.js", content: input.inlineTest }],
-              ["inline.test.js"],
+              [{ path, content: input.inlineTest }],
+              [path],
               s.signal,
+              s.inlineTypes,
             );
             return {
               text:
-                "Isolated JavaScript tests · " +
+                (s.inlineTypes
+                  ? "Isolated TypeScript checks · "
+                  : "Isolated JavaScript tests · ") +
                 report.tests.filter((x) => x.passed).length +
                 "/" +
                 report.tests.length +
@@ -1021,6 +1099,7 @@ export class Skills {
         ))
     )
       throw AppError.forbidden("You do not have permission to use this skill.");
+    s.checks?.spend(id);
     const input = d.schema.parse(raw),
       owner = `${s.tenantId}:${s.apiKeyId ?? s.userId}`;
     if (Buffer.byteLength(toJson(input)) > 600000)

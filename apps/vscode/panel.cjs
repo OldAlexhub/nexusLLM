@@ -277,6 +277,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     const routedConnection = {
       ...connection,
       routingMode: turn.routingMode,
+      onProgress: progress,
       onExecution: (x) => {
         turn.execution = x;
         turn.routingNotice = false;

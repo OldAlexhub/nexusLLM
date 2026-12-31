@@ -1,4 +1,4 @@
-import { modeSchema } from "../../modules/orchestration/policy";
+import { modeSchema, strategySchema } from "../../modules/orchestration/policy";
 import { registerRouting } from "./routing";
 import {
   routingOptions,
@@ -201,6 +201,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         effort: effortEnum.optional(),
         modelId: z.string().nullable().optional(),
         routingMode: modeSchema.optional(),
+        reasoningStrategy: strategySchema.optional(),
         evaluationRunId: z.string().max(100).nullable().optional(),
         kbIds: z.array(z.string()).max(10).default([]),
         skill: invocationSchema.optional(),
@@ -251,6 +252,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         modelId: routing?.modelId ?? body.modelId ?? null,
         routing,
         routingMode: body.routingMode,
+        reasoningStrategy: body.reasoningStrategy,
         kbIds: body.kbIds,
         agentConfig,
         ...(body.skill ? { skill: body.skill } : {}),

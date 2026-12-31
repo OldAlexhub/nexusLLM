@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createWriteStream, rmSync } from "node:fs";
+import { createReadStream, createWriteStream, rmSync } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -271,6 +271,16 @@ export class KnowledgeService {
     if (doc.status !== "indexed")
       throw AppError.unavailable(
         "That document is still indexing or needs attention. Check its status under Knowledge before retrying.",
+      );
+    const originalHash = createHash("sha256");
+    for await (const chunk of createReadStream(
+      join(this.dataDir, doc.storage_path),
+      { signal },
+    ))
+      originalHash.update(chunk);
+    if (originalHash.digest("hex") !== doc.sha256)
+      throw AppError.conflict(
+        "The stored document differs from the indexed original. Check the source version.",
       );
     const parsed = await this.extract(
       doc.filename,

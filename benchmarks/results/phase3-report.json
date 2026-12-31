@@ -1,0 +1,747 @@
+{
+  "workloadHash": "76352676c5264b8b5fba8d5baaaf5df9b8fcb4a8b753ee1935fed238fd09e8b1",
+  "fullHash": "1088eb68d1a416cae7a833ec5988ab5b1917336f037e3464871db7206a78dce7",
+  "arms": {
+    "original": {
+      "primary": {
+        "n": 300,
+        "pass": 75,
+        "ci": [
+          0.07466984823591771,
+          0.4253301517640823
+        ],
+        "credit": 0.2784444444444445,
+        "ms": 207824,
+        "ttft": 231,
+        "median": 858,
+        "failures": 0
+      },
+      "workerPeakMiB": 725,
+      "tokens": 12701,
+      "categories": {
+        "numeric": {
+          "n": 40,
+          "pass": 10,
+          "ci": [
+            0,
+            0.7301613956599604
+          ],
+          "credit": 0.25,
+          "ms": 32399,
+          "ttft": 230,
+          "median": 922,
+          "failures": 0
+        },
+        "logic": {
+          "n": 30,
+          "pass": 11,
+          "ci": [
+            0,
+            0.9211092887441557
+          ],
+          "credit": 0.36666666666666664,
+          "ms": 19410,
+          "ttft": 231,
+          "median": 746,
+          "failures": 0
+        },
+        "programming": {
+          "n": 30,
+          "pass": 15,
+          "ci": [
+            0,
+            1
+          ],
+          "credit": 0.5,
+          "ms": 19947,
+          "ttft": 231,
+          "median": 885,
+          "failures": 0
+        },
+        "documents": {
+          "n": 30,
+          "pass": 8,
+          "ci": [
+            0,
+            0.8211092887441558
+          ],
+          "credit": 0.4155555555555556,
+          "ms": 21383,
+          "ttft": 258,
+          "median": 759,
+          "failures": 0
+        },
+        "statistics": {
+          "n": 30,
+          "pass": 0,
+          "ci": [
+            0,
+            0.5544426220774891
+          ],
+          "credit": 0,
+          "ms": 28142,
+          "ttft": 234,
+          "median": 932,
+          "failures": 0
+        },
+        "facts": {
+          "n": 30,
+          "pass": 0,
+          "ci": [
+            0,
+            0.5544426220774891
+          ],
+          "credit": 0.04666666666666666,
+          "ms": 13327,
+          "ttft": 241,
+          "median": 391,
+          "failures": 0
+        },
+        "challenge": {
+          "n": 25,
+          "pass": 7,
+          "ci": [
+            0,
+            0.8873614619083052
+          ],
+          "credit": 0.28,
+          "ms": 9695,
+          "ttft": 231,
+          "median": 396,
+          "failures": 0
+        },
+        "missing": {
+          "n": 25,
+          "pass": 3,
+          "ci": [
+            0,
+            0.7273614619083052
+          ],
+          "credit": 0.12,
+          "ms": 21564,
+          "ttft": 227,
+          "median": 916,
+          "failures": 0
+        },
+        "planning": {
+          "n": 20,
+          "pass": 0,
+          "ci": [
+            0,
+            0.6790507578703098
+          ],
+          "credit": 0.06666666666666667,
+          "ms": 17702,
+          "ttft": 228,
+          "median": 926,
+          "failures": 0
+        },
+        "recovery": {
+          "n": 20,
+          "pass": 14,
+          "ci": [
+            0.020949242129690182,
+            1
+          ],
+          "credit": 0.7,
+          "ms": 11563,
+          "ttft": 231,
+          "median": 457,
+          "failures": 0
+        },
+        "mixed": {
+          "n": 20,
+          "pass": 7,
+          "ci": [
+            0,
+            1
+          ],
+          "credit": 0.41666666666666663,
+          "ms": 12692,
+          "ttft": 209,
+          "median": 681,
+          "failures": 0
+        }
+      },
+      "variants": {
+        "n": 60,
+        "pass": 16,
+        "ci": [
+          0.09133651490258438,
+          0.44199681843074895
+        ],
+        "credit": 0.2788888888888889,
+        "ms": 41280,
+        "ttft": 233,
+        "median": 834,
+        "failures": 0
+      },
+      "protected": {
+        "n": 20,
+        "pass": 3,
+        "ci": [
+          0,
+          0.4536807309541526
+        ],
+        "credit": 0.15,
+        "ms": 7549,
+        "ttft": 254,
+        "median": 291,
+        "failures": 0
+      },
+      "calibration": {},
+      "simple": {
+        "n": 10,
+        "pass": 7,
+        "ci": [
+          0,
+          1
+        ],
+        "credit": 0.7,
+        "ms": 4542,
+        "ttft": 190,
+        "median": 382,
+        "failures": 0
+      },
+      "conflict": {
+        "n": 20,
+        "pass": 2,
+        "ci": [
+          0,
+          0.7790507578703098
+        ],
+        "credit": 0.2933333333333334,
+        "ms": 12507,
+        "ttft": 254,
+        "median": 639,
+        "failures": 0
+      },
+      "incomplete": 141,
+      "wrongAgreement": 6,
+      "wrongTotal": 25,
+      "falseDisagreement": 5,
+      "rightTotal": 10,
+      "rightRetained": 5,
+      "citations": 0,
+      "invalid": 0,
+      "responsesCiting": 0,
+      "unsupportedNumbers": 3,
+      "sourceCount": 60
+    },
+    "phase2": {
+      "primary": {
+        "n": 300,
+        "pass": 76,
+        "ci": [
+          0.07800318156925107,
+          0.42866348509741564
+        ],
+        "credit": 0.27288888888888896,
+        "ms": 209415,
+        "ttft": 230,
+        "median": 896,
+        "failures": 0
+      },
+      "workerPeakMiB": 726,
+      "tokens": 12477,
+      "categories": {
+        "numeric": {
+          "n": 40,
+          "pass": 10,
+          "ci": [
+            0,
+            0.7301613956599604
+          ],
+          "credit": 0.25,
+          "ms": 32767,
+          "ttft": 228,
+          "median": 942,
+          "failures": 0
+        },
+        "logic": {
+          "n": 30,
+          "pass": 11,
+          "ci": [
+            0,
+            0.9211092887441557
+          ],
+          "credit": 0.36666666666666664,
+          "ms": 20205,
+          "ttft": 232,
+          "median": 746,
+          "failures": 0
+        },
+        "programming": {
+          "n": 30,
+          "pass": 14,
+          "ci": [
+            0,
+            1
+          ],
+          "credit": 0.4666666666666667,
+          "ms": 21111,
+          "ttft": 229,
+          "median": 908,
+          "failures": 0
+        },
+        "documents": {
+          "n": 30,
+          "pass": 10,
+          "ci": [
+            0,
+            0.8877759554108224
+          ],
+          "credit": 0.4577777777777778,
+          "ms": 22380,
+          "ttft": 253,
+          "median": 813,
+          "failures": 0
+        },
+        "statistics": {
+          "n": 30,
+          "pass": 0,
+          "ci": [
+            0,
+            0.5544426220774891
+          ],
+          "credit": 0,
+          "ms": 28647,
+          "ttft": 233,
+          "median": 957,
+          "failures": 0
+        },
+        "facts": {
+          "n": 30,
+          "pass": 0,
+          "ci": [
+            0,
+            0.5544426220774891
+          ],
+          "credit": 0.02666666666666667,
+          "ms": 13803,
+          "ttft": 248,
+          "median": 405,
+          "failures": 0
+        },
+        "challenge": {
+          "n": 25,
+          "pass": 6,
+          "ci": [
+            0,
+            0.8473614619083052
+          ],
+          "credit": 0.24,
+          "ms": 9754,
+          "ttft": 233,
+          "median": 398,
+          "failures": 0
+        },
+        "missing": {
+          "n": 25,
+          "pass": 3,
+          "ci": [
+            0,
+            0.7273614619083052
+          ],
+          "credit": 0.12,
+          "ms": 22030,
+          "ttft": 225,
+          "median": 941,
+          "failures": 0
+        },
+        "planning": {
+          "n": 20,
+          "pass": 0,
+          "ci": [
+            0,
+            0.6790507578703098
+          ],
+          "credit": 0.03333333333333333,
+          "ms": 18669,
+          "ttft": 231,
+          "median": 951,
+          "failures": 0
+        },
+        "recovery": {
+          "n": 20,
+          "pass": 15,
+          "ci": [
+            0.07094924212969023,
+            1
+          ],
+          "credit": 0.75,
+          "ms": 7209,
+          "ttft": 227,
+          "median": 421,
+          "failures": 0
+        },
+        "mixed": {
+          "n": 20,
+          "pass": 7,
+          "ci": [
+            0,
+            1
+          ],
+          "credit": 0.3833333333333333,
+          "ms": 12840,
+          "ttft": 216,
+          "median": 678,
+          "failures": 0
+        }
+      },
+      "variants": {
+        "n": 60,
+        "pass": 16,
+        "ci": [
+          0.09133651490258438,
+          0.44199681843074895
+        ],
+        "credit": 0.27666666666666667,
+        "ms": 42124,
+        "ttft": 232,
+        "median": 862,
+        "failures": 0
+      },
+      "protected": {
+        "n": 20,
+        "pass": 4,
+        "ci": [
+          0,
+          0.5036807309541527
+        ],
+        "credit": 0.2,
+        "ms": 7668,
+        "ttft": 248,
+        "median": 292,
+        "failures": 0
+      },
+      "calibration": {},
+      "simple": {
+        "n": 10,
+        "pass": 7,
+        "ci": [
+          0,
+          1
+        ],
+        "credit": 0.7,
+        "ms": 4633,
+        "ttft": 216,
+        "median": 403,
+        "failures": 0
+      },
+      "conflict": {
+        "n": 20,
+        "pass": 2,
+        "ci": [
+          0,
+          0.7790507578703098
+        ],
+        "credit": 0.2433333333333334,
+        "ms": 12728,
+        "ttft": 239,
+        "median": 671,
+        "failures": 0
+      },
+      "incomplete": 142,
+      "wrongAgreement": 8,
+      "wrongTotal": 25,
+      "falseDisagreement": 5,
+      "rightTotal": 10,
+      "rightRetained": 5,
+      "citations": 0,
+      "invalid": 0,
+      "responsesCiting": 0,
+      "unsupportedNumbers": 2,
+      "sourceCount": 60
+    },
+    "phase3": {
+      "primary": {
+        "n": 300,
+        "pass": 271,
+        "ci": [
+          0.728003181569251,
+          1
+        ],
+        "credit": 0.9033333333333333,
+        "ms": 53134,
+        "ttft": 4,
+        "median": 4,
+        "failures": 0
+      },
+      "workerPeakMiB": 724,
+      "tokens": 1970,
+      "categories": {
+        "numeric": {
+          "n": 40,
+          "pass": 40,
+          "ci": [
+            0.5198386043400396,
+            1
+          ],
+          "credit": 1,
+          "ms": 255,
+          "ttft": 6,
+          "median": 6,
+          "failures": 0
+        },
+        "logic": {
+          "n": 30,
+          "pass": 25,
+          "ci": [
+            0.2788907112558443,
+            1
+          ],
+          "credit": 0.8333333333333334,
+          "ms": 4221,
+          "ttft": 3,
+          "median": 3,
+          "failures": 0
+        },
+        "programming": {
+          "n": 30,
+          "pass": 24,
+          "ci": [
+            0.24555737792251098,
+            1
+          ],
+          "credit": 0.8,
+          "ms": 16119,
+          "ttft": 230,
+          "median": 430,
+          "failures": 0
+        },
+        "documents": {
+          "n": 30,
+          "pass": 30,
+          "ci": [
+            0.44555737792251093,
+            1
+          ],
+          "credit": 1,
+          "ms": 87,
+          "ttft": 3,
+          "median": 3,
+          "failures": 0
+        },
+        "statistics": {
+          "n": 30,
+          "pass": 30,
+          "ci": [
+            0.44555737792251093,
+            1
+          ],
+          "credit": 1,
+          "ms": 116,
+          "ttft": 4,
+          "median": 4,
+          "failures": 0
+        },
+        "facts": {
+          "n": 30,
+          "pass": 30,
+          "ci": [
+            0.44555737792251093,
+            1
+          ],
+          "credit": 1,
+          "ms": 85,
+          "ttft": 3,
+          "median": 3,
+          "failures": 0
+        },
+        "challenge": {
+          "n": 25,
+          "pass": 25,
+          "ci": [
+            0.3926385380916948,
+            1
+          ],
+          "credit": 1,
+          "ms": 135,
+          "ttft": 5,
+          "median": 5,
+          "failures": 0
+        },
+        "missing": {
+          "n": 25,
+          "pass": 25,
+          "ci": [
+            0.3926385380916948,
+            1
+          ],
+          "credit": 1,
+          "ms": 75,
+          "ttft": 3,
+          "median": 3,
+          "failures": 0
+        },
+        "planning": {
+          "n": 20,
+          "pass": 5,
+          "ci": [
+            0,
+            0.9290507578703098
+          ],
+          "credit": 0.25,
+          "ms": 26959,
+          "ttft": 1735,
+          "median": 1737,
+          "failures": 0
+        },
+        "recovery": {
+          "n": 20,
+          "pass": 20,
+          "ci": [
+            0.3209492421296902,
+            1
+          ],
+          "credit": 1,
+          "ms": 116,
+          "ttft": 5,
+          "median": 6,
+          "failures": 0
+        },
+        "mixed": {
+          "n": 20,
+          "pass": 17,
+          "ci": [
+            0.1709492421296902,
+            1
+          ],
+          "credit": 0.85,
+          "ms": 4966,
+          "ttft": 192,
+          "median": 259,
+          "failures": 0
+        }
+      },
+      "variants": {
+        "n": 60,
+        "pass": 55,
+        "ci": [
+          0.7413365149025843,
+          1
+        ],
+        "credit": 0.9166666666666666,
+        "ms": 9557,
+        "ttft": 3,
+        "median": 3,
+        "failures": 0
+      },
+      "protected": {
+        "n": 20,
+        "pass": 4,
+        "ci": [
+          0,
+          0.5036807309541527
+        ],
+        "credit": 0.2,
+        "ms": 8022,
+        "ttft": 247,
+        "median": 330,
+        "failures": 0
+      },
+      "calibration": {
+        "insufficient evidence": {
+          "n": 17,
+          "pass": 3,
+          "ci": [
+            0,
+            0.5058585882182365
+          ],
+          "credit": 0.17647058823529413,
+          "ms": 6503,
+          "ttft": 240,
+          "median": 272,
+          "failures": 0
+        },
+        "low": {
+          "n": 3,
+          "pass": 1,
+          "ci": [
+            0,
+            1
+          ],
+          "credit": 0.3333333333333333,
+          "ms": 1519,
+          "ttft": 432,
+          "median": 435,
+          "failures": 0
+        }
+      },
+      "simple": {
+        "n": 10,
+        "pass": 7,
+        "ci": [
+          0,
+          1
+        ],
+        "credit": 0.7,
+        "ms": 4914,
+        "ttft": 238,
+        "median": 459,
+        "failures": 0
+      },
+      "conflict": {
+        "n": 20,
+        "pass": 20,
+        "ci": [
+          0.3209492421296902,
+          1
+        ],
+        "credit": 1,
+        "ms": 60,
+        "ttft": 3,
+        "median": 3,
+        "failures": 0
+      },
+      "incomplete": 4,
+      "wrongAgreement": 0,
+      "wrongTotal": 25,
+      "falseDisagreement": 0,
+      "rightTotal": 10,
+      "rightRetained": 10,
+      "citations": 115,
+      "invalid": 0,
+      "responsesCiting": 60,
+      "unsupportedNumbers": 0,
+      "sourceCount": 60
+    }
+  },
+  "comparisons": {
+    "original": {
+      "estimate": 0.6533333333333333,
+      "n": 300,
+      "families": 60,
+      "effectiveN": 60.000000000000014,
+      "ci": [
+        0.30267302980516875,
+        1
+      ],
+      "decision": "Measured improvement",
+      "margin": 0.02,
+      "losses": [
+        "check-16-0",
+        "check-9-3"
+      ],
+      "gains": 198
+    },
+    "phase2": {
+      "estimate": 0.65,
+      "n": 300,
+      "families": 60,
+      "effectiveN": 60.000000000000014,
+      "ci": [
+        0.29933969647183545,
+        1
+      ],
+      "decision": "Measured improvement",
+      "margin": 0.02,
+      "losses": [
+        "check-16-0",
+        "check-9-3"
+      ],
+      "gains": 197
+    }
+  }
+}

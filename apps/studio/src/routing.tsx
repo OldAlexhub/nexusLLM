@@ -24,6 +24,35 @@ export function Execution({ x }: { x: Row }) {
           .join(" · ")}
       </p>
       <p>{x.reason}</p>
+      {x.reasoning && x.reasoning.strategy !== "direct" && (
+        <section aria-label="Verification">
+          <strong>
+            {x.reasoning.strategy} · {x.reasoning.confidence}
+            {["low", "moderate", "high"].includes(x.reasoning.confidence)
+              ? " confidence"
+              : ""}
+          </strong>
+          {[
+            ["Completed", x.reasoning.operations],
+            ["Checks", x.reasoning.methods],
+            ["Issues", x.reasoning.failures],
+            ["Corrections", x.reasoning.corrections],
+            ["Limitations", x.reasoning.limitations],
+          ].map(([label, values]) =>
+            values?.length ? (
+              <p key={label}>
+                {label} · {values.join(", ")}
+              </p>
+            ) : null,
+          )}
+          {!!x.reasoning.claims && (
+            <p>
+              Verified claims {x.reasoning.verified} of {x.reasoning.claims} ·{" "}
+              {x.reasoning.sourceCount} sources
+            </p>
+          )}
+        </section>
+      )}
       {!!x.context?.budget && (
         <p>
           Context used {x.context.used} / {x.context.budget} ·{" "}
@@ -105,6 +134,7 @@ export function RoutingPanel({
       </label>
       {Object.entries({
         enabled: "Adaptive routing",
+        advanced: "Adaptive reasoning and verification",
         history: "Save private decision history",
         semantic: "Reuse warm embeddings",
         assist: "Allow warm local classifier",
@@ -118,6 +148,49 @@ export function RoutingPanel({
           {label}
         </label>
       ))}
+      {p.advanced && p.enabled && (
+        <>
+          <label>
+            Reasoning strategy
+            <select
+              value={p.strategy}
+              onChange={(e) => change("strategy", e.target.value)}
+            >
+              {[
+                "auto",
+                "direct",
+                "verified",
+                "decomposed",
+                "comparative",
+                "investigative",
+                "extended",
+              ].map((s) => (
+                <option value={s} key={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(
+            [
+              ["maxTimeMs", "Time limit in milliseconds", 1000, 1800000],
+              ["maxToolCalls", "Tool calls", 1, 32],
+              ["maxTokens", "Generation tokens", 64, 65536],
+            ] as const
+          ).map(([key, label, min, max]) => (
+            <label key={key}>
+              {label}
+              <input
+                type="number"
+                min={min}
+                max={max}
+                value={p[key]}
+                onChange={(e) => change(key, Number(e.target.value))}
+              />
+            </label>
+          ))}
+        </>
+      )}
       {Object.entries({
         retries: "Retries (0–3)",
         memoryMB: "Model RAM cap in MiB (0 uses server)",

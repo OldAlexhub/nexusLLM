@@ -1,3 +1,4 @@
+import { Controller } from "../reasoning/controller";
 import { reconcile } from "./reconcile";
 import { boundaryRefusal } from "../agents/boundaries";
 import type { AgentConfig } from "../agents";
@@ -42,6 +43,7 @@ type Request = {
   query: string;
   history: { role: string; content: string }[];
   mode?: Policy["mode"];
+  strategy?: Policy["strategy"];
   signal: AbortSignal;
   pin?: string | null;
   selection?: boolean;
@@ -68,6 +70,12 @@ export class Orchestrator {
     );
     if (!p.enabled) return;
     if (r.mode) p.mode = r.mode;
+    if (r.strategy) p.strategy = r.strategy;
+    if (p.advanced && p.mode !== "manual" && !r.selection)
+      r = {
+        ...r,
+        signal: AbortSignal.any([r.signal, AbortSignal.timeout(p.maxTimeMs)]),
+      };
     if (
       r.config &&
       r.pin &&
@@ -108,6 +116,20 @@ export class Orchestrator {
         : [];
       route.attachments = files.map((f) => f.filename);
       route.required = planTools(task, r.query, route.attachments);
+      if (p.advanced && p.mode !== "manual") {
+        route.reasoning = new Controller(
+          this.ctx,
+          r.query,
+          task,
+          p,
+          route.attachments,
+          route.required,
+          r.history,
+          r.signal,
+        );
+        if (route.classifierBudget)
+          route.reasoning.reserve(route.classifierBudget);
+      }
     }
     return route;
   }
@@ -139,6 +161,8 @@ export function validate(text: string, format: unknown) {
   }
 }
 export class Route {
+  reasoning?: Controller;
+  private assistantBudget = 0;
   readonly started = Date.now();
   readonly id = newId("route");
   tools: string[] = [];
@@ -176,7 +200,12 @@ export class Route {
   partialCitations() {
     return this.partial?.citations ?? [];
   }
-  setSources(hits: SearchHit[], memoryCount: number) {
+  setSources(hits: SearchHit[], memory: string[]) {
+    const memoryCount = memory.length;
+    this.reasoning?.sources(
+      hits.map((h) => h.text),
+      memory,
+    );
     this.sourceKinds = [
       ...new Set([
         ...hits.map((h) =>
@@ -210,6 +239,9 @@ export class Route {
     readonly revision: string,
     readonly task: Task,
   ) {}
+  get classifierBudget() {
+    return this.assistantBudget;
+  }
   async assist(): Promise<Intent | undefined> {
     const { engine, models, embedder } = this.ctx;
     const idle = engine.pool
@@ -271,6 +303,7 @@ export class Route {
     if (!m) return;
     const lease = await engine.pool.acquire(models.workerModel(m), { signal });
     try {
+      this.assistantBudget = 24;
       const out = await complete(
         lease,
         {
@@ -308,6 +341,7 @@ export class Route {
   ): Promise<SkillResult | null> {
     const { query, config, signal } = this.r;
     this.phase = "skill";
+    this.reasoning?.bind(scope);
     this.kbCount = (config?.knowledgeBaseIds ?? scope.kbIds)?.length ?? 0;
     this.requiredKnowledge = this.required.filter((k) =>
       ["knowledge", "documents", "memory", "research", "data"].includes(k),
@@ -366,6 +400,8 @@ export class Route {
     const enabled = (id: string) => allowed(id, this.p.blocked, config?.tools);
     const call = (arg: Invocation) => invoke(scope, query, arg);
     try {
+      const checked = await this.reasoning?.solve(call, enabled);
+      if (checked) return checked;
       if (first === "coding") {
         if (scope.apiKeyId || !scope.conversationId || !enabled(first))
           return review(
@@ -730,6 +766,7 @@ export class Route {
           if (c.metric) await verifiedIdentity(m, this.r.signal);
           const prepared = await run({
             ...input,
+            signal: this.r.signal,
             references: refs,
             route: this,
             modelId: c.id,
@@ -795,6 +832,7 @@ export class Route {
       !/context/i.test(e.message)
     )
       return false;
+    if (this.reasoning && !this.reasoning.retry()) return false;
     this.attempts++;
     this.candidateIndex++;
     this.fallbacks.push(
@@ -812,13 +850,21 @@ export class Route {
       corrected = false;
     for (;;) {
       const { lease, params } = prepared;
-      const buffered = !!params.responseFormat || !!this.partial;
+      const inspect =
+        !!this.reasoning?.buffer && !params.responseFormat && !this.partial;
+      const buffered = !!params.responseFormat || !!this.partial || inspect;
       let text = "",
         end: Extract<StreamEvent, { type: "done" }> | undefined;
       try {
+        if (this.reasoning)
+          params.maxTokens = this.reasoning.reserve(params.maxTokens);
         for await (const ev of streamCompletion(lease, params, this.r.signal)) {
           if (ev.type === "done") {
             end = ev;
+            this.reasoning?.settle(
+              params.maxTokens,
+              ev.usage?.completion_tokens,
+            );
             if (this.timing)
               this.timing.tokensPerSecond = ev.timings?.predicted_per_second;
           } else if (ev.type === "delta") {
@@ -830,6 +876,12 @@ export class Route {
             }
           }
         }
+        const verdict = inspect
+          ? this.reasoning!.inspect(text, this.selected?.metric ?? null)
+          : "ok";
+        if (verdict === "disputed")
+          text +=
+            "\n\nThe supplied context contains potentially conflicting values. Check scope and dates before relying on them.";
         const mismatch =
           this.partial &&
           (text.match(/\d+(?:\.\d+)?/g) ?? []).some(
@@ -837,6 +889,8 @@ export class Route {
           );
         if (
           !end ||
+          verdict === "revise" ||
+          verdict === "stop" ||
           !validate(text, params.responseFormat) ||
           mismatch ||
           (buffered && end.finishReason === "length")
@@ -845,7 +899,9 @@ export class Route {
             !exposed &&
             buffered &&
             !corrected &&
-            this.attempts < this.p.retries
+            verdict !== "stop" &&
+            this.attempts < this.p.retries &&
+            (!this.reasoning || this.reasoning.retry())
           ) {
             corrected = true;
             this.attempts++;
@@ -856,10 +912,32 @@ export class Route {
                 role: "user",
                 content: params.responseFormat
                   ? "Return only valid JSON with all required fields."
-                  : "Use only numbers present in the cited source excerpts. Do not extrapolate.",
+                  : inspect
+                    ? this.reasoning!.correction
+                    : "Use only numbers present in the cited source excerpts. Do not extrapolate.",
               },
             ];
             continue;
+          }
+          if (inspect && end) {
+            if (end.finishReason === "length")
+              this.reasoning!.failures.push("generation limit");
+            this.reasoning!.limitations.add(
+              "Response could not be substantiated",
+            );
+            this.verification = "partial";
+            yield {
+              type: "delta",
+              content:
+                (end.finishReason === "length"
+                  ? "The answer was truncated before verification. "
+                  : "I could not verify the complete answer against the available evidence. ") +
+                (this.sources
+                  ? "Check the cited source passages before relying on the result."
+                  : "Please provide the missing source or narrow the question."),
+            };
+            yield { ...end, finishReason: "stop" };
+            return;
           }
           throw AppError.unavailable(
             "Response validation failed. Simplify the requested output or try another model.",
@@ -868,7 +946,9 @@ export class Route {
         if (buffered) {
           this.verification = this.partial
             ? "numeric source check only"
-            : "JSON shape checked";
+            : inspect
+              ? "reviewed evidence"
+              : "JSON shape checked";
           yield { type: "delta", content: text };
         }
         yield end;
@@ -895,6 +975,7 @@ export class Route {
   }
   summary(outcome: string) {
     return {
+      reasoning: this.reasoning?.summary(outcome),
       recorded: this.p.history,
       id: this.id,
       category: this.task.category,

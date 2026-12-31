@@ -7,10 +7,24 @@ export const modeSchema = z.enum([
   "deep",
   "manual",
 ]);
+export const strategySchema = z.enum([
+  "auto",
+  "direct",
+  "verified",
+  "decomposed",
+  "comparative",
+  "investigative",
+  "extended",
+]);
 const weight = z.number().min(0).max(10);
 export const schema = z
   .object({
     enabled: z.boolean().default(true),
+    advanced: z.boolean().default(true),
+    strategy: strategySchema.default("auto"),
+    maxTimeMs: z.number().int().min(1000).max(1800000).default(600000),
+    maxToolCalls: z.number().int().min(1).max(32).default(8),
+    maxTokens: z.number().int().min(64).max(65536).default(16384),
     mode: modeSchema.default("auto"),
     retries: z.number().int().min(0).max(3).default(1),
     assist: z.boolean().default(false),

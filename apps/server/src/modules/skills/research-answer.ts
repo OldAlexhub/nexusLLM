@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sourceContainsQuote } from "../agents/evidence";
 import type { AppContext } from "../../context";
 import { completeSkill } from "./inference-budget";
 import type { WebSource } from "./web";
@@ -18,6 +19,7 @@ export async function researchAnswer(
   });
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt && s.checks && !s.checks.retry()) break;
       try {
         const result = await completeSkill(s, lease, {
           messages: [
@@ -76,8 +78,20 @@ export async function researchAnswer(
             .replace(/[\u200B-\u200F\uFEFF]/g, "")
             .replace(/\s+/g, " ")
             .trim();
-        const verified = parsed.claims.filter((c) =>
-          norm(sources[c.source - 1]!.excerpt).includes(norm(c.quote)),
+        const verified = parsed.claims.filter(
+          (c) =>
+            norm(sources[c.source - 1]!.excerpt).includes(norm(c.quote)) &&
+            (!s.checks ||
+              (sources[c.source - 1]!.kind === "page_excerpt" &&
+                sourceContainsQuote(sources[c.source - 1]!.excerpt, c.quote) &&
+                (c.text.match(/-?\d+(?:\.\d+)?%?/g) ?? []).every((v) =>
+                  (
+                    c.quote.match(/-?\d+(?:\.\d+)?%?/g) ?? Array<string>()
+                  ).includes(v),
+                ) &&
+                [...c.text.matchAll(/["“]([^"”]+)["”]/g)].every((m) =>
+                  norm(c.quote).includes(norm(m[1]!)),
+                ))),
         );
         if (!verified.length) continue;
         return verified.map((c) => `${c.text} [${c.source}]`).join("\n\n");

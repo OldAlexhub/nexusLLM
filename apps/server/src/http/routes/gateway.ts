@@ -1,4 +1,4 @@
-import { modeSchema } from "../../modules/orchestration/policy";
+import { modeSchema, strategySchema } from "../../modules/orchestration/policy";
 import type { Route } from "../../modules/orchestration";
 import type { Prepared, PrepareInput } from "../../modules/chat";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -79,6 +79,7 @@ const chatSchema = z
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
     nexus_routing: modeSchema.optional(),
+    nexus_strategy: strategySchema.optional(),
     nexus_skill: invocationSchema.optional(),
     nexus_editor: z.enum(["ask", "selection", "image"]).optional(),
     nexus_image: z
@@ -387,6 +388,7 @@ export function registerGateway(
             query: lastUser,
             history: messages,
             mode: body.nexus_routing,
+            strategy: body.nexus_strategy,
             signal: ctl.signal,
             selection,
           });
@@ -572,6 +574,15 @@ export function registerGateway(
                 : {}),
             });
           try {
+            if (route?.reasoning?.update && body.nexus_editor === "ask")
+              sse.data({
+                id,
+                object: "chat.completion.chunk",
+                created,
+                model: modelName,
+                choices: [],
+                nexus: { progress: route.reasoning.update },
+              });
             chunk({ role: "assistant", content: "" }, null);
             let finish: string | null = null;
             for await (const ev of route && adaptive

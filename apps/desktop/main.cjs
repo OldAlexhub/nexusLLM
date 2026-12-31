@@ -351,6 +351,7 @@ async function send(data, signal, previous) {
   const routedConnection = {
     ...connection,
     routingMode: turn.routingMode,
+    onProgress: progress,
     onExecution: (x) => {
       turn.execution = x;
       turn.routingNotice = false;

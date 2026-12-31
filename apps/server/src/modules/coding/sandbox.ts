@@ -68,6 +68,7 @@ export async function runSandbox(
   files: SandboxFile[],
   entries: string[],
   signal?: AbortSignal,
+  typecheck = false,
 ): Promise<SandboxResult> {
   const snapshot = testSnapshot(files, entries);
   signal?.throwIfAborted();
@@ -80,7 +81,7 @@ export async function runSandbox(
   try {
     return await new Promise((resolve, reject) => {
       const worker = new Worker(new URL("./test-worker.mjs", import.meta.url), {
-        workerData: { files: snapshot.files, entries },
+        workerData: { files: snapshot.files, entries, typecheck },
         env: {},
         resourceLimits: {
           maxOldGenerationSizeMb: 192,
@@ -96,20 +97,18 @@ export async function runSandbox(
         settled = true;
         clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
-        void worker
-          .terminate()
-          .then(
-            () =>
-              error
-                ? reject(error)
-                : resolve({
-                    ...value!,
-                    runner: "quickjs-0.32.0",
-                    snapshotSha256: snapshot.snapshotSha256,
-                    elapsedMs: Date.now() - started,
-                  }),
-            reject,
-          );
+        void worker.terminate().then(
+          () =>
+            error
+              ? reject(error)
+              : resolve({
+                  ...value!,
+                  runner: "quickjs-0.32.0",
+                  snapshotSha256: snapshot.snapshotSha256,
+                  elapsedMs: Date.now() - started,
+                }),
+          reject,
+        );
       };
       const abort = () =>
         finish(AppError.unavailable("Isolated test run was cancelled."));

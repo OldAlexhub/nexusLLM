@@ -222,6 +222,13 @@ function render(s) {
             x.tools?.join(", "),
             x.sources + " sources",
             x.verification,
+            x.reasoning?.strategy,
+            x.reasoning?.strategy !== "direct" && x.reasoning?.confidence,
+            ...(x.reasoning?.operations || []),
+            ...(x.reasoning?.methods || []),
+            ...(x.reasoning?.failures || []),
+            ...(x.reasoning?.corrections || []).map((v) => "Corrected · " + v),
+            ...(x.reasoning?.limitations || []),
             x.reason,
             ...(x.fallbacks || []),
           ]

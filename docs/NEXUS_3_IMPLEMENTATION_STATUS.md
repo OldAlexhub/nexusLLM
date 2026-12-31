@@ -37,4 +37,14 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 | HTTP | `http/routes/routing.ts`, `studio-chat.ts` and `gateway.ts` support policies, inspection, replay, feedback, optional routing modes and final execution summaries. |
 | Studio | `routing.tsx`, `main.tsx`, `projects.tsx` and `workspace.css` add mode and preference controls, profile inspection and a project allowlist. |
 | Desktop and VS Code | The shared `conversation.cjs`, client controllers, HTML and renderers carry mode preferences and summaries. Server publication remains separate. |
-| Verification | See [acceptance](PHASE_2_ACCEPTANCE.md) and [benchmarks](ROUTING_EVALUATION.md). Phase 3 remains unstarted. |
+| Verification | See [acceptance](PHASE_2_ACCEPTANCE.md) and [benchmarks](ROUTING_EVALUATION.md). Phase 3 progress appears below. |
+
+## Phase 3 implementation record · 30 December 2026
+
+| Area | Local evidence |
+| --- | --- |
+| Reasoning | The [controller and execution graph](ADVANCED_REASONING.md) extend adaptive routes, skill scopes and existing owner policies. No database migration or new inference service. |
+| Independent checks | [Calculation, code, data and comparison methods](VERIFICATION_ENGINE.md), [source handling](CLAIM_EVIDENCE_MANAGEMENT.md) and [bounded recovery](SELF_CORRECTION.md). |
+| Experience | Studio, eligible editor/API streams, Desktop and VS Code receive summary metadata. Saved decisions respect routing history. Personal data stays outside automatic training. |
+| Evaluation | [Paired CPU workloads](REASONING_PERFORMANCE.md) and [required scenarios](PHASE_3_ACCEPTANCE.md). Broad generalization and unrestricted task completion remain unproven. |
+| Release gate | Local validation only. No deployment, weights, installer release or progression to Phase 4. |

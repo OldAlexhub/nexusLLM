@@ -108,6 +108,51 @@ it("reads all pages of the explicitly named original, preserving decimals despit
   ])
     expect(text).toContain(value);
   expect(text).not.toContain("92.44");
+  const user = await env.ctx.identity.createUser({
+    username: "evidence-test",
+    displayName: "Evidence test",
+    password: "fixture passphrase only",
+    platformRole: "owner",
+  });
+  const conv = await env.ctx.chat.createConversation(tenantId, user.id, {});
+  let answer = "",
+    status = "",
+    citations: any[] = [];
+  for await (const e of env.ctx.chat.studioSend({
+    tenantId,
+    userId: user.id,
+    conversationId: conv.id,
+    content: question,
+    kbIds: [kbId],
+    agentConfig: null,
+    routingMode: "deep",
+    signal: AbortSignal.timeout(12000),
+  })) {
+    if (e.event === "delta") answer += (e.data as any).text;
+    if (e.event === "done") {
+      status = (e.data as any).status;
+      citations = (e.data as any).citations;
+    }
+  }
+  expect(status).toBe("needs_review");
+  expect(answer).toContain("headline incentive");
+  for (const s of [
+    "8.24",
+    "8.25",
+    "7.03",
+    "6.41",
+    "5.67",
+    "79.99%",
+    "sixth day",
+    "31.87",
+  ])
+    expect(answer).toContain(s);
+  expect(answer).not.toContain("92.44");
+  expect(
+    citations.every(
+      (c) => c.documentId === documentId && text.includes(c.excerpt),
+    ),
+  ).toBe(true);
   expect(
     await env.ctx.knowledge.readNamedSource(
       tenantId,

@@ -136,7 +136,11 @@ export class ChatService {
     manual?: { id: string; input: Record<string, unknown> },
   ) {
     return route
-      ? route.direct(scope, manual, (s, q, arg) => this.directReply(s, q, arg))
+      ? route
+          .direct(scope, manual, (s, q, arg) => this.directReply(s, q, arg))
+          .then((result) =>
+            route.reasoning ? route.reasoning.complete(result) : result,
+          )
       : this.directReply(scope, query, manual);
   }
   async directReply(
@@ -416,6 +420,7 @@ export class ChatService {
           runtime
             ? `Trusted runtime context: ${runtime.clock.local}; time zone ${runtime.clock.timeZone}; UTC ${runtime.clock.iso}. Available skill identifiers: ${runtime.skills.join(", ") || "none"}. External research permission: ${runtime.researchEnabled ? "enabled when a configured provider is available" : "disabled"}. A skill is not an observation: only actual supplied results establish that it ran. Use the application tools for current date/time and exact calculations; model training dates are not the current date.`
             : "",
+          input.route?.reasoning?.assignment.guidance ?? "",
           attachmentInstructions,
           knowledgeBlock(
             useHits.filter((hit) => hit.kbId !== "attachment"),
@@ -476,7 +481,10 @@ export class ChatService {
       const allocation = input.route
         ? allocate(fixed, turns, promptBudget, input.query)
         : null;
-      input.route?.setSources(useHits, mems.length);
+      input.route?.setSources(
+        useHits,
+        mems.map((m) => m.content),
+      );
       if (input.route && allocation)
         input.route.context = {
           budget: promptBudget,
@@ -781,6 +789,7 @@ export class ChatService {
     modelId?: string | null;
     routing?: RoutingDecision;
     routingMode?: Policy["mode"];
+    reasoningStrategy?: Policy["strategy"];
     kbIds?: string[];
     agentConfig: AgentConfig | null;
     skill?: { id: string; input: Record<string, unknown> };
@@ -854,11 +863,14 @@ export class ChatService {
             query: userText,
             history,
             mode: input.routingMode,
+            strategy: input.reasoningStrategy,
             pin: input.modelId,
             signal: input.signal,
           });
     try {
       let direct: SkillResult | null;
+      if (route?.reasoning?.update && !personalSave && !creatorQuestion)
+        yield { event: "status", data: { message: route.reasoning.update } };
       if (personalSave) {
         input.signal.throwIfAborted();
         const saved = await this.memory.add({

@@ -2,7 +2,7 @@ const { authorize, request } = require("./client.cjs");
 const { memoryRequest } = require("./memory.cjs");
 
 // A single UTF-8 character or SSE record can span multiple network packets.
-async function readStream(body, emit, allowPartial = false) {
+async function readStream(body, emit, allowPartial = false, onProgress) {
   const decoder = new TextDecoder();
   let pending = "",
     output = "",
@@ -38,7 +38,9 @@ async function readStream(body, emit, allowPartial = false) {
         emit(token);
       }
       if (choice?.finish_reason) finish = choice.finish_reason;
-      if (frame.nexus) meta = frame.nexus;
+      if (typeof frame.nexus?.progress === "string")
+        onProgress?.(frame.nexus.progress.slice(0, 140));
+      else if (frame.nexus) meta = frame.nexus;
     }
   }
   const error = Error("Stream ended before the reply was complete.");
@@ -118,7 +120,12 @@ async function complete(
     },
     signal,
   );
-  const result = await readStream(res.body, emit, partial);
+  const result = await readStream(
+    res.body,
+    emit,
+    partial,
+    connection.onProgress,
+  );
   if (result.meta?.execution) connection.onExecution?.(result.meta.execution);
   else if (connection.routingMode) connection.onRoutingUnavailable?.();
   if (chatTurn) {

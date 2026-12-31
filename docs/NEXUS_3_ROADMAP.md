@@ -6,7 +6,7 @@ This roadmap covers independent execution on one computer at a time. Distributed
 | --- | --- | --- | --- | --- |
 | 1 | Intelligence Evaluation Laboratory | Implemented locally, sign-off open | Existing registry, Jobs, Studio, PostgreSQL | [Baseline](NEXUS_3_IMPLEMENTATION_STATUS.md) and [acceptance register](PHASE_1_ACCEPTANCE.md). Remaining evidence covers editorial calibration, the second host and a clean single-pass regression run. |
 | 2 | Intelligent Model and Tool Routing | Implemented locally, sign-off open | 1 | [Orchestration](INTELLIGENCE_ORCHESTRATION.md), [measurements](ROUTING_EVALUATION.md) and [acceptance](PHASE_2_ACCEPTANCE.md). Validate on independent workloads, GPU hardware and packaged clients before promotion. |
-| 3 | Advanced Reasoning and Self-Correction | Not started | 1–2 | Verify correction gains and latency costs on untouched examples. No acceptance evidence. |
+| 3 | Advanced Reasoning and Self-Correction | Implemented locally, sign-off open | 1–2 | [Controller](ADVANCED_REASONING.md), [evaluation](REASONING_PERFORMANCE.md) and [acceptance](PHASE_3_ACCEPTANCE.md). Establish transfer to unfamiliar workloads, validate packaged clients and repeat the private schedule before promotion. Phase 4 remains closed. |
 | 4 | Evolving Long-Term Memory | Not started | 1–3 | Verify recall, updates, deletion and privacy over time. No acceptance evidence. |
 | 5 | Autonomous Task Execution | Not started | 2–4 | Verify permissions, execution outcomes and interruption handling. No acceptance evidence. |
 | 6 | Experience Collection and Weakness Discovery | Not started | 1, 4–5 | Validate collection consent, leakage controls and diagnostic precision. No acceptance evidence. |

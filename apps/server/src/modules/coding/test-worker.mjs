@@ -209,6 +209,51 @@ function guest(files, entries) {
 let runtime, context;
 try {
   const { files, entries } = workerData;
+  if (workerData.typecheck) {
+    // Restricted compiler host. Neither module resolution nor triple-slash
+    // references may read host files, environment or ambient project types.
+    const types =
+      "interface Array<T>{length:number;[n:number]:T} interface String{length:number} interface Number{} interface Boolean{} interface Object{} interface Function{} interface IArguments{} interface RegExp{} interface CallableFunction{} interface NewableFunction{} declare function require(x:'nexus:test'):{test:(name:string,callback:()=>void)=>void,assert:{equal:(x:unknown,y:unknown)=>void,ok:(x:unknown)=>void}}";
+    const virtual = new Map([
+      ["sandbox.d.ts", types],
+      ...files.map((f) => [f.path, f.content]),
+    ]);
+    const program = ts.createProgram(
+      [...virtual.keys()],
+      {
+        types: [],
+        strict: true,
+        noEmit: true,
+        noLib: true,
+        noResolve: true,
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS,
+      },
+      {
+        getSourceFile: (name, target) =>
+          virtual.has(name)
+            ? ts.createSourceFile(name, virtual.get(name), target)
+            : undefined,
+        getDefaultLibFileName: () => "sandbox.d.ts",
+        writeFile: () => {},
+        getCurrentDirectory: () => "",
+        getDirectories: () => [],
+        fileExists: (name) => virtual.has(name),
+        readFile: (name) => virtual.get(name),
+        getCanonicalFileName: (name) => name,
+        useCaseSensitiveFileNames: () => true,
+        getNewLine: () => "\n",
+      },
+    );
+    const e = ts
+      .getPreEmitDiagnostics(program)
+      .find((d) => d.category === ts.DiagnosticCategory.Error);
+    if (e)
+      throw Error(
+        "TypeScript check failed. " +
+          ts.flattenDiagnosticMessageText(e.messageText, " ").slice(0, 500),
+      );
+  }
   const compiled = Object.create(null);
   for (const file of files) {
     if (file.path.endsWith(".json")) {

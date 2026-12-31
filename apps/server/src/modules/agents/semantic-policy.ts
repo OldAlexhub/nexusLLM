@@ -1,3 +1,4 @@
+import { reconcileSources } from "../reasoning/evidence";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { AppContext } from "../../context";
@@ -435,6 +436,56 @@ export class SemanticPolicy {
       }
       return true;
     };
+    if (
+      s.checks &&
+      namedSource &&
+      policy.mode === "general" &&
+      (!policy.responseFormat ||
+        policy.responseFormat === "Clear, concise answers") &&
+      /rate|payment|incentive|bonus|schedule|conflict|amendment|main terms/i.test(
+        query,
+      ) &&
+      hits.some((h) =>
+        /incentive|bonus|summary rate|amendment|rate schedule/i.test(h.text),
+      )
+    ) {
+      if (!(await sourcesCurrent())) return missing("stale_source");
+      const report = reconcileSources(
+        hits.map((h) => ({
+          id: h.documentId,
+          title: h.title,
+          text: h.text,
+          version: [s.tenantId, h.documentId, h.version, h.chunkId].join(":"),
+        })),
+        s.checks.deep,
+      );
+      const citations = report.citations.map((c, i) => {
+        const hit = hits.find((h) => h.text.includes(c.excerpt))!;
+        return {
+          ...c,
+          index: i + 1,
+          version: hit.version,
+          section: hit.heading + " · " + c.section,
+        };
+      });
+      if (citations.length && (await sourcesCurrent())) {
+        return {
+          skill: "document_source",
+          text:
+            report.text +
+            (!namedSource.complete
+              ? "\nOnly part of the document was available."
+              : ""),
+          citations,
+          status:
+            report.conflict || report.incomplete || !namedSource.complete
+              ? "needs_review"
+              : "complete",
+          usage: skillUsage(s),
+          data: { coverage: true, conflict: report.conflict },
+        };
+      }
+    }
     // A malformed model response must not conceal an available source or turn
     // into an unchecked answer. Show bounded, explicitly partial original text.
     const namedExcerpt = async (reason: string): Promise<SkillResult> => {

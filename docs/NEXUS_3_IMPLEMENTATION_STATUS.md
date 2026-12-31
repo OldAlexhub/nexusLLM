@@ -1,5 +1,24 @@
 # NEXUS 3.0 implementation status
 
+## Phase 10 audit · 31 December 2026
+
+Phase 9 base revision `18758eb` was inspected before extending the database. A 688-test pre-change baseline passed. The Phase 8 local evidence audit rechecked 17 runs, 314 optimizer steps and two cycles. The independent Phase 9 audit recalculated the genuine rejection and inspected 15 controlled checks. The new work adds migration 028, explicit owner control, event delivery, campaign scheduling, candidate links, health, reporting and isolated backup restoration. Full acceptance is open.
+
+| Phase | Implemented and independently verified in the development environment | Limited, incomplete or awaiting acceptance |
+| --- | --- | --- |
+| [1](PHASE_1_ACCEPTANCE.md) | Local evaluation, scoring and protected content checks. Existing Laboratory and paired analysis retained. | Full fresh 1,000-case benchmark on each target model and owner-reviewed representativeness pending. |
+| [2](PHASE_2_ACCEPTANCE.md) | Routing, scoped tools, explicit override, worker admission and branch evidence. Corrected explicit R routing. | Routing optimality for new installed models requires representative comparisons. |
+| [3](PHASE_3_ACCEPTANCE.md) | Controlled premise correction, independent calculation, verified exports, source conflicts and task validation. | General fact checking and arbitrary reasoning remain bounded by tools and model behavior. |
+| [4](PHASE_4_ACCEPTANCE.md) | Preferences, cross-thread recall, historical decisions, corrections, revocation, semantic recall and scoped deletion tests. | Long-term real-user accuracy, multilingual entity disambiguation and backup erasure need review. |
+| [5](PHASE_5_ACCEPTANCE.md) | Durable tasks, real interruption, approval boundaries, reported artifacts and local test repair. | External side-effect reconciliation and device-only continuity require the client. |
+| [6](PHASE_6_ACCEPTANCE.md) | Authorized event capture, supported synthetic errors, root-cause classification and priority evidence. | Observations are not causal proof. Owner must review real data and retention. |
+| [7](PHASE_7_ACCEPTANCE.md) | Six real practice sessions, independent grading, targeted weakness and approved example export. | Finite subject library and controlled evidence. Open-ended autonomous research remains partial. |
+| [8](PHASE_8_ACCEPTANCE.md) | Real CPU and CUDA LoRA, checkpoint and adapter verification, signed-off example controls, continuation and experimental packed INT4 evidence. | CPU training of Qwen3 4B and standard NF4 are unsupported. Unavailable original weights block untested model variants. |
+| [9](PHASE_9_ACCEPTANCE.md) | Real paired comparison, rejected candidate, retention, controlled deployment and rollback probes. | No qualified new general champion. Live rollout and large independent panels need owner acceptance. |
+| [10](PHASE_10_ACCEPTANCE.md) | An opt-in cross-service manager, owner UI, multilingual controls, scheduling, honest outcomes, durable stops and isolated restoration. | [Operational gaps](NEXUS_3_KNOWN_LIMITATIONS.md) and [release decisions](NEXUS_3_RELEASE_READINESS.md) apply. |
+
+See [architecture](NEXUS_3_ARCHITECTURE.md), [evidence](NEXUS_3_FINAL_ACCEPTANCE.md) and [outstanding acceptance](NEXUS_3_RELEASE_READINESS.md). Earlier sections below are historical records.
+
 ## Pre-change audit · eab7534 · 30 December 2026
 
 - PostgreSQL migrations through pg_019 applied by checksum. pg_007 stores owner-scoped suites as JSON text plus SHA-256 and runs as target and result arrays. A partial unique index permits one active run per owner. Preserve these tables, IDs, foreign keys and role boundaries.
@@ -77,4 +96,4 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 
 ## Phase 9 · 31 December 2026
 
-[Model evolution](MODEL_EVOLUTION.md) adds PostgreSQL migration `pg_027_evolution`, an owner-only Studio center, resumable comparisons, paired evidence, shadow review, staged routing, generation history and automatic recovery. The genuine Qwen2.5 test adapter failed its primary floor. The [acceptance register](PHASE_9_ACCEPTANCE.md) separates this outcome from synthetic software qualification and real local deployment probes. The controlled tests recovered both a missing adapter and verified quality degradation. No live changes were deployed. Production approval remains open and Phase 10 has not started.
+[Model evolution](MODEL_EVOLUTION.md) adds PostgreSQL migration `pg_027_evolution`, an owner-only Studio center, resumable comparisons, paired evidence, shadow review, staged routing, generation history and automatic recovery. The genuine Qwen2.5 test adapter failed its primary floor. The [acceptance register](PHASE_9_ACCEPTANCE.md) separates this outcome from synthetic software qualification and real local deployment probes. The controlled tests recovered both a missing adapter and verified quality degradation. No live changes were deployed. Production approval remains open.

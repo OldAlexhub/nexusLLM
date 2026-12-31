@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import release from "../../../package.json" with { type: "json" };
 import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -136,7 +137,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     );
 
   return {
-    version: "0.2.0",
+    version: release.version,
     databaseUrl,
     databaseSchema:
       env.NODE_ENV === "test" ? env.NXLLM_TEST_SCHEMA || "public" : "public",

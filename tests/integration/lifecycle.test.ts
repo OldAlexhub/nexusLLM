@@ -119,6 +119,9 @@ it("upgrades a populated Phase 9 schema and verifies an encrypted recovery in a 
       AbortSignal.timeout(30000),
     );
     expect(proof.fenced).toBe(true);
+    expect(proof.receipt.version).toBe(
+      JSON.parse(readFileSync("package.json", "utf8")).version,
+    );
     expect(proof.receipt.files).toBeGreaterThanOrEqual(3);
     tables.forEach((name, i) =>
       expect(proof.counts[name]).toBe(before[i]!.length),

@@ -1,5 +1,15 @@
 # Nexus LLM
 
+## NEXUS 3.0 · local development milestone
+
+Run a local assistant, keep approved memory across conversations, work with scoped project knowledge and schedule assignments with reviewable deliverables. The **Control Center** connects optional experience analysis, graded Academy practice, approved dataset preparation, local adapter training, independent comparison and reversible model routing. The platform owner can inspect the evidence, stop background work and verify a backup. Autopilot starts off.
+
+[Install](docs/NEXUS_3_INSTALLATION.md) · [Upgrade](docs/NEXUS_3_UPGRADE.md) · [User guide](docs/NEXUS_3_USER_GUIDE.md) · [Administration](docs/NEXUS_3_ADMINISTRATION.md) · [Architecture](docs/NEXUS_3_ARCHITECTURE.md) · [Privacy](docs/PRIVACY_AND_GOVERNANCE.md) · [Recovery](docs/BACKUP_AND_RESTORE.md)
+
+The [end-to-end experiment](docs/PHASE_10_ACCEPTANCE.md) produced a real adapter. The independent comparison rejected it, leaving the original model in place. The activation exercise used explicitly controlled scores. See the [ten-phase audit](docs/NEXUS_3_IMPLEMENTATION_STATUS.md), [engineering report](docs/NEXUS_3_FINAL_ACCEPTANCE.md), [release gates](docs/NEXUS_3_RELEASE_READINESS.md) and [known limitations](docs/NEXUS_3_KNOWN_LIMITATIONS.md). This development milestone is not an official release.
+
+## Inference research
+
 **Open-source research and infrastructure for running capable LLMs on ordinary consumer hardware — CPU-first,
 memory-aware, and fully self-hosted.**
 
@@ -191,7 +201,7 @@ with prediction off. That small estimated benefit still needs native verificatio
 
 ### Application validation
 
-The final local regression passed **206 tests across 37 files, with no skips**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. [Full validation evidence](benchmarks/results/2026-11-29-final-validation.json). The clean release at `b44716d` passed **54/54** local lifecycle and backup/restore checks using installed Nexus code, including restored scoped database access and revision-bound isolated test history ([raw report](benchmarks/results/2026-11-29-nexus-release-b44716d.json)).
+The November 2026 local regression passed **206 tests across 37 files, with no skips**, including real PostgreSQL, CPU inference, browser coding with implementation/test context and LoRA checkpoint recovery. [Full validation evidence](benchmarks/results/2026-11-29-final-validation.json). The clean release at `b44716d` passed **54/54** local lifecycle and backup/restore checks using installed Nexus code, including restored scoped database access and revision-bound isolated test history ([raw report](benchmarks/results/2026-11-29-nexus-release-b44716d.json)).
 
 A live GitHub run imported **251 files**, published one approved validation receipt to `main`, and verified its remote bytes in **7.117 seconds** ([raw report](benchmarks/results/2026-11-29T17-01-16-509Z-github-publication-acceptance.json)). A live approved MCP documentation search completed in **3.024 seconds** ([raw report](benchmarks/results/2026-11-29T17-10-27-622Z-mcp-smoke.json)); a separate real CPU browser planner also passed against an MCP server over TLS. These application checks do not establish native inference improvements or production acceptance on SERVER-OAH.
 

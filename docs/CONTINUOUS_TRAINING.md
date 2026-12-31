@@ -1,5 +1,13 @@
 # Continuous training
 
+## Lifecycle enrollment
+
+The [Control Center](NEXUS_3_USER_GUIDE.md) can manage the schedule of enabled programs. Select a program for independent evaluation only after reviewing the candidate scope and category. A campaign can also start a bounded follow-up when authorized. Personal training consent, reviewed examples, matching original weights and applicable hardware checks are still mandatory. A valid optimizer step never activates a model. Use [comparison and rollback](INTELLIGENCE_EVOLUTION.md) for the next decision.
+
+The [Phase 10 exercise](PHASE_10_ACCEPTANCE.md) ran 12 actual CUDA LoRA steps and a separate CPU inference comparison. The adapter remained unapproved. A separate controlled drill tested rollout and recovery.
+
+## Phase 8 component
+
 Phase 8 is a local development feature. Start with the [acceptance report](PHASE_8_ACCEPTANCE.md), [architecture](TRAINING_ARCHITECTURE.md) and [measurements](TRAINING_EXPERIMENTS.md). The service creates private adapters. An experiment cannot change the default model or obtain production approval.
 
 ## Run a first experiment

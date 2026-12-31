@@ -1,5 +1,15 @@
 # Background resource policy
 
+## Phase 10 coordination
+
+The [policy layer](AUTOPILOT.md) ranks scheduled categories before individual services apply their own limits. Heavy work waits behind active inference, a model queue, held resources, CPU or GPU pressure, insufficient RAM and data-volume reserve. Low power defers managed training and comparison. Training checks its remaining daily allowance before writing a snapshot. Study time is estimated from updated study records, so a study spanning a day boundary can overcount. A grant is limited to the current minute. It is an admission decision, not operating-system preemption.
+
+Start with at least 4096 MiB free memory and disk reserves and adjust upward for real weights and data. On constrained hosts keep CPU slots low, serialize training and browser workloads and monitor native process RSS separately. A new spoken worker requests one slot and up to 4096 tokens of context to leave room for speech. Already loaded workers are reused if eligible. A cold chat worker can wait up to six seconds for transient pressure if its minimum configuration fits the configured ceiling. Speech gets a two-second grace period before idle eviction. Training can retry admission for twenty seconds. The safety reserve still takes precedence. A short voice context may persist until the worker is unloaded.
+
+See [measured timings](../benchmarks/results/phase10-performance.json) for a small CPU GGUF cold turn, three warm and three overlapping turns, work completion, lexical retrieval and board reads. Do not generalize those numbers to a larger model or a different machine.
+
+## Assignment reservations
+
 P0 belongs to interactive requests. P1 is urgent, P2 foreground, P3 background, P4 scheduled and P5 optional maintenance. Assignment ordering improves for each minute in the ready queue. Model reservations defer ordinary background work when workers are busy. The existing engine manages loaded models, queue admission, inference slots, context limits, idle reclamation and external reservations. Long inference already running is not forcibly preempted.
 
 Task Center → Settings controls per-owner and project limits. The scheduler dispatches up to three assignment jobs. Runtime admission checks each applicable policy, a single active operation group per explicit project and conflicts with other tool reservations. Parallel input readers share a bounded group. The export renderer and sandbox retain their independent concurrency checks.

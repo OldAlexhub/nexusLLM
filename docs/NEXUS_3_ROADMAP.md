@@ -1,6 +1,6 @@
 # NEXUS LLM 3.0 roadmap
 
-This roadmap covers independent execution on one computer at a time. Distributed computing is outside its scope. A phase requires acceptance evidence before sign-off. Later phases are planning entries only.
+This roadmap covers independent execution on one computer at a time. Distributed computing is outside its scope. A phase requires acceptance evidence before sign-off. See the [final engineering report](NEXUS_3_FINAL_ACCEPTANCE.md) for the current evidence.
 
 | Phase | Work | State | Depends on | Outstanding work and required evidence |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,6 @@ This roadmap covers independent execution on one computer at a time. Distributed
 | 7 | Self-Directed Research and Practice | Bounded local implementation, sign-off open | 1–6 | [Academy architecture](AUTONOMOUS_LEARNING.md) and [measurements](PHASE_7_ACCEPTANCE.md). Require independent editorial and linguistic review, broader curricula, live source validation, real delayed retention and target hardware runs before promotion. |
 | 8 | Continuous Automated Model Training | Bounded local implementation, sign-off open | 1, 6–7 | [Training Center](CONTINUOUS_TRAINING.md) and [real training evidence](PHASE_8_ACCEPTANCE.md). Pending larger independent trials, second-host validation, broader governance and overnight endurance. No production approval. |
 | 9 | Model Competition, Promotion and Rollback | Implemented locally · open gates | 1, 8 | [Competition and governance](MODEL_EVOLUTION.md) and [acceptance](PHASE_9_ACCEPTANCE.md). Genuine adapter rejected. Controlled recovery passed. Validate larger independent panels, destination hardware and sustained monitoring before release. |
-| 10 | Continuous Learning Dashboard and Optimization | Not started | 1–9 | Trace a complete approved cycle to its measurements and resource costs. No acceptance evidence. |
+| 10 | Autonomous intelligence lifecycle | Implemented locally with limitations | 1–9 | [Control Center and scheduler](INTELLIGENCE_LIFECYCLE.md), [acceptance](PHASE_10_ACCEPTANCE.md) and [release gates](NEXUS_3_RELEASE_READINESS.md). Verify the destination host, extended stability, operational privacy and representative evaluation before release. |
 
 Update the state, remaining work and links together when a phase changes. Existing features with related names retain their previous behavior.

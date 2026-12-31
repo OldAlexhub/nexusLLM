@@ -125,7 +125,7 @@ export class Assignments extends TaskStore {
     }
     await this.db.transaction(async () => {
       const rows = await this.db.all<Task>(
-        "SELECT * FROM assignments a WHERE (deadline<=? AND status NOT IN ('completed','partially completed','failed','expired','cancelled','archived')) OR (job_id IS NULL AND next_at<=?) OR (job_id IS NOT NULL AND EXISTS(SELECT 1 FROM jobs j WHERE j.id=a.job_id AND j.status IN ('failed','cancelled','succeeded'))) ORDER BY priority-floor((?-coalesce(next_at,updated_at))::numeric/60000),deadline NULLS LAST,created_at LIMIT 20 FOR UPDATE SKIP LOCKED",
+        "SELECT * FROM assignments a WHERE lifecycle_permit(a.tenant_id,a.user_id,'assignments') AND ((deadline<=? AND status NOT IN ('completed','partially completed','failed','expired','cancelled','archived')) OR (job_id IS NULL AND next_at<=?) OR (job_id IS NOT NULL AND EXISTS(SELECT 1 FROM jobs j WHERE j.id=a.job_id AND j.status IN ('failed','cancelled','succeeded')))) ORDER BY priority-floor((?-coalesce(next_at,updated_at))::numeric/60000),deadline NULLS LAST,created_at LIMIT 20 FOR UPDATE SKIP LOCKED",
         [now, now, now],
       );
       let slots =

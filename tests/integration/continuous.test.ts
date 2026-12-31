@@ -54,10 +54,11 @@ it("keeps private experiments isolated, rejects invalid data and checks both sid
     await expect(ctx.training.inspect(t, other, d.id)).rejects.toThrow();
     expect(await ctx.training.inspect(t, u, d.id)).toHaveLength(6);
     await expect(ctx.continuous.auth(t, u)).rejects.toThrow(/consent/);
+    await ctx.db.exec(readFileSync("scripts/rollback-phase10.sql", "utf8"));
     await ctx.db.exec(readFileSync("scripts/rollback-phase9.sql", "utf8"));
     await ctx.db.exec(readFileSync("scripts/rollback-phase8.sql", "utf8"));
     expect(await ctx.db.migrate(schemaMigrations)).toEqual([
-      "pg_026_continuous","pg_027_evolution",
+      "pg_026_continuous","pg_027_evolution","pg_028_lifecycle",
     ]);
     await ctx.db.run(
       "INSERT INTO models(id,name,kind,file_path,file_size,created_at) VALUES('base8','Scope test','chat','test-only',0,now()::text)",

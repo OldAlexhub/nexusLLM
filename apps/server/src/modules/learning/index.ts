@@ -297,7 +297,7 @@ export class Learning {
     for (let i = 0; i < limit; i++) {
       const found = await this.db.transaction(async () => {
         const r = await this.db.get<Event>(
-          "SELECT * FROM learning_events q WHERE next_at<=? AND (q.conversation_id IS NULL OR NOT EXISTS (SELECT 1 FROM learning_events earlier WHERE earlier.conversation_id=q.conversation_id AND earlier.next_at IS NOT NULL AND earlier.id<q.id)) " +
+          "SELECT * FROM learning_events q WHERE lifecycle_permit(q.tenant_id,q.user_id,'experience') AND next_at<=? AND (q.conversation_id IS NULL OR NOT EXISTS (SELECT 1 FROM learning_events earlier WHERE earlier.conversation_id=q.conversation_id AND earlier.next_at IS NOT NULL AND earlier.id<q.id)) " +
             (only ? "AND " + where : "") +
             " ORDER BY next_at,id LIMIT 1 FOR UPDATE SKIP LOCKED",
           [Date.now(), ...(only ?? [])],
@@ -492,7 +492,7 @@ export class Learning {
       return;
     await this.drain();
     const s = await this.db.get<Scheduled>(
-      "SELECT * FROM learning_settings WHERE due<=? AND policy->>'enabled'='true' ORDER BY due LIMIT 1",
+      "SELECT * FROM learning_settings WHERE lifecycle_permit(tenant_id,user_id,'experience') AND due<=? AND policy->>'enabled'='true' ORDER BY due LIMIT 1",
       [now],
     );
     if (s) await this.analyze([s.tenant_id, s.user_id, s.scope], "", now, true);

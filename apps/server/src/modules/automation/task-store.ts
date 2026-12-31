@@ -732,7 +732,7 @@ export class TaskStore {
   async scheduled(now: number) {
     await this.db.transaction(async () => {
       for (const s of await this.db.all<Series>(
-        "SELECT * FROM assignment_series WHERE state='active' AND next_at<=? ORDER BY next_at LIMIT 10 FOR UPDATE SKIP LOCKED",
+        "SELECT * FROM assignment_series WHERE state='active' AND lifecycle_permit(tenant_id,user_id,'assignments') AND next_at<=? ORDER BY next_at LIMIT 10 FOR UPDATE SKIP LOCKED",
         [now],
       )) {
         const cfg = s.config,
@@ -891,6 +891,7 @@ export class TaskStore {
         ? {
             ...(briefing.report as object),
             learning: await this.ctx.automation.learning?.briefing(t, u),
+            lifecycle: await this.ctx.automation.lifecycle?.briefing(t,u),
             evolution: await this.ctx.automation.evolution?.briefing(t,u),
             academy: await this.ctx.automation.academy?.briefing(t, u),
           }

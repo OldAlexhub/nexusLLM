@@ -119,6 +119,7 @@ type Dependencies = Pick<
 export class Automation {
   assignments?: import("./assignments").Assignments;
   learning?: import("../learning").Learning;
+  lifecycle?: import("../lifecycle").Lifecycle;
   evolution?: import("../evolution").Evolution;
   continuous?: import("../training/continuous").Continuous;
   academy?: import("../academy").Academy;
@@ -1067,6 +1068,8 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
   }
   async scheduleDue(now = Date.now()) {
     if (!this.ctx.jobs.isLeader) return;
+    if (this.lifecycle && !await this.ctx.db.get("SELECT 1 WHERE lifecycle_open('all')")) return;
+    await this.lifecycle?.due(now).catch(()=>this.ctx.log.warn("Lifecycle dispatch deferred"));
     if (this.learning && !this.analysis)
       this.analysis = this.learning
         .tick(now)
@@ -1088,7 +1091,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
         configuration: string;
         interval_minutes: number;
       }>(
-        "SELECT * FROM workflows WHERE enabled=1 AND next_run_at<=? ORDER BY next_run_at LIMIT 10 FOR UPDATE SKIP LOCKED",
+        "SELECT * FROM workflows WHERE enabled=1 AND lifecycle_permit(tenant_id,created_by,'assignments') AND next_run_at<=? ORDER BY next_run_at LIMIT 10 FOR UPDATE SKIP LOCKED",
         [now],
       );
       for (const flow of due) {

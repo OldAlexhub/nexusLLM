@@ -231,7 +231,7 @@ export class Continuous {
   async due(now = Date.now()) {
     await this.db.transaction(async () => {
       const row = await this.db.get<Row>(
-        `SELECT * FROM training_programs p WHERE enabled AND due<=? AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id=p.job AND j.status IN ('queued','running')) ORDER BY due LIMIT 1 FOR UPDATE SKIP LOCKED`,
+        `SELECT * FROM training_programs p WHERE enabled AND lifecycle_permit(p.tenant_id,p.user_id,'training') AND due<=? AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id=p.job AND j.status IN ('queued','running')) ORDER BY due LIMIT 1 FOR UPDATE SKIP LOCKED`,
         [now],
       );
       if (!row) return;

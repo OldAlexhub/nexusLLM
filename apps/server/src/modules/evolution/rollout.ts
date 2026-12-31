@@ -63,6 +63,7 @@ export class Rollout extends Recovery {
       Date.now() - r.at > 86400000 * p.rules.maxAgeDays
     )
       throw AppError.conflict("Policy changed or evidence expired. Reassess.");
+    if (!await this.db.get("SELECT 1 WHERE lifecycle_open('promotion') AND (?='manual' OR lifecycle_permit(?,?,'promotion'))",[automatic?"automatic":"manual",t,u]))throw AppError.conflict("Promotions are frozen by the installation owner.");
     if (automatic && !auto(p.rules, p.spec.category))
       throw AppError.forbidden("Automatic promotion is disabled.");
   }

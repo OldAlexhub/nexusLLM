@@ -26,10 +26,11 @@ const check = (label) => {
   console.log(label);
 };
 try {
-  const { cycle: z } = JSON.parse(
+  const z = process.argv.includes("--lifecycle") ? JSON.parse(fs.readFileSync("benchmarks/results/phase10-golden.json","utf8")) : JSON.parse(
     fs.readFileSync("benchmarks/results/phase9-competition.json", "utf8"),
-  );
+  ).cycle;
   const row = z.training;
+  if(process.argv.includes("--lifecycle")) out.source={run:z.run,adapter:row.id,sha:row.sha,competition:z.link.competition};
   const dataset = await training.addDataset(
     t,
     u,
@@ -451,7 +452,7 @@ try {
   out.health = b.health;
   out.events = b.events;
   fs.writeFileSync(
-    "benchmarks/results/phase9-governance.json",
+    process.argv.includes("--lifecycle")?"benchmarks/results/phase10-recovery.json":"benchmarks/results/phase9-governance.json",
     JSON.stringify(out, null, 2) + "\n",
   );
 } finally {

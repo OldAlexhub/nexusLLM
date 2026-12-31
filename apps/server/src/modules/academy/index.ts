@@ -384,7 +384,7 @@ export class Academy {
     }
     await this.db.transaction(async () => {
       const x = await this.db.get<Study>(
-        "SELECT * FROM academy_studies WHERE " +
+        "SELECT * FROM academy_studies WHERE lifecycle_permit(tenant_id,user_id,'learning') AND " +
           active +
           " AND due<=? AND NOT EXISTS(SELECT 1 FROM jobs WHERE jobs.id=academy_studies.job AND jobs.status IN ('running','queued')) ORDER BY (data->'spec'->>'priority')::int,due,updated LIMIT 1 FOR UPDATE SKIP LOCKED",
         [now],

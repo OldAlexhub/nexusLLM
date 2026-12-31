@@ -301,7 +301,7 @@ export class Jobs {
         ).length;
         if (active >= h.concurrency) continue;
         const next = await this.db.all<Row>(
-          "SELECT * FROM jobs WHERE type = ? AND status = 'queued' ORDER BY created_at LIMIT ?",
+          "SELECT * FROM jobs WHERE type = ? AND status = 'queued' AND lifecycle_open(lifecycle_area(type)) ORDER BY created_at LIMIT ?",
           [type, h.concurrency - active],
         );
         for (const row of next) {
@@ -357,7 +357,7 @@ export class Jobs {
 
   private async execute(job: JobRecord, h: Handler): Promise<void> {
     const claimed = await this.db.run(
-      "UPDATE jobs SET status = 'running', run_owner=?, started_at = COALESCE(started_at, ?), heartbeat_at = ?, finished_at=NULL, error=NULL, attempts = attempts + 1 WHERE id = ? AND status = 'queued' AND cancel_requested=0",
+      "UPDATE jobs SET status = 'running', run_owner=?, started_at = COALESCE(started_at, ?), heartbeat_at = ?, finished_at=NULL, error=NULL, attempts = attempts + 1 WHERE id = ? AND status = 'queued' AND cancel_requested=0 AND lifecycle_open(lifecycle_area(type))",
       [this.instanceId, nowIso(), nowIso(), job.id],
     );
     if (!claimed.changes) return;

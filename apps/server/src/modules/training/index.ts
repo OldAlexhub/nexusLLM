@@ -518,7 +518,9 @@ export class Training {
     return totals;
   }
   async archive(t: string, u: string, id: string) {
-    await this.authorize(t, u);
+    await this.authorize(t,u);
+    if(await this.ctx.db.get("SELECT 1 FROM evolution_runs r, jsonb_array_elements(r.plan->'arms') a WHERE r.tenant_id=? AND r.user_id=? AND a->'ref'->>'adapterId'=? AND r.state IN ('active','historical','canary','checking','queued','running','shadow','approved') LIMIT 1",[t,u,id]))
+      throw AppError.conflict("This adapter is required by evaluation or recovery.");
     const r = await this.owned(t, id, u);
     if (
       !JSON.parse(r.configuration).method ||

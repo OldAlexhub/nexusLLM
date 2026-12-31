@@ -368,6 +368,8 @@ export class ModelRegistry {
 
   /** Unloads and removes a model. Files are deleted only if they live in the models folder. */
   async remove(id: string): Promise<{ deletedFiles: boolean }> {
+    if (await this.db.get("SELECT 1 FROM evolution_runs r, jsonb_array_elements(r.plan->'arms') a WHERE a->'ref'->>'modelId'=? AND r.state IN ('active','historical','canary','checking','queued','running','shadow','approved') LIMIT 1",[id]))
+      throw AppError.conflict("This model is reserved for evaluation or recovery. Review its generations before removing it.");
     const m = await this.require(id);
     if (
       await this.db.get(

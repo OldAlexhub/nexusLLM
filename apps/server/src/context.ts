@@ -67,6 +67,7 @@ export interface AppContext {
   learning: Learning;
   academy: Academy;
   continuous: Continuous;
+  lifecycle: import("./modules/lifecycle").Lifecycle;
   evolution: import("./modules/evolution").Evolution;
   training: Training;
   evaluation: Evaluation;
@@ -300,13 +301,12 @@ export async function createContext(
   sweep.unref();
   const maintenance = setInterval(
     () =>
-      void memory.center
-        .tick(
+      void db.get("SELECT 1 WHERE lifecycle_open('maintenance')").then(open=>open && memory.center.tick(
           () =>
             assignments.resources.holds.size > 0 ||
             engine.pool.status().some((w) => w.inflight > 0),
         )
-        .catch(() => log.warn("Memory maintenance deferred")),
+        ).catch(() => log.warn("Memory maintenance deferred")),
     300000,
   );
   maintenance.unref();
@@ -412,6 +412,9 @@ export async function createContext(
   const evolution = new Evolution({...orchestrator.ctx,config,jobs,chat,agents,automation,audit,assignments,continuous,learning});
   automation.evolution = evolution;
   orchestrator.evolution = evolution;
+  const {Lifecycle}=await import("./modules/lifecycle");
+  const lifecycle=new Lifecycle({db,config,jobs,engine,models,assignments,learning,automation,academy,training,continuous,evolution,memory,knowledge,log});
+  automation.lifecycle=lifecycle;
   automation.start();
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
@@ -450,6 +453,7 @@ export async function createContext(
     academy,
     continuous,
     evolution,
+    lifecycle,
     orchestrator,
     skills,
     studioRuntimes,

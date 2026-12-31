@@ -264,7 +264,7 @@ export class Evolution extends Rollout {
       );
     if (this.ctx.assignments.resources.sample().busy) return;
     const work = await this.db.all<Run>(
-      "SELECT * FROM evolution_runs WHERE state IN ('qualified','ready','canary') AND plan->'rules'->>'mode' IN ('automatic','specialists') ORDER BY updated LIMIT 25",
+      "SELECT * FROM evolution_runs WHERE lifecycle_permit(tenant_id,user_id,'promotion') AND state IN ('qualified','ready','canary') AND plan->'rules'->>'mode' IN ('automatic','specialists') ORDER BY updated LIMIT 25",
     );
     for (const r of work) {
       if (
@@ -317,7 +317,7 @@ export class Evolution extends Rollout {
       spec: Schedule;
       last_hash: string;
     }>(
-      "SELECT * FROM evolution_schedules WHERE enabled AND due<=? ORDER BY due LIMIT 2",
+      "SELECT * FROM evolution_schedules WHERE enabled AND lifecycle_permit(tenant_id,user_id,'evaluation') AND due<=? ORDER BY due LIMIT 2",
       [now],
     );
     for (const x of list) {

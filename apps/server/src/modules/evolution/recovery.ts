@@ -209,6 +209,7 @@ export class Recovery extends Competition {
           (await this.current(s.tenant_id, s.user_id)).revision !== r.revision
         )
           throw Error("Policy changed");
+        if(!await this.db.get("SELECT 1 FROM lifecycle_switch WHERE singleton AND lifecycle_open('promotion') FOR SHARE"))throw Error("Promotion frozen");
         const state = s.stage === 100 ? "stable" : "canary";
         const ok = await this.db.run(
           "UPDATE evolution_slots SET state=?,version=version+1,since=? WHERE slot=? AND generation=? AND version=? AND state='checking'",

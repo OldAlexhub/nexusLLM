@@ -468,10 +468,11 @@ try {
     assert.equal((await db.get("SELECT count(*) n FROM training_runs")).n, 0);
     return { model: live.name, n: live.weakness.n };
   });
+  await db.exec(readFileSync("scripts/rollback-phase8.sql", "utf8"));
   await db.exec(readFileSync("scripts/rollback-phase7.sql", "utf8"));
   await db.exec(readFileSync("scripts/rollback-phase6.sql", "utf8"));
   const migrations = await db.migrate(schemaMigrations);
-  assert.deepEqual(migrations, ["pg_024_learning", "pg_025_academy"]);
+  assert.deepEqual(migrations, ["pg_024_learning", "pg_025_academy","pg_026_continuous"]);
   assert.ok(await db.get("SELECT id FROM conversations WHERE id=?", [c]));
   writeFileSync(
     "benchmarks/results/learning-acceptance.json",

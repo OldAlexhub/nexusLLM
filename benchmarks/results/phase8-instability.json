@@ -1,0 +1,54 @@
+{
+  "worker": "bdafeeb40fb576f225e7ff5315b629888c35bc821e967df471608041b6c08f2b",
+  "updatesAttempted": 3,
+  "error": "Non-finite or zero optimizer update",
+  "preserved": {
+    "step": 2,
+    "signature": "bdf9533691fa26681624faae377480eacd37170821aa364da6bf4ffd1e7b9906",
+    "baselineLoss": 0.12761109038011023,
+    "history": [
+      {
+        "step": 1,
+        "loss": 0.03397322818636894,
+        "gradientNorm": 1.0776429176330566,
+        "updateNorm": 0.31271713972091675,
+        "learningRate": 0.001,
+        "validation": null,
+        "tokens": 99,
+        "examples": 2,
+        "epoch": 0.0625,
+        "elapsedSeconds": 1.0,
+        "tokensPerSecond": 99.0,
+        "memoryBytes": 2449866752,
+        "vramBytes": 1499463680
+      },
+      {
+        "step": 2,
+        "loss": 0.003835425479337573,
+        "gradientNorm": 0.12861451506614685,
+        "updateNorm": 0.3783544898033142,
+        "learningRate": 0.001,
+        "validation": null,
+        "tokens": 200,
+        "examples": 4,
+        "epoch": 0.125,
+        "elapsedSeconds": 1.078,
+        "tokensPerSecond": 185.52875696085465,
+        "memoryBytes": 2452074496,
+        "vramBytes": 1692401664
+      }
+    ],
+    "stale": 0,
+    "bestStep": 0,
+    "best": null,
+    "bestHash": null,
+    "examples": 4,
+    "elapsed": 1.2189999998081475,
+    "tokens": 200,
+    "weights": "checkpoint-2.safetensors",
+    "optimizer": "optimizer-2.pt",
+    "weightsSha": "46ad7cf0fc549fca819bcada6e23eda17fccf00e634a5873d1d282a12e2732c6",
+    "optimizerSha": "ff9007058f9d8b97fe50f7180c887bfcd8b531839a40cf3897dd99acf419575e"
+  },
+  "exported": false
+}

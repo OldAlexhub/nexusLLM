@@ -53,6 +53,7 @@ import {
 } from "./skills";
 
 import {Laboratory} from "./laboratory";
+import {Continuous} from "./continuous";
 type Row = Record<string, any>;
 const nav = [
   "Home",
@@ -3884,6 +3885,7 @@ function TrainingCenter({
         </div>
         <Badge>CPU / optional GPU LoRA</Badge>
       </div>
+      {data && !project && <Continuous data={data} navigate={navigate}/>}
       {resource.error && <Notice error>{resource.error}</Notice>}
       {feedback && <Notice>{feedback}</Notice>}
       {data && (
@@ -4314,7 +4316,7 @@ function TrainingCenter({
                       Cancel training
                     </Action>
                   )}
-                  {["failed", "cancelled"].includes(r.status) && (
+                  {!r.research_archived && ["failed", "cancelled"].includes(r.status) && (
                     <Action
                       run={async () => {
                         await api(`/training/runs/${r.id}/retry`, "POST");
@@ -4330,7 +4332,7 @@ function TrainingCenter({
                     </button>
                   )}
                 </div>
-                {r.status === "trained" && (
+                {r.status === "trained" && !r.configuration.method && (
                   <AdapterReview
                     id={r.id}
                     lossRegressed={r.metrics?.validationDelta > 0}

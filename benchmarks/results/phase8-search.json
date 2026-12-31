@@ -1,0 +1,677 @@
+{
+  "p": {
+    "objective": "Synthetic policy",
+    "mode": "optimize",
+    "model": "mdl_01mb66rgnakvn0drfqahdp",
+    "lab": "mathematics",
+    "studies": [],
+    "replay": 0,
+    "minimum": 12,
+    "families": 3,
+    "minimumTokens": 0,
+    "maxTrials": 2,
+    "maxSeconds": 1800,
+    "maxStorageMB": 256,
+    "maxFailures": 1,
+    "stagnation": 2,
+    "strategy": "grid",
+    "distill": false,
+    "config": {
+      "device": "cuda",
+      "seed": 42,
+      "retentionWeight": 0,
+      "method": "sft",
+      "batchSize": 2,
+      "validateEvery": 6,
+      "checkpointEvery": 3,
+      "vramBudgetMb": 8192,
+      "rank": 4,
+      "steps": 12,
+      "learningRate": 0.0006,
+      "maxLength": 128,
+      "ramBudgetMb": 3072,
+      "timeoutSeconds": 1800
+    }
+  },
+  "trials": [
+    {
+      "id": "train_01mb66rjx59gf8d46c477s",
+      "job": "job_01mb66rjyq9ke1rtzn4syv",
+      "dataset": "data_01mb66rgnrxa3gvdr1gqen",
+      "sha": "165970c1413b6cb60ac5e04aaf73db6fcf72d12b60b0c896ad4148c36d542a79",
+      "config": {
+        "device": "cuda",
+        "seed": 42,
+        "retentionWeight": 0,
+        "method": "sft",
+        "batchSize": 2,
+        "validateEvery": 6,
+        "checkpointEvery": 3,
+        "vramBudgetMb": 8192,
+        "rank": 4,
+        "steps": 12,
+        "learningRate": 0.0006,
+        "maxLength": 128,
+        "ramBudgetMb": 3072,
+        "timeoutSeconds": 1800
+      },
+      "metrics": {
+        "baselineValidationLoss": 1.984332463476393,
+        "adapterValidationLoss": 1.3292434533437094,
+        "validationDelta": -0.6550890101326836,
+        "trainingLoss": 1.157332181930542,
+        "steps": 12,
+        "trainExamples": 48,
+        "validationExamples": 8,
+        "trainableParameters": 270336,
+        "adapterNorm": 0.9797378908853546,
+        "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f",
+        "baseRevision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+        "device": "cuda",
+        "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+        "method": "sft",
+        "initialFingerprint": "21a99e3f0c62aa7136bc3b4e7e2287e0b011be6d625b184f2585ba34bbd324d7",
+        "finalFingerprint": "55416317f77d070d7e315586c9d55a1942f37e1254436ea6216a980a45e7856f",
+        "frozenFingerprint": "3c21f2815ec1054e8036d7491429a921249eb60aabd2b1510ae7379e06af849f",
+        "frozenUnchanged": true,
+        "totalBaseParameters": 494032768,
+        "trainablePercent": 0.05472025693647916,
+        "deltaNorm": 1.5154897330512667,
+        "tokens": 1297,
+        "examples": 24,
+        "history": [
+          {
+            "step": 1,
+            "loss": 1.4791250228881836,
+            "gradientNorm": 6.5559515953063965,
+            "updateNorm": 0.18754099309444427,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 107,
+            "examples": 2,
+            "epoch": 0.041666666666666664,
+            "elapsedSeconds": 0.672,
+            "tokensPerSecond": 159.2261904713357,
+            "memoryBytes": 2431655936,
+            "vramBytes": 1535115264
+          },
+          {
+            "step": 2,
+            "loss": 1.2445859909057617,
+            "gradientNorm": 4.336194038391113,
+            "updateNorm": 0.23675502836704254,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 212,
+            "examples": 4,
+            "epoch": 0.08333333333333333,
+            "elapsedSeconds": 0.766,
+            "tokensPerSecond": 276.76240206656416,
+            "memoryBytes": 2433798144,
+            "vramBytes": 1612709888
+          },
+          {
+            "step": 3,
+            "loss": 1.1318025588989258,
+            "gradientNorm": 5.265860557556152,
+            "updateNorm": 0.20870861411094666,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 321,
+            "examples": 6,
+            "epoch": 0.125,
+            "elapsedSeconds": 0.844,
+            "tokensPerSecond": 380.3317535360364,
+            "memoryBytes": 2434232320,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 4,
+            "loss": 2.1158061027526855,
+            "gradientNorm": 12.564024925231934,
+            "updateNorm": 0.18094676733016968,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 427,
+            "examples": 8,
+            "epoch": 0.16666666666666666,
+            "elapsedSeconds": 1.125,
+            "tokensPerSecond": 379.55555555555554,
+            "memoryBytes": 2428129280,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 5,
+            "loss": 1.5891717672348022,
+            "gradientNorm": 6.355177402496338,
+            "updateNorm": 0.17832544445991516,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 534,
+            "examples": 10,
+            "epoch": 0.20833333333333334,
+            "elapsedSeconds": 1.203,
+            "tokensPerSecond": 443.8902742358634,
+            "memoryBytes": 2428129280,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 6,
+            "loss": 1.9963796138763428,
+            "gradientNorm": 12.117114067077637,
+            "updateNorm": 0.17436787486076355,
+            "learningRate": 0.0006,
+            "validation": 1.7064484145906236,
+            "tokens": 644,
+            "examples": 12,
+            "epoch": 0.25,
+            "elapsedSeconds": 1.547,
+            "tokensPerSecond": 416.28959275466747,
+            "memoryBytes": 2428149760,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 7,
+            "loss": 1.7746593952178955,
+            "gradientNorm": 13.400237083435059,
+            "updateNorm": 0.155937060713768,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 750,
+            "examples": 14,
+            "epoch": 0.2916666666666667,
+            "elapsedSeconds": 1.797,
+            "tokensPerSecond": 417.3622704459926,
+            "memoryBytes": 2427596800,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 8,
+            "loss": 1.6850544214248657,
+            "gradientNorm": 9.762651443481445,
+            "updateNorm": 0.1535894274711609,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 856,
+            "examples": 16,
+            "epoch": 0.3333333333333333,
+            "elapsedSeconds": 1.891,
+            "tokensPerSecond": 452.6705446706375,
+            "memoryBytes": 2427600896,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 9,
+            "loss": 1.5510259866714478,
+            "gradientNorm": 12.97482967376709,
+            "updateNorm": 0.15486465394496918,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 965,
+            "examples": 18,
+            "epoch": 0.375,
+            "elapsedSeconds": 1.969,
+            "tokensPerSecond": 490.0964956728881,
+            "memoryBytes": 2427604992,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 10,
+            "loss": 1.8384978771209717,
+            "gradientNorm": 9.78343677520752,
+            "updateNorm": 0.13937436044216156,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 1078,
+            "examples": 20,
+            "epoch": 0.4166666666666667,
+            "elapsedSeconds": 2.25,
+            "tokensPerSecond": 479.1111111111111,
+            "memoryBytes": 2427502592,
+            "vramBytes": 2034237440
+          },
+          {
+            "step": 11,
+            "loss": 1.4398256540298462,
+            "gradientNorm": 8.55021858215332,
+            "updateNorm": 0.13059407472610474,
+            "learningRate": 0.0006,
+            "validation": null,
+            "tokens": 1187,
+            "examples": 22,
+            "epoch": 0.4583333333333333,
+            "elapsedSeconds": 2.344,
+            "tokensPerSecond": 506.39931739729036,
+            "memoryBytes": 2427502592,
+            "vramBytes": 2034237440
+          },
+          {
+            "step": 12,
+            "loss": 1.157332181930542,
+            "gradientNorm": 7.10959529876709,
+            "updateNorm": 0.13042278587818146,
+            "learningRate": 0.0006,
+            "validation": 1.3292434533437094,
+            "tokens": 1297,
+            "examples": 24,
+            "epoch": 0.5,
+            "elapsedSeconds": 2.641,
+            "tokensPerSecond": 491.10185534638896,
+            "memoryBytes": 2428047360,
+            "vramBytes": 2034237440
+          }
+        ],
+        "resumedAt": 0,
+        "tokenization": [
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 53,
+            "labels": 5
+          },
+          {
+            "tokens": 56,
+            "labels": 5
+          },
+          {
+            "tokens": 53,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 54,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          }
+        ],
+        "elapsedSeconds": 3.4530000002123415,
+        "bestStep": 12,
+        "earlyStopped": false,
+        "checkpointSha256": "ea8a35c33429cb28c10a8802ae32f5ed3b4e70bfe27ea6966d64d89053041100",
+        "tensorSha256": "e93e28c17ce1756dc8ba7d658cb17ac9ecabe37d0050e23af5f1520712a49fc1",
+        "workerSha256": "bdafeeb40fb576f225e7ff5315b629888c35bc821e967df471608041b6c08f2b",
+        "python": "3.12.10",
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "packedLayers": 0,
+        "adapterBytes": 1087936,
+        "seed": 42,
+        "retentionWeight": 0,
+        "replayExamples": 0,
+        "peakHostBytes": 2434232320,
+        "torchVersion": "2.14.0+cu130",
+        "transformersVersion": "5.24.1",
+        "peakVramBytes": 2034237440,
+        "dtype": "bfloat16 base / float32 adapters",
+        "deploymentSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      }
+    },
+    {
+      "id": "train_01mb66sdt1jgrdccqmrmmk",
+      "job": "job_01mb66sdvf4tnk79v7w86v",
+      "dataset": "data_01mb66rgnrxa3gvdr1gqen",
+      "sha": "d1bdfff84343b7f4018805566bb0542c098f220897a1a2796feda8dabb82e36b",
+      "config": {
+        "device": "cuda",
+        "seed": 42,
+        "retentionWeight": 0,
+        "method": "sft",
+        "batchSize": 2,
+        "validateEvery": 6,
+        "checkpointEvery": 3,
+        "vramBudgetMb": 8192,
+        "rank": 4,
+        "steps": 12,
+        "learningRate": 0.0003,
+        "maxLength": 128,
+        "ramBudgetMb": 3072,
+        "timeoutSeconds": 1800
+      },
+      "metrics": {
+        "baselineValidationLoss": 1.984332463476393,
+        "adapterValidationLoss": 1.4991516258981492,
+        "validationDelta": -0.4851808375782438,
+        "trainingLoss": 1.0378996133804321,
+        "steps": 12,
+        "trainExamples": 48,
+        "validationExamples": 8,
+        "trainableParameters": 270336,
+        "adapterNorm": 0.5218520562669887,
+        "datasetSha256": "6ce1669306fd2cef45e784c62cd3d1a79d92256a939c0d9ccb1e034e47a94a7f",
+        "baseRevision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+        "device": "cuda",
+        "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+        "method": "sft",
+        "initialFingerprint": "21a99e3f0c62aa7136bc3b4e7e2287e0b011be6d625b184f2585ba34bbd324d7",
+        "finalFingerprint": "b87b0f7dbddf550478dcbf1871f52f471aa9712e022faf59360ba7dcd081412e",
+        "frozenFingerprint": "3c21f2815ec1054e8036d7491429a921249eb60aabd2b1510ae7379e06af849f",
+        "frozenUnchanged": true,
+        "totalBaseParameters": 494032768,
+        "trainablePercent": 0.05472025693647916,
+        "deltaNorm": 0.8421468516149557,
+        "tokens": 1297,
+        "examples": 24,
+        "history": [
+          {
+            "step": 1,
+            "loss": 1.4791250228881836,
+            "gradientNorm": 6.5559515953063965,
+            "updateNorm": 0.09377049654722214,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 107,
+            "examples": 2,
+            "epoch": 0.041666666666666664,
+            "elapsedSeconds": 0.422,
+            "tokensPerSecond": 253.55450235735756,
+            "memoryBytes": 2432233472,
+            "vramBytes": 1535115264
+          },
+          {
+            "step": 2,
+            "loss": 1.3046494722366333,
+            "gradientNorm": 4.959985256195068,
+            "updateNorm": 0.11856871098279953,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 212,
+            "examples": 4,
+            "epoch": 0.08333333333333333,
+            "elapsedSeconds": 0.5,
+            "tokensPerSecond": 424,
+            "memoryBytes": 2434134016,
+            "vramBytes": 1612709888
+          },
+          {
+            "step": 3,
+            "loss": 1.281794786453247,
+            "gradientNorm": 5.019322395324707,
+            "updateNorm": 0.10635709017515182,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 321,
+            "examples": 6,
+            "epoch": 0.125,
+            "elapsedSeconds": 0.578,
+            "tokensPerSecond": 555.3633215952825,
+            "memoryBytes": 2434543616,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 4,
+            "loss": 2.208787441253662,
+            "gradientNorm": 12.375799179077148,
+            "updateNorm": 0.09335067123174667,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 427,
+            "examples": 8,
+            "epoch": 0.16666666666666666,
+            "elapsedSeconds": 0.86,
+            "tokensPerSecond": 496.51162784783094,
+            "memoryBytes": 2428448768,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 5,
+            "loss": 1.7848507165908813,
+            "gradientNorm": 7.241031646728516,
+            "updateNorm": 0.09356078505516052,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 534,
+            "examples": 10,
+            "epoch": 0.20833333333333334,
+            "elapsedSeconds": 0.938,
+            "tokensPerSecond": 569.2963752167831,
+            "memoryBytes": 2428448768,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 6,
+            "loss": 2.4715476036071777,
+            "gradientNorm": 11.207620620727539,
+            "updateNorm": 0.09344901889562607,
+            "learningRate": 0.0003,
+            "validation": 1.8158239603042603,
+            "tokens": 644,
+            "examples": 12,
+            "epoch": 0.25,
+            "elapsedSeconds": 1.219,
+            "tokensPerSecond": 528.3018867746933,
+            "memoryBytes": 2428469248,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 7,
+            "loss": 1.7848914861679077,
+            "gradientNorm": 11.93156909942627,
+            "updateNorm": 0.08382543921470642,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 750,
+            "examples": 14,
+            "epoch": 0.2916666666666667,
+            "elapsedSeconds": 1.5,
+            "tokensPerSecond": 500,
+            "memoryBytes": 2427830272,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 8,
+            "loss": 1.847813367843628,
+            "gradientNorm": 8.390010833740234,
+            "updateNorm": 0.08342747390270233,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 856,
+            "examples": 16,
+            "epoch": 0.3333333333333333,
+            "elapsedSeconds": 1.578,
+            "tokensPerSecond": 542.4588085455092,
+            "memoryBytes": 2427834368,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 9,
+            "loss": 1.7498821020126343,
+            "gradientNorm": 12.056018829345703,
+            "updateNorm": 0.08392122387886047,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 965,
+            "examples": 18,
+            "epoch": 0.375,
+            "elapsedSeconds": 1.641,
+            "tokensPerSecond": 588.0560633539633,
+            "memoryBytes": 2427834368,
+            "vramBytes": 1820327936
+          },
+          {
+            "step": 10,
+            "loss": 1.7165238857269287,
+            "gradientNorm": 7.747005939483643,
+            "updateNorm": 0.07426012307405472,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 1078,
+            "examples": 20,
+            "epoch": 0.4166666666666667,
+            "elapsedSeconds": 1.938,
+            "tokensPerSecond": 556.2435500280765,
+            "memoryBytes": 2427731968,
+            "vramBytes": 2034237440
+          },
+          {
+            "step": 11,
+            "loss": 1.3793079853057861,
+            "gradientNorm": 9.205528259277344,
+            "updateNorm": 0.07368351519107819,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 1187,
+            "examples": 22,
+            "epoch": 0.4583333333333333,
+            "elapsedSeconds": 2.016,
+            "tokensPerSecond": 588.7896825217305,
+            "memoryBytes": 2427731968,
+            "vramBytes": 2034237440
+          },
+          {
+            "step": 12,
+            "loss": 1.0378996133804321,
+            "gradientNorm": 6.271224498748779,
+            "updateNorm": 0.07461678981781006,
+            "learningRate": 0.0003,
+            "validation": 1.4991516258981492,
+            "tokens": 1297,
+            "examples": 24,
+            "epoch": 0.5,
+            "elapsedSeconds": 2.313,
+            "tokensPerSecond": 560.7436229805636,
+            "memoryBytes": 2428276736,
+            "vramBytes": 2034237440
+          }
+        ],
+        "resumedAt": 0,
+        "tokenization": [
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 53,
+            "labels": 5
+          },
+          {
+            "tokens": 56,
+            "labels": 5
+          },
+          {
+            "tokens": 53,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 54,
+            "labels": 5
+          },
+          {
+            "tokens": 52,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          },
+          {
+            "tokens": 55,
+            "labels": 5
+          }
+        ],
+        "elapsedSeconds": 3.125,
+        "bestStep": 12,
+        "earlyStopped": false,
+        "checkpointSha256": "0b5806b5ec07d1839a54b4063ae81fb42eb64c2cc94246689af774d7f9dfed8f",
+        "tensorSha256": "73cfe486b990e736187de5ac088524cbafd8efda63b372023c4e31c3fa5463d5",
+        "workerSha256": "bdafeeb40fb576f225e7ff5315b629888c35bc821e967df471608041b6c08f2b",
+        "python": "3.12.10",
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "packedLayers": 0,
+        "adapterBytes": 1087936,
+        "seed": 42,
+        "retentionWeight": 0,
+        "replayExamples": 0,
+        "peakHostBytes": 2434543616,
+        "torchVersion": "2.14.0+cu130",
+        "transformersVersion": "5.24.1",
+        "peakVramBytes": 2034237440,
+        "dtype": "bfloat16 base / float32 adapters",
+        "deploymentSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      }
+    }
+  ],
+  "interactive": [
+    {
+      "step": 3,
+      "response": {
+        "prompt": "What is 7 plus 5? Reply with only the number.",
+        "expected": "12",
+        "rule": "number",
+        "answer": "12",
+        "passed": true,
+        "ms": 455
+      },
+      "elapsed": 455,
+      "after": "running"
+    },
+    {
+      "step": 3,
+      "response": {
+        "prompt": "What is 7 plus 5? Reply with only the number.",
+        "expected": "12",
+        "rule": "number",
+        "answer": "12",
+        "passed": true,
+        "ms": 284
+      },
+      "elapsed": 284,
+      "after": "running"
+    }
+  ],
+  "selection": "Lowest held-out cross entropy only",
+  "base": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "warm": {
+    "prompt": "What is 7 plus 5? Reply with only the number.",
+    "expected": "12",
+    "rule": "number",
+    "answer": "12",
+    "passed": true,
+    "ms": 1190
+  },
+  "winner": "train_01mb66rjx59gf8d46c477s"
+}

@@ -7,6 +7,7 @@ import { Assignments } from "./modules/automation/assignments";
 import { Academy } from "./modules/academy";
 import { Learning } from "./modules/learning";
 import { Automation } from "./modules/automation";
+import { Continuous } from "./modules/training/continuous";
 import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
 import { CpuTuning } from "./modules/diagnostics/tuning";
@@ -65,6 +66,7 @@ export interface AppContext {
   assignments: Assignments;
   learning: Learning;
   academy: Academy;
+  continuous: Continuous;
   training: Training;
   evaluation: Evaluation;
   tuning: CpuTuning;
@@ -403,6 +405,8 @@ export async function createContext(
   automation.learning = learning;
   const academy = new Academy(assignments, learning);
   automation.academy = academy;
+  const continuous = new Continuous(academy, training);
+  automation.continuous = continuous;
   automation.start();
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
@@ -439,6 +443,7 @@ export async function createContext(
     assignments,
     learning,
     academy,
+    continuous,
     orchestrator,
     skills,
     studioRuntimes,

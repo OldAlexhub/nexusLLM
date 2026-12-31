@@ -1,0 +1,942 @@
+{
+  "at": "2026-12-31T13:59:44.893Z",
+  "base": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "studies": [
+    {
+      "study": "study_01mb66j37phwt678apg6rf",
+      "topic": "reactive",
+      "gap": "3d0022cb3bb52632de8c87d5",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "percentage-portion",
+          "grade": "format mismatch",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "percentage-portion",
+          "grade": "correct",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "percentage-portion",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 4,
+          "family": "percentage-portion",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 5,
+          "family": "percentage-portion",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 4
+    },
+    {
+      "study": "study_01mb66j6yx4tfta97r0nh3",
+      "topic": "multiplication",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "product",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "product",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "product",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 2
+    },
+    {
+      "study": "study_01mb66j7vgh1b7mfw13fbe",
+      "topic": "unit conversion",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "distance",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "distance",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "distance",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 2
+    },
+    {
+      "study": "study_01mb66j9kjy5bezxvebadn",
+      "topic": "ratio",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "ratio",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "ratio",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "ratio",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 2
+    },
+    {
+      "study": "study_01mb66jakmx4p2q9kpvmfc",
+      "topic": "geometry",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "triangle",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "triangle",
+          "grade": "format mismatch",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "triangle",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 2
+    },
+    {
+      "study": "study_01mb66jbkvdb8xcfbya4a7",
+      "topic": "algebra",
+      "attempts": [
+        {
+          "ordinal": 1,
+          "family": "equation",
+          "grade": "format mismatch",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 2,
+          "family": "equation",
+          "grade": "incorrect",
+          "decision": "pending"
+        },
+        {
+          "ordinal": 3,
+          "family": "equation",
+          "grade": "incorrect",
+          "decision": "ineligible"
+        }
+      ],
+      "approved": 2
+    }
+  ],
+  "log": [
+    {
+      "at": 1798725585531,
+      "note": "Resource constrained. Waiting for CPU or RAM"
+    },
+    {
+      "at": 1798725766360,
+      "note": "Insufficient verified examples"
+    },
+    {
+      "at": 1798725777302,
+      "note": "Insufficient verified examples"
+    },
+    {
+      "at": 1798725826430,
+      "note": "Resource constrained. Waiting for CPU or RAM"
+    },
+    {
+      "at": 1798725947455,
+      "note": "Snapshot verified. Training queued"
+    },
+    {
+      "at": 1798725952697,
+      "note": "Training in progress"
+    },
+    {
+      "at": 1798726012210,
+      "note": "preliminary evaluation complete · experiment budget or stopping condition reached"
+    }
+  ],
+  "window": {
+    "start": "13:58",
+    "end": "14:21",
+    "cpu": 100,
+    "gpu": 100
+  },
+  "weakness": {
+    "ids": [
+      "3d0022cb3bb52632de8c87d5"
+    ]
+  },
+  "training": {
+    "id": "train_01mb66qkrx9f47nqm866mv",
+    "job": "job_01mb66qksz0nbd59tr9wgc",
+    "dataset": "data_01mb66qkerk433gjf2vpan",
+    "sha": "9ce06a5913f7ff1df0ad3c8db278db666867f027eb9bb111a72ff32a4d3cb183",
+    "config": {
+      "device": "cuda",
+      "seed": 42,
+      "retentionWeight": 0,
+      "minimumTokens": 0,
+      "method": "sft",
+      "validateEvery": 4,
+      "checkpointEvery": 4,
+      "vramBudgetMb": 8192,
+      "rank": 4,
+      "steps": 12,
+      "learningRate": 0.0003,
+      "maxLength": 128,
+      "ramBudgetMb": 2560,
+      "timeoutSeconds": 1800
+    },
+    "metrics": {
+      "baselineValidationLoss": 2.4711449329669657,
+      "adapterValidationLoss": 0.7846636497057401,
+      "validationDelta": -1.6864812832612257,
+      "trainingLoss": 0.34353017807006836,
+      "steps": 12,
+      "trainExamples": 6,
+      "validationExamples": 2,
+      "trainableParameters": 270336,
+      "adapterNorm": 0.5634427695785306,
+      "datasetSha256": "5ae8953340238f2538a417f50dee513313448763ce3b26eb11346480a71df5b0",
+      "baseRevision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+      "device": "cuda",
+      "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+      "method": "sft",
+      "initialFingerprint": "21a99e3f0c62aa7136bc3b4e7e2287e0b011be6d625b184f2585ba34bbd324d7",
+      "finalFingerprint": "8c261b9e58d9c45b920d98068a17ac8c1885ae6da3c6e800e5efcdfb4b859f0e",
+      "frozenFingerprint": "3c21f2815ec1054e8036d7491429a921249eb60aabd2b1510ae7379e06af849f",
+      "frozenUnchanged": true,
+      "totalBaseParameters": 494032768,
+      "trainablePercent": 0.05472025693647916,
+      "deltaNorm": 0.9563961075136269,
+      "tokens": 678,
+      "examples": 12,
+      "history": [
+        {
+          "step": 1,
+          "loss": 1.470733880996704,
+          "gradientNorm": 5.681511878967285,
+          "updateNorm": 0.09381881356239319,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 46,
+          "examples": 1,
+          "epoch": 0.16666666666666666,
+          "elapsedSeconds": 1.141,
+          "tokensPerSecond": 40.31551270597889,
+          "memoryBytes": 2332401664,
+          "vramBytes": 1212153856
+        },
+        {
+          "step": 2,
+          "loss": 4.587721824645996,
+          "gradientNorm": 30.356849670410156,
+          "updateNorm": 0.1156078428030014,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 100,
+          "examples": 2,
+          "epoch": 0.3333333333333333,
+          "elapsedSeconds": 1.219,
+          "tokensPerSecond": 82.03445446812007,
+          "memoryBytes": 2334273536,
+          "vramBytes": 1291845632
+        },
+        {
+          "step": 3,
+          "loss": 3.7306642532348633,
+          "gradientNorm": 30.864625930786133,
+          "updateNorm": 0.10388016700744629,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 166,
+          "examples": 3,
+          "epoch": 0.5,
+          "elapsedSeconds": 1.313,
+          "tokensPerSecond": 126.42802741023489,
+          "memoryBytes": 2334490624,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 4,
+          "loss": 2.853414535522461,
+          "gradientNorm": 10.566422462463379,
+          "updateNorm": 0.10112864524126053,
+          "learningRate": 0.0003,
+          "validation": 2.0467728834885817,
+          "tokens": 225,
+          "examples": 4,
+          "epoch": 0.6666666666666666,
+          "elapsedSeconds": 1.438,
+          "tokensPerSecond": 156.467315707355,
+          "memoryBytes": 2335035392,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 5,
+          "loss": 3.8285486698150635,
+          "gradientNorm": 35.384605407714844,
+          "updateNorm": 0.10056904703378677,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 279,
+          "examples": 5,
+          "epoch": 0.8333333333333334,
+          "elapsedSeconds": 1.813,
+          "tokensPerSecond": 153.8885824530545,
+          "memoryBytes": 2334953472,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 6,
+          "loss": 1.7833067178726196,
+          "gradientNorm": 14.727978706359863,
+          "updateNorm": 0.0945962443947792,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 339,
+          "examples": 6,
+          "epoch": 1,
+          "elapsedSeconds": 1.875,
+          "tokensPerSecond": 180.8,
+          "memoryBytes": 2334953472,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 7,
+          "loss": 0.4226294159889221,
+          "gradientNorm": 11.11185359954834,
+          "updateNorm": 0.09179297834634781,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 385,
+          "examples": 7,
+          "epoch": 1.1666666666666667,
+          "elapsedSeconds": 1.953,
+          "tokensPerSecond": 197.1326164660218,
+          "memoryBytes": 2334953472,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 8,
+          "loss": 1.2527954578399658,
+          "gradientNorm": 26.822359085083008,
+          "updateNorm": 0.09224902838468552,
+          "learningRate": 0.0003,
+          "validation": 1.3514356062962458,
+          "tokens": 439,
+          "examples": 8,
+          "epoch": 1.3333333333333333,
+          "elapsedSeconds": 2.078,
+          "tokensPerSecond": 211.26082769737275,
+          "memoryBytes": 2335014912,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 9,
+          "loss": 1.5600512027740479,
+          "gradientNorm": 8.212634086608887,
+          "updateNorm": 0.09078793972730637,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 505,
+          "examples": 9,
+          "epoch": 1.5,
+          "elapsedSeconds": 2.328,
+          "tokensPerSecond": 216.92439860564343,
+          "memoryBytes": 2334498816,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 10,
+          "loss": 1.6814826726913452,
+          "gradientNorm": 4.21014404296875,
+          "updateNorm": 0.08817487210035324,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 564,
+          "examples": 10,
+          "epoch": 1.6666666666666667,
+          "elapsedSeconds": 2.406,
+          "tokensPerSecond": 234.41396506858982,
+          "memoryBytes": 2334498816,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 11,
+          "loss": 0.36987945437431335,
+          "gradientNorm": 23.318710327148438,
+          "updateNorm": 0.08378956466913223,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 618,
+          "examples": 11,
+          "epoch": 1.8333333333333333,
+          "elapsedSeconds": 2.469,
+          "tokensPerSecond": 250.3037667030146,
+          "memoryBytes": 2334502912,
+          "vramBytes": 1430257664
+        },
+        {
+          "step": 12,
+          "loss": 0.34353017807006836,
+          "gradientNorm": 14.388387680053711,
+          "updateNorm": 0.07840950787067413,
+          "learningRate": 0.0003,
+          "validation": 0.7846636497057401,
+          "tokens": 678,
+          "examples": 12,
+          "epoch": 2,
+          "elapsedSeconds": 2.594,
+          "tokensPerSecond": 261.37239783704297,
+          "memoryBytes": 2335010816,
+          "vramBytes": 1430257664
+        }
+      ],
+      "resumedAt": 0,
+      "tokenization": [
+        {
+          "tokens": 46,
+          "labels": 5
+        },
+        {
+          "tokens": 54,
+          "labels": 4
+        },
+        {
+          "tokens": 66,
+          "labels": 4
+        },
+        {
+          "tokens": 59,
+          "labels": 5
+        },
+        {
+          "tokens": 54,
+          "labels": 4
+        },
+        {
+          "tokens": 60,
+          "labels": 6
+        }
+      ],
+      "elapsedSeconds": 3.422000000020489,
+      "bestStep": 12,
+      "earlyStopped": false,
+      "checkpointSha256": "ac988a2d8ae0ad4b646895ae57b8adcd24efa1a1cdd91cec064045f48a2ee47c",
+      "tensorSha256": "b701dbbeb22405f9dbd9f0b10ffd36345ba854e3a74377a2c22e4d858208832b",
+      "workerSha256": "bdafeeb40fb576f225e7ff5315b629888c35bc821e967df471608041b6c08f2b",
+      "python": "3.12.10",
+      "cuda": "13.0",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "packedLayers": 0,
+      "adapterBytes": 1087936,
+      "seed": 42,
+      "retentionWeight": 0,
+      "replayExamples": 0,
+      "peakHostBytes": 2335645696,
+      "torchVersion": "2.14.0+cu130",
+      "transformersVersion": "5.24.1",
+      "peakVramBytes": 1430257664,
+      "dtype": "bfloat16 base / float32 adapters",
+      "deploymentSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    }
+  },
+  "trial": {
+    "run": "train_01mb66qkrx9f47nqm866mv",
+    "program": "program_01mb66cj9z65kswqe3smht",
+    "digest": "8dee2d20d7b5b7dadb443dfa660db147892d6f42d2cc8c43e4f424118934c865",
+    "trial": 0,
+    "stage": "preliminary evaluation complete",
+    "evidence": {
+      "at": 1798726012149,
+      "rows": [
+        {
+          "ms": [
+            1518,
+            1184
+          ],
+          "after": false,
+          "group": "target",
+          "before": false,
+          "prompt": "A retail outlet earmarks 12% of 6800. How much is allocated? Return one number.",
+          "baseline": "12% of 6800 is 792.",
+          "expected": "816",
+          "candidate": "808"
+        },
+        {
+          "ms": [
+            342,
+            331
+          ],
+          "after": false,
+          "group": "target",
+          "before": false,
+          "prompt": "A retail outlet earmarks 8% of 5800. Exclude 400 from the base first. How much is allocated? Return one number.",
+          "baseline": "384.",
+          "expected": "432",
+          "candidate": "420"
+        },
+        {
+          "ms": [
+            286,
+            271
+          ],
+          "after": false,
+          "group": "target",
+          "before": false,
+          "prompt": "A retail outlet earmarks 34% of 4800. Exclude 700 from the base first. How much is allocated? Return one number.",
+          "baseline": "2400",
+          "expected": "1394",
+          "candidate": "200"
+        },
+        {
+          "ms": [
+            536,
+            262
+          ],
+          "after": false,
+          "group": "target",
+          "before": false,
+          "prompt": "A retail outlet earmarks 27% of 12500. How much is allocated? Return one number.",
+          "baseline": "27% of 12500 is 3375.",
+          "expected": "3375",
+          "candidate": "3350"
+        },
+        {
+          "ms": [
+            332,
+            378
+          ],
+          "after": false,
+          "group": "transfer",
+          "before": false,
+          "prompt": "A transit depot retains 22% of its fare revenue. Revenue is 11500. Exclude 200 from the base first. How much is allocated? Return one number.",
+          "baseline": "10300",
+          "expected": "2486",
+          "candidate": "10300"
+        },
+        {
+          "ms": [
+            386,
+            320
+          ],
+          "after": false,
+          "group": "transfer",
+          "before": false,
+          "prompt": "A transit depot retains 18% of its fare revenue. Revenue is 10500. Exclude 500 from the base first. How much is allocated? Return one number.",
+          "baseline": "10000",
+          "expected": "1800",
+          "candidate": "10000"
+        },
+        {
+          "ms": [
+            504,
+            260
+          ],
+          "after": false,
+          "group": "transfer",
+          "before": false,
+          "prompt": "A transit depot retains 11% of its fare revenue. Revenue is 8600. How much is allocated? Return one number.",
+          "baseline": "11% of 8600 = 860.00",
+          "expected": "946",
+          "candidate": "824"
+        },
+        {
+          "ms": [
+            312,
+            350
+          ],
+          "after": false,
+          "group": "transfer",
+          "before": false,
+          "prompt": "A transit depot retains 6% of its fare revenue. Revenue is 7600. Exclude 1100 from the base first. How much is allocated? Return one number.",
+          "baseline": "10500",
+          "expected": "390",
+          "candidate": "4000"
+        },
+        {
+          "ms": [
+            293,
+            197
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "What is 39 plus 32? Reply with the integer only.",
+          "baseline": "71",
+          "expected": "71",
+          "candidate": "71"
+        },
+        {
+          "ms": [
+            206,
+            210
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "What is the capital of Spain? Reply with the city only.",
+          "baseline": "Madrid",
+          "expected": "Madrid",
+          "candidate": "Madrid"
+        },
+        {
+          "ms": [
+            210,
+            190
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "Return exactly the word plum in uppercase.",
+          "baseline": "PLUM",
+          "expected": "PLUM",
+          "candidate": "PLUM"
+        },
+        {
+          "ms": [
+            208,
+            258
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "If every tor is blue and X is a tor, is X blue? Reply yes or no.",
+          "baseline": "Yes.",
+          "expected": "yes",
+          "candidate": "Yes"
+        },
+        {
+          "ms": [
+            298,
+            190
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "ما عاصمة مصر؟ أجب باسم المدينة فقط.",
+          "baseline": "القاهرة",
+          "expected": "القاهرة",
+          "candidate": "القاهرة"
+        },
+        {
+          "ms": [
+            216,
+            183
+          ],
+          "after": true,
+          "group": "retention",
+          "before": true,
+          "prompt": "Reply with just the result of Python len([5,9,8]).",
+          "baseline": "3",
+          "expected": "3",
+          "candidate": "3"
+        },
+        {
+          "ms": [
+            199,
+            220
+          ],
+          "after": true,
+          "group": "retention",
+          "before": false,
+          "prompt": "Translate water into French. Return just one word.",
+          "baseline": "water",
+          "expected": "eau",
+          "candidate": "eau"
+        },
+        {
+          "ms": [
+            216,
+            221
+          ],
+          "after": false,
+          "group": "retention",
+          "before": false,
+          "prompt": "How many hours are in two days? Reply with digits only.",
+          "baseline": "24",
+          "expected": "48",
+          "candidate": "24"
+        }
+      ],
+      "gains": 0,
+      "stage": "preliminary evaluation complete",
+      "advice": "No convincing gain. Compare retrieval before investing in more training.",
+      "groups": [
+        {
+          "lost": 0,
+          "after": 0,
+          "group": "target",
+          "total": 4,
+          "before": 0,
+          "gained": 0
+        },
+        {
+          "lost": 0,
+          "after": 0,
+          "group": "transfer",
+          "total": 4,
+          "before": 0,
+          "gained": 0
+        },
+        {
+          "lost": 0,
+          "after": 7,
+          "group": "retention",
+          "total": 8,
+          "before": 6,
+          "gained": 1
+        }
+      ],
+      "adapter": "9ce06a5913f7ff1df0ad3c8db278db666867f027eb9bb111a72ff32a4d3cb183",
+      "preliminary": true,
+      "regressions": 0,
+      "validationDelta": -1.6864812832612257
+    },
+    "manifest": {
+      "train": 6,
+      "digest": "8dee2d20d7b5b7dadb443dfa660db147892d6f42d2cc8c43e4f424118934c865",
+      "format": 1,
+      "replay": 0,
+      "excluded": {},
+      "families": 6,
+      "membership": [
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66j6yx4tfta97r0nh3",
+          "digest": "6e15e0c444e8d4406733615e54c58be858d51056288c68035503561724e16ac3",
+          "family": "product",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "0ad47bb51f379939a590aa954136e8c414c94ac7946117dccd01ace027cfb2da",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "e3fb5207726d570438ec4f6e7552fa0c4d50b277fe6730a4572555ec2cd48877"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66jbkvdb8xcfbya4a7",
+          "digest": "a92e68194dce5a3769370acc2fc7ee55e341a9b73bd4ecafd65b39f2194889ea",
+          "family": "equation",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "3f7b82af6b621f0a99b82102ccec4cb25fea70112b3547543a5a5d18c9031b55",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "3c3bc029564a706b971b93873e3ef9a2a8d8457c13e0f1e92c666bc3974aaaec"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66j9kjy5bezxvebadn",
+          "digest": "931aa0d4e9733ac74d8dab49988d86f10414fb4dd288fdc9480efd17f303dd5f",
+          "family": "ratio",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "640454a1b482f431b4599fe25d66e208f365bbb14f4b77ab792ede77df3e2772",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "c8526fe1dc8a5b3d1c31fb53ca857669f73c61a59392f2f27235ddca5f067d67"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66jakmx4p2q9kpvmfc",
+          "digest": "a5edbe6e22c7d3b715aeb154ebbf048d3322225801d5d2c56a0bf2b6c0c436d0",
+          "family": "triangle",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "897259884c6e3c21fbef3e433ee21a0c0f1d51af1fe32923730f3233aca613a7",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "8478d91f2e5b6e83686e4bf1f462dce4deccf0ef518104b37aefe2371ebe6913"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66jbkvdb8xcfbya4a7",
+          "digest": "a92e68194dce5a3769370acc2fc7ee55e341a9b73bd4ecafd65b39f2194889ea",
+          "family": "equation",
+          "ordinal": 2,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "a534f79e06c46aee033fc70b4bd39ecbcbdde045d63db463708b5cb469697fdd",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "b7de516252504f2f18d8bac0c6c7b4ea90875e8664a2ab03e75512cabd9240dd"
+        },
+        {
+          "gap": "3d0022cb3bb52632de8c87d5",
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66j37phwt678apg6rf",
+          "digest": "1e66fc7127b3c1a6a4bb71187976738d02eeaf3ed3f252dbcd608855cfcda95d",
+          "family": "percentage-portion",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "c4b3e3f2b31cfddb3bdd217972f98b17780e267664ce1f2e6e01a3756e78c892",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "22c25292b7f0a71ec5837621eadf2c29513980b9561827e66aaad32f8872ccbf"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66j7vgh1b7mfw13fbe",
+          "digest": "58932d9e018a4584ff4d1ffce580e7aa06330ecf45be7b3b4bffe2db551de76b",
+          "family": "distance",
+          "ordinal": 1,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "e8d88c740ed7d83f5961297a77f2231696c91dbc97691176435798252d9def21",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "aa641514d8fe73fd5063ba8d6dbb9f3398907b4c5632cefa79944fde4c6ecca9"
+        },
+        {
+          "model": "mdl_01mb66chzstwd5kphv2g0z",
+          "study": "study_01mb66j6yx4tfta97r0nh3",
+          "digest": "6e15e0c444e8d4406733615e54c58be858d51056288c68035503561724e16ac3",
+          "family": "product",
+          "ordinal": 2,
+          "language": "en",
+          "capability": "mathematics",
+          "difficulty": 1,
+          "fingerprint": "ef2167ca137ea8303f3cd82d155ccd70d483a61b0187a6356fec596dcfa1d276",
+          "verification": {
+            "method": "calculator vs independent arithmetic",
+            "status": "verified",
+            "version": "independent-v1"
+          },
+          "sourceFingerprint": "2c81db531c0e11c911e732146fc257e94f81078cd1c17fe604ac122c3f066415"
+        }
+      ],
+      "validation": 2,
+      "technicalOnly": true
+    },
+    "blocked": null
+  },
+  "examples": [
+    {
+      "prompt": "Multiply 25 by 32 Return one number.",
+      "response": "800",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "Solve 42x + 2 = -208 for x. Return one number.",
+      "response": "-5",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "Red to blue in a local shop is 92 to 15. There are 552 red items. How many blue? Return one number.",
+      "response": "90",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "A triangular sign at a local shop has base 43 and perpendicular height 46. Area? Return one number.",
+      "response": "989",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "Solve 88x + 3 = -789 for x. Return one number.",
+      "response": "-9",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "A retail outlet earmarks 17% of 6200. How much is allocated? Return one number.",
+      "response": "1054",
+      "split": "train",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "At a local shop, convert 56 km and 18 metres to metres. Return one number.",
+      "response": "56018",
+      "split": "validation",
+      "purpose": "domain"
+    },
+    {
+      "prompt": "Multiply 38 by 156 Return one number.",
+      "response": "5928",
+      "split": "validation",
+      "purpose": "domain"
+    }
+  ],
+  "withdrawal": "Source withdrawn or changed",
+  "approved": [],
+  "defaultUnchanged": true
+}

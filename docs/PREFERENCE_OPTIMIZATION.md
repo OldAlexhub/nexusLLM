@@ -1,0 +1,7 @@
+# Preference optimization
+
+The worker implements [direct preference optimization](https://arxiv.org/abs/2305.18290) with a frozen reference. For each prompt, sum log probabilities of supervised assistant tokens separately for chosen and rejected responses. Subtract the reference log-ratio from the adapter log-ratio, multiply by beta and minimize negative log sigmoid. The reference pass disables adapters and dropout. The default beta is 0.1. A continued parent and additional KL penalty are refused. Monitor both the actual preference objective and chosen-response validation loss.
+
+Academy provides an eligible contrast only for verified incorrect answers, excluding a pure format mismatch. The manual research path requires an explicitly approved dataset with distinct responses. An approval by itself cannot establish independent correctness. H used integer percentage pairs checked by both multiplication and reciprocal division, with a deliberately off-by-one negative. All pairs were synthetic. Sixteen single-example steps used the first 16 training pairs, leaving four separate validation contrasts.
+
+[H verification](../benchmarks/results/phase8-verification.json) measured the chosen response above its negative on 4/4 pairs before and after. Margins rose but generated math performance dropped from 5/8 to 2/8. The artifact is unsuitable for promotion. Calibration needs challenging negatives and substantially larger independent data.

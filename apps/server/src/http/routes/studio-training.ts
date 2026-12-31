@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppContext } from "../../context";
+import { programSchema } from "../../modules/training/plan";
 import { trainingConfigSchema, trainingBases } from "../../modules/training";
 import { answerReviewSchema } from "../../modules/training/review";
 import {
@@ -10,6 +11,71 @@ import {
   requireUser,
 } from "../helpers";
 export function registerStudioTraining(app: FastifyInstance, ctx: AppContext) {
+  app.get("/api/studio/training/continuous", async (req) => {
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "training.manage");
+    return ctx.continuous.board(p.tenantId, p.userId);
+  });
+  app.post(
+    "/api/studio/training/continuous/import",
+    { bodyLimit: 46 * 1048576 },
+    async (req) => {
+      requireStudioHeader(req);
+      const p = await requireUser(ctx, req);
+      requirePerm(p, "training.manage");
+      const input = parse(
+        z.object({ base: z.string().max(128), bundle: z.unknown() }),
+        req.body,
+      );
+      return ctx.training.receive(
+        p.tenantId,
+        p.userId,
+        input.base,
+        input.bundle,
+      );
+    },
+  );
+  for (const action of [
+    "preview",
+    "enable",
+    "stop",
+    "inspect",
+    "archive",
+    "export",
+    "pause",
+  ] as const)
+    app.post("/api/studio/training/continuous/" + action, async (req) => {
+      requireStudioHeader(req);
+      const p = await requireUser(ctx, req);
+      requirePerm(p, "training.manage");
+      const t = p.tenantId,
+        u = p.userId;
+      if (
+        action === "inspect" ||
+        action === "stop" ||
+        action === "archive" ||
+        action === "export" ||
+        action === "pause"
+      ) {
+        const { id } = parse(
+          z.object({ id: z.string().min(1).max(128) }),
+          req.body,
+        );
+        if (action === "pause") return ctx.training.pause(t, u, id);
+        if (action === "archive") return ctx.training.archive(t, u, id);
+        if (action === "export") return ctx.training.pack(t, u, id);
+        if (action === "inspect")
+          return (await ctx.training.inspect(t, u, id)).slice(0, 100);
+        await ctx.continuous.stop(t, u, id);
+        return { ok: true };
+      }
+      const input = parse(
+        z.object({ spec: programSchema, consent: z.boolean().optional() }),
+        req.body,
+      );
+      if (action === "preview") return ctx.continuous.preview(t, u, input.spec);
+      return ctx.continuous.enable(t, u, input.spec, input.consent === true);
+    });
   app.get("/api/studio/training", async (req) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "training.manage");

@@ -69,4 +69,8 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 
 ## Phase 7 · 31 December 2026
 
-[Autonomous learning](AUTONOMOUS_LEARNING.md) adds an approval-based Learning Academy in Studio. It reuses existing scheduling, knowledge, evaluation, memory consent and isolated execution. See the [acceptance register](PHASE_7_ACCEPTANCE.md) for the migration, 1,000 exercise controls, genuine CPU attempts, negative outcomes, restart drill and limitations. Phase 7 is a local development implementation with open acceptance gates. Phase 8 remains closed.
+[Autonomous learning](AUTONOMOUS_LEARNING.md) adds an approval-based Learning Academy in Studio. It reuses existing scheduling, knowledge, evaluation, memory consent and isolated execution. See the [acceptance register](PHASE_7_ACCEPTANCE.md) for the migration, 1,000 exercise controls, genuine CPU attempts, negative outcomes, restart drill and limitations. Phase 7 is a local development implementation with open acceptance gates. Phase 8 was outside that change.
+
+## Phase 8 · 31 December 2026
+
+[Continuous training](CONTINUOUS_TRAINING.md) links approved personal Academy examples to persistent local PyTorch training, private GGUF export, isolated inference and independent answer comparisons. [The acceptance register](PHASE_8_ACCEPTANCE.md) records 17 completed runs, 314 optimizer steps, two scheduled cycles, regression and withdrawal evidence. Changes include PostgreSQL migration `pg_026_continuous`. No candidate has sufficient evidence for promotion. The branch is local development work with open gates. Phase 9 has not started.

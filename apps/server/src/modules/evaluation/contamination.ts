@@ -58,17 +58,30 @@ export function detector(items: Item[]) {
 export async function guardTraining(
   db: Db,
   tenant: string,
-  rows: { prompt: string; response: string }[],
+  rows: {
+    prompt: string;
+    response: string;
+    rejected?: string;
+    history?: { content: string }[];
+  }[],
 ) {
   const packs = await db.all<{ cases: string }>(
-    "SELECT DISTINCT ON (sha256) cases FROM evaluation_suites WHERE tenant_id=? AND lab_pack IS NOT NULL AND cases LIKE '%\"partition\":\"protected\"%'",
+    'SELECT DISTINCT ON (sha256) cases FROM evaluation_suites WHERE tenant_id=? AND lab_pack IS NOT NULL AND cases LIKE \'%"partition":"protected"%\'',
     [tenant],
   );
   const check = detector([
     ...library,
     ...packs.flatMap((p) => JSON.parse(p.cases) as Item[]),
   ]);
-  if (rows.some((r) => check(r.prompt) || check(r.response)))
+  if (
+    rows.some(
+      (r) =>
+        check(r.prompt) ||
+        check(r.response) ||
+        (r.rejected && check(r.rejected)) ||
+        r.history?.some((m) => check(m.content)),
+    )
+  )
     throw AppError.invalid(
       "This dataset overlaps protected laboratory material. Remove the overlapping examples before training.",
     );

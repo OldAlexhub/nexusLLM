@@ -119,6 +119,7 @@ type Dependencies = Pick<
 export class Automation {
   assignments?: import("./assignments").Assignments;
   learning?: import("../learning").Learning;
+  continuous?: import("../training/continuous").Continuous;
   academy?: import("../academy").Academy;
   private analysis?: Promise<void>;
   private timer: NodeJS.Timeout | null = null;
@@ -1072,6 +1073,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
         .finally(() => {
           this.analysis = undefined;
         });
+    await this.continuous?.due(now).catch(()=>this.ctx.log.warn("Training scheduling deferred"));
     await this.academy?.due(now).catch(() => this.ctx.log.warn("Study scheduling deferred"));
     await this.assignments
       ?.due(now)

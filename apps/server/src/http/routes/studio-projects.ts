@@ -166,16 +166,15 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
     return ctx.db.all(
-      `SELECT p.*, (SELECT COUNT(*) FROM conversations c WHERE c.project_id=p.id) AS conversations
-      FROM projects p WHERE tenant_id=? AND user_id=? ORDER BY updated_at DESC`,
+      `SELECT p.*, (SELECT COUNT(*) FROM conversations c WHERE c.project_id=p.id AND c.source='studio') AS conversations
+      FROM projects p WHERE tenant_id=? AND user_id=? ORDER BY pinned DESC, updated_at DESC, id`,
       [p.tenantId, p.userId],
     );
   });
-  app.post("/api/studio/projects", async (req) => {
-    requireStudioHeader(req);
-    const p = await requireUser(ctx, req);
-    requirePerm(p, "chat.use");
-    const body = parse(input, req.body);
+  async function createProject(
+    p: Awaited<ReturnType<typeof requireUser>>,
+    body: z.infer<typeof input>,
+  ) {
     const id = newId("prj");
     const now = nowIso();
     await ctx.db.run(
@@ -198,13 +197,30 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
       target: { type: "project", id },
     });
     return { id, ...body };
+  }
+  app.post("/api/studio/projects", async (req) => {
+    requireStudioHeader(req);
+    const p = await requireUser(ctx, req);
+    requirePerm(p, "chat.use");
+    return createProject(p, parse(input, req.body));
   });
   app.patch("/api/studio/projects/:id", async (req) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
     const { id } = req.params as { id: string };
-    const body = parse(input, req.body);
+    const body = parse(
+      z.union([z.object({ pinned: z.boolean() }).strict(), input]),
+      req.body,
+    );
+    if ("pinned" in body) {
+      const pinned = await ctx.db.run(
+        "UPDATE projects SET pinned=? WHERE id=? AND tenant_id=? AND user_id=?",
+        [String(body.pinned), id, p.tenantId, p.userId],
+      );
+      if (!pinned.changes) throw AppError.notFound("Project");
+      return { id, ...body };
+    }
     const result = await ctx.db.run(
       "UPDATE projects SET name=?,description=?,instructions=?,updated_at=? WHERE id=? AND tenant_id=? AND user_id=?",
       [
@@ -277,32 +293,47 @@ export function registerStudioProjects(app: FastifyInstance, ctx: AppContext) {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
-    const { projectId } = parse(
-      z.object({ projectId: z.string().nullable() }),
+    requirePerm(p, "chat.use");
+    const destination = parse(
+      z.union([
+        z.object({ projectId: z.string().min(1).max(100).nullable() }).strict(),
+        z.object({ create: input }).strict(),
+      ]),
       req.body,
     );
-    await ctx.chat.conversation(p.tenantId, p.userId, id);
-    if (
-      projectId &&
-      !(await ctx.db.get(
-        "SELECT id FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
-        [projectId, p.tenantId, p.userId],
-      ))
-    )
-      throw AppError.notFound("Project");
-    await ctx.db.run(
-      "UPDATE conversations SET project_id=?,agent_id=COALESCE((SELECT agent_id FROM projects WHERE id=? AND tenant_id=? AND user_id=?),agent_id),updated_at=? WHERE id=? AND tenant_id=? AND user_id=?",
-      [
-        projectId,
-        projectId,
-        p.tenantId,
-        p.userId,
-        nowIso(),
-        id,
-        p.tenantId,
-        p.userId,
-      ],
-    );
-    return { ok: true };
+    return ctx.db.transaction(async () => {
+      const projectId =
+        "create" in destination
+          ? (await createProject(p, destination.create)).id
+          : destination.projectId;
+      const target = projectId
+        ? await ctx.db.get<{ agent_id: string | null }>(
+            "SELECT agent_id FROM projects WHERE id=? AND tenant_id=? AND user_id=? FOR SHARE",
+            [projectId, p.tenantId, p.userId],
+          )
+        : null;
+      if (projectId && !target) throw AppError.notFound("Project");
+      // A managed project's specialist belongs to its scope. Keep independent
+      // specialists when moving between ordinary collections.
+      const updated = await ctx.db.get<{ agent_id: string | null }>(
+        `UPDATE conversations c SET project_id=?,
+          agent_id=COALESCE(?::text, CASE WHEN EXISTS (SELECT 1 FROM projects old WHERE old.id=c.project_id
+              AND old.tenant_id=c.tenant_id AND old.user_id=c.user_id AND old.agent_id=c.agent_id)
+            THEN NULL ELSE c.agent_id END),
+          updated_at=?
+        WHERE c.id=? AND c.tenant_id=? AND c.user_id=? AND c.source='studio'
+        RETURNING agent_id`,
+        [
+          projectId,
+          target?.agent_id ?? null,
+          nowIso(),
+          id,
+          p.tenantId,
+          p.userId,
+        ],
+      );
+      if (!updated) throw AppError.notFound("Conversation");
+      return { ok: true, projectId, agentId: updated.agent_id };
+    });
   });
 }

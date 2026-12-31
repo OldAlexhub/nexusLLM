@@ -1,0 +1,305 @@
+.workspace:not(.project-workspace) .conversation-list {
+  width: min(270px, 90vw);
+  background: #f8f9f9;
+}
+
+/* Keep the chat library in view. On pointer devices the Studio rail expands
+   over it, so neither chat text nor the composer moves during navigation. */
+.workspace-shell .studio-icon {
+  flex: none;
+}
+@media (min-width: 721px) and (hover: hover) {
+  .workspace-shell:not(.chat-focused) > .main {
+    margin-left: 64px;
+    width: calc(100% - 64px);
+  }
+  .workspace-shell > .sidebar {
+    padding: 18px 10px 0;
+    overflow: hidden;
+    --rail: 64px;
+    white-space: nowrap;
+    width: var(--sidebar);
+    box-shadow: 8px 0 24px #10292715;
+  }
+  .workspace-shell
+    > .sidebar:not(
+      [data-expanded="true"],
+      :has(:focus-visible),
+      :has(select:focus)
+    ) {
+    width: var(--rail);
+    box-shadow: none;
+  }
+  .workspace-shell .brand {
+    padding: 0 5px 18px;
+  }
+  .workspace-shell .brand-mark,
+  .workspace-shell .avatar {
+    flex: none;
+  }
+  .workspace-shell .sidebar nav {
+    scrollbar-width: none;
+    overflow-x: hidden;
+  }
+  .workspace-shell .sidebar nav > button {
+    width: 100%;
+    gap: 16px;
+    min-height: 41px;
+    overflow: hidden;
+  }
+  .workspace-shell .sidebar .workspace-switch {
+    order: 3;
+    padding: 0 6px;
+    margin-bottom: 0;
+    border: 0;
+  }
+  .workspace-shell .sidebar .workspace-switch select {
+    display: block;
+  }
+  .workspace-shell .sidebar-footer {
+    order: 4;
+    padding: 13px 6px;
+  }
+  .workspace-shell .sidebar .create-project {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+    margin: 0 0 14px;
+    width: 100%;
+    padding: 8px 12px;
+    height: 40px;
+  }
+  .workspace-shell .sidebar .create-project::before {
+    content: "+" / "";
+    font: 22px/1 system-ui;
+    min-width: 20px;
+  }
+  .workspace-shell
+    .sidebar:not(
+      [data-expanded="true"],
+      :has(:focus-visible),
+      :has(select:focus)
+    )
+    :is(
+      .workspace-switch,
+      .sidebar-footer div,
+      .sidebar-footer button,
+      .advanced-navigation,
+      .brand b
+    ) {
+    opacity: 0;
+  }
+}
+.workspace-shell .chat-options select {
+  width: auto;
+  field-sizing: content;
+  padding-right: 26px;
+}
+.workspace-shell .chat-options > button {
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 10px;
+}
+.workspace-shell .chat-options > :is(button, select):hover {
+  background-color: #f2f4f3;
+}
+.workspace-shell .chat-options > button[aria-pressed="true"] {
+  background: #e4f4ef;
+  color: #17695d;
+}
+.workspace-shell .chat-options > button[aria-pressed="false"] {
+  color: #636c6c;
+}
+.workspace-shell .chat-heading-title {
+  flex: 1;
+}
+.workspace-shell .chat-heading-actions {
+  flex: none;
+}
+.workspace-shell .folder-filter {
+  background-color: transparent;
+  border: 0;
+  color: #606968;
+}
+.workspace-shell .chat-welcome .suggestions button {
+  border-radius: 24px;
+}
+.workspace-shell .conversation-group {
+  font-size: 12px;
+  color: #5a6867;
+}
+.workspace-shell .conversation b,
+.workspace-shell .library-action {
+  font-size: 14px;
+}
+.workspace-shell .history-heading {
+  font-size: 16px;
+}
+@media (min-width: 721px) {
+  .workspace-shell .topbar {
+    height: 52px;
+    padding: 0 20px;
+  }
+  .workspace-shell .workspace {
+    height: calc(100dvh - 52px);
+  }
+}
+.workspace .conversation-items {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+.conversation-items .conversation-menu-panel {
+  width: 196px;
+  max-height: min(260px, 40vh);
+  overflow: auto;
+}
+.workspace-projects {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e8e8;
+}
+.workspace-projects .conversation-group {
+  margin-top: 12px;
+}
+.library-project,
+.workspace .library-action,
+.project-recent button {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  min-width: 0;
+}
+.workspace .library-action,
+.project-recent button,
+.workspace .library-more {
+  background: none;
+  color: #293438;
+  padding: 10px;
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  font-weight: 450;
+  font-size: 13px;
+}
+.workspace .library-action span,
+.project-recent button span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace .library-action svg,
+.project-recent svg {
+  width: 18px;
+  height: 18px;
+  color: #43625e;
+}
+.workspace .library-action small,
+.project-recent small {
+  color: #727a7b;
+  flex-shrink: 0;
+}
+.workspace .library-more {
+  padding-left: 38px;
+  font-size: 12px;
+  color: #416a66;
+}
+.library-project:hover,
+.workspace-projects > button:hover,
+.project-recent button:hover,
+.workspace .new-project-chat:hover {
+  background: #eaeeee;
+}
+.library-project[data-active="true"],
+.workspace [data-drop="true"] {
+  background: #dff1eb;
+}
+.workspace [data-drop="true"] {
+  outline: 2px solid #258779;
+  outline-offset: -2px;
+}
+.workspace .pin-project {
+  width: 34px;
+  height: 32px;
+}
+.workspace .pin-project svg {
+  width: 17px;
+}
+.workspace .pin-project[aria-pressed="true"] svg,
+.project-recent svg {
+  color: #126c61;
+}
+.workspace .pin-project[aria-pressed="true"] svg {
+  fill: #b4dfd4;
+}
+@media (hover: hover) {
+  .library-project:not(:hover, :focus-within)
+    .pin-project[aria-pressed="false"] {
+    opacity: 0;
+  }
+  .conversation-row:not(:hover, :focus-within, .selected)
+    .conversation-menu:not([open]) {
+    opacity: 0;
+  }
+}
+.workspace .all-chats {
+  margin-top: 6px;
+}
+.workspace .new-project-chat {
+  color: #10665b;
+  gap: 5px;
+}
+.new-project-chat svg {
+  margin-right: 5px;
+}
+.workspace .library-dialog {
+  width: min(440px, 92vw);
+}
+.library-dialog textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.library-dialog label {
+  margin: 16px 0;
+}
+.library-dialog p,
+.workspace .chat-welcome h1 {
+  overflow-wrap: anywhere;
+}
+.workspace .large-mark:has(svg) {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+  background: #e4f4ef;
+  color: #17695d;
+}
+.large-mark svg {
+  width: 28px;
+  height: 28px;
+}
+.project-recent {
+  max-width: 520px;
+  margin: 0 auto;
+}
+.project-recent button {
+  padding: 14px 10px;
+  border-top: 1px solid var(--chat-line);
+  border-radius: 6px;
+}
+.workspace .chat-heading-title strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.workspace .conversation b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

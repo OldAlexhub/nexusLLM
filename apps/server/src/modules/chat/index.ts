@@ -602,6 +602,7 @@ export class ChatService {
       agentId?: string | null;
       profile?: ProfileId;
       folder?: string;
+      projectId?: string | null;
     },
   ) {
     if (
@@ -613,8 +614,12 @@ export class ChatService {
     )
       throw AppError.invalid("That specialist isn't in this workspace.");
     const id = newId("cnv");
-    await this.db.run(
-      "INSERT INTO conversations (id, tenant_id, user_id, agent_id, title, profile, folder, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+    const created = await this.db.run(
+      `INSERT INTO conversations (id, tenant_id, user_id, agent_id, title, profile, folder, created_at, updated_at, project_id)
+       SELECT ?, ?, ?, COALESCE(p.agent_id, ?), ?, ?, ?, ?, ?, p.id
+       FROM (VALUES (?::text)) AS selected(id)
+       LEFT JOIN projects p ON p.id=selected.id AND p.tenant_id=? AND p.user_id=?
+       WHERE selected.id IS NULL OR p.id IS NOT NULL`,
       [
         id,
         tenantId,
@@ -625,8 +630,12 @@ export class ChatService {
         input.folder ?? "",
         nowIso(),
         nowIso(),
+        input.projectId ?? null,
+        tenantId,
+        userId,
       ],
     );
+    if (!created.changes) throw AppError.notFound("Project");
     return await this.conversation(tenantId, userId, id);
   }
 
@@ -729,13 +738,9 @@ export class ChatService {
       const copy = await this.createConversation(tenantId, userId, {
         title: `${c.title} (branch)`,
         agentId: c.agentId,
+        projectId: c.projectId,
         profile: c.profile as ProfileId,
       });
-      if (c.projectId)
-        await this.db.run(
-          "UPDATE conversations SET project_id=? WHERE id=? AND tenant_id=? AND user_id=?",
-          [c.projectId, copy.id, tenantId, userId],
-        );
       await this.attachments?.copy(
         tenantId,
         userId,

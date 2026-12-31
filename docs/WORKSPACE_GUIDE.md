@@ -4,10 +4,34 @@ Workspace uses a centered conversation, right-aligned messages and a compact
 composer. Your existing projects, models, specialists, attachments and local
 voice tools remain available.
 
-## Manage conversations
+## Organize projects and chats
 
-- **New conversation** starts an empty chat. The compose icon in the chat header
-  does the same thing, including on mobile.
+1. Choose **New project** in the sidebar. In Studio you can add instructions
+   for future replies. Open a project to see its chats, then type a message or
+   use **New chat in** followed by the project name.
+2. Drag a chat onto a project or choose **⋯ → Move to project**. Pick an existing
+   project, **New project…** to create one during the move, or **No project**
+   to move the thread out. The chat keeps its messages, attachments and pin.
+3. Choose **⋯ → Pin chat** for a thread. In Studio use the pin beside a project
+   name. On Windows choose **⋯ → Pin project**. Pinned items appear first in
+   their respective lists. Repeat the action to unpin.
+4. Choose **All chats** to return to the full history. In Studio, hover over
+   the left navigation icons or use Tab to reveal their labels.
+
+In Studio, moving to a managed project changes the specialist for future
+replies. Moving out releases that project's specialist. The existing messages
+stay in the thread, so check their contents before using a different specialist.
+Manage project memory and knowledge separately.
+
+In the Windows app, these projects organize encrypted local history on this PC.
+They do not sync with Studio. Moving a chat leaves the connected server project,
+working folder and access level unchanged. Removing a local project keeps its
+chats in **All chats**. Disconnecting the server account clears local history.
+
+## Manage conversations in Studio
+
+- **New chat** at the top of the sidebar starts a general chat. The compose
+  icon in the chat header starts a thread in the current project when one is open.
 - Open **⋯** beside a conversation to **Rename**, **Export conversation**, or
   **Delete conversation**. The current conversation also has a **⋯** menu in its
   header. Long titles are shortened visually; hover to read the full title.

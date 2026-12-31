@@ -96,6 +96,90 @@ it("recommends helpful project replies without automatically enabling topic gate
   ).toBeNull();
 });
 
+it("scopes new chats, moves, and independent pins to the signed-in owner", async () => {
+  const { ctx, tenant, owner, app, request, project } = await fixture();
+  const other = await ctx.identity.createUser({
+    username: "other-project-owner",
+    displayName: "Other",
+    platformRole: null,
+    password: "disposable project test password",
+  });
+  const hidden = await new Projects(ctx).create(tenant.id, other.id, {
+    name: "Private",
+    description: "Private project test",
+    templateId: "custom",
+  });
+  const call = (
+    method: "PATCH" | "PUT" | "POST",
+    path: string,
+    payload: Record<string, unknown>,
+  ) => app.inject({ ...request, method, url: "/api/studio/" + path, payload });
+  expect(
+    (await call("PATCH", "projects/" + hidden.id, { pinned: true })).statusCode,
+  ).toBe(404);
+  expect(
+    (await call("POST", "conversations", { projectId: hidden.id })).statusCode,
+  ).toBe(404);
+  const foreign = await ctx.chat.createConversation(tenant.id, other.id, {
+    title: "Private chat",
+  });
+  expect(
+    (
+      await call("PUT", "conversations/" + foreign.id + "/project", {
+        create: { name: "Cannot orphan" },
+      })
+    ).statusCode,
+  ).toBe(404);
+  expect(
+    await ctx.db.all("SELECT id FROM projects WHERE tenant_id=? AND name=?", [
+      tenant.id,
+      "Cannot orphan",
+    ]),
+  ).toEqual([]);
+  const created = await call("POST", "conversations", {
+    projectId: project.id,
+    folder: "Research",
+  });
+  expect(created.json()).toMatchObject({
+    projectId: project.id,
+    agentId: project.agent_id,
+  });
+  const id = created.json().id;
+  const path = "conversations/" + id;
+  const file = await ctx.attachments.add(
+    tenant.id,
+    owner.id,
+    id,
+    "test.txt",
+    Buffer.from("Project attachment"),
+  );
+  expect(
+    (await call("PUT", path + "/project", { projectId: hidden.id })).statusCode,
+  ).toBe(404);
+  expect((await call("PATCH", path, { pinned: true })).statusCode).toBe(200);
+  expect(
+    (await call("PUT", path + "/project", { projectId: null })).statusCode,
+  ).toBe(200);
+  expect(await ctx.chat.conversation(tenant.id, owner.id, id)).toMatchObject({
+    projectId: null,
+    agentId: null,
+    pinned: true,
+    folder: "Research",
+  });
+  expect(
+    (await call("PUT", path + "/project", { projectId: project.id })).json(),
+  ).toMatchObject({ agentId: project.agent_id });
+  expect(
+    (
+      await app.inject({
+        ...request,
+        method: "GET",
+        url: "/api/studio/" + path + "/attachments",
+      })
+    ).json(),
+  ).toContainEqual(expect.objectContaining({ id: file.id }));
+});
+
 it("keeps recorded refusals visible without feeding them back as model answers after settings change", async () => {
   const f = await fixture();
   const conversation = await new Projects(f.ctx).conversation(

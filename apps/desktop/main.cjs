@@ -26,6 +26,7 @@ const tasks = core("tasks"),
 const localFiles = core("files");
 const { inspect } = core("context");
 const updates = require("./updates.cjs");
+const { editLibrary, groupId, summarize } = require("./library.cjs");
 const entry =
   pathToFileURL(path.join(__dirname, "index.html")).href +
   (app.isPackaged ? "?packaged" : "");
@@ -34,6 +35,8 @@ let win,
   root,
   access = "Review",
   threads = [],
+  groups = [],
+  selected = null,
   notes = [],
   active,
   plan,
@@ -105,14 +108,21 @@ async function installUpdate(signal) {
 function progress(text) {
   if (!win.isDestroyed()) win.webContents.send("progress", text);
 }
-function save() {
+function save(snapshot = { groups, threads }) {
   if (!connection) return;
   if (!safeStorage.isEncryptionAvailable())
     throw Error("Windows secure storage is unavailable.");
   const tmp = storage + ".tmp";
   fs.writeFileSync(
     tmp,
-    safeStorage.encryptString(JSON.stringify({ connection, threads, notes })),
+    safeStorage.encryptString(
+      JSON.stringify({
+        connection,
+        groups: snapshot.groups,
+        threads: snapshot.threads,
+        notes,
+      }),
+    ),
   );
   fs.renameSync(tmp, storage);
 }
@@ -128,10 +138,8 @@ function state() {
     project: connection ? new URL(connection.url).pathname.split("/")[2] : "",
     choices: candidates.map((c) => new URL(c.url).pathname.split("/")[2]),
     active,
-    threads: threads.map((t) => ({
-      id: t.id,
-      title: t.turns[0].prompt.slice(0, 56),
-    })),
+    selected,
+    ...summarize(groups, threads),
     turns: current()?.turns || [],
     attachments: attached.map((a) => a.name),
     changes: plan?.changes.map((c) => ({
@@ -169,6 +177,8 @@ async function connect(candidate) {
     throw Error("Windows secure storage is unavailable.");
   if (connection?.url !== candidate.url || connection?.key !== candidate.key) {
     threads = [];
+    groups = [];
+    selected = null;
     notes = [];
     connection = candidate;
     active = undefined;
@@ -361,9 +371,9 @@ async function send(data, signal, previous) {
       throw Error("Choose a project folder before sending this follow-up.");
     await selectFolder();
   }
-  const t = current() || { id: randomUUID(), turns: [] };
+  const t = current() || { id: randomUUID(), groupId: selected, turns: [] };
   active = t.id;
-  threads = [t, ...threads.filter((x) => x !== t)].slice(0, 20);
+  threads = [t, ...threads.filter((x) => x !== t)];
   const history = t.turns.slice();
   const turn = {
     prompt,
@@ -596,7 +606,7 @@ async function runScript(script, signal) {
       { once: true },
     );
   });
-  const t = current() || { id: randomUUID(), turns: [] };
+  const t = current() || { id: randomUUID(), groupId: selected, turns: [] };
   active = t.id;
   t.turns.push({
     prompt: "npm run " + script,
@@ -604,7 +614,7 @@ async function runScript(script, signal) {
     answer: result,
     local: true,
   });
-  threads = [t, ...threads.filter((x) => x !== t)].slice(0, 20);
+  threads = [t, ...threads.filter((x) => x !== t)];
   save();
 }
 async function handle(action, data, signal) {
@@ -631,6 +641,8 @@ async function handle(action, data, signal) {
       connection = root = active = undefined;
       availableUpdate = undefined;
       threads = [];
+      groups = [];
+      selected = null;
       notes = [];
       attached = [];
       access = "Review";
@@ -657,12 +669,24 @@ async function handle(action, data, signal) {
       }
       access = data;
       return;
+    case "library": {
+      const next = editLibrary({ groups, threads, selected }, data);
+      save(next);
+      ({ groups, threads, selected } = next);
+      if (data.kind === "create") {
+        active = undefined;
+        attached = [];
+      } else if (active) selected = current()?.groupId ?? null;
+      return;
+    }
     case "new":
+      selected = groupId(groups, data);
       active = undefined;
       attached = [];
       return;
     case "thread":
       active = threads.find((t) => t.id === data)?.id;
+      selected = current()?.groupId ?? null;
       attached = [];
       return;
     case "attach":
@@ -730,9 +754,11 @@ app.whenReady().then(() => {
       ({
         connection,
         threads,
+        groups = [],
         notes = [],
       } = JSON.parse(safeStorage.decryptString(fs.readFileSync(storage))));
       active = threads[0]?.id;
+      selected = current()?.groupId ?? null;
     } catch {
       dialog.showErrorBox(
         "Nexus",

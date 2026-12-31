@@ -15,11 +15,16 @@ import { KnowledgeUpload } from "./knowledge-upload";
 import "./style.css";
 import "./workspace.css";
 import {
+  ProjectList as ChatProjects, LibraryDialog, chatDragType, StudioIcon,
+  type LibraryAction, type WorkspaceProject,
+} from "./workspace-projects";
+import {
   ChatIcon,
   ConversationMenu,
   ConversationDialog,
   conversationDate,
   type ChatChange,
+  type ChatSummary,
 } from "./chat-controls";
 import { useResource, Notice, Action } from "./ui";
 import { VoiceControls, normalizeAudio } from "./voice";
@@ -420,7 +425,7 @@ function Home({
 }
 
 function Workspace({
-  project,
+  project: fixedProject,
   navigate,
   testing = false,
   canLoadModel = false,
@@ -439,8 +444,18 @@ function Workspace({
     folder: "",
     pinned: false,
   });
-  const projectFilter = project
-    ? "projectId=" + encodeURIComponent(project.id)
+  const library = useResource<WorkspaceProject[]>(fixedProject ? null : "/projects");
+  const [scope, setScope] = useState("");
+  const [libraryAction, setLibraryAction] = useState<LibraryAction | null>(null);
+  const [pinning, setPinning] = useState(false);
+  const activeProjectId = fixedProject?.id || scope;
+  const activeProject = library.data?.find(p => p.id === scope);
+  const managed = useResource<Row>(activeProject?.agent_id ? "/projects/" + scope : null);
+  const project: Row | undefined = fixedProject ?? (activeProject?.agent_id
+    ? (managed.data?.id === scope ? managed.data : activeProject)
+    : undefined);
+  const projectFilter = activeProjectId
+    ? "projectId=" + encodeURIComponent(activeProjectId)
     : "";
   const folders = useResource<string[]>(
     "/conversation-folders?" + projectFilter,
@@ -454,7 +469,7 @@ function Workspace({
   const routing = useResource<Row[]>("/chat/routing");
   const [id, setId] = useState(
     sessionStorage.getItem(
-      project ? `project-conversation:${project.id}` : "conversation",
+      fixedProject ? `project-conversation:${fixedProject.id}` : "conversation",
     ) || "",
   );
   const [attachmentRevision, setAttachmentRevision] = useState(0);
@@ -499,9 +514,46 @@ function Workspace({
   const controller = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const locked =
-    talking || busy || uploading || !!removingAttachment || !!change;
+    talking || busy || uploading || !!removingAttachment || !!change || pinning || !!libraryAction;
   const visibleHistory =
-    history.data?.filter((c) => !project || c.projectId === project.id) ?? [];
+    history.data?.filter((c) => !activeProjectId || c.projectId === activeProjectId) ?? [];
+  function changeScope(next: string, agent?: string | null) {
+    setScope(next);
+    setQuery("");
+    setSearch("");
+    setFolder(null);
+    setAgent(agent ?? "");
+    setKbIds([]);
+    setModel("");
+    setAssignmentMode("");
+    setRoutingMode("");
+    setVoiceReply("");
+    memoryFeedback("");
+  }
+  function openProject(next: string) {
+    selectConversation("");
+    changeScope(next, library.data?.find(p => p.id === next)?.agent_id);
+  }
+  async function togglePin(item: ChatSummary | WorkspaceProject) {
+    setPinning(true);
+    try {
+      const pinned = !item.pinned;
+      if ("name" in item) {
+        await api("/projects/" + item.id, "PATCH", { pinned });
+        await library.refresh();
+      } else {
+        await api("/conversations/" + item.id, "PATCH", { pinned });
+        if (item.id === id) setOrganization(old => ({ ...old, pinned }));
+        await history.refresh();
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPinning(false);
+    }
+  }
+  const moveChat = fixedProject ? undefined : (chat: ChatSummary) =>
+    setLibraryAction({ kind: "move", chat });
   function selectConversation(next: string) {
     if (busy || uploading) return;
     if (next && next === id) {
@@ -536,7 +588,7 @@ function Workspace({
     let active = true;
     if (id) {
       sessionStorage.setItem(
-        project ? `project-conversation:${project.id}` : "conversation",
+        fixedProject ? `project-conversation:${fixedProject.id}` : "conversation",
         id,
       );
       if (busy) return;
@@ -544,6 +596,12 @@ function Workspace({
       api(`/conversations/${id}`)
         .then((data) => {
           if (!active) return;
+          if (fixedProject && data.projectId !== fixedProject.id) {
+            selectConversation("");
+            return;
+          }
+          if (!fixedProject && (data.projectId || "") !== scope)
+            changeScope(data.projectId || "", data.agentId);
           setMessages(data.messages);setTemporaryChat(!!data.temporary)
           setOrganization({ folder: data.folder, pinned: data.pinned });
           setAgent(data.agentId || "");
@@ -563,7 +621,7 @@ function Workspace({
       setLoading(false);
       loadedConversation.current = "";
       sessionStorage.removeItem(
-        project ? `project-conversation:${project.id}` : "conversation",
+        fixedProject ? `project-conversation:${fixedProject.id}` : "conversation",
       );
     }
     return () => {
@@ -627,10 +685,11 @@ function Workspace({
         throw new Error("Attachments are limited to 5 MB each.");
       let current = id;
       if (!current) {
-        const conversation = project
-          ? await api(`/projects/${project.id}/playground`, "POST")
+        const conversation = fixedProject
+          ? await api(`/projects/${fixedProject.id}/playground`, "POST")
           : await api("/conversations", "POST", {
               title: file.name,
+              projectId: scope || undefined,
               folder: folder ?? "",
               agentId: agentId || null,
               profile,
@@ -647,6 +706,7 @@ function Workspace({
       );
       setAttachmentRevision((n) => n + 1);
       await history.refresh();
+      if (!id && scope) await library.refresh();
       return { conversationId: current, attachmentId: attached.id };
     } catch (error) {
       setError((error as Error).message);
@@ -700,9 +760,9 @@ function Workspace({
     let replyDetails: Row = {};
     try {
       if (!current) {
-        const c = project
+        const c = fixedProject
           ? await api(
-              `/projects/${project.id}/playground`,
+              `/projects/${fixedProject.id}/playground`,
               "POST",
               undefined,
               signal,
@@ -712,6 +772,7 @@ function Workspace({
               "POST",
               {
                 title: prompt.slice(0, 80),
+                projectId: scope || undefined,
                 folder: folder ?? "",
                 agentId: agentId || null,
                 profile,
@@ -837,12 +898,13 @@ function Workspace({
       setBusy(false);
       setStatus("");
       await history.refresh();
+      if (!id && scope) await library.refresh();
     }
   }
   return (
     <div
       ref={workspaceElement}
-      className={`workspace ${project ? "project-workspace" : ""} ${historyOpen ? "history-open" : "history-closed"}`}
+      className={`workspace ${fixedProject ? "project-workspace" : ""} ${historyOpen ? "history-open" : "history-closed"}`}
     >
       {historyOpen && (
         <button
@@ -866,9 +928,10 @@ function Workspace({
         <button
           className="new-conversation"
           disabled={locked}
-          onClick={() => selectConversation("")}
+          aria-label="New conversation"
+          onClick={() => fixedProject ? selectConversation("") : openProject("")}
         >
-          <ChatIcon name="new" /> New conversation
+          <ChatIcon name="new" /> New chat
         </button>
         <div className="conversation-search">
           <ChatIcon name="search" />
@@ -889,7 +952,8 @@ function Workspace({
             </button>
           )}
         </div>
-        {history.error && <Notice error>{history.error}</Notice>}
+        {(history.error || library.error || managed.error) &&
+          <Notice error>{history.error || library.error || managed.error}</Notice>}
         <select
           className="folder-filter"
           aria-label="Filter conversations by folder"
@@ -907,6 +971,27 @@ function Workspace({
           ))}
         </select>
         <div className="conversation-items">
+          {!fixedProject && (
+            <ChatProjects
+              projects={library.data ?? []}
+              active={scope}
+              disabled={locked}
+              open={openProject}
+              pin={togglePin}
+              create={() => setLibraryAction({kind:"create"})}
+              drop={(chatId, destination) => {
+                const chat = visibleHistory.find(c => c.id === chatId);
+                if (chat && (chat.projectId ?? "") !== destination)
+                  setLibraryAction({kind:"move",chat:chat as ChatSummary,destination});
+              }}
+            />
+          )}
+          {activeProject && (
+            <button className="library-action new-project-chat" disabled={locked}
+              onClick={() => selectConversation("")}>
+              <ChatIcon name="new"/> New chat in <span>{activeProject.name}</span>
+            </button>
+          )}
           {!history.data && !history.error && (
             <p className="history-empty" role="status">
               Loading conversations…
@@ -934,6 +1019,11 @@ function Workspace({
               )}
               <div
                 className={`conversation-row ${id === c.id ? "selected" : ""}`}
+                draggable={!fixedProject && !locked}
+                onDragStart={e => {
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData(chatDragType, c.id);
+                }}
               >
                 <button
                   className="conversation"
@@ -943,6 +1033,11 @@ function Workspace({
                   onClick={() => selectConversation(c.id)}
                 >
                   <b>{c.title}</b>
+                  {!activeProjectId && c.projectId && (
+                    <small className="chat-folder" aria-hidden="true">
+                      {library.data?.find(p=>p.id===c.projectId)?.name}
+                    </small>
+                  )}
                   {folder === null && c.folder && (
                     <small className="chat-folder" aria-hidden="true">
                       {c.folder}
@@ -955,7 +1050,10 @@ function Workspace({
                     title: c.title,
                     folder: c.folder,
                     pinned: c.pinned,
+                    projectId: c.projectId,
                   }}
+                  onPin={togglePin}
+                  onMove={moveChat}
                   disabled={locked}
                   onChange={setChange}
                 />
@@ -982,13 +1080,18 @@ function Workspace({
             <ChatIcon name="history" />
           </button>
           <div className="chat-heading-title">
-            <strong>{project?.name ?? "Nexus"}</strong>
+            <strong>{activeProject?.name ?? project?.name ?? "Nexus"}</strong>
             <span>
               {conversationTitle ||
-                (project ? "Project chat" : "Your local AI workspace")}
+                (activeProjectId ? "Project chat" : "Your local AI workspace")}
             </span>
           </div>
           <div className="chat-heading-actions">
+            {activeProject && !activeProject.agent_id &&
+              <button className="chat-icon-button" disabled={locked} title="Edit project"
+                onClick={()=>setLibraryAction({kind:"edit",project:activeProject})}>
+                <ChatIcon name="rename"/>
+              </button>}
             <button
               className="chat-icon-button"
               aria-label="Start a new conversation"
@@ -1004,7 +1107,10 @@ function Workspace({
                   id,
                   title: conversationTitle || "Conversation",
                   ...organization,
+                  projectId: scope,
                 }}
+                onPin={togglePin}
+                onMove={moveChat}
                 disabled={locked || loading}
                 onChange={setChange}
               />
@@ -1170,10 +1276,11 @@ function Workspace({
           )}
           {!loading && !messages.length && (
             <div className="chat-welcome">
-              <span className="large-mark">✦</span>
+              <span className="large-mark">{activeProject ? <ChatIcon name="folder"/> : "✦"}</span>
               <h1>
                 {talking
                   ? "Let’s talk"
+                  : activeProject ? activeProject.name
                   : project
                     ? "Ask about your project"
                     : "What’s on your mind?"}
@@ -1181,13 +1288,25 @@ function Workspace({
               <p>
                 {talking
                   ? "Pause to send each thought. Your words stay in chat. The microphone pauses during replies."
+                  : activeProject ? "Start a new chat here or pick up a previous one."
                   : project
                     ? "Explore your documents and ask questions, with sources you can check."
                     : agentId
                       ? "Ask your specialist a question."
                       : "Type a message or choose Talk for a hands-free conversation."}
               </p>
-              {!talking && (
+              {activeProject && !talking && !id && (
+                <div className="project-recent">
+                  {visibleHistory.slice(0,5).map(c => (
+                    <button key={c.id} disabled={locked} onClick={()=>selectConversation(c.id)}>
+                      <ChatIcon name={c.pinned ? "pin" : "history"}/>
+                      <span>{c.title}</span>
+                      <small>{conversationDate(c.updatedAt)}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!talking && !activeProject && (
                 <div className="suggestions">
                   {(project
                     ? [
@@ -1355,6 +1474,7 @@ function Workspace({
                           );
                           selectConversation(c.id);
                           await history.refresh();
+                          if (scope) await library.refresh();
                         }}
                       >
                         Branch here
@@ -1468,7 +1588,7 @@ function Workspace({
               <div className="composer-popover">
                 <SkillRunner
                   conversationId={id || undefined}
-                  projectId={project?.id}
+                  projectId={activeProjectId || undefined}
                   enabled={project?.agent?.draft?.tools}
                 />
               </div>
@@ -1664,6 +1784,17 @@ function Workspace({
           </div>
         </div>
       </section>
+      {libraryAction && <LibraryDialog
+        action={libraryAction}
+        projects={library.data ?? []}
+        close={()=>setLibraryAction(null)}
+        saved={async (action, destination, agent) => {
+          await Promise.all([library.refresh(), history.refresh(), folders.refresh()]);
+          if (action.kind === "create") openProject(destination);
+          if (action.kind === "move" && action.chat.id === id)
+            changeScope(destination, agent);
+        }}
+      />}
       {change && (
         <ConversationDialog
           change={change}
@@ -1693,7 +1824,10 @@ function Workspace({
               } else if (saved.action === "rename") setConversationTitle(title);
             }
             await Promise.all([history.refresh(), folders.refresh()]);
-            if (saved.action === "delete" && folder) setFolder(null);
+            if (saved.action === "delete") {
+              if (folder) setFolder(null);
+              await library.refresh();
+            }
           }}
         />
       )}
@@ -4774,6 +4908,8 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [mobile, setMobile] = useState(false);
+  const [railOpen, setRailOpen] = useState(false);
+  useEffect(() => setRailOpen(false), [page]);
   const [chatFocus, setChatFocus] = useState(
     () => sessionStorage.getItem("chat-focus") === "true",
   );
@@ -4849,9 +4985,16 @@ function App() {
   ];
   return (
     <div
-      className={`shell ${mobile ? "nav-open" : ""} ${page === "AI Workspace" && chatFocus ? "chat-focused" : ""}`}
+      className={`shell ${page === "AI Workspace" ? "workspace-shell" : ""} ${mobile ? "nav-open" : ""} ${page === "AI Workspace" && chatFocus ? "chat-focused" : ""}`}
     >
-      <aside className="sidebar">
+      <aside
+        className="sidebar"
+        data-expanded={railOpen}
+        onPointerEnter={() => {
+          if (page === "AI Workspace") setRailOpen(true);
+        }}
+        onPointerLeave={() => setRailOpen(false)}
+      >
         <a
           className="brand"
           href="#"
@@ -4885,6 +5028,7 @@ function App() {
         </div>
         <button
           className="primary create-project"
+          aria-label="Create AI Project"
           onClick={() => navigate("Create AI Project")}
         >
           Create AI Project
@@ -4898,9 +5042,11 @@ function App() {
                   ? "active"
                   : ""
               }
+              title={item}
               aria-current={page === item ? "page" : undefined}
               onClick={() => navigate(item)}
             >
+              {page === "AI Workspace" && <StudioIcon name={item} />}
               {item}
             </button>
           ))}

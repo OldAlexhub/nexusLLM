@@ -105,6 +105,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
       z.object({
         title: z.string().max(120).optional(),
         folder: z.string().trim().max(48).optional(),
+        projectId: z.string().min(1).max(100).optional(),
         agentId: z.string().nullable().optional(),
         profile: profileEnum.optional(),
       }),
@@ -126,6 +127,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
     const body = parse(
       z.union([
         z.object({ title: z.string().trim().min(1).max(120) }).strict(),
+        z.object({ pinned: z.boolean() }).strict(),
         z
           .object({ folder: z.string().trim().max(48), pinned: z.boolean() })
           .strict(),
@@ -140,6 +142,19 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         body.folder,
         body.pinned,
       );
+      return { ok: true };
+    }
+    if ("pinned" in body) {
+      const result = await ctx.db.run(
+        "UPDATE conversations SET pinned=? WHERE id=? AND tenant_id=? AND user_id=? AND source='studio'",
+        [
+          String(body.pinned),
+          (req.params as { id: string }).id,
+          p.tenantId,
+          p.userId,
+        ],
+      );
+      if (!result.changes) throw AppError.notFound("Conversation");
       return { ok: true };
     }
     await ctx.chat.renameConversation(

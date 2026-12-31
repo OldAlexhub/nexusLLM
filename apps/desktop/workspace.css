@@ -194,7 +194,7 @@ header,
 }
 #app {
   display: grid;
-  grid-template-columns: 222px minmax(0, 1fr);
+  grid-template-columns: clamp(240px, 23vw, 282px) minmax(0, 1fr);
   height: 100vh;
 }
 aside {
@@ -206,7 +206,7 @@ aside {
   border-right: 1px solid #ffffff0c;
 }
 aside .brand {
-  margin: 0 9px 26px;
+  margin: 0 9px 18px;
 }
 aside button,
 header strong,
@@ -223,7 +223,146 @@ aside button {
 .outline {
   border: 1px solid var(--line);
 }
+#app.sidebar-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sidebar-closed aside {
+  display: none;
+}
+#toggle-sidebar {
+  font-size: 20px;
+  line-height: 1;
+  padding: 6px;
+  color: var(--muted);
+}
+#search {
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  border: 0;
+  background: var(--surface);
+}
+#history h4,
+aside h4 {
+  margin: 16px 12px 6px;
+  letter-spacing: 0.3px;
+  font-size: 12px;
+}
+#history .small {
+  margin: 10px 12px;
+}
+.library-row,
+.open-item,
+.library-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.library-row {
+  border-radius: 9px;
+  min-width: 0;
+  font-size: 13px;
+}
+.library-row:hover {
+  background: var(--surface);
+}
+.library-row.drop {
+  outline: 1px solid var(--mint);
+  outline-offset: -1px;
+}
+.library-row button:hover {
+  background: transparent;
+  color: var(--mint);
+}
+.library-row .open-item {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 9px;
+  padding-right: 0;
+}
+.open-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.open-item svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  color: var(--muted);
+}
+.open-item svg:last-child {
+  width: 15px;
+  color: var(--mint);
+}
+.library-row .more {
+  width: 30px;
+  padding: 9px 4px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.library-row:not(:hover, :focus-within, .active) .more {
+  opacity: 0;
+}
+.in-project {
+  color: var(--mint);
+  font-size: 13px;
+}
+.all-chats {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 13px;
+}
+#organize {
+  width: min(400px, 90vw);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 24px;
+  box-shadow: 0 20px 90px #0005;
+}
+#organize::backdrop {
+  background: #0008;
+}
+#organize h2 {
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+#library-options button {
+  width: 100%;
+  display: block;
+}
+#organize input,
+#organize select {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  margin: 8px 0;
+  border: 1px solid var(--line);
+}
+.library-buttons {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+#library-error {
+  color: #ffa298;
+}
+#welcome-title {
+  overflow-wrap: anywhere;
+}
 #history {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
   overflow: auto;
   min-height: 0;
   flex: 1;
@@ -234,6 +373,21 @@ h4,
   font-size: 10px;
   letter-spacing: 1.5px;
   margin: 25px 12px 9px;
+}
+@media (max-height: 680px) {
+  aside {
+    padding-top: 10px;
+  }
+  aside .brand {
+    margin-bottom: 8px;
+  }
+  aside > button {
+    padding-block: 5px;
+  }
+  #history h4,
+  aside h4 {
+    margin-top: 8px;
+  }
 }
 #account {
   border-top: 1px solid var(--line);

@@ -6,6 +6,9 @@ export function ChatIcon({
   name,
 }: {
   name:
+    | "folder"
+    | "pin"
+    | "plus"
     | "new"
     | "history"
     | "close"
@@ -20,6 +23,11 @@ export function ChatIcon({
     | "export";
 }) {
   const paths: Record<typeof name, ReactNode> = {
+    folder: (
+      <path d="M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 2h18" />
+    ),
+    pin: <path d="m14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4 1-3ZM9 15l-6 6" />,
+    plus: <path d="M5 12h14M12 5v14" />,
     new: (
       <>
         <path d="M12 5H5v14h14v-7M14 4l6 6M10 14l2-6 6-6 4 4-6 6-6 2Z" />
@@ -100,6 +108,7 @@ export type ChatSummary = {
   updatedAt?: string;
   folder?: string;
   pinned?: boolean;
+  projectId?: string | null;
 };
 export type ChatChange = {
   chat: ChatSummary;
@@ -111,7 +120,11 @@ export function ConversationMenu({
   chat,
   disabled,
   onChange,
+  onPin,
+  onMove,
 }: {
+  onPin: (chat: ChatSummary) => void;
+  onMove?: (chat: ChatSummary) => void;
   chat: ChatSummary;
   disabled: boolean;
   onChange: (change: ChatChange) => void;
@@ -129,6 +142,12 @@ export function ConversationMenu({
     <details
       className="conversation-menu"
       ref={ref}
+      onToggle={(e) => {
+        if (e.currentTarget.open)
+          e.currentTarget
+            .querySelector(".conversation-menu-panel")
+            ?.scrollIntoView({ block: "nearest" });
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && ref.current?.open) {
           ref.current.open = false;
@@ -150,6 +169,26 @@ export function ConversationMenu({
       </summary>
       {!disabled && (
         <div className="conversation-menu-panel">
+          <button
+            type="button"
+            onClick={() => {
+              if (ref.current) ref.current.open = false;
+              onPin(chat);
+            }}
+          >
+            <ChatIcon name="pin" /> {chat.pinned ? "Unpin chat" : "Pin chat"}
+          </button>
+          {onMove && (
+            <button
+              type="button"
+              onClick={() => {
+                if (ref.current) ref.current.open = false;
+                onMove(chat);
+              }}
+            >
+              <ChatIcon name="folder" /> Move to project
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { VerificationClock } from "../../apps/server/src/modules/security/verification-clock";
 import { totpCode } from "../../apps/server/src/modules/security/totp";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { Projects } from "../../apps/server/src/modules/projects";
 import { testContext } from "../helpers";
 import { buildServer } from "../../apps/server/src/http/server";
 import { newId, nowIso } from "../../apps/server/src/modules/shared";
@@ -581,4 +582,180 @@ it("offers working history, rename and delete controls on mobile and sends throu
     .getByRole("button", { name: "Close conversation history", exact: true })
     .click({ position: { x: 370, y: 200 } });
   expect(errors).toEqual([]);
+});
+
+it("creates, pins and reopens projects, moves chats and starts scoped chats", async () => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const example = await env.ctx.chat.createConversation(tenantId, userId, {
+    title: "Launch budget",
+  });
+  await message(example.id, "user", "Budget?");
+  await message(example.id, "assistant", "45");
+  await page.reload();
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("dialog");
+  const create = async (name: string) => {
+    await button("New project").click();
+    await dialog.getByLabel("Project name").fill(name);
+    await dialog.getByLabel("Instructions").fill("Prefer short answers.");
+    await button("Create project").click();
+    await page.getByRole("heading", { name, exact: true }).waitFor();
+  };
+  await create("Launch notes");
+  await page.getByTitle("Pin Launch notes").click();
+  await create("Travel plans");
+  await page.getByTitle("Unpin Launch notes").waitFor();
+  expect(await page.locator(".library-project").first().innerText()).toContain(
+    "Launch notes",
+  );
+  await button("All chats").click();
+  const title = "Launch budget";
+  await menu(title, "Pin chat");
+  await row(title).dragTo(button("Launch notes"));
+  await button("Move chat").click();
+  await button("Launch notes").click();
+  await row(title).getByRole("button", { name: title, exact: true }).click();
+  await page.locator(".message.assistant").first().waitFor();
+  await page.reload();
+  await page.locator(".chat-heading-title").getByText("Launch notes").waitFor();
+  await page.getByTitle("Unpin Launch notes").waitFor();
+  await page.getByRole("heading", { name: "Pinned" }).waitFor();
+  expect(
+    await page.locator(".message.assistant .markdown").last().innerText(),
+  ).toContain("45");
+  await button("New chat in Launch notes").click();
+  const input = page.getByLabel("Message", { exact: true });
+  await input.fill("Calculate 20% of 100");
+  await input.press("Enter");
+  await button("Regenerate").waitFor();
+  const chatId = await page.evaluate(() =>
+    sessionStorage.getItem("conversation"),
+  );
+  const projectId = (await env.ctx.chat.conversation(tenantId, userId, chatId!))
+    .projectId;
+  expect(projectId).toBeTruthy();
+  expect(
+    (
+      await env.ctx.chat.conversations(
+        tenantId,
+        userId,
+        undefined,
+        undefined,
+        projectId!,
+      )
+    ).length,
+  ).toBe(2);
+  await button("Launch notes").click();
+  await page.locator(".project-recent button").nth(1).waitFor();
+  await page.screenshot({ path: folder + "/projects.png" });
+  await menu(title, "Unpin chat");
+  await menu(title, "Move to project");
+  await dialog
+    .getByLabel("Destination")
+    .selectOption({ label: "Travel plans" });
+  await button("Move chat").click();
+  await row(title).waitFor({ state: "detached" });
+  await button("Travel plans").click();
+  await row(title).getByRole("button", { name: title, exact: true }).click();
+  await page.locator(".message.assistant").first().waitFor();
+  await menu(title, "Move to project");
+  await dialog.getByLabel("Destination").selectOption({ label: "No project" });
+  await button("Move chat").click();
+  await page
+    .locator(".chat-heading-title")
+    .getByText("Nexus", { exact: true })
+    .waitFor();
+  await menu(title, "Move to project");
+  await dialog.getByLabel("Destination").selectOption("new");
+  await dialog.getByLabel("Project name").fill("Budget");
+  await button("Create and move").click();
+  await page
+    .locator(".chat-heading-title")
+    .getByText("Budget", { exact: true })
+    .waitFor();
+  await page.getByTitle("Unpin Launch notes").click();
+  await page.getByTitle("Pin Launch notes").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await button("Show conversation history").click();
+  await button("Travel plans").click();
+  await page.getByRole("heading", { name: "Travel plans" }).waitFor();
+  await page.getByTitle("Edit project").click();
+  await dialog.getByLabel("Project name").fill("Summer trip");
+  await button("Save changes").click();
+  await page.getByRole("heading", { name: "Summer trip" }).waitFor();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 2,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+}, 60000);
+
+it("opens a managed project and keeps its specialist on attachment-first chats", async () => {
+  const managed = await new Projects(env.ctx).create(tenantId, userId, {
+    name: "Field notes",
+    description: "Use the field notes",
+    templateId: "custom",
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.reload();
+  await page.getByRole("button", { name: "Field notes", exact: true }).click();
+  await page
+    .getByRole("heading", { name: "Field notes", exact: true })
+    .waitFor();
+  const specialist = page.getByLabel("Specialist", { exact: true });
+  expect(await specialist.isDisabled()).toBe(true);
+  await expect.poll(() => specialist.inputValue()).toBe(managed.agent_id);
+  await page.getByLabel("Attach file", { exact: true }).setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Details"),
+  });
+  await page
+    .getByLabel("Download attachment notes.txt", { exact: true })
+    .first()
+    .waitFor();
+  const id = await page.evaluate(() => sessionStorage.getItem("conversation"));
+  expect(await env.ctx.chat.conversation(tenantId, userId, id!)).toMatchObject({
+    agentId: managed.agent_id,
+    projectId: managed.id,
+  });
+  await menu("notes.txt", "Move to project");
+  await page.getByRole("dialog").getByLabel("Destination").selectOption("");
+  await page.getByRole("button", { name: "Move chat", exact: true }).click();
+  await page
+    .locator(".chat-heading-title")
+    .getByText("Nexus", { exact: true })
+    .waitFor();
+  expect(await specialist.inputValue()).toBe("");
+  expect(
+    await page
+      .getByLabel("Download attachment notes.txt", { exact: true })
+      .first()
+      .isVisible(),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+}, 30000);
+
+it("keeps New chat reachable immediately after entering from Studio", async () => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + "/#Home");
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "AI Workspace", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "New conversation", exact: true })
+    .click({ timeout: 3000 });
+  await page.getByRole("heading", { name: "What’s on your mind?" }).waitFor();
+  await page.locator(".sidebar .brand-mark").hover();
+  await expect
+    .poll(async () => (await page.locator(".sidebar").boundingBox())!.width)
+    .toBeGreaterThan(200);
+  await page.getByRole("heading", { name: "What’s on your mind?" }).hover();
+  await expect
+    .poll(async () => (await page.locator(".sidebar").boundingBox())!.width)
+    .toBeLessThan(80);
 });

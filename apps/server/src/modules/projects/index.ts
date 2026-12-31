@@ -204,16 +204,10 @@ export class Projects {
 
   async conversation(tenantId: string, userId: string, id: string) {
     const p = await this.require(tenantId, userId, id);
-    const conversation = await this.ctx.chat.createConversation(
-      tenantId,
-      userId,
-      { title: `${p.name} playground`, agentId: p.agent_id },
-    );
-    await this.ctx.db.run("UPDATE conversations SET project_id=? WHERE id=?", [
-      id,
-      conversation.id,
-    ]);
-    return { ...conversation, projectId: id };
+    return this.ctx.chat.createConversation(tenantId, userId, {
+      title: `${p.name} playground`,
+      projectId: id,
+    });
   }
 
   async convert(tenantId: string, userId: string, id: string) {

@@ -45,7 +45,19 @@
       <aside>
         <div class="brand"><i>И</i> NEXUS</div>
         <button class="outline" id="new">＋ &nbsp; New chat</button>
-        <h4>WORKSPACE</h4>
+        <input
+          id="search"
+          aria-label="Search chats and projects"
+          placeholder="Search chats and projects"
+          type="search"
+        />
+        <div id="history">
+          <h4>Projects</h4>
+          <button id="create-group">＋ &nbsp; New project</button>
+          <div id="groups"></div>
+          <div id="threads"></div>
+        </div>
+        <h4>Workspace</h4>
         <button id="folder">▱ &nbsp; Choose folder</button>
         <button data-mode="Files">⌕ &nbsp; Find files</button>
         <button id="show">Show in Explorer ↗</button>
@@ -53,8 +65,6 @@
           <button id="build">▷ &nbsp; Run build</button
           ><button id="test">✓ &nbsp; Run tests</button>
         </div>
-        <h4>RECENT</h4>
-        <div id="history"></div>
         <button id="update" title="Check for desktop updates">
           Check for updates
         </button>
@@ -65,6 +75,14 @@
       </aside>
       <section id="work">
         <header>
+          <button
+            id="toggle-sidebar"
+            aria-label="Hide sidebar"
+            aria-expanded="true"
+            title="Toggle sidebar"
+          >
+            ◫
+          </button>
           <strong id="title">New chat</strong
           ><select id="access" aria-label="Access">
             <option>Read only</option>
@@ -76,7 +94,7 @@
         <main>
           <section id="welcome">
             <div class="tag">NEXUS AI WORKSPACE</div>
-            <h1>What are we building?</h1>
+            <h1 id="welcome-title">What are we building?</h1>
             <p>Work with files on this PC and your model on the server.</p>
             <div class="tiles">
               <button data-mode="Build"><b>◇</b> Build a project</button
@@ -114,8 +132,19 @@
               <button id="attach" title="Attach files or an image">
                 ＋ Attach
               </button>
-              <select id="routingMode" title="Model routing for enabled projects" aria-label="Model routing"><option value="">Project</option><option value="auto">Auto</option><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="deep">Deep</option><option value="manual">Manual</option></select>
-      <select id="mode" aria-label="Mode">
+              <select
+                id="routingMode"
+                title="Model routing for enabled projects"
+                aria-label="Model routing"
+              >
+                <option value="">Project</option>
+                <option value="auto">Auto</option>
+                <option value="fast">Fast</option>
+                <option value="balanced">Balanced</option>
+                <option value="deep">Deep</option>
+                <option value="manual">Manual</option>
+              </select>
+              <select id="mode" aria-label="Mode">
                 <option>Agent</option>
                 <option>Chat</option>
                 <option>Files</option>
@@ -131,6 +160,24 @@
         </footer>
       </section>
     </div>
+    <dialog id="organize" aria-labelledby="organize-title">
+      <form id="library-form">
+        <h2 id="organize-title"></h2>
+        <label id="name-label"
+          >Name<input id="item-name" maxlength="120" autocomplete="off"
+        /></label>
+        <label id="destination-label"
+          >Destination<select id="destination"></select
+        ></label>
+        <div id="library-options"></div>
+        <p id="library-hint" class="small"></p>
+        <p id="library-error" role="alert" hidden></p>
+        <div class="library-buttons">
+          <button id="cancel-library" type="button">Cancel</button>
+          <button class="primary" id="save-library">Save</button>
+        </div>
+      </form>
+    </dialog>
     <button id="notice" hidden role="alert"></button>
   </body>
 </html>

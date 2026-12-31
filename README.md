@@ -40,8 +40,10 @@ Results stay separate from legacy model selection and training approval.
 [Acceptance evidence](docs/PHASE_1_ACCEPTANCE.md) ·
 [NEXUS 3.0 roadmap](docs/NEXUS_3_ROADMAP.md)
 
-AI Workspace now has a compact chat layout, mobile conversation history, title
-search and **⋯** menus to rename, export or delete conversations with confirmation.
+In **AI Workspace**, create a project in the chat sidebar, drag in existing
+chats and pin the projects or conversations you use most. Use **⋯ → Move to
+project** on mobile or with the keyboard. The Windows app organizes its local
+chat history separately from Studio.
 [Workspace guide](docs/WORKSPACE_GUIDE.md).
 
 **My Projects** includes project deletion with confirmation. New built-in

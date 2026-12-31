@@ -22,6 +22,7 @@
     "appId": "com.oldalexhub.nexus.workspace",
     "files": [
       "main.cjs",
+      "library.cjs",
       "updates.cjs",
       "update-key.pem",
       "preload.cjs",

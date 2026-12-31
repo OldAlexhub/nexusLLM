@@ -1,3 +1,5 @@
+import { localLibrary } from "./library.js";
+const renderLibrary = localLibrary(invoke);
 const $ = (id) => document.getElementById(id),
   api = window.workspace,
   main = document.querySelector("main");
@@ -80,8 +82,9 @@ function displayUpdate(next) {
     : "v" + state.version + " · Check for updates";
   $("update").classList.toggle("primary", !!next);
 }
-function render(s) {
+function render(s, action, error) {
   state = s;
+  renderLibrary(s, action, error);
   $("app").hidden = !s.project;
   $("login").hidden = !!s.project;
   $("choices").replaceChildren(
@@ -107,17 +110,6 @@ function render(s) {
   $("folder").title = s.root || "Choose a folder to build in";
   $("show").hidden = !s.root;
   $("scripts").hidden = s.access !== "Computer";
-  $("title").textContent =
-    s.threads.find((t) => t.id === s.active)?.title || "New chat";
-  $("history").replaceChildren(
-    ...s.threads.map((t) =>
-      button(
-        t.title,
-        () => invoke("thread", t.id),
-        s.active === t.id ? "active" : "",
-      ),
-    ),
-  );
   $("welcome").hidden = !!s.turns.length;
   $("chips").replaceChildren(
     ...s.attachments.map((name, i) =>
@@ -301,7 +293,10 @@ async function invoke(action, data) {
   try {
     const result = await api.invoke(action, data);
     if (result.error) error(result.error);
-    else if (["send", "new", "thread", "logout"].includes(action)) {
+    else if (
+      ["send", "new", "thread", "logout"].includes(action) ||
+      (action === "library" && data.kind === "create")
+    ) {
       if (action !== "send") $("prompt").value = "";
       else if (!work) follow.accepted(data.prompt);
       $("query").value = $("start").value = "";
@@ -310,7 +305,7 @@ async function invoke(action, data) {
         $("mode").value = "Agent";
     }
     $("live").textContent = "";
-    render(result.state);
+    render(result.state, action, result.error);
   } catch (e) {
     error(e.message);
   } finally {

@@ -342,10 +342,22 @@ async function send(data, signal, previous) {
     prompt,
     mode,
     requestedMode: data.mode,
+    routingMode: data.routingMode,
     answer: "",
     query: data.query,
     local: !!action || mode === "Task",
     names: attached.map((a) => a.name),
+  };
+  const routedConnection = {
+    ...connection,
+    routingMode: turn.routingMode,
+    onExecution: (x) => {
+      turn.execution = x;
+      turn.routingNotice = false;
+    },
+    onRoutingUnavailable: () => {
+      turn.routingNotice = true;
+    },
   };
   accept(turn, previous);
   t.turns = [...history.slice(-29), turn];
@@ -366,7 +378,7 @@ async function send(data, signal, previous) {
     else if (mode === "Browser") {
       Object.assign(
         turn,
-        await browse(connection, {
+        await browse(routedConnection, {
           goal: goal || prompt,
           start,
           signal,
@@ -396,7 +408,7 @@ async function send(data, signal, previous) {
           progress("Reading image…");
           context.push({
             name: a.name,
-            description: await describe(connection, a, prompt, signal),
+            description: await describe(routedConnection, a, prompt, signal),
           });
         } else if (mode === "Build" && a.editable)
           files.push({ path: a.name, content: a.content });
@@ -423,7 +435,7 @@ async function send(data, signal, previous) {
         else context.push(...gathered);
       }
       let text = "";
-      const input = await respond(connection, {
+      const input = await respond(routedConnection, {
         turn,
         prompt,
         history,
@@ -449,7 +461,7 @@ async function send(data, signal, previous) {
       if (mode === "Build") {
         const checkpoint = drafts.get(t) || {};
         drafts.set(t, checkpoint);
-        const draft = await work.draft(agent.prepare, connection, {
+        const draft = await work.draft(agent.prepare, routedConnection, {
           prompt: input,
           userPrompt: prompt,
           confirmRead: (names) =>

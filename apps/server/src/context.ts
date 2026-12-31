@@ -1,3 +1,4 @@
+import { Orchestrator } from "./modules/orchestration";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { AppConfig } from "./config";
@@ -69,6 +70,7 @@ export interface AppContext {
   databaseTools: DatabaseTools;
   mcp: McpTools;
   chat: ChatService;
+  orchestrator: Orchestrator;
   skills: Skills;
   studioRuntimes: StudioRuntimes;
   managedSearch: ManagedSearch;
@@ -130,7 +132,12 @@ export async function createContext(
   const settings = new Settings(db);
   const box = await openSecretBox(config, settings, log);
   const audit = new AuditLog(db);
-  const identity = new Identity(db, box, config.dataDir, new VerificationClock(config.verifyNetworkTime));
+  const identity = new Identity(
+    db,
+    box,
+    config.dataDir,
+    new VerificationClock(config.verifyNetworkTime),
+  );
   const tenants = new Tenants(db);
   const apiKeys = new ApiKeys(db);
   const engine = new Engine(config, settings, log);
@@ -335,6 +342,19 @@ export async function createContext(
     managedSearch,
   });
   chat.connectSkills(skills);
+  const orchestrator = new Orchestrator({
+    db,
+    engine,
+    models,
+    training,
+    skills,
+    embedder,
+    attachments,
+    databaseTools,
+    integrations,
+    mcp,
+  });
+  chat.orchestrator = orchestrator;
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
 
@@ -367,6 +387,7 @@ export async function createContext(
     integrations,
     databaseTools,
     chat,
+    orchestrator,
     skills,
     studioRuntimes,
     managedSearch,

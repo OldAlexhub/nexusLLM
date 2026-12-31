@@ -1,3 +1,4 @@
+import { runSandbox } from "../coding/sandbox";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { agentConfigSchema, type AgentConfig } from "../agents";
@@ -47,6 +48,9 @@ import {
 } from "./inference-budget";
 
 export interface SkillScope {
+  inlineCheck?: boolean;
+  manualOnly?: boolean;
+  blockedAutomatic?: string[];
   editorImage?: { filename: string; content: Buffer };
   /** Set only by the Studio microphone endpoint, never by skill arguments. */
   voiceTurn?: { recording?: Buffer; reply?: Buffer };
@@ -92,7 +96,7 @@ export interface SkillResult {
   adapterId?: string | null;
   status?: "complete" | "needs_review";
   nextAction?: { page: string; label: string };
-  desktop?: {task:string; slug?:string};
+  desktop?: { task: string; slug?: string };
   runId?: string;
   skill?: string;
 }
@@ -172,6 +176,12 @@ const CORE = [
 ];
 
 /** Registered application code only. No uploaded JavaScript, shell, arbitrary SQL or executable plugins. */
+export function legacyResearchIntent(query: string) {
+  return /\b(search (?:the )?(?:web|internet)|web search|look (?:it |this )?up|find (?:current|recent|sources|information)|browse (?:the )?(?:web|internet)|(?:latest|current|today'?s|recent) (?:news|events|weather|headlines|price|exchange rate)|weather|forecast|what(?:'s| is) happening|read (?:this |the )?(?:page|website|article)|compare (?:these |the )?(?:sources|pages|articles))\b|https:\/\/|(?:ابحث|الطقس|أخبار اليوم|آخر الأخبار)/i.test(
+    query,
+  );
+}
+
 export class Skills {
   private semantic: SemanticPolicy;
   private authorizedScopes = new WeakSet<SkillScope>();
@@ -572,13 +582,51 @@ export class Skills {
       name: "Software development",
       description:
         "Inspect imported repositories and use reviewed coding, isolated JavaScript/TypeScript tests and GitHub publication workflows.",
-      schema: z.object({ repositoryId: z.string().max(100).optional() }),
+      schema: z.object({
+        repositoryId: z.string().max(100).optional(),
+        inlineTest: z.string().min(1).max(20000).optional(),
+      }),
       configuration: ["An imported repository"],
       run: async (input, s) => {
         if (!s.userId || (s.apiKeyId && !s.projectId))
           throw AppError.forbidden(
             "Repository access needs an authorized project owner and project scope.",
           );
+        if (input.inlineTest) {
+          if (s.apiKeyId || !s.conversationId || !s.inlineCheck)
+            throw AppError.forbidden(
+              "Run explicit inline tests from your Studio conversation.",
+            );
+          const release = await this.ctx.engine.reserveExternal(
+            384 * 1024 ** 2,
+          );
+          try {
+            const report = await runSandbox(
+              [{ path: "inline.test.js", content: input.inlineTest }],
+              ["inline.test.js"],
+              s.signal,
+            );
+            return {
+              text:
+                "Isolated JavaScript tests · " +
+                report.tests.filter((x) => x.passed).length +
+                "/" +
+                report.tests.length +
+                " passed · " +
+                report.assertions +
+                " assertions" +
+                (report.error ? "\n" + report.error : "") +
+                report.tests
+                  .filter((x) => !x.passed)
+                  .map((x) => "\n" + x.name + " · " + x.error)
+                  .join(""),
+              status: report.passed ? "complete" : "needs_review",
+              data: report,
+            };
+          } finally {
+            release();
+          }
+        }
         const repositories = (
           await this.ctx.coding.list(s.tenantId, s.userId)
         ).filter((r) => !s.projectId || r.project_id === s.projectId);
@@ -922,6 +970,12 @@ export class Skills {
     };
   }
   async execute(id: string, raw: unknown, s: SkillScope): Promise<SkillResult> {
+    if (s.blockedAutomatic?.includes(id))
+      return {
+        skill: "routing_review",
+        status: "needs_review",
+        text: "This automatic skill is disabled in Routing. Select the skill explicitly or adjust your preferences.",
+      };
     meter(s);
     const d = this.definitions.get(id);
     if (!d) throw AppError.invalid("That skill is unavailable.");
@@ -1047,9 +1101,13 @@ export class Skills {
     meter(s);
     // The mic contains audio, not a text question. Apply project scope when
     // the transcript enters chat. Skill and user checks still run in execute.
-    if (s.voiceTurn?.recording && manual?.id === "transcribe" && !manual.input.summarize) {
+    if (
+      s.voiceTurn?.recording &&
+      manual?.id === "transcribe" &&
+      !manual.input.summarize
+    ) {
       this.authorizedScopes.add(s);
-      return this.execute("transcribe",manual.input,s);
+      return this.execute("transcribe", manual.input, s);
     }
     const refusal = boundaryRefusal(s.config?.boundaries, query);
     if (refusal) return { text: refusal, skill: "project_boundaries" };
@@ -1099,6 +1157,7 @@ export class Skills {
       if (blocked) return { text: blocked, skill: "project_boundaries" };
       return this.execute(manual.id, manual.input, s);
     }
+    if (s.manualOnly && s.config?.boundaries?.mode !== "strict") return null;
     const desktop = desktopIntent(query);
     if (desktop && s.userId && s.conversationId && !s.apiKeyId) {
       const browser = !s.config || s.config.tools.includes("browser_read");
@@ -1281,11 +1340,7 @@ export class Skills {
           label: "Review a reminder or scheduled task",
         },
       };
-    const wantsResearch =
-      /\b(search (?:the )?(?:web|internet)|web search|look (?:it |this )?up|find (?:current|recent|sources|information)|browse (?:the )?(?:web|internet)|(?:latest|current|today'?s|recent) (?:news|events|weather|headlines|price|exchange rate)|weather|forecast|what(?:'s| is) happening|read (?:this |the )?(?:page|website|article)|compare (?:these |the )?(?:sources|pages|articles))\b|https:\/\/|(?:ابحث|الطقس|أخبار اليوم|آخر الأخبار)/i.test(
-        query,
-      );
-    if (wantsResearch) {
+    if (legacyResearchIntent(query)) {
       const preferences = await this.preferences(s.tenantId, s.userId);
       const allowed =
         s.allowResearch ??

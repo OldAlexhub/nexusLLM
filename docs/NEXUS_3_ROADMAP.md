@@ -5,7 +5,7 @@ This roadmap covers independent execution on one computer at a time. Distributed
 | Phase | Work | State | Depends on | Outstanding work and required evidence |
 | --- | --- | --- | --- | --- |
 | 1 | Intelligence Evaluation Laboratory | Implemented locally, sign-off open | Existing registry, Jobs, Studio, PostgreSQL | [Baseline](NEXUS_3_IMPLEMENTATION_STATUS.md) and [acceptance register](PHASE_1_ACCEPTANCE.md). Remaining evidence covers editorial calibration, the second host and a clean single-pass regression run. |
-| 2 | Intelligent Model and Tool Routing | Not started | 1 | Design and independently evaluate choices against frozen baselines. No acceptance evidence. |
+| 2 | Intelligent Model and Tool Routing | Implemented locally, sign-off open | 1 | [Orchestration](INTELLIGENCE_ORCHESTRATION.md), [measurements](ROUTING_EVALUATION.md) and [acceptance](PHASE_2_ACCEPTANCE.md). Validate on independent workloads, GPU hardware and packaged clients before promotion. |
 | 3 | Advanced Reasoning and Self-Correction | Not started | 1–2 | Verify correction gains and latency costs on untouched examples. No acceptance evidence. |
 | 4 | Evolving Long-Term Memory | Not started | 1–3 | Verify recall, updates, deletion and privacy over time. No acceptance evidence. |
 | 5 | Autonomous Task Execution | Not started | 2–4 | Verify permissions, execution outcomes and interruption handling. No acceptance evidence. |

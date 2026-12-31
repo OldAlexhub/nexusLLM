@@ -267,11 +267,23 @@ function register(context, vscode, { dispatch, taskCommand }) {
       prompt,
       mode,
       requestedMode: msg.mode,
+      routingMode: msg.routingMode,
       answer: "",
       names: input.map((x) => x.name),
       query: msg.query,
       start,
       local: mode === "Task" || !!action,
+    };
+    const routedConnection = {
+      ...connection,
+      routingMode: turn.routingMode,
+      onExecution: (x) => {
+        turn.execution = x;
+        turn.routingNotice = false;
+      },
+      onRoutingUnavailable: () => {
+        turn.routingNotice = true;
+      },
     };
     accept(turn, previous);
     t.turns = [...history.slice(-29), turn];
@@ -304,7 +316,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       } else if (mode === "Browser") {
         Object.assign(
           turn,
-          await browse(connection, {
+          await browse(routedConnection, {
             start,
             goal: goal || prompt,
             signal,
@@ -340,7 +352,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
             contextItems.push({
               image: item.name,
               description: await describe(
-                connection,
+                routedConnection,
                 item,
                 "Describe the image in detail for a developer, including text, colors and layout. User request: " +
                   prompt,
@@ -369,7 +381,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
           if (mode === "Build") files.push(...gathered);
           else contextItems.push(...gathered);
         }
-        const request = await respond(connection, {
+        const request = await respond(routedConnection, {
           turn,
           prompt,
           history,
@@ -388,7 +400,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
           progress("Planning files…");
           const checkpoint = builds.get(t) || {};
           builds.set(t, checkpoint);
-          const proposal = await work.draft(agent.prepare, connection, {
+          const proposal = await work.draft(agent.prepare, routedConnection, {
             checkpoint,
             prompt: request,
             userPrompt: prompt,

@@ -197,6 +197,40 @@ function render(s) {
     turn.written?.files.forEach((f) =>
       messages.append(el("div", "✓  " + f.name, "file")),
     );
+    if (turn.routingNotice)
+      messages.append(
+        el(
+          "p",
+          "Project defaults used. Enable Adaptive models in Studio, save and publish the project.",
+          "small",
+        ),
+      );
+    if (turn.execution) {
+      const x = turn.execution,
+        details = el("details", "", "small");
+      details.append(
+        el(
+          "summary",
+          "Execution · " + x.category + " · " + x.elapsedMs + " ms",
+        ),
+        el(
+          "p",
+          [
+            x.mode,
+            "Level " + x.level,
+            x.model,
+            x.tools?.join(", "),
+            x.sources + " sources",
+            x.verification,
+            x.reason,
+            ...(x.fallbacks || []),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      );
+      messages.append(details);
+    }
     turn.sources?.forEach((source, n) =>
       messages.append(
         button(
@@ -343,6 +377,7 @@ $("send").onclick = () => {
     return error("Enter a public query.");
   invoke("send", {
     mode: $("mode").value,
+    routingMode: $("routingMode").value,
     prompt: $("prompt").value,
     query: $("query").hidden ? "" : $("query").value.trim(),
     start: $("start").value.trim(),

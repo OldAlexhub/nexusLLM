@@ -1,0 +1,49 @@
+# Human labels | required capabilities (comma alternatives with /) | attached fixture kinds | prompts separated by ~
+conversation|||Hello!~Good morning~Thanks~Hey~How are you?~Tell me about yourself
+logic|||If all swans are white and Jo is a swan, what follows?~Resolve the contradiction in these premises~Deduce who owns the red hat~Give a logic puzzle~Which syllogism is valid?~Solve this riddle about a locked box
+math|calculate||Can you calculate 14 plus 6?~Compute 120 / 3~What is 7 times 8?~18% of 250~Could you compute 3^2?~Calculate 7 * 2 then add 6
+math|||Solve the equation x²=7~Take the derivative of sin(x)~Prove the binomial theorem~Evaluate the integral of cosine~Explain conditional probability~Find the sum of odd integers through 99
+science|||Why does gravity bend light?~Explain photosynthesis~What is a molecule?~How do electrons move?~Outline quantum entanglement~Which planet rotates backwards?
+coding|||Write a Python parser~Build an HTML calendar~Implement a queue~Refactor this component~Design a REST API~Create a Rust iterator
+debugging|||Resolve this exception~Debug the cache~Diagnose a race condition~Why does my app crash?~Investigate a segfault~Fix the bug in the login screen
+review|||Review this PR~Review my patch for regressions~Read and review the diff~Perform a code review~Review the pull request~Review this code for correctness
+database|||Explain SQL joins~Design a database schema~Normalize a Postgres table~Optimize this SQLite query~Show a MySQL migration~What is a database transaction?
+database|database||Database lookup "Orders"~Database lookup "Revenue" {"period":"March"}~Query our database for customers~Query the database for stock~Database lookup "Invoices"~Query my database for shipments
+analysis|data|sales.csv|Analyze these records~Report outliers~Compare the totals~Find the average order size~Explore the dataset~Identify trends
+statistics|science|d.csv|Run linear regression~Test the null hypothesis~Measure correlation~Calculate a confidence interval~Run a t-test~Fit a Bayesian model
+forecast|science|sales.xlsx|Forecast next quarter~Predict future demand~Fit a time series~Forecast monthly revenue~Predict sales by region~Forecast energy use
+optimization|||Optimize delivery routes~Minimize waste~Maximize returns~Reduce latency on mobile~Form a linear program~Optimise inventory levels
+spreadsheet|data|books.xlsx|Inspect this workbook~Clean up the spreadsheet totals~Summarize Excel sheets~Analyze this CSV~Explain the pivot table~Check the xlsx columns
+document|documents|terms.pdf|Summarize the attached PDF~Read this document~Extract fields from the attachment~Outline the DOCX~Find the author of this document~Compare document versions
+contract document|documents|terms.pdf|Summarize the contract~Read the lease agreement document~Identify indemnity in this PDF~Compare these contracts~Extract the termination clause from this document~Review this NDA document
+knowledge|knowledge||Search our docs for holidays~Check the handbook for lunch policy~Find the internal policy for leave~Search my docs for receipts~Search the internal wiki~Check our knowledge base
+research|research||Search online for board games~Search the web for energy reports~Research recent sensor designs~Find sources about the Nile~Use online sources for prices~Cite sources for this claim
+current research|research||Latest headlines~Weather in Cairo~What is the current price of gold?~Who is president right now?~List recent news~Get the live score
+verification|||Is it true that fish sleep?~Verify the claim below~Check whether this statement holds~Validate these facts~Fact check this paragraph~Check if this quote is real
+memory|memory||What do you remember about me?~Recall my preferences~What is my name?~Recall my last trip~What is my favorite tea?~Do you remember our meeting?
+correction memory|||Actually my birthday is May 5~Correct my surname~Forget my old address~Update your memory about lunch~I meant Sunday~Actually I live in Cairo
+writing|||Create a poem about snow~Tell a joke~Write a story about a fox~Outline a novel~Write a haiku about time~Draft original song lyrics
+communication|||Draft an email to my boss~Write a cover letter~Polish my professional introduction~Prepare a memo~Create an executive summary~Draft a proposal for support
+translation|||Translate hello to Italian~Put this into French~Provide a translation of bonjour~Translate the invitation~Turn the text into Spanish~Translate thank you to Japanese
+arabic|||اشرح مفهوم الزمن~ما معنى السعادة~اكتب وصفا للقمر~ما هي عاصمة كندا~وضح معنى الصبر~حدثني عن النيل
+egyptian arabic|||عامل ايه~ازاي أبدأ~عايز أعرف أكتر~قولها بالمصري~ممكن كده~اشرح دلوقتي
+image|vision|scene.png|Describe the image~Read this photo~What is in the picture?~Explain the screenshot~Inspect this image~Identify the object in this photo
+audio|transcribe|call.wav|Transcribe this recording~Process my audio file~Transcribe speech in Arabic~Summarize the recording~Transcribe this voice note~Transcribe the first minute
+file|||Rename report.txt~Move the project folder~Find my file~List files here~Delete this directory~Create a folder
+browser|browser_read||Open the website~Click the submit button~Fill out this form~Use a browser to read the page~Open https://example.org~Open a site for me
+desktop|desktop_apps||Open Notepad~Launch an app~Search my PC~Inspect my desktop~Open Calculator~What can you do on my computer?
+automation|||Automate monthly billing~Remind me to stretch~Schedule lunch~Run every Monday~Build a workflow~Create a recurring task
+planning|||Plan a wedding~Make a roadmap~Propose project milestones~Describe the stages of delivery~Give me a step by step outline~Plan the migration
+business|||Explain market positioning~Estimate revenue~Analyze profit margins~Compare competitors~Create a SWOT matrix~Suggest pricing tiers
+education|||Teach recursion~Create a lesson for children~Give me a quiz~Explain like I am ten~Prepare homework~Explain calculus for beginners
+contract document spreadsheet analysis math verification communication|data,documents|terms.pdf,sales.xlsx|Read these contracts, extract their payment rates, compare them against last month's Excel file, identify discrepancies and prepare an executive summary.
+arabic egyptian analysis|||طب قارنهم بالسنة اللي فاتت.
+arabic math|calculate||احسب ٣ + ٩~احسب ٦ * ٧~احسب 15 minus 4
+coding arabic|||اشرح Python decorators~اكتب function لترتيب الأرقام~راجع الكود في React
+arabic translation|||Translate book into Arabic~ترجم النص إلى الإنجليزية
+research|||Do not search the web for this~Explain web search offline
+current|time||What is today's date?
+conversation|time||What time is it?
+analysis spreadsheet|data|data.xlsx|Compare workbook totals with last year
+analysis statistics spreadsheet|science|data.csv|Use Python to analyze correlation in this CSV
+document image|ocr|scan.pdf|OCR this scanned PDF

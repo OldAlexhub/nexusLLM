@@ -1,3 +1,4 @@
+import {Execution,RoutingPanel,modes} from "./routing";
 import React, {
   useState,
   useEffect,
@@ -456,6 +457,8 @@ function Workspace({
   const [removingAttachment, setRemovingAttachment] = useState("");
   const [messages, setMessages] = useState<Row[]>([]);
   const [text, setText] = useState("");
+  const adaptive=useResource("/routing")
+  const [routingMode,setRoutingMode]=useState("")
   const [modelId, setModel] = useState("");
   const [agentId, setAgent] = useState(project?.agent_id ?? "");
   const automatic = useResource<Row>(
@@ -723,6 +726,7 @@ function Workspace({
           regenerate,
           profile,
           modelId: modelId.startsWith("evaluation:") ? null : modelId || null,
+          routingMode:routingMode||undefined,
           evaluationRunId: modelId.startsWith("evaluation:")
             ? modelId.slice(11)
             : null,
@@ -947,6 +951,9 @@ function Workspace({
           </div>
         </div>
         <div className="chat-options">
+          {(!agentId||project?.agent?.draft?.adaptiveModels?.length>0)&&adaptive.data?.settings.enabled&&<select aria-label="Routing mode" disabled={talking||!!modelId} value={modelId?"manual":routingMode} onChange={e=>setRoutingMode(e.target.value)}>
+          <option value="">Default · {adaptive.data.settings.mode}</option>
+          {modes.map(m=><option key={m} value={m}>{m.toUpperCase()}</option>)}</select>}
           <select
             aria-label="Model"
             disabled={!!project || talking}
@@ -954,7 +961,7 @@ function Workspace({
             onChange={(e) => setModel(e.target.value)}
           >
             <option value="">
-              {!agentId && automatic.data?.modelName
+              {adaptive.data?.settings.enabled?"By request":!agentId && automatic.data?.modelName
                 ? "Auto · " + automatic.data.modelName
                 : "Automatic model"}
             </option>
@@ -1025,14 +1032,15 @@ function Workspace({
                       : models.data?.installed.find(
                           (m: Row) => m.id === modelId,
                         )?.name
-                    : (automatic.data?.modelName ?? "Auto")}
+                    : adaptive.data?.settings.enabled?"Adaptive model selection":(automatic.data?.modelName ?? "Auto")}
                 </strong>
                 <p>
                   {modelId
                     ? "Your selection overrides Auto for this chat."
-                    : (automatic.data?.reason ??
+                    : adaptive.data?.settings.enabled?"Chooses an eligible model per request. Expand the summary below a reply to see why.": (automatic.data?.reason ??
                       "No eligible model found yet.")}
                 </p>
+                {adaptive.data&&<RoutingPanel settings={adaptive.data.settings} refresh={adaptive.refresh}/>}
                 <h3>Available in general chat</h3>
                 <p>{automatic.data?.skills?.join(" · ")}</p>
                 <p>
@@ -1229,6 +1237,7 @@ function Workspace({
                     projectId={project?.id}
                   />
                 )}
+                {m.meta?.execution && <Execution x={m.meta.execution}/>}
                 {m.meta?.routing && (
                   <small className="citation">
                     Measured selection: {m.meta.routing.modelName} ·{" "}

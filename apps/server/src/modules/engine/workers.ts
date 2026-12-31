@@ -21,6 +21,7 @@ export interface WorkerModel {
   id: string;
   baseModelId?: string;
   adapterPath?: string;
+  deviceFit?: boolean;
   name: string;
   filePath: string;
   fileSize: number;
@@ -35,7 +36,9 @@ export function evaluationWorker(
 ): WorkerModel {
   if (!limit) return worker;
   if (!worker.facts)
-    throw AppError.invalid("Model metadata is required to change context length.");
+    throw AppError.invalid(
+      "Model metadata is required to change context length.",
+    );
   return {
     ...worker,
     id: worker.id + ":lab:" + limit,
@@ -72,6 +75,7 @@ export interface WorkerPlan {
 }
 
 export interface WorkerStatus {
+  workerModelId?: string;
   id: string;
   modelId: string;
   modelName: string;
@@ -92,6 +96,7 @@ export interface WorkerStatus {
 }
 
 interface Waiter {
+  interactive?: boolean;
   resolve: () => void;
   reject: (e: Error) => void;
   timer: NodeJS.Timeout;
@@ -348,7 +353,11 @@ export class WorkerPool {
 
   async acquire(
     model: WorkerModel,
-    opts: { signal?: AbortSignal; queueTimeoutMs?: number } = {},
+    opts: {
+      signal?: AbortSignal;
+      queueTimeoutMs?: number;
+      interactive?: boolean;
+    } = {},
   ): Promise<WorkerLease> {
     const k = this.key(model.id, model.kind, model.sha256);
     let unlock!: () => void;
@@ -370,7 +379,12 @@ export class WorkerPool {
     }
     try {
       await w.ready;
-      await this.takeSlot(w, opts.queueTimeoutMs ?? 120_000, opts.signal);
+      await this.takeSlot(
+        w,
+        opts.queueTimeoutMs ?? 120_000,
+        opts.signal,
+        opts.interactive,
+      );
     } finally {
       w.pending--;
     }
@@ -409,6 +423,7 @@ export class WorkerPool {
     w: Worker,
     timeoutMs: number,
     signal?: AbortSignal,
+    interactive = false,
   ): Promise<void> {
     if (signal?.aborted)
       throw new AppError("invalid_request", "Request cancelled.");
@@ -428,6 +443,7 @@ export class WorkerPool {
     }
     return new Promise((resolve, reject) => {
       const waiter: Waiter = {
+        interactive,
         resolve: () => {
           signal?.removeEventListener("abort", onAbort);
           w.inflight++;
@@ -451,7 +467,10 @@ export class WorkerPool {
         reject(new AppError("invalid_request", "Request cancelled."));
       };
       signal?.addEventListener("abort", onAbort, { once: true });
-      w.queue.push(waiter);
+      const firstBackground = w.queue.findIndex((q) => !q.interactive);
+      if (interactive && firstBackground >= 0)
+        w.queue.splice(firstBackground, 0, waiter);
+      else w.queue.push(waiter);
     });
   }
 
@@ -551,6 +570,17 @@ export class WorkerPool {
             String(plan.ctxPerSlot),
             "-ub",
             String(plan.ctxPerSlot),
+          ]
+        : []),
+      // Use the bundled GPU runtime's own VRAM probe. Keep the admitted context fixed.
+      ...(model.deviceFit
+        ? [
+            "--fit",
+            "on",
+            "--fit-target",
+            "1024",
+            "--fit-ctx",
+            String(plan.ctxPerSlot * plan.slots),
           ]
         : []),
       ...(this.opts.extraArgs?.(model) ?? []),
@@ -760,9 +790,10 @@ export class WorkerPool {
     );
   }
 
-  status(): WorkerStatus[] {
+  status(internal = false): WorkerStatus[] {
     return [...this.workers.values()].map((w) => ({
       id: w.id,
+      ...(internal ? { workerModelId: w.model.id } : {}),
       modelId: w.model.baseModelId ?? w.model.id,
       modelName: w.model.name,
       kind: w.model.kind,

@@ -1,3 +1,5 @@
+import { modeSchema } from "../../modules/orchestration/policy";
+import { registerRouting } from "./routing";
 import {
   routingOptions,
   workspaceChoice,
@@ -27,6 +29,7 @@ const profileEnum = z.enum([
 const effortEnum = z.enum(["automatic", "low", "medium", "high", "maximum"]);
 
 export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
+  registerRouting(app, ctx);
   app.get("/api/studio/chat/automatic", async (req, reply) => {
     const p = await requireUser(ctx, req);
     requirePerm(p, "chat.use");
@@ -197,6 +200,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         profile: profileEnum.optional(),
         effort: effortEnum.optional(),
         modelId: z.string().nullable().optional(),
+        routingMode: modeSchema.optional(),
         evaluationRunId: z.string().max(100).nullable().optional(),
         kbIds: z.array(z.string()).max(10).default([]),
         skill: invocationSchema.optional(),
@@ -246,6 +250,7 @@ export function registerStudioChat(app: FastifyInstance, ctx: AppContext) {
         ...(body.effort ? { effort: body.effort } : {}),
         modelId: routing?.modelId ?? body.modelId ?? null,
         routing,
+        routingMode: body.routingMode,
         kbIds: body.kbIds,
         agentConfig,
         ...(body.skill ? { skill: body.skill } : {}),

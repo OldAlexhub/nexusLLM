@@ -1,0 +1,106 @@
+{
+  "sha256": "1a19731c8e02dcf2b8e112f60db897bd105fb0bebb486847727ea04509ef2b1c",
+  "count": 239,
+  "labels": 35,
+  "scope": "Pure planning only. Legacy proxy includes localIntent, research trigger and representative spreadsheet branch. No provider, authorization or model execution.",
+  "legacyProxy": {
+    "intentAccuracy": null,
+    "microF1": null,
+    "toolSetAccuracy": 0.6485355648535565,
+    "omitted": 83,
+    "required": 106,
+    "omissionRate": 0.7830188679245284,
+    "unnecessary": 8,
+    "unnecessaryPerRequest": 0.03347280334728033,
+    "medianMs": 0.0012000000000398359,
+    "p95Ms": 0.021700000000009823,
+    "denied": 0,
+    "unauthorized": null,
+    "errors": []
+  },
+  "adaptive": {
+    "intentAccuracy": 0.9748953974895398,
+    "microF1": 0.9593220338983051,
+    "toolSetAccuracy": 0.99581589958159,
+    "omitted": 1,
+    "required": 106,
+    "omissionRate": 0.009433962264150943,
+    "unnecessary": 1,
+    "unnecessaryPerRequest": 0.0041841004184100415,
+    "medianMs": 0.011399999999980537,
+    "p95Ms": 0.04899999999997817,
+    "denied": 201,
+    "unauthorized": 0,
+    "errors": [
+      {
+        "query": "Prove the binomial theorem",
+        "labels": [
+          "logic",
+          "math"
+        ],
+        "miss": [],
+        "excess": []
+      },
+      {
+        "query": "Clean up the spreadsheet totals",
+        "labels": [
+          "spreadsheet",
+          "analysis"
+        ],
+        "miss": [
+          "data"
+        ],
+        "excess": [
+          "science"
+        ]
+      },
+      {
+        "query": "اشرح مفهوم الزمن",
+        "labels": [
+          "education",
+          "arabic"
+        ],
+        "miss": [],
+        "excess": []
+      },
+      {
+        "query": "اشرح دلوقتي",
+        "labels": [
+          "education",
+          "egyptian",
+          "arabic"
+        ],
+        "miss": [],
+        "excess": []
+      },
+      {
+        "query": "Analyze profit margins",
+        "labels": [
+          "analysis",
+          "business"
+        ],
+        "miss": [],
+        "excess": []
+      },
+      {
+        "query": "Compare competitors",
+        "labels": [
+          "analysis",
+          "business"
+        ],
+        "miss": [],
+        "excess": []
+      },
+      {
+        "query": "راجع الكود في React",
+        "labels": [
+          "review",
+          "coding",
+          "arabic"
+        ],
+        "miss": [],
+        "excess": []
+      }
+    ]
+  }
+}

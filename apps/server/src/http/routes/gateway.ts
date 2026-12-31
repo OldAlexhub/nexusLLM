@@ -1,3 +1,6 @@
+import { modeSchema } from "../../modules/orchestration/policy";
+import type { Route } from "../../modules/orchestration";
+import type { Prepared, PrepareInput } from "../../modules/chat";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -75,16 +78,27 @@ const chatSchema = z
     reasoning_effort: z.enum(["low", "medium", "high"]).optional(),
     tools: z.array(z.unknown()).max(64).optional(),
     tool_choice: z.unknown().optional(),
+    nexus_routing: modeSchema.optional(),
     nexus_skill: invocationSchema.optional(),
     nexus_editor: z.enum(["ask", "selection", "image"]).optional(),
-    nexus_image: z.object({
-      format: z.enum(["png", "jpeg", "webp"]),
-      base64: z.string().min(8).max(2_800_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
-    }).strict().optional(),
-    nexus_application: z.object({
-      name: z.string().trim().min(1).max(100),
-      instructions: z.string().trim().min(1).max(12000),
-    }).strict().optional(),
+    nexus_image: z
+      .object({
+        format: z.enum(["png", "jpeg", "webp"]),
+        base64: z
+          .string()
+          .min(8)
+          .max(2_800_000)
+          .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+      })
+      .strict()
+      .optional(),
+    nexus_application: z
+      .object({
+        name: z.string().trim().min(1).max(100),
+        instructions: z.string().trim().min(1).max(12000),
+      })
+      .strict()
+      .optional(),
   })
   .passthrough();
 
@@ -108,7 +122,11 @@ function normalizeMessages(body: ChatBody): ChatMessage[] {
 
 const completionId = () => `chatcmpl-${randomBytes(12).toString("base64url")}`;
 
-export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: ReturnType<typeof import("./studio-desktop").registerDesktop>) {
+export function registerGateway(
+  app: FastifyInstance,
+  ctx: AppContext,
+  desktop: ReturnType<typeof import("./studio-desktop").registerDesktop>,
+) {
   const inflight = new Map<string, number>();
 
   async function authenticate(req: FastifyRequest): Promise<KeyPrincipal> {
@@ -190,15 +208,39 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: 
   ) {
     if (body.n && body.n > 1) throw AppError.invalid("n > 1 is not supported.");
     if ((body.nexus_editor === "image") !== !!body.nexus_image)
-      throw AppError.invalid("Editor image requests require exactly one image.");
-    if (body.nexus_editor && (!("agent" in target) || body.nexus_skill || body.nexus_application || body.tools?.length))
-      throw AppError.invalid("Editor requests require a published project and cannot include tool calls.");
-    if (body.nexus_application && (body.response_format?.type !== "json_schema" || body.nexus_skill || body.tools?.length))
-      throw AppError.invalid("Application responses require response_format json_schema and cannot execute Nexus skills or native tools.");
+      throw AppError.invalid(
+        "Editor image requests require exactly one image.",
+      );
+    if (
+      body.nexus_editor &&
+      (!("agent" in target) ||
+        body.nexus_skill ||
+        body.nexus_application ||
+        body.tools?.length)
+    )
+      throw AppError.invalid(
+        "Editor requests require a published project and cannot include tool calls.",
+      );
+    if (
+      body.nexus_application &&
+      (body.response_format?.type !== "json_schema" ||
+        body.nexus_skill ||
+        body.tools?.length)
+    )
+      throw AppError.invalid(
+        "Application responses require response_format json_schema and cannot execute Nexus skills or native tools.",
+      );
     if (body.nexus_application && !("agent" in target))
-      throw AppError.invalid("Application responses require a published specialist.");
-    if (body.nexus_application && !(body.response_format?.json_schema as any)?.schema)
-      throw AppError.invalid("Application responses require a JSON response schema.");
+      throw AppError.invalid(
+        "Application responses require a published specialist.",
+      );
+    if (
+      body.nexus_application &&
+      !(body.response_format?.json_schema as any)?.schema
+    )
+      throw AppError.invalid(
+        "Application responses require a JSON response schema.",
+      );
     const started = Date.now();
     const ctl = disconnectSignal(req, reply);
     const messages = normalizeMessages(body);
@@ -210,291 +252,60 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: 
         ? target.agent.slug
         : (target.model.catalogId ?? target.model.id);
     const agentId = "agent" in target ? target.agent.id : null;
-    const sendDirect = async (result: SkillResult) => {
-      const id = completionId(),
-        created = Math.floor(Date.now() / 1000);
-      const usage = result.usage ?? {
-        prompt_tokens: 0,
-        completion_tokens: 0,
-        total_tokens: 0,
-      };
-      const nexus = {
-        status: result.status ?? "complete",
-        citations: result.citations ?? [],
-        files: result.files ?? [],
-        skill: result.skill,
-        skill_run_id: result.runId ?? null,
-        next_action: result.nextAction ?? null,
-      };
-      await ctx.chat.recordUsage({
-        tenantId: key.tenantId,
-        apiKeyId: key.keyId,
-        agentId,
-        model: result.model ?? `Nexus skill: ${result.skill ?? "project"}`,
-        endpoint: "chat.completions",
-        status: 200,
-        usage,
-        latencyMs: Date.now() - started,
-      });
-      if (body.stream) {
-        const sse = openSse(reply);
-        sse.data({
-          id,
-          object: "chat.completion.chunk",
-          created,
-          model: modelName,
-          choices: [
-            {
-              index: 0,
-              delta: { role: "assistant", content: result.text },
-              finish_reason: null,
-            },
-          ],
-        });
-        sse.data({
-          id,
-          object: "chat.completion.chunk",
-          created,
-          model: modelName,
-          choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
-          nexus,
-        });
-        if (body.stream_options?.include_usage)
-          sse.data({
-            id,
-            object: "chat.completion.chunk",
-            created,
-            model: modelName,
-            choices: [],
-            usage,
-          });
-        sse.data("[DONE]");
-        sse.end();
-        return;
-      }
-      return reply.send({
-        id,
-        object: "chat.completion",
-        created,
-        model: modelName,
-        choices: [
-          {
-            index: 0,
-            message: { role: "assistant", content: result.text },
-            finish_reason: "stop",
-          },
-        ],
-        usage,
-        nexus,
-      });
-    };
-
-    let lease: import("../../modules/engine").WorkerLease;
-    let params: CompletionParams;
-    let citations: unknown[] = [];
-    let modelLabel: string;
-    if ("agent" in target) {
-      const config = await ctx.agents.publishedConfig(target.agent);
-      if (!config)
-        throw new AppError(
-          "not_found",
-          "No published specialist at this address.",
-        );
-      if (body.tools?.length)
-        throw AppError.invalid(
-          "Tool calling isn't available on specialist routes yet.",
-        );
-      if (body.nexus_editor && !config.tools.includes("vscode"))
-        throw AppError.forbidden("VS Code is disabled for this published project.");
-      const customerRef = body.user?.trim() || null;
-      const memoryAccess =
-        config.memory === "customer" && customerRef
-          ? { tenantId: key.tenantId, agentId: target.agent.id, customerRef }
-          : config.memory === "agent"
-            ? { tenantId: key.tenantId, agentId: target.agent.id }
-            : null;
-      const project = config.skillOwnerId
-        ? await ctx.db.get<{ id: string }>(
-            "SELECT id FROM projects WHERE tenant_id=? AND user_id=? AND agent_id=?",
-            [key.tenantId, config.skillOwnerId, target.agent.id],
-          )
-        : undefined;
-      // Application callers own their records/reminders. Studio shortcuts must
-      // not intercept their user intent. prepare() still applies every published
-      // phrase/semantic boundary and rejects unsupported strict-source mode.
-      // Selection text may contain URLs or web-search instructions. Never route
-      // code through automatic skills or persist it as a memory request.
-      const selection = body.nexus_editor === "selection";
-      if (body.nexus_image) {
-        if (!config.tools.includes("vision"))
-          throw AppError.forbidden("Image understanding is disabled for this project.");
-        const filename = "attachment." + body.nexus_image.format;
-        const content = Buffer.from(body.nexus_image.base64,"base64");
-        if (content.length > 2 * 1024 ** 2 || mediaKind(filename, content) !== "image")
-          throw AppError.invalid("Choose a PNG, JPEG or WebP up to 2 MiB.");
-        const result = await ctx.chat.directReply({
-          tenantId: key.tenantId, userId: config.skillOwnerId,
-          apiKeyId: key.keyId, agentId: target.agent.id,
-          projectId: project?.id ?? null, config, policyHistory: messages,
-          memoryAccess: null, allowResearch: false, signal: ctl.signal,
-          editorImage: { filename, content },
-        },lastUser,{id:"vision",input:{question:lastUser.slice(0,2000)}});
-        if(!result)throw AppError.unavailable("Image analysis is unavailable.");
-        return sendDirect(result);
-      }
-      const direct = body.nexus_application || selection ? null : await ctx.chat.directReply(
-        {
-          tenantId: key.tenantId,
-          userId: config.skillOwnerId,
-          apiKeyId: key.keyId,
-          agentId: target.agent.id,
-          projectId: project?.id ?? null,
-          config,
-          policyHistory: messages,
-          memoryAccess,
-          allowResearch: config.boundaries?.allowExternalResearch === true,
-          signal: ctl.signal,
-        },
-        lastUser,
-        body.nexus_skill,
-      );
-      if (direct) return sendDirect(direct);
-      const remember =
-        !body.nexus_application && !selection && config.memory === "customer" && customerRef
-          ? extractRememberRequest(lastUser)
-          : null;
-      if (remember)
-        await ctx.memory
-          .add({
-            tenantId: key.tenantId,
-            scope: "customer",
-            agentId: target.agent.id,
-            customerRef,
-            content: remember,
-            source: "api",
-          })
-          .catch(() => undefined);
-      const prepared = await ctx.chat.prepare({
-        tenantId: key.tenantId,
-        config,
-        history: messages.filter((m) => m.role !== "tool"),
-        query: lastUser,
-        ...(body.reasoning_effort ? { effort: body.reasoning_effort } : {}),
-        maxTokens,
-        temperature: body.temperature ?? null,
-        memoryAccess,
-        signal: ctl.signal,
-        application: body.nexus_application,
-      });
-      lease = prepared.lease;
-      params = {
-        ...prepared.params,
-        ...(body.top_p !== undefined ? { topP: body.top_p } : {}),
-        ...(body.stop
-          ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
-          : {}),
-        ...(body.seed !== undefined ? { seed: body.seed } : {}),
-        ...(body.response_format && (body.nexus_application || !prepared.params.responseFormat)
-          ? { responseFormat: body.response_format }
-          : {}),
-      };
-      citations = prepared.citations.map((c) => ({
-        index: c.index,
-        title: c.title,
-        section: c.section,
-        version: c.version,
-      }));
-      modelLabel = prepared.model.name;
-    } else {
-      const m = target.model;
-      if (!body.tools?.length) {
-        const direct = await ctx.chat.directReply(
-          {
-            tenantId: key.tenantId,
-            apiKeyId: key.keyId,
-            config: null,
-            signal: ctl.signal,
-          },
-          lastUser,
-          body.nexus_skill,
-        );
-        if (direct) return sendDirect(direct);
-      }
-      const runtime = await ctx.skills.runtime(key.tenantId);
-      messages.unshift({
-        role: "system",
-        content: `Trusted server runtime context: ${runtime.clock.local}; ${runtime.clock.timeZone}; UTC ${runtime.clock.iso}. Use this clock instead of a date memorized during training. A live web result is available only when an authorized tool has actually returned it.`,
-      });
-      lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m), {
-        signal: ctl.signal,
-      });
-      params = {
-        messages,
-        maxTokens: Math.min(
-          maxTokens ?? 1024,
-          Math.floor(lease.ctxPerSlot * 0.5),
-        ),
-        ...(body.temperature !== undefined
-          ? { temperature: body.temperature }
-          : {}),
-        ...(body.top_p !== undefined ? { topP: body.top_p } : {}),
-        ...(body.stop
-          ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
-          : {}),
-        ...(body.seed !== undefined ? { seed: body.seed } : {}),
-        ...(body.response_format
-          ? { responseFormat: body.response_format }
-          : {}),
-        ...(body.tools ? { tools: body.tools } : {}),
-        ...(body.tool_choice ? { toolChoice: body.tool_choice } : {}),
-      };
-      modelLabel = m.name;
-    }
-
-    const id = completionId();
-    const created = Math.floor(Date.now() / 1000);
-    let usage: Usage | null = null;
-    let status = 200;
-    let ttft: number | null = null;
+    let route: Route | undefined, adaptive: Prepared | undefined;
     try {
-      if (body.stream) {
-        const sse = openSse(reply);
-        const chunk = (delta: Record<string, unknown>, finish: string | null) =>
+      const sendDirect = async (result: SkillResult) => {
+        const id = completionId(),
+          created = Math.floor(Date.now() / 1000);
+        const usage = result.usage ?? {
+          prompt_tokens: 0,
+          completion_tokens: 0,
+          total_tokens: 0,
+        };
+        route?.record(result);
+        const nexus = {
+          execution: await route?.finish(result.status ?? "complete"),
+          status: result.status ?? "complete",
+          citations: result.citations ?? [],
+          files: result.files ?? [],
+          skill: result.skill,
+          skill_run_id: result.runId ?? null,
+          next_action: result.nextAction ?? null,
+        };
+        await ctx.chat.recordUsage({
+          tenantId: key.tenantId,
+          apiKeyId: key.keyId,
+          agentId,
+          model: result.model ?? `Nexus skill: ${result.skill ?? "project"}`,
+          endpoint: "chat.completions",
+          status: 200,
+          usage,
+          latencyMs: Date.now() - started,
+        });
+        if (body.stream) {
+          const sse = openSse(reply);
           sse.data({
             id,
             object: "chat.completion.chunk",
             created,
             model: modelName,
-            choices: [{ index: 0, delta, finish_reason: finish }],
-            ...(body.nexus_application ? { nexus: { application: body.nexus_application.name } } : {}),
+            choices: [
+              {
+                index: 0,
+                delta: { role: "assistant", content: result.text },
+                finish_reason: null,
+              },
+            ],
           });
-        try {
-          chunk({ role: "assistant", content: "" }, null);
-          let finish: string | null = null;
-          for await (const ev of await streamCompletion(
-            lease,
-            params,
-            ctl.signal,
-          )) {
-            if (ev.type === "delta") {
-              ttft ??= Date.now() - started;
-              chunk({ content: ev.content }, null);
-            } else if (ev.type === "tool_calls")
-              chunk({ tool_calls: ev.delta }, null);
-            else if (ev.type === "done") {
-              usage = ev.usage;
-              finish = ev.finishReason;
-            }
-          }
           sse.data({
             id,
             object: "chat.completion.chunk",
             created,
             model: modelName,
-            choices: [{ index: 0, delta: {}, finish_reason: finish ?? "stop" }],
-            ...(citations.length ? { nexus: { citations } } : {}),
+            choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+            nexus,
           });
-          if (body.stream_options?.include_usage && usage)
+          if (body.stream_options?.include_usage)
             sse.data({
               id,
               object: "chat.completion.chunk",
@@ -504,66 +315,411 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: 
               usage,
             });
           sse.data("[DONE]");
-        } catch (e) {
-          status = ctl.signal.aborted ? 499 : isAppError(e) ? e.status : 500;
-          if (!ctl.signal.aborted)
-            sse.data({
-              error: isAppError(e)
-                ? e.toJSON().error
-                : {
-                    type: "internal",
-                    code: "internal",
-                    message: "The AI engine stopped unexpectedly.",
-                  },
-            });
-        } finally {
           sse.end();
+          return;
         }
-        return;
-      }
-      const r = await complete(lease, params, ctl.signal);
-      usage = r.usage;
-      ttft = Date.now() - started;
-      return reply.send({
-        id,
-        object: "chat.completion",
-        created,
-        model: modelName,
-        choices: [
-          {
-            index: 0,
-            message: {
-              role: "assistant",
-              content: r.content,
-              ...(r.toolCalls ? { tool_calls: r.toolCalls } : {}),
+        return reply.send({
+          id,
+          object: "chat.completion",
+          created,
+          model: modelName,
+          choices: [
+            {
+              index: 0,
+              message: { role: "assistant", content: result.text },
+              finish_reason: "stop",
             },
-            finish_reason: r.finishReason,
+          ],
+          usage,
+          nexus,
+        });
+      };
+
+      let lease: import("../../modules/engine").WorkerLease;
+      let params: CompletionParams;
+      let citations: unknown[] = [];
+      let modelLabel: string;
+      if ("agent" in target) {
+        const config = await ctx.agents.publishedConfig(target.agent);
+        if (!config)
+          throw new AppError(
+            "not_found",
+            "No published specialist at this address.",
+          );
+        if (body.tools?.length)
+          throw AppError.invalid(
+            "Tool calling isn't available on specialist routes yet.",
+          );
+        if (body.nexus_editor && !config.tools.includes("vscode"))
+          throw AppError.forbidden(
+            "VS Code is disabled for this published project.",
+          );
+        const customerRef = body.user?.trim() || null;
+        const memoryAccess =
+          config.memory === "customer" && customerRef
+            ? { tenantId: key.tenantId, agentId: target.agent.id, customerRef }
+            : config.memory === "agent"
+              ? { tenantId: key.tenantId, agentId: target.agent.id }
+              : null;
+        const project = config.skillOwnerId
+          ? await ctx.db.get<{ id: string }>(
+              "SELECT id FROM projects WHERE tenant_id=? AND user_id=? AND agent_id=?",
+              [key.tenantId, config.skillOwnerId, target.agent.id],
+            )
+          : undefined;
+        // Application callers own their records/reminders. Studio shortcuts must
+        // not intercept their user intent. prepare() still applies every published
+        // phrase/semantic boundary and rejects unsupported strict-source mode.
+        // Selection text may contain URLs or web-search instructions. Never route
+        // code through automatic skills or persist it as a memory request.
+        const selection = body.nexus_editor === "selection";
+        if (
+          config.adaptiveModels?.length &&
+          config.skillOwnerId &&
+          !body.nexus_application
+        ) {
+          route = await ctx.orchestrator.open({
+            api: true,
+            tenantId: key.tenantId,
+            userId: config.skillOwnerId,
+            agentId: target.agent.id,
+            config,
+            query: lastUser,
+            history: messages,
+            mode: body.nexus_routing,
+            signal: ctl.signal,
+            selection,
+          });
+        }
+        if (body.nexus_image) {
+          if (!config.tools.includes("vision"))
+            throw AppError.forbidden(
+              "Image understanding is disabled for this project.",
+            );
+          const filename = "attachment." + body.nexus_image.format;
+          const content = Buffer.from(body.nexus_image.base64, "base64");
+          if (
+            content.length > 2 * 1024 ** 2 ||
+            mediaKind(filename, content) !== "image"
+          )
+            throw AppError.invalid("Choose a PNG, JPEG or WebP up to 2 MiB.");
+          const result = await ctx.chat.directReply(
+            {
+              tenantId: key.tenantId,
+              userId: config.skillOwnerId,
+              apiKeyId: key.keyId,
+              agentId: target.agent.id,
+              projectId: project?.id ?? null,
+              config,
+              policyHistory: messages,
+              memoryAccess: null,
+              allowResearch: false,
+              signal: ctl.signal,
+              editorImage: { filename, content },
+            },
+            lastUser,
+            { id: "vision", input: { question: lastUser.slice(0, 2000) } },
+          );
+          if (!result)
+            throw AppError.unavailable("Image analysis is unavailable.");
+          return await sendDirect(result);
+        }
+        const direct =
+          body.nexus_application || selection
+            ? null
+            : await ctx.chat.routedReply(
+                route,
+                {
+                  tenantId: key.tenantId,
+                  userId: config.skillOwnerId,
+                  apiKeyId: key.keyId,
+                  agentId: target.agent.id,
+                  projectId: project?.id ?? null,
+                  config,
+                  policyHistory: messages,
+                  memoryAccess,
+                  allowResearch:
+                    config.boundaries?.allowExternalResearch === true,
+                  signal: ctl.signal,
+                },
+                lastUser,
+                body.nexus_skill,
+              );
+        if (direct) return await sendDirect(direct);
+        const remember =
+          !body.nexus_application &&
+          !selection &&
+          config.memory === "customer" &&
+          customerRef
+            ? extractRememberRequest(lastUser)
+            : null;
+        if (remember)
+          await ctx.memory
+            .add({
+              tenantId: key.tenantId,
+              scope: "customer",
+              agentId: target.agent.id,
+              customerRef,
+              content: remember,
+              source: "api",
+            })
+            .catch(() => undefined);
+        const plan: PrepareInput = {
+          tenantId: key.tenantId,
+          config,
+          history: messages.filter((m) => m.role !== "tool"),
+          query: lastUser,
+          ...(body.reasoning_effort ? { effort: body.reasoning_effort } : {}),
+          maxTokens,
+          temperature: body.temperature ?? null,
+          memoryAccess,
+          signal: ctl.signal,
+          application: body.nexus_application,
+        };
+        const overrides = {
+          ...(body.top_p !== undefined ? { topP: body.top_p } : {}),
+          ...(body.stop
+            ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
+            : {}),
+          ...(body.seed !== undefined ? { seed: body.seed } : {}),
+          ...(body.response_format &&
+          (body.nexus_application ||
+            !/^json(?: object)?$/i.test(
+              config.boundaries?.responseFormat.trim() ?? "",
+            ))
+            ? { responseFormat: body.response_format }
+            : {}),
+        };
+        const prepared = route
+          ? await route.prepare(plan, (p) => ctx.chat.prepare(p), overrides)
+          : await ctx.chat.prepare(plan);
+        if (route) adaptive = prepared;
+        lease = prepared.lease;
+        params = { ...prepared.params, ...overrides };
+        citations = prepared.citations.map((c) => ({
+          index: c.index,
+          title: c.title,
+          section: c.section,
+          version: c.version,
+        }));
+        modelLabel = prepared.model.name;
+      } else {
+        const m = target.model;
+        if (!body.tools?.length) {
+          const direct = await ctx.chat.directReply(
+            {
+              tenantId: key.tenantId,
+              apiKeyId: key.keyId,
+              config: null,
+              signal: ctl.signal,
+            },
+            lastUser,
+            body.nexus_skill,
+          );
+          if (direct) return await sendDirect(direct);
+        }
+        const runtime = await ctx.skills.runtime(key.tenantId);
+        messages.unshift({
+          role: "system",
+          content: `Trusted server runtime context: ${runtime.clock.local}; ${runtime.clock.timeZone}; UTC ${runtime.clock.iso}. Use this clock instead of a date memorized during training. A live web result is available only when an authorized tool has actually returned it.`,
+        });
+        lease = await ctx.engine.pool.acquire(ctx.models.workerModel(m), {
+          signal: ctl.signal,
+        });
+        params = {
+          messages,
+          maxTokens: Math.min(
+            maxTokens ?? 1024,
+            Math.floor(lease.ctxPerSlot * 0.5),
+          ),
+          ...(body.temperature !== undefined
+            ? { temperature: body.temperature }
+            : {}),
+          ...(body.top_p !== undefined ? { topP: body.top_p } : {}),
+          ...(body.stop
+            ? { stop: Array.isArray(body.stop) ? body.stop : [body.stop] }
+            : {}),
+          ...(body.seed !== undefined ? { seed: body.seed } : {}),
+          ...(body.response_format
+            ? { responseFormat: body.response_format }
+            : {}),
+          ...(body.tools ? { tools: body.tools } : {}),
+          ...(body.tool_choice ? { toolChoice: body.tool_choice } : {}),
+        };
+        modelLabel = m.name;
+      }
+
+      const id = completionId();
+      const created = Math.floor(Date.now() / 1000);
+      let usage: Usage | null = null;
+      let status = 200;
+      let ttft: number | null = null;
+      try {
+        if (body.stream) {
+          const sse = openSse(reply);
+          const chunk = (
+            delta: Record<string, unknown>,
+            finish: string | null,
+          ) =>
+            sse.data({
+              id,
+              object: "chat.completion.chunk",
+              created,
+              model: modelName,
+              choices: [{ index: 0, delta, finish_reason: finish }],
+              ...(body.nexus_application
+                ? { nexus: { application: body.nexus_application.name } }
+                : {}),
+            });
+          try {
+            chunk({ role: "assistant", content: "" }, null);
+            let finish: string | null = null;
+            for await (const ev of route && adaptive
+              ? route.events(adaptive)
+              : await streamCompletion(lease, params, ctl.signal)) {
+              if (ev.type === "delta") {
+                ttft ??= Date.now() - started;
+                chunk({ content: ev.content }, null);
+              } else if (ev.type === "tool_calls")
+                chunk({ tool_calls: ev.delta }, null);
+              else if (ev.type === "done") {
+                usage = ev.usage;
+                finish = ev.finishReason;
+              }
+            }
+            if (adaptive)
+              citations = adaptive.citations.map(
+                ({ index, title, section, version }) => ({
+                  index,
+                  title,
+                  section,
+                  version,
+                }),
+              );
+            sse.data({
+              id,
+              object: "chat.completion.chunk",
+              created,
+              model: modelName,
+              choices: [
+                { index: 0, delta: {}, finish_reason: finish ?? "stop" },
+              ],
+              ...(citations.length || route
+                ? {
+                    nexus: {
+                      citations,
+                      execution: await route?.finish("complete"),
+                    },
+                  }
+                : {}),
+            });
+            if (body.stream_options?.include_usage && usage)
+              sse.data({
+                id,
+                object: "chat.completion.chunk",
+                created,
+                model: modelName,
+                choices: [],
+                usage,
+              });
+            sse.data("[DONE]");
+          } catch (e) {
+            status = ctl.signal.aborted ? 499 : isAppError(e) ? e.status : 500;
+            if (!ctl.signal.aborted)
+              sse.data({
+                error: isAppError(e)
+                  ? e.toJSON().error
+                  : {
+                      type: "internal",
+                      code: "internal",
+                      message: "The AI engine stopped unexpectedly.",
+                    },
+              });
+          } finally {
+            sse.end();
+          }
+          return;
+        }
+        const r =
+          route && adaptive
+            ? await (async () => {
+                let content = "",
+                  finishReason: string | null = null,
+                  usage: Usage | null = null;
+                for await (const ev of route!.events(adaptive!)) {
+                  if (ev.type === "delta") content += ev.content;
+                  if (ev.type === "done") {
+                    finishReason = ev.finishReason;
+                    usage = ev.usage;
+                  }
+                }
+                return { content, finishReason, usage, toolCalls: null };
+              })()
+            : await complete(lease, params, ctl.signal);
+        if (adaptive)
+          citations = adaptive.citations.map(
+            ({ index, title, section, version }) => ({
+              index,
+              title,
+              section,
+              version,
+            }),
+          );
+        usage = r.usage;
+        ttft = Date.now() - started;
+        return reply.send({
+          id,
+          object: "chat.completion",
+          created,
+          model: modelName,
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: r.content,
+                ...(r.toolCalls ? { tool_calls: r.toolCalls } : {}),
+              },
+              finish_reason: r.finishReason,
+            },
+          ],
+          usage: usage ?? {
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            total_tokens: 0,
           },
-        ],
-        usage: usage ?? {
-          prompt_tokens: 0,
-          completion_tokens: 0,
-          total_tokens: 0,
-        },
-        ...(citations.length || body.nexus_application ? { nexus: { citations,
-          ...(body.nexus_application ? { application: body.nexus_application.name } : {}) } } : {}),
-      });
-    } catch (e) {
-      status = isAppError(e) ? e.status : 500;
-      throw e;
+          ...(citations.length || body.nexus_application || route
+            ? {
+                nexus: {
+                  citations,
+                  execution: await route?.finish("complete"),
+                  ...(body.nexus_application
+                    ? { application: body.nexus_application.name }
+                    : {}),
+                },
+              }
+            : {}),
+        });
+      } catch (e) {
+        status = isAppError(e) ? e.status : 500;
+        throw e;
+      } finally {
+        (adaptive?.lease ?? lease).release();
+        if (adaptive) modelLabel = adaptive.model.name;
+        await ctx.chat.recordUsage({
+          tenantId: key.tenantId,
+          apiKeyId: key.keyId,
+          agentId,
+          model: modelLabel,
+          endpoint: "chat.completions",
+          status,
+          usage,
+          latencyMs: Date.now() - started,
+          ttftMs: ttft,
+        });
+      }
     } finally {
-      lease.release();
-      await ctx.chat.recordUsage({
-        tenantId: key.tenantId,
-        apiKeyId: key.keyId,
-        agentId,
-        model: modelLabel,
-        endpoint: "chat.completions",
-        status,
-        usage,
-        latencyMs: Date.now() - started,
-        ttftMs: ttft,
-      });
+      await route?.finish("failed");
     }
   }
 
@@ -704,7 +860,10 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: 
   for (const suffix of ["", "/windows"]) {
     app.get("/agents/:slug/v1/desktop" + suffix, async (req, reply) => {
       const key = await authenticate(req);
-      const agent = await resolveAgent(key, (req.params as { slug: string }).slug);
+      const agent = await resolveAgent(
+        key,
+        (req.params as { slug: string }).slug,
+      );
       const config = await ctx.agents.publishedConfig(agent);
       if (!config?.tools.includes("vscode")) throw AppError.forbidden();
       reply.header("Cache-Control", "private, no-store");
@@ -745,8 +904,15 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: 
         tools: false,
         asyncTasks: true,
         applicationResponses: true,
-        editorVision: !!config?.tools.includes("vscode") && config.tools.includes("vision") && ctx.studioRuntimes.describe("vision").ready,
-        editorResearch: !!config?.tools.includes("research") && config.boundaries?.allowExternalResearch === true && (await ctx.skills.provider()).enabled,
+        adaptiveRouting: !!config?.adaptiveModels?.length,
+        editorVision:
+          !!config?.tools.includes("vscode") &&
+          config.tools.includes("vision") &&
+          ctx.studioRuntimes.describe("vision").ready,
+        editorResearch:
+          !!config?.tools.includes("research") &&
+          config.boundaries?.allowExternalResearch === true &&
+          (await ctx.skills.provider()).enabled,
         desktopSkills: (config?.tools ?? []).filter((id) =>
           ["vscode", "browser_read", "desktop_apps"].includes(id),
         ),

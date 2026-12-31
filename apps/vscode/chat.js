@@ -179,6 +179,40 @@ function render(s) {
     }
     if (t.mode === "Browser" && t.sources?.length)
       $("messages").append(node("div", "Pages visited", "small"));
+    if (t.routingNotice)
+      $("messages").append(
+        node(
+          "p",
+          "Project defaults used. Enable Adaptive models in Studio, save and publish the project.",
+          "small",
+        ),
+      );
+    if (t.execution) {
+      const x = t.execution,
+        details = node("details", "", "small");
+      details.append(
+        node(
+          "summary",
+          "Execution · " + x.category + " · " + x.elapsedMs + " ms",
+        ),
+        node(
+          "p",
+          [
+            x.mode,
+            "Level " + x.level,
+            x.model,
+            x.tools?.join(", "),
+            x.sources + " sources",
+            x.verification,
+            x.reason,
+            ...(x.fallbacks || []),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      );
+      $("messages").append(details);
+    }
     t.sources?.forEach((ref, index) => {
       const link = button(
         "[" + ref.number + "] " + (ref.title || ref.url),
@@ -328,6 +362,7 @@ $("send").onclick = () => {
   if (!promptBox.value.trim()) return promptBox.focus();
   send("send", {
     mode: mode.value,
+    routingMode: $("routingMode").value,
     prompt: promptBox.value,
     query: query.hidden ? "" : query.value.trim(),
     start: url.hidden ? "" : url.value.trim(),

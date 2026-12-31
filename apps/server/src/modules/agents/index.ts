@@ -10,6 +10,7 @@ export * from "./templates";
 export * from "./docs";
 
 export const agentConfigSchema = z.object({
+  adaptiveModels: z.array(z.string().min(1).max(160)).max(32).optional(),
   modelId: z.string().nullable().default(null),
   adapterId: z.string().nullable().default(null),
   instructions: z.string().min(1).max(20_000),

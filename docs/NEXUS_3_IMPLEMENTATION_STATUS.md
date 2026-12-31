@@ -23,4 +23,18 @@ Implementation and outstanding verification are tracked in [the roadmap](NEXUS_3
 | Studio | studio-evaluation.ts adds authenticated administrator endpoints. main.tsx exposes laboratory.tsx and laboratory.css through Workspace tools. The browser shares the pure statistics and weakness calculations with the server. |
 | Acceptance | tests/unit/laboratory.test.ts, tests/integration/laboratory.browser.test.ts and the lab scripts under benchmarks/reasoning exercise the implementation. Adapter checks share a retained, checksum-verified fixture with adapter-review.mjs. Data and screenshots are under benchmarks/results/phase1-*. |
 
-No Phase 2 routing changes, automated learning, distributed execution or production rollout are included.
+Phase 1 ended at `ab700bb`. It left automatic routing unchanged.
+
+## Phase 2 implementation record · 30 December 2026
+
+The pre-change audit verified 40 Quick responses, 100 Standard responses, six Custom responses, 40 adapter responses, Comprehensive aggregates and the recorded workflow and advisory checks. Fifteen pre-change regression tests passed. These historical files do not count as new live evidence. The runtime identity field required for configuration-sensitive comparisons was missing and is now collected on new observations.
+
+| Area | Audited behavior and change |
+| --- | --- |
+| Legacy selection | `workspaceChoice` used active capacity, warmth and a narrow legacy pairwise check. The new per-request service ranks models after policy and resource admission. Explicit evaluation routes remain separate. |
+| Database | `pg_021_orchestration.sql` appends personal policies and tenant-scoped decisions with cascading ownership and conversation references. No changes to old observations or model weights. |
+| Server | `context.ts`, `modules/orchestration/`, `modules/chat/index.ts`, `modules/agents/index.ts`, `modules/skills/index.ts`, `modules/engine/workers.ts` and `modules/evaluation/measure.ts` connect routing to the existing engine, skills, memory, knowledge, sandbox and evidence. |
+| HTTP | `http/routes/routing.ts`, `studio-chat.ts` and `gateway.ts` support policies, inspection, replay, feedback, optional routing modes and final execution summaries. |
+| Studio | `routing.tsx`, `main.tsx`, `projects.tsx` and `workspace.css` add mode and preference controls, profile inspection and a project allowlist. |
+| Desktop and VS Code | The shared `conversation.cjs`, client controllers, HTML and renderers carry mode preferences and summaries. Server publication remains separate. |
+| Verification | See [acceptance](PHASE_2_ACCEPTANCE.md) and [benchmarks](ROUTING_EVALUATION.md). Phase 3 remains unstarted. |

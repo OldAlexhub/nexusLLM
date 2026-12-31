@@ -74,12 +74,15 @@ async function complete(
     notes = [],
   },
 ) {
-  await authorize(connection, "vscode", signal);
+  const info = await authorize(connection, "vscode", signal);
+  if (connection.routingMode && !info.capabilities.adaptiveRouting)
+    connection.onRoutingUnavailable?.();
   const res = await request(
     connection,
     "/chat/completions",
     {
       user: connection.user,
+      nexus_routing: connection.routingMode || undefined,
       nexus_editor: chatTurn ? "ask" : "selection",
       messages: [
         ...(notes.length
@@ -116,6 +119,8 @@ async function complete(
     signal,
   );
   const result = await readStream(res.body, emit, partial);
+  if (result.meta?.execution) connection.onExecution?.(result.meta.execution);
+  else if (connection.routingMode) connection.onRoutingUnavailable?.();
   if (chatTurn) {
     chatTurn.sources = sources(result.meta);
     if (result.meta?.skill) chatTurn.skill = result.meta.skill;
@@ -188,10 +193,12 @@ async function research(connection, query, signal, direct) {
     {
       user: connection.user,
       messages: [{ role: "user", content: query }],
+      nexus_routing: connection.routingMode || undefined,
       nexus_skill: { id: "research", input },
     },
     signal,
   );
+  if (data.nexus?.execution) connection.onExecution?.(data.nexus.execution);
   const citations = sources(data.nexus);
   if (data.nexus?.skill !== "research" || !citations?.length)
     throw Error(
@@ -295,6 +302,7 @@ async function describe(connection, attachment, question, signal) {
     "/chat/completions",
     {
       user: connection.user,
+      nexus_routing: connection.routingMode || undefined,
       nexus_editor: "image",
       messages: [{ role: "user", content: question.slice(0, 1800) }],
       nexus_image: { format: attachment.format, base64: attachment.base64 },
@@ -302,6 +310,7 @@ async function describe(connection, attachment, question, signal) {
     signal,
   );
   const result = data.choices?.[0]?.message?.content;
+  if (data.nexus?.execution) connection.onExecution?.(data.nexus.execution);
   if (data.nexus?.skill !== "vision" || !result?.trim())
     throw Error("Project could not analyze this image.");
   return result;

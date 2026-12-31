@@ -231,6 +231,14 @@
 .conversation-menu-panel .delete-chat {
   color: #b42318;
 }
+.route-settings,.route-summary{margin:10px 0;font-size:13px;line-height:1.55;color:inherit}
+.route-settings summary,.route-summary summary{cursor:pointer;color:var(--accent,#107869);font-weight:600;padding:4px 0}
+.route-settings label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.route-settings input[type=checkbox]{width:16px;accent-color:#107869}
+.route-settings input[type=number]{max-width:82px}
+.route-settings pre{white-space:pre-wrap;overflow:auto;max-height:260px}
+.route-summary button,.route-settings details button{background:transparent;padding:5px 9px;border:1px solid currentColor;border-radius:8px;color:inherit}
+.chat-dialog:has(.route-settings[open]){width:min(620px,94vw);max-height:90vh;overflow:auto}
 .chat-dialog {
   width: min(440px, calc(100% - 32px));
   padding: 26px;

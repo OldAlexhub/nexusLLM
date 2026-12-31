@@ -1,3 +1,4 @@
+import {runtimeStamp} from '../orchestration/profiles';
 import os from "node:os";
 import { execFile } from "node:child_process";
 import { AppError, nowIso } from "../shared";
@@ -339,6 +340,7 @@ export async function measure(
         throw Error("Context length changed");
       if (status && !warm.includes(status.id)) m.loadMs = status.loadMs;
       Object.assign(m.trace, {
+        runtime: await runtimeStamp(ctx.engine),
         contextLength: lease.ctxPerSlot,
         slots: status?.slots,
         threads: status?.threads,

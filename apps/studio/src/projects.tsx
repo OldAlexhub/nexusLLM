@@ -1251,6 +1251,11 @@ export function ManagedProject({
                         ))}
                     </select>
                   </label>
+                  <details className="route-settings">
+                    <summary>Adaptive models · {config.adaptiveModels?.length||"Off"}</summary>
+                    <p>Select the models this project may use. Save for Studio and publish to enable API, Desktop and VS Code routing. Clear the list to return to the configured model. An adapter keeps its base model.</p>
+                    {models.data?.installed.filter((m:Row)=>m.kind==="chat"&&m.enabled).map((m:Row)=><label key={m.id}><input type="checkbox" checked={!!config.adaptiveModels?.includes(m.id)} onChange={e=>setConfig({...config,adaptiveModels:e.target.checked?[...config.adaptiveModels??[],m.id]:(config.adaptiveModels??[]).filter((id:string)=>id!==m.id)})}/>{m.name}</label>)}
+                  </details>
                   <label>
                     Approved adapter
                     <select

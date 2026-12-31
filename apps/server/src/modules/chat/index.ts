@@ -1,3 +1,6 @@
+import type { Route, Orchestrator } from "../orchestration";
+import type { Policy } from "../orchestration/policy";
+import { allocate, rerank } from "../orchestration/context";
 import { meter, skillUsage } from "../skills/inference-budget";
 import { relativeChangeEvidence } from "../reasoning/calculator";
 import { workspaceChoice, type RoutingDecision } from "../evaluation/routing";
@@ -79,6 +82,7 @@ export function memoryBlock(mems: Memory[]): string {
 }
 
 export interface PrepareInput {
+  route?: Route;
   /** Optional comparison context, never read from an incoming chat request. */
   evaluationContext?: number;
   /** Selected by studioSend only for the signed-in user's personal chat. */
@@ -120,9 +124,20 @@ export interface Prepared {
 }
 
 export class ChatService {
+  orchestrator?: Orchestrator;
   private skills?: Skills;
   connectSkills(skills: Skills) {
     this.skills = skills;
+  }
+  async routedReply(
+    route: Route | undefined,
+    scope: SkillScope,
+    query: string,
+    manual?: { id: string; input: Record<string, unknown> },
+  ) {
+    return route
+      ? route.direct(scope, manual, (s, q, arg) => this.directReply(s, q, arg))
+      : this.directReply(scope, query, manual);
   }
   async directReply(
     scope: SkillScope,
@@ -232,7 +247,7 @@ export class ChatService {
       ]),
     ];
     const [hits, mems] = await Promise.all([
-      kbIds.length
+      kbIds.length && !input.route?.p.blocked.includes("knowledge")
         ? this.knowledge
             .search(
               input.tenantId,
@@ -247,7 +262,7 @@ export class ChatService {
                 : [],
             )
         : Promise.resolve([] as SearchHit[]),
-      input.memoryAccess
+      input.memoryAccess && !input.route?.p.blocked.includes("memory")
         ? this.memory
             .retrieve(
               input.memoryAccess,
@@ -267,6 +282,7 @@ export class ChatService {
       input.memoryAccess?.userId === input.userId &&
       input.memoryAccess.tenantId === input.tenantId &&
       !input.memoryAccess.projectId &&
+      !input.route?.p.blocked.includes("memory") &&
       mems.length < prof.memoryItems
     ) {
       const preferences = await this.memory.personalContext(
@@ -304,9 +320,18 @@ export class ChatService {
               model.id,
             )
         : this.models.workerModel(model);
+    const variant = input.route
+      ? this.engine.runtime.installedVariant(
+          (await this.engine.resourceSettings()).accelerator,
+        )
+      : null;
+    const fitted =
+      variant && /(cuda|vulkan)/i.test(variant)
+        ? { ...worker, deviceFit: true }
+        : worker;
     const lease = await this.engine.pool.acquire(
-      evaluationWorker(worker, input.evaluationContext),
-      { signal: input.signal },
+      evaluationWorker(fitted, input.evaluationContext),
+      { signal: input.signal, interactive: !!input.route },
     );
 
     try {
@@ -343,6 +368,8 @@ export class ChatService {
         ...useHits.filter((hit) => hit.kbId === "attachment"),
         ...useHits.filter((hit) => hit.kbId !== "attachment"),
       ];
+      const beforeRank = useHits.length;
+      if (input.route) useHits = rerank(useHits, input.query);
       const hasAttachments = useHits.some((hit) => hit.kbId === "attachment");
       const instructions =
         input.config?.instructions ?? defaultInstructions(model.name);
@@ -446,7 +473,22 @@ export class ChatService {
             ]
           : []),
       ];
-      const { messages, dropped } = fitMessages(fixed, turns, promptBudget);
+      const allocation = input.route
+        ? allocate(fixed, turns, promptBudget, input.query)
+        : null;
+      input.route?.setSources(useHits, mems.length);
+      if (input.route && allocation)
+        input.route.context = {
+          budget: promptBudget,
+          used: allocation.used,
+          omitted: allocation.dropped,
+          compressed: allocation.compressed,
+          memories: mems.length,
+          sources: useHits.length,
+          sourcesOmitted: beforeRank - useHits.length,
+        };
+      const { messages, dropped } =
+        allocation ?? fitMessages(fixed, turns, promptBudget);
 
       const citations: Citation[] = useHits.map((h, i) => ({
         index: i + 1,
@@ -738,6 +780,7 @@ export class ChatService {
     effort?: ReasoningEffort;
     modelId?: string | null;
     routing?: RoutingDecision;
+    routingMode?: Policy["mode"];
     kbIds?: string[];
     agentConfig: AgentConfig | null;
     skill?: { id: string; input: Record<string, unknown> };
@@ -799,42 +842,277 @@ export class ChatService {
       /^(?:(?:hey )?nexus[,!]?\s+)?(?:who (?:made|created|built) (?:you|(?:my|this) (?:personal )?(?:nexus )?(?:ai )?companion)|who(?: is|'s) your creator|am i your creator|did i (?:make|create|build) you)(?:,? and who (?:built|developed|created) (?:the )?nexus(?: llm)? (?:app|application))?[?.!]*$/i.test(
         userText,
       );
-    let direct: SkillResult | null;
-    if (personalSave) {
-      input.signal.throwIfAborted();
-      const saved = await this.memory.add({
-        tenantId: input.tenantId,
-        userId: input.userId,
-        scope: "user",
-        content: personalSave,
-        source: "user_stated",
-      });
-      yield { event: "memory", data: { id: saved.id, content: saved.content } };
-      direct = {
-        skill: "memory",
-        text: "Saved to your personal memory. You can review it in Memory.",
-        nextAction: { page: "Memory", label: "Review memory" },
-      };
-    } else if (
-      creatorQuestion &&
-      (await this.skills?.preferences(input.tenantId, input.userId))?.companion
-        ?.creator
-    ) {
-      direct = {
-        skill: "memory",
-        text: "You created this personal Nexus companion. Old Alex Hub, LLC developed the Nexus LLM application.",
-      };
-    } else
-      direct = await this.directReply(
-        {
+    const route =
+      input.routing || (!input.agentConfig && (conv.agentId || conv.projectId))
+        ? undefined
+        : await this.orchestrator?.open({
+            tenantId: input.tenantId,
+            userId: input.userId,
+            conversationId: conv.id,
+            agentId: conv.agentId,
+            config: input.agentConfig,
+            query: userText,
+            history,
+            mode: input.routingMode,
+            pin: input.modelId,
+            signal: input.signal,
+          });
+    try {
+      let direct: SkillResult | null;
+      if (personalSave) {
+        input.signal.throwIfAborted();
+        const saved = await this.memory.add({
           tenantId: input.tenantId,
           userId: input.userId,
-          conversationId: conv.id,
-          projectId: conv.projectId,
+          scope: "user",
+          content: personalSave,
+          source: "user_stated",
+        });
+        yield {
+          event: "memory",
+          data: { id: saved.id, content: saved.content },
+        };
+        direct = {
+          skill: "memory",
+          text: "Saved to your personal memory. You can review it in Memory.",
+          nextAction: { page: "Memory", label: "Review memory" },
+        };
+      } else if (
+        creatorQuestion &&
+        (await this.skills?.preferences(input.tenantId, input.userId))
+          ?.companion?.creator
+      ) {
+        direct = {
+          skill: "memory",
+          text: "You created this personal Nexus companion. Old Alex Hub, LLC developed the Nexus LLM application.",
+        };
+      } else
+        direct = await this.routedReply(
+          route,
+          {
+            tenantId: input.tenantId,
+            userId: input.userId,
+            conversationId: conv.id,
+            projectId: conv.projectId,
+            agentId: conv.agentId,
+            config: input.agentConfig,
+            kbIds: input.kbIds ?? [],
+            modelId: input.modelId ?? null,
+            memoryAccess: conv.agentId
+              ? input.agentConfig?.memory === "none"
+                ? null
+                : {
+                    tenantId: input.tenantId,
+                    agentId: conv.agentId,
+                    ...(input.agentConfig?.memory === "customer"
+                      ? { customerRef: `studio:${input.userId}` }
+                      : {}),
+                  }
+              : {
+                  tenantId: input.tenantId,
+                  userId: input.userId,
+                  projectId: conv.projectId,
+                },
+            ...(input.allowResearch !== undefined
+              ? { allowResearch: input.allowResearch }
+              : {}),
+            signal: input.signal,
+          },
+          userText,
+          input.skill,
+        );
+      if (direct) {
+        input.signal.throwIfAborted();
+        route?.record(direct);
+        const answerStatus = direct.status ?? "complete";
+        const id = newId("msg"),
+          model = direct.model ?? `Nexus skill: ${direct.skill ?? "project"}`;
+        const usage = direct.usage ?? {
+          prompt_tokens: 0,
+          completion_tokens: 0,
+          total_tokens: 0,
+        };
+        const stats = {
+          latencyMs: Date.now() - directStarted,
+          ttftMs: Date.now() - directStarted,
+          tokensPerSecond: null,
+          promptTokensPerSecond: null,
+          finishReason: "stop",
+          effort: "low",
+        };
+        const execution = await route?.finish(answerStatus);
+        const meta = {
+          execution: route?.p.history ? execution : undefined,
+          citations: direct.citations ?? [],
+          files: direct.files ?? [],
+          skill: direct.skill,
+          skillRunId: direct.runId ?? null,
+          nextAction: direct.nextAction ?? null,
+          ...(direct.desktop ? { desktop: direct.desktop } : {}),
+          stats,
+        };
+        await this.db.run(
+          "INSERT INTO messages(id,conversation_id,tenant_id,role,content,model,status,usage,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+          [
+            id,
+            conv.id,
+            input.tenantId,
+            "assistant",
+            direct.text,
+            model,
+            answerStatus,
+            toJson(usage),
+            toJson(meta),
+            nowIso(),
+          ],
+        );
+        await this.db.run("UPDATE conversations SET updated_at=? WHERE id=?", [
+          nowIso(),
+          conv.id,
+        ]);
+        await this.recordUsage({
+          tenantId: input.tenantId,
+          userId: input.userId,
           agentId: conv.agentId,
+          model,
+          endpoint: "studio.chat",
+          status: 200,
+          usage,
+          latencyMs: stats.latencyMs,
+        });
+        yield {
+          event: "start",
+          data: {
+            model,
+            citations: direct.citations ?? [],
+            memories: [],
+            skill: direct.skill,
+          },
+        };
+        yield { event: "delta", data: { text: direct.text } };
+        yield {
+          event: "done",
+          data: {
+            messageId: id,
+            status: answerStatus,
+            usage,
+            ...meta,
+            execution,
+          },
+        };
+        return;
+      }
+
+      // Explicit "remember that…" requests become personal memories (user-stated, never model-generated).
+      const remember =
+        input.regenerate ||
+        ["none", "agent"].includes(input.agentConfig?.memory ?? "")
+          ? null
+          : extractRememberRequest(userText);
+      if (remember) {
+        try {
+          const m = await this.memory.add(
+            conv.agentId
+              ? {
+                  tenantId: input.tenantId,
+                  scope: "customer",
+                  agentId: conv.agentId,
+                  ...(input.agentConfig?.memory === "customer"
+                    ? { customerRef: `studio:${input.userId}` }
+                    : {}),
+                  content: remember,
+                  source: "user_stated",
+                }
+              : {
+                  tenantId: input.tenantId,
+                  scope: conv.projectId ? "project" : "user",
+                  userId: input.userId,
+                  projectId: conv.projectId,
+                  content: remember,
+                  source: "user_stated",
+                },
+          );
+          yield { event: "memory", data: { id: m.id, content: m.content } };
+        } catch (e) {
+          this.log.warn("could not store memory", { err: e as Error });
+        }
+      }
+
+      const started = Date.now();
+      const project = conv.projectId
+        ? await this.db.get<{ instructions: string }>(
+            "SELECT instructions FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
+            [conv.projectId, input.tenantId, input.userId],
+          )
+        : null;
+      const projectHistory: ChatMessage[] = project?.instructions
+        ? [
+            {
+              role: "system",
+              content: `Project context and preferences:\n${project.instructions}`,
+            },
+          ]
+        : [];
+      const statusEvents: string[] = [];
+      const automatic =
+        !route && personalChat && !input.modelId && !input.routing
+          ? await workspaceChoice(
+              this.db,
+              this.models,
+              this.engine,
+              input.tenantId,
+              input.userId,
+              input.signal,
+            )
+          : null;
+      if (automatic) {
+        input = {
+          ...input,
+          modelId: automatic.modelId,
+          ...(automatic.routing ? { routing: automatic.routing } : {}),
+        };
+      }
+      let prepared: Prepared | null = null;
+      try {
+        const plan: PrepareInput = {
+          personalStudio: !conv.agentId && !conv.projectId,
+          spoken: input.spoken,
+          tenantId: input.tenantId,
+          userId: input.userId,
           config: input.agentConfig,
-          kbIds: input.kbIds ?? [],
+          history: [
+            ...projectHistory,
+            // App-generated scope decisions are not example answers or current
+            // policy. Keep the visible history, but do not teach the model to
+            // repeat a refusal after the owner changes the project's settings.
+            ...history
+              .filter(
+                (m) =>
+                  !(
+                    m.role === "assistant" &&
+                    ["project_boundaries", "semantic_policy"].includes(
+                      String(m.meta.skill),
+                    )
+                  ),
+              )
+              .map((m) => ({
+                role: m.role as ChatMessage["role"],
+                content: m.content,
+              })),
+          ],
+          query: userText,
+          references: route?.p.blocked.includes("documents")
+            ? []
+            : await this.attachments?.search(
+                input.tenantId,
+                input.userId,
+                conv.id,
+                userText,
+              ),
+          profileId: input.profile ?? (conv.profile as ProfileId),
+          ...(input.effort ? { effort: input.effort } : {}),
           modelId: input.modelId ?? null,
+          kbIds: input.kbIds ?? [],
           memoryAccess: conv.agentId
             ? input.agentConfig?.memory === "none"
               ? null
@@ -849,380 +1127,227 @@ export class ChatService {
                 tenantId: input.tenantId,
                 userId: input.userId,
                 projectId: conv.projectId,
+                includeOrganization: true,
               },
-          ...(input.allowResearch !== undefined
-            ? { allowResearch: input.allowResearch }
-            : {}),
           signal: input.signal,
-        },
-        userText,
-        input.skill,
-      );
-    if (direct) {
-      input.signal.throwIfAborted();
-      const answerStatus = direct.status ?? "complete";
-      const id = newId("msg"),
-        model = direct.model ?? `Nexus skill: ${direct.skill ?? "project"}`;
-      const usage = direct.usage ?? {
-        prompt_tokens: 0,
-        completion_tokens: 0,
-        total_tokens: 0,
-      };
-      const stats = {
-        latencyMs: Date.now() - directStarted,
-        ttftMs: Date.now() - directStarted,
-        tokensPerSecond: null,
-        promptTokensPerSecond: null,
-        finishReason: "stop",
-        effort: "low",
-      };
-      const meta = {
-        citations: direct.citations ?? [],
-        files: direct.files ?? [],
-        skill: direct.skill,
-        skillRunId: direct.runId ?? null,
-        nextAction: direct.nextAction ?? null,
-        ...(direct.desktop ? { desktop: direct.desktop } : {}),
-        stats,
-      };
-      await this.db.run(
-        "INSERT INTO messages(id,conversation_id,tenant_id,role,content,model,status,usage,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-        [
-          id,
-          conv.id,
-          input.tenantId,
-          "assistant",
-          direct.text,
-          model,
-          answerStatus,
-          toJson(usage),
-          toJson(meta),
-          nowIso(),
-        ],
-      );
-      await this.db.run("UPDATE conversations SET updated_at=? WHERE id=?", [
-        nowIso(),
-        conv.id,
-      ]);
-      await this.recordUsage({
-        tenantId: input.tenantId,
-        userId: input.userId,
-        agentId: conv.agentId,
-        model,
-        endpoint: "studio.chat",
-        status: 200,
-        usage,
-        latencyMs: stats.latencyMs,
-      });
+          onStatus: (s) => statusEvents.push(s),
+        };
+        prepared = route
+          ? await route.prepare(plan, (p) => this.prepare(p))
+          : await this.prepare(plan);
+        if (input.routing) {
+          try {
+            if (
+              prepared.model.id !== input.routing.modelId ||
+              prepared.model.sha256 !== input.routing.modelSha256
+            )
+              throw AppError.conflict(
+                "The selected model changed after evaluation routing. Retry the request.",
+              );
+            await verifiedIdentity(prepared.model, input.signal);
+          } catch (error) {
+            prepared.lease.release();
+            throw error;
+          }
+        }
+      } catch (e) {
+        const partial = route?.partialAnswer(e);
+        if (partial && route) {
+          const id = newId("msg"),
+            execution = await route.finish("partial");
+          const meta = {
+            citations: route.partialCitations(),
+            execution: route.p.history ? execution : undefined,
+          };
+          await this.db.run(
+            "INSERT INTO messages(id,conversation_id,tenant_id,role,content,model,status,usage,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            [
+              id,
+              conv.id,
+              input.tenantId,
+              "assistant",
+              partial,
+              "Nexus skill: data",
+              "needs_review",
+              "{}",
+              toJson(meta),
+              nowIso(),
+            ],
+          );
+          yield { event: "delta", data: { text: partial } };
+          yield {
+            event: "done",
+            data: { messageId: id, status: "needs_review", ...meta, execution },
+          };
+          return;
+        }
+        await this.recordUsage({
+          tenantId: input.tenantId,
+          userId: input.userId,
+          agentId: conv.agentId,
+          endpoint: "studio.chat",
+          status: (e as AppError).status ?? 500,
+          latencyMs: Date.now() - started,
+        });
+        throw e;
+      }
+      for (const s of statusEvents)
+        yield { event: "status", data: { message: s } };
+
+      const p = prepared;
       yield {
         event: "start",
         data: {
-          model,
-          citations: direct.citations ?? [],
-          memories: [],
-          skill: direct.skill,
+          model: p.model.name,
+          modelId: p.model.id,
+          adapterId: p.adapterId,
+          effort: p.effort,
+          citations: p.citations,
+          memories: p.memories.map((m) => ({ id: m.id, content: m.content })),
+          droppedMessages: p.droppedMessages,
+          routing: input.routing ?? null,
         },
       };
-      yield { event: "delta", data: { text: direct.text } };
-      yield {
-        event: "done",
-        data: { messageId: id, status: answerStatus, usage, ...meta },
-      };
-      return;
-    }
 
-    // Explicit "remember that…" requests become personal memories (user-stated, never model-generated).
-    const remember =
-      input.regenerate ||
-      ["none", "agent"].includes(input.agentConfig?.memory ?? "")
-        ? null
-        : extractRememberRequest(userText);
-    if (remember) {
+      let text = "";
+      let ttft: number | null = null;
+      let usage: Usage | null = null;
+      let timings: Timings | null = null;
+      let finish: string | null = null;
+      let status: "complete" | "cancelled" | "failed" = "complete";
+      let failure: Error | null = null;
       try {
-        const m = await this.memory.add(
-          conv.agentId
-            ? {
-                tenantId: input.tenantId,
-                scope: "customer",
-                agentId: conv.agentId,
-                ...(input.agentConfig?.memory === "customer"
-                  ? { customerRef: `studio:${input.userId}` }
-                  : {}),
-                content: remember,
-                source: "user_stated",
-              }
-            : {
-                tenantId: input.tenantId,
-                scope: conv.projectId ? "project" : "user",
-                userId: input.userId,
-                projectId: conv.projectId,
-                content: remember,
-                source: "user_stated",
-              },
-        );
-        yield { event: "memory", data: { id: m.id, content: m.content } };
-      } catch (e) {
-        this.log.warn("could not store memory", { err: e as Error });
-      }
-    }
-
-    const started = Date.now();
-    const project = conv.projectId
-      ? await this.db.get<{ instructions: string }>(
-          "SELECT instructions FROM projects WHERE id=? AND tenant_id=? AND user_id=?",
-          [conv.projectId, input.tenantId, input.userId],
-        )
-      : null;
-    const projectHistory: ChatMessage[] = project?.instructions
-      ? [
-          {
-            role: "system",
-            content: `Project context and preferences:\n${project.instructions}`,
-          },
-        ]
-      : [];
-    const statusEvents: string[] = [];
-    const automatic =
-      personalChat && !input.modelId && !input.routing
-        ? await workspaceChoice(
-            this.db,
-            this.models,
-            this.engine,
-            input.tenantId,
-            input.userId,
-            input.signal,
-          )
-        : null;
-    if (automatic) {
-      input = {
-        ...input,
-        modelId: automatic.modelId,
-        ...(automatic.routing ? { routing: automatic.routing } : {}),
-      };
-    }
-    let prepared: Prepared | null = null;
-    try {
-      prepared = await this.prepare({
-        personalStudio: !conv.agentId && !conv.projectId,
-        spoken: input.spoken,
-        tenantId: input.tenantId,
-        userId: input.userId,
-        config: input.agentConfig,
-        history: [
-          ...projectHistory,
-          // App-generated scope decisions are not example answers or current
-          // policy. Keep the visible history, but do not teach the model to
-          // repeat a refusal after the owner changes the project's settings.
-          ...history
-            .filter(
-              (m) =>
-                !(
-                  m.role === "assistant" &&
-                  ["project_boundaries", "semantic_policy"].includes(
-                    String(m.meta.skill),
-                  )
-                ),
-            )
-            .map((m) => ({
-              role: m.role as ChatMessage["role"],
-              content: m.content,
-            })),
-        ],
-        query: userText,
-        references: await this.attachments?.search(
-          input.tenantId,
-          input.userId,
-          conv.id,
-          userText,
-        ),
-        profileId: input.profile ?? (conv.profile as ProfileId),
-        ...(input.effort ? { effort: input.effort } : {}),
-        modelId: input.modelId ?? null,
-        kbIds: input.kbIds ?? [],
-        memoryAccess: conv.agentId
-          ? input.agentConfig?.memory === "none"
-            ? null
-            : {
-                tenantId: input.tenantId,
-                agentId: conv.agentId,
-                ...(input.agentConfig?.memory === "customer"
-                  ? { customerRef: `studio:${input.userId}` }
-                  : {}),
-              }
-          : {
-              tenantId: input.tenantId,
-              userId: input.userId,
-              projectId: conv.projectId,
-              includeOrganization: true,
-            },
-        signal: input.signal,
-        onStatus: (s) => statusEvents.push(s),
-      });
-      if (input.routing) {
-        try {
-          if (
-            prepared.model.id !== input.routing.modelId ||
-            prepared.model.sha256 !== input.routing.modelSha256
-          )
-            throw AppError.conflict(
-              "The selected model changed after evaluation routing. Retry the request.",
-            );
-          await verifiedIdentity(prepared.model, input.signal);
-        } catch (error) {
-          prepared.lease.release();
-          throw error;
+        for await (const ev of (route
+          ? route.events(p)
+          : await streamCompletion(
+              p.lease,
+              p.params,
+              input.signal,
+            )) as AsyncGenerator<StreamEvent>) {
+          if (ev.type === "delta") {
+            ttft ??= Date.now() - started;
+            text += ev.content;
+            yield { event: "delta", data: { text: ev.content } };
+          } else if (ev.type === "reasoning") {
+            ttft ??= Date.now() - started;
+            yield { event: "thinking", data: { text: ev.content } };
+          } else if (ev.type === "done") {
+            usage = ev.usage;
+            timings = ev.timings;
+            finish = ev.finishReason;
+          }
         }
+      } catch (e) {
+        if (input.signal.aborted) status = "cancelled";
+        else {
+          status = "failed";
+          failure = e as Error;
+        }
+      } finally {
+        p.lease.release();
       }
-    } catch (e) {
+
+      const id = newId("msg");
+      const stats = {
+        latencyMs: Date.now() - started,
+        ttftMs: ttft,
+        tokensPerSecond: timings?.predicted_per_second
+          ? Math.round(timings.predicted_per_second * 10) / 10
+          : null,
+        promptTokensPerSecond: timings?.prompt_per_second
+          ? Math.round(timings.prompt_per_second)
+          : null,
+        finishReason: finish,
+        effort: p.effort,
+      };
+      const execution = await route?.finish(status);
+      if (text || status !== "failed") {
+        await this.db.run(
+          "INSERT INTO messages (id, conversation_id, tenant_id, role, content, model, status, usage, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          [
+            id,
+            conv.id,
+            input.tenantId,
+            "assistant",
+            text,
+            p.model.name,
+            status,
+            toJson(usage),
+            toJson({
+              citations: p.citations,
+              stats,
+              routing: input.routing ?? null,
+              automatic: automatic?.reason ?? null,
+              execution: route?.p.history ? execution : undefined,
+            }),
+            nowIso(),
+          ],
+        );
+      }
+      await this.db.run(
+        "UPDATE conversations SET updated_at = ? WHERE id = ?",
+        [nowIso(), conv.id],
+      );
       await this.recordUsage({
         tenantId: input.tenantId,
         userId: input.userId,
         agentId: conv.agentId,
-        endpoint: "studio.chat",
-        status: (e as AppError).status ?? 500,
-        latencyMs: Date.now() - started,
-      });
-      throw e;
-    }
-    for (const s of statusEvents)
-      yield { event: "status", data: { message: s } };
-
-    const p = prepared;
-    yield {
-      event: "start",
-      data: {
         model: p.model.name,
-        modelId: p.model.id,
-        adapterId: p.adapterId,
-        effort: p.effort,
-        citations: p.citations,
-        memories: p.memories.map((m) => ({ id: m.id, content: m.content })),
-        droppedMessages: p.droppedMessages,
-        routing: input.routing ?? null,
-      },
-    };
-
-    let text = "";
-    let ttft: number | null = null;
-    let usage: Usage | null = null;
-    let timings: Timings | null = null;
-    let finish: string | null = null;
-    let status: "complete" | "cancelled" | "failed" = "complete";
-    let failure: Error | null = null;
-    try {
-      for await (const ev of (await streamCompletion(
-        p.lease,
-        p.params,
-        input.signal,
-      )) as AsyncGenerator<StreamEvent>) {
-        if (ev.type === "delta") {
-          ttft ??= Date.now() - started;
-          text += ev.content;
-          yield { event: "delta", data: { text: ev.content } };
-        } else if (ev.type === "reasoning") {
-          ttft ??= Date.now() - started;
-          yield { event: "thinking", data: { text: ev.content } };
-        } else if (ev.type === "done") {
-          usage = ev.usage;
-          timings = ev.timings;
-          finish = ev.finishReason;
-        }
+        endpoint: "studio.chat",
+        status: status === "failed" ? 500 : 200,
+        usage,
+        latencyMs: stats.latencyMs,
+        ttftMs: ttft,
+      });
+      if (failure) {
+        yield {
+          event: "error",
+          data: {
+            message:
+              failure instanceof AppError
+                ? failure.message
+                : "The AI engine stopped unexpectedly. Try again.",
+          },
+        };
+        return;
       }
-    } catch (e) {
-      if (input.signal.aborted) status = "cancelled";
-      else {
-        status = "failed";
-        failure = e as Error;
+      if (
+        status === "complete" &&
+        !input.regenerate &&
+        !remember &&
+        !conv.agentId
+      ) {
+        const source = [...history]
+          .reverse()
+          .find((message) => message.role === "user");
+        if (source)
+          try {
+            const count = await this.memory.suggestFromMessage(
+              input.tenantId,
+              input.userId,
+              conv.id,
+              source.id,
+            );
+            if (count) yield { event: "memory_suggestions", data: { count } };
+          } catch (error) {
+            this.log.warn("memory suggestion failed", { err: error });
+          }
       }
-    } finally {
-      p.lease.release();
-    }
-
-    const id = newId("msg");
-    const stats = {
-      latencyMs: Date.now() - started,
-      ttftMs: ttft,
-      tokensPerSecond: timings?.predicted_per_second
-        ? Math.round(timings.predicted_per_second * 10) / 10
-        : null,
-      promptTokensPerSecond: timings?.prompt_per_second
-        ? Math.round(timings.prompt_per_second)
-        : null,
-      finishReason: finish,
-      effort: p.effort,
-    };
-    if (text || status !== "failed") {
-      await this.db.run(
-        "INSERT INTO messages (id, conversation_id, tenant_id, role, content, model, status, usage, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        [
-          id,
-          conv.id,
-          input.tenantId,
-          "assistant",
-          text,
-          p.model.name,
-          status,
-          toJson(usage),
-          toJson({
-            citations: p.citations,
-            stats,
-            routing: input.routing ?? null,
-            automatic: automatic?.reason ?? null,
-          }),
-          nowIso(),
-        ],
-      );
-    }
-    await this.db.run("UPDATE conversations SET updated_at = ? WHERE id = ?", [
-      nowIso(),
-      conv.id,
-    ]);
-    await this.recordUsage({
-      tenantId: input.tenantId,
-      userId: input.userId,
-      agentId: conv.agentId,
-      model: p.model.name,
-      endpoint: "studio.chat",
-      status: status === "failed" ? 500 : 200,
-      usage,
-      latencyMs: stats.latencyMs,
-      ttftMs: ttft,
-    });
-    if (failure) {
       yield {
-        event: "error",
+        event: "done",
         data: {
-          message:
-            failure instanceof AppError
-              ? failure.message
-              : "The AI engine stopped unexpectedly. Try again.",
+          messageId: id,
+          status,
+          usage,
+          stats,
+          execution,
+          model: p.model.name,
+          citations: p.citations,
         },
       };
-      return;
+    } finally {
+      await route?.finish("failed");
     }
-    if (
-      status === "complete" &&
-      !input.regenerate &&
-      !remember &&
-      !conv.agentId
-    ) {
-      const source = [...history]
-        .reverse()
-        .find((message) => message.role === "user");
-      if (source)
-        try {
-          const count = await this.memory.suggestFromMessage(
-            input.tenantId,
-            input.userId,
-            conv.id,
-            source.id,
-          );
-          if (count) yield { event: "memory_suggestions", data: { count } };
-        } catch (error) {
-          this.log.warn("memory suggestion failed", { err: error });
-        }
-    }
-    yield { event: "done", data: { messageId: id, status, usage, stats } };
   }
 }
 

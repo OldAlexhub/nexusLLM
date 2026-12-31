@@ -1,4 +1,6 @@
 import { arithmetic, type Task } from "./classify";
+import { requestsR } from "../skills/science-intent";
+export { requestsR };
 import type { Services } from "./profiles";
 import type { SkillResult } from "../skills";
 import { AppError } from "../shared";
@@ -25,7 +27,8 @@ export function planTools(task: Task, text: string, files: string[]) {
     sheet &&
     (has("statistics") ||
       has("forecast") ||
-      /\b(python|using r|transform|clean|machine learning)\b/i.test(text))
+      requestsR(text) ||
+      /\b(python|transform|clean|machine learning)\b/i.test(text))
   )
     return ["science"];
   if (sheet && (has("spreadsheet") || has("analysis") || has("document")))

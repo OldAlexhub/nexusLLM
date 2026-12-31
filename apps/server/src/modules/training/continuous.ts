@@ -427,6 +427,36 @@ export class Continuous {
           ))
         )
           throw Error("Authorization changed");
+        // Recheck the actual remaining allowance while holding the owner's policy lock.
+        const policy = await this.db.get<{
+          settings: { mode: string; manage: string[]; trainingMinutes: number };
+        }>(
+          "SELECT settings FROM lifecycle_policy WHERE tenant_id=? AND user_id=? FOR UPDATE",
+          [t, u],
+        );
+        if (
+          policy &&
+          policy.settings.mode !== "manual" &&
+          policy.settings.manage.includes("training")
+        ) {
+          if (
+            !(await this.db.get(
+              "SELECT 1 WHERE lifecycle_permit(?,?,'training')",
+              [t, u],
+            ))
+          )
+            throw Error("Training authorization changed");
+          const spent = await this.db.get<{ seconds: number }>(
+            "SELECT coalesce(sum(CASE WHEN status IN ('running','queued') THEN (configuration::jsonb->>'timeoutSeconds')::int ELSE ceil((nullif(metrics,'')::jsonb->>'elapsedSeconds')::float) END),0) seconds FROM training_runs WHERE tenant_id=? AND created_by=? AND updated_at>=?",
+            [t, u, new Date(Date.now() - 86400000).toISOString()],
+          );
+          config.timeoutSeconds = Math.min(
+            config.timeoutSeconds,
+            policy.settings.trainingMinutes * 60 - spent!.seconds,
+          );
+          if (config.timeoutSeconds < 60)
+            throw Error("Insufficient daily training budget");
+        }
         const data = await this.training.addDataset(
           t,
           u,

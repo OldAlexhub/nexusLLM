@@ -1,0 +1,262 @@
+.lc {
+  max-width: 1140px;
+  margin: 0 auto;
+  color: #192f34;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  --line: #d9e3e3;
+  --accent: #086858;
+}
+.lc :is(h1, h2, p) {
+  margin: 0 0 0.7em;
+}
+.lc h1 {
+  font-size: 30px;
+  letter-spacing: -1.1px;
+  margin-bottom: 0;
+}
+.lc h2 {
+  font-size: 18px;
+  letter-spacing: -0.35px;
+}
+.lc small {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #46626b;
+  text-transform: uppercase;
+}
+.lc :is(.lc-bar, .lc-line, .lc-tabs, .lc-hero, .lc-wrap, .lc-ask) {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.lc .lc-tabs,
+.lc .lc-wrap {
+  justify-content: flex-start;
+  gap: 5px;
+}
+.lc .lc-tabs {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.lc :is(input, button, select) {
+  color: inherit;
+  background: #fff;
+  border: 1px solid #c6d6d8;
+  font: inherit;
+  border-radius: 9px;
+  padding: 9px 11px;
+  max-width: 100%;
+  min-width: 0;
+}
+.lc button {
+  cursor: pointer;
+  margin: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lc button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #ecfaf5;
+}
+.lc button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.lc .lc-tabs button {
+  background: transparent;
+  border-color: transparent;
+}
+.lc button.lc-primary,
+.lc .lc-tabs button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.lc .lc-stop,
+.lc .lc-warning,
+.lc [role="alert"] {
+  background: #fff7f4;
+  color: #9c3921;
+  border: 1px solid #e9c3b8;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.lc [role="status"]:not(:empty) {
+  margin: 12px 0;
+  color: #086858;
+  font-weight: 600;
+}
+.lc .lc-hero {
+  padding: 22px 26px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #122e35, #13584f);
+  color: #fff;
+}
+.lc .lc-hero h2 {
+  font-size: 24px;
+  letter-spacing: -0.75px;
+  margin: 3px 0;
+}
+.lc .lc-hero small {
+  color: #9ce4d2;
+}
+.lc .lc-hero p {
+  margin: 0;
+  color: #d7f2ef;
+}
+.lc .lc-hero button {
+  background: #adf3df;
+  color: #083730;
+  border: none;
+  padding: 11px 16px;
+}
+.lc .lc-grid,
+.lc .lc-inputs,
+.lc .lc-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.lc .lc-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+  gap: 10px;
+}
+.lc .lc-metric,
+.lc section {
+  background: #fff;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  padding: 19px;
+  min-width: 0;
+}
+.lc .lc-metric {
+  background: #f3f8f8;
+  padding: 14px 16px;
+}
+.lc .lc-metric strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.32;
+  letter-spacing: -0.35px;
+  margin-top: 4px;
+}
+.lc section + section {
+  margin-top: 14px;
+}
+.lc .lc-grid section {
+  margin: 0;
+}
+.lc .lc-list {
+  max-height: 345px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.lc .lc-list > div,
+.lc .lc-line,
+.lc article {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lc .lc-line {
+  flex-wrap: nowrap;
+}
+.lc label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #354e54;
+}
+.lc label :is(input, select):not([type="checkbox"]) {
+  width: 100%;
+  margin: 4px 0 9px;
+  font-weight: 400;
+}
+.lc label.lc-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: #f5f8f8;
+  margin: 3px 0;
+}
+.lc input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.lc .lc-ask input {
+  flex: 1;
+}
+.lc .lc-ask {
+  margin-bottom: 16px;
+}
+.lc summary {
+  cursor: pointer;
+  color: #096456;
+  font-weight: 600;
+  padding: 5px 0;
+}
+.lc pre {
+  max-height: 330px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f7f7;
+  color: #173135;
+  padding: 12px;
+  border-radius: 8px;
+  font:
+    12px/1.6 Consolas,
+    monospace;
+}
+.lc fieldset {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.lc meter {
+  width: 100%;
+  height: 14px;
+}
+@media (max-width: 1000px) {
+  .lc .lc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .lc .lc-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lc section,
+  .lc .lc-hero {
+    padding: 14px;
+  }
+  .lc .lc-metric {
+    padding: 10px;
+  }
+  .lc .lc-metric strong {
+    font-size: 15px;
+  }
+  .lc .lc-line {
+    flex-wrap: wrap;
+  }
+  .lc .lc-ask input {
+    flex-basis: 100%;
+  }
+  .lc .lc-inputs {
+    gap: 8px;
+  }
+  .lc .lc-tabs button {
+    padding: 7px;
+  }
+}

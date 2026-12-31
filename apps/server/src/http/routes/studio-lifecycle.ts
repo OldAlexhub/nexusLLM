@@ -3,7 +3,13 @@ import { z } from "zod";
 import type { AppContext } from "../../context";
 import { requireUser, requireStudioHeader, parse } from "../helpers";
 import { AppError } from "../../modules/shared";
-import { policy, campaign, stopAreas, key } from "../../modules/lifecycle/plan";
+import {
+  policy,
+  campaign,
+  allocation,
+  stopAreas,
+  key,
+} from "../../modules/lifecycle/plan";
 import { preview } from "../../modules/lifecycle/backup";
 const timestamp = z.number().int().safe().nonnegative();
 const consent = z.literal(true);
@@ -34,6 +40,13 @@ const input = z.discriminatedUnion("op", [
     op: z.literal("report"),
     period: z.enum(["daily", "weekly", "monthly", "quarterly", "annual"]),
   }),
+  z.strictObject({
+    op: z.literal("allocate"),
+    id: key,
+    version: timestamp,
+    value: allocation,
+    consent,
+  }),
   z.strictObject({ op: z.literal("campaign"), value: campaign, consent }),
   z.strictObject({
     op: z.literal("change"),
@@ -42,6 +55,13 @@ const input = z.discriminatedUnion("op", [
     consent,
   }),
   z.strictObject({ op: z.literal("replay"), id: timestamp, consent }),
+  z.strictObject({
+    op: z.literal("task"),
+    id: key,
+    action: z.enum(["pause", "resume", "cancel"]),
+    revision: timestamp,
+    consent,
+  }),
   z.strictObject({ op: z.literal("inventory") }),
   z.strictObject({ op: z.literal("cleanup"), consent }),
   z.strictObject({ op: z.literal("backup"), models: z.boolean(), consent }),
@@ -73,6 +93,9 @@ export function registerLifecycle(app: FastifyInstance, ctx: AppContext) {
           return l.ask(t, u, b.text);
         case "report":
           return l.report(await l.current(t, u), b.period, Date.now(), true);
+        case "allocate":
+          await l.allocate(t, u, b.id, b.version, b.value);
+          return { updated: true };
         case "campaign":
           return l.create(t, u, b.value, b.consent);
         case "change":
@@ -81,6 +104,12 @@ export function registerLifecycle(app: FastifyInstance, ctx: AppContext) {
         case "replay":
           await l.replay(t, u, b.id);
           return { queued: true };
+        case "task":
+          await ctx.assignments.control(t, u, b.id, {
+            op: b.action,
+            revision: b.revision,
+          });
+          return { updated: true };
         case "inventory":
           return {
             inventory: await l.inventory(t, u),

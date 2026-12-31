@@ -16,7 +16,7 @@ export const stopAreas = [...areas, "research", "background", "all"] as const;
 export type Area = (typeof areas)[number];
 const number = (min: number, max: number) => z.number().int().min(min).max(max);
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-const date = z.string().regex(/^\d{4}-\d\d-\d\d$/);
+const date = z.string().date();
 const period = z.object({ start: clock, end: clock }).strict();
 const clockWindow = period
   .extend({
@@ -77,11 +77,20 @@ export const policy = z
   })
   .strict();
 export type Policy = z.infer<typeof policy>;
+export const allocation = z
+  .strictObject({
+    priority: number(1, 10),
+    minimum: number(0, 100),
+    maximum: number(1, 100),
+    boostDays: number(-1, 365),
+  })
+  .refine((x) => x.minimum <= x.maximum, "Minimum share exceeds maximum.");
 export const campaign = z
   .object({
     scope: key.or(z.literal("")).default(""),
     study,
     training: programSchema.optional(),
+    poolApproved: z.boolean().default(false),
     target: z.string().trim().min(3).max(220),
     priority: number(1, 10).default(5),
     minimum: number(0, 100).default(0),
@@ -90,6 +99,7 @@ export const campaign = z
     hours: number(1, 8760).default(24),
     minutes: number(1, 14400).default(60),
     boostUntil: z.number().int().nonnegative().optional(),
+    allocationVersion: number(0, 2147483647).default(0),
     baseline: key.optional(),
   })
   .strict()
@@ -97,10 +107,15 @@ export const campaign = z
     (x) =>
       x.minimum <= x.maximum &&
       !(x.scope && x.training) &&
+      (!x.training ||
+        (x.study.factory &&
+          x.study.allowed.includes(x.training.lab) &&
+          x.training.studies.length === 0 &&
+          x.training.replay === 0)) &&
       !x.study.daily &&
       !x.study.night &&
       !x.study.sources.some((s) => s.kind === "web"),
-    "Use local bounded studies. Training campaigns require personal scope.",
+    "Use bounded local studies. Training requires a personal factory study with a matching subject and no replay.",
   );
 export type Campaign = z.infer<typeof campaign>;
 export function local(now: number, zone: string) {

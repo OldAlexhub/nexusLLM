@@ -1,4 +1,5 @@
 import { runSandbox } from "../coding/sandbox";
+import { requestsR } from "./science-intent";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import { agentConfigSchema, type AgentConfig } from "../agents";
@@ -1470,9 +1471,10 @@ export class Skills {
       s.userId &&
       !s.apiKeyId &&
       (!s.config || s.config.tools.includes("data")) &&
-      /\b(analy[sz]e|analysis|statistics|data quality|chart|spreadsheet|average|totals?|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation|python|using r|use r|in r|with r|run r)\b/i.test(
-        query,
-      )
+      (requestsR(query) ||
+        /\b(analy[sz]e|analysis|statistics|data quality|chart|spreadsheet|average|totals?|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation|python)\b/i.test(
+          query,
+        ))
     ) {
       const files = await this.ctx.attachments.list(
         s.tenantId,
@@ -1482,18 +1484,16 @@ export class Skills {
       if (files.some((f) => /\.(csv|tsv|xlsx)$/i.test(f.filename))) {
         if (
           (!s.config || s.config.tools.includes("science")) &&
-          /\b(python|r analysis|using r|use r|in r|with r|run r|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation)\b/i.test(
-            query,
-          )
+          (requestsR(query) ||
+            /\b(python|regression|forecast|hypothesis|t-test|machine learning|clean|transform|predict|correlation)\b/i.test(
+              query,
+            ))
         )
           return this.execute(
             "science",
             {
               question: query,
-              language:
-                /\b(r analysis|using r|use r|in r|with r|run r)\b/i.test(query)
-                  ? "r"
-                  : "python",
+              language: requestsR(query) ? "r" : "python",
             },
             s,
           );

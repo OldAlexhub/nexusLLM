@@ -318,7 +318,11 @@ export class ChatService {
         : worker;
     const lease = await this.engine.pool.acquire(
       evaluationWorker(fitted, input.evaluationContext),
-      { signal: input.signal, interactive: !!input.route },
+      {
+        signal: input.signal,
+        interactive: !!input.route,
+        spoken: input.spoken,
+      },
     );
 
     try {

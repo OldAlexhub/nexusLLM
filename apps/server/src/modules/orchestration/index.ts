@@ -29,6 +29,7 @@ import {
   allowed,
   chain,
   planTools,
+  requestsR,
   review,
   type Invocation,
 } from "./tools";
@@ -456,9 +457,7 @@ export class Route {
             id: first,
             input: {
               question: query,
-              language: /\b(?:using|with|in|use|run) r\b/i.test(query)
-                ? "r"
-                : "python",
+              language: requestsR(query) ? "r" : "python",
             },
           });
         const result = await call({

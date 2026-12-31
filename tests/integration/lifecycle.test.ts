@@ -1,7 +1,16 @@
 import { it, expect, vi } from "vitest";
+import type { Goal } from "../../apps/server/src/modules/lifecycle/state";
 import { testContext } from "../helpers";
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { buildServer } from "../../apps/server/src/http/server";
+import {
+  mkdirSync,
+  existsSync,
+  utimesSync,
+  readFileSync,
+  writeFileSync,
+  appendFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { schemaMigrations } from "../../apps/server/src/modules/db";
@@ -185,6 +194,33 @@ it("consumes only authorized evidence once, retries bounded failures and rejects
       ),
     ).rejects.toThrow(/allocations/);
     await expect(l.change(t, other, campaign.id, "paused")).rejects.toThrow();
+    const shares = { priority: 8, minimum: 30, maximum: 70, boostDays: 7 };
+    await expect(
+      l.allocate(t, other, campaign.id, 0, shares),
+    ).rejects.toThrow();
+    await l.allocate(t, u, campaign.id, 0, shares);
+    await expect(l.allocate(t, u, campaign.id, 0, shares)).rejects.toThrow(
+      /Refresh/,
+    );
+    const second = await l.create(
+      t,
+      u,
+      { target: "Coding", study: { request: "Programming" }, minimum: 60 },
+      true,
+    );
+    await expect(
+      l.allocate(t, u, campaign.id, 1, { ...shares, minimum: 60 }),
+    ).rejects.toThrow(/allocations/);
+    await db.run(
+      "UPDATE lifecycle_campaigns SET spent=CASE WHEN id=? THEN 2000 ELSE 6000 END",
+      [campaign.id],
+    );
+    expect((await l.board(t, u)).campaigns).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: campaign.id, actual: 25, version: 1 }),
+      ]),
+    );
+    await l.change(t, u, second.id, "archived");
     await l.change(t, u, campaign.id, "paused");
     const d = await l.step(t, u);
     expect(d?.area).toBe("maintenance");
@@ -209,6 +245,101 @@ it("consumes only authorized evidence once, retries bounded failures and rejects
     await env.cleanup();
   }
 }, 30000);
+it("serializes study launch and honors an independent pause from Learning Center", async () => {
+  const { env, t, u, ctx, db, l } = await laboratory();
+  try {
+    // This test exercises admission and never invokes the model.
+    writeFileSync(join(env.dir, "registry-fixture.gguf"), Buffer.alloc(0));
+    await db.run(
+      "INSERT INTO models(id,name,kind,file_path,file_size,created_at) VALUES('test-model','Study fixture','chat',?,0,now()::text)",
+      [join(env.dir, "registry-fixture.gguf")],
+    );
+    await ctx.models.setDefault("chat", "test-model");
+    await ctx.learning.configure([t, u, ""], {
+      enabled: true,
+      synthetic: true,
+    });
+    await l.configure(t, u, auto, 0, true);
+    const o = await l.current(t, u);
+    const { id } = await l.create(
+      t,
+      u,
+      {
+        target: "Transit mathematics",
+        study: { request: "Study mathematics ratio", allowed: ["mathematics"] },
+      },
+      true,
+    );
+    await db.run(
+      "UPDATE lifecycle_policy SET admitted=ARRAY['learning'],grants_until=? WHERE tenant_id=? AND user_id=?",
+      [Date.now() + 60000, t, u],
+    );
+    const get = async () =>
+      (await db.get<Goal>("SELECT * FROM lifecycle_campaigns WHERE id=?", [
+        id,
+      ]))!;
+    const before = await get();
+    await Promise.all([
+      l.study(o, before, Date.now()),
+      l.study(o, before, Date.now()),
+    ]);
+    const running = await get();
+    expect(running.cycles).toBe(1);
+    expect(await db.all("SELECT id FROM academy_studies")).toHaveLength(1);
+    await ctx.academy.control([t, u, ""], running.study!, "pause");
+    await l.study(o, running, Date.now());
+    expect((await get()).state).toBe("paused");
+    await l.change(t, u, id, "active");
+    expect((await ctx.academy.get([t, u, ""], running.study!)).status).toBe(
+      "active",
+    );
+  } finally {
+    await env.cleanup();
+  }
+}, 30000);
+it("keeps the host reserve while waiting for transient pressure and cancels before spawning", async () => {
+  const { env, ctx } = await laboratory();
+  try {
+    const engine = ctx.engine;
+    const normal = await engine.budget();
+    const low = {
+      ...normal,
+      ramBytes: 0,
+      capacityBytes: 0,
+      ceilingBytes: 8192 * 1024 ** 2,
+    };
+    const budget = vi.spyOn(engine, "budget").mockResolvedValue(low);
+    const used = vi
+      .spyOn(engine.pool, "usedBytes")
+      .mockReturnValue(2048 * 1024 ** 2);
+    const trim = vi.spyOn(engine.pool, "trimIdleUntil");
+    const speech = new AbortController();
+    const pending = engine.reserveExternal(1536 * 1024 ** 2, speech.signal);
+    speech.abort();
+    await expect(pending).rejects.toThrow();
+    expect(trim).not.toHaveBeenCalled();
+    used.mockRestore();
+    const model = {
+      id: "temporary",
+      name: "Synthetic",
+      filePath: "unused",
+      kind: "chat" as const,
+      fileSize: 1e9,
+      facts: null,
+    };
+    const cancel = new AbortController();
+    const waiting = engine.pool.acquire(model, { signal: cancel.signal });
+    cancel.abort();
+    await expect(waiting).rejects.toThrow(/cancelled/);
+    expect(engine.pool.status()).toHaveLength(0);
+    budget.mockRestore();
+    const next = await engine.budget();
+    expect(next.ramBytes).toBe(next.capacityBytes);
+  } finally {
+    vi.restoreAllMocks();
+    await env.cleanup();
+  }
+}, 15000);
 it("aborts simultaneous workers, rejects queued work and persists an emergency stop through restart", async () => {
   const { env, t, u, ctx, l } = await laboratory();
   let second;
@@ -268,3 +399,102 @@ it("aborts simultaneous workers, rejects queued work and persists an emergency s
     await env.cleanup();
   }
 }, 45000);
+
+it("blocks ambient and revoked requests and keeps ephemeral conversations out of lifecycle delivery", async () => {
+  const { env, ctx, t, u, l, db } = await laboratory(),
+    app = await buildServer(ctx);
+  try {
+    const auth = await ctx.identity.createSession(u, t, {
+      ip: null,
+      userAgent: null,
+      mfa: false,
+    });
+    const post = (payload: Record<string, unknown>, header = true) =>
+      app.inject({
+        method: "POST",
+        url: "/api/studio/lifecycle",
+        headers: {
+          cookie: "nxllm_session=" + auth.token,
+          ...(header ? { "x-nexus-llm": "studio" } : {}),
+        },
+        payload,
+      });
+    const stop = { op: "control", area: "all", resume: false, consent: true };
+    expect((await post(stop, false)).statusCode).toBeGreaterThanOrEqual(400);
+    expect((await post({ ...stop, consent: false })).statusCode).toBe(400);
+    expect((await post({ ...stop, asOwner: true })).statusCode).toBe(400);
+    expect(
+      (await post({ op: "ask", text: "وقف كل المهام" })).json().confirmation,
+    ).toBe(true);
+    expect((await l.controls()).stops).toEqual([]);
+    await l.configure(t, u, auto, 0, true);
+    await ctx.learning.configure([t, u, ""], {
+      enabled: true,
+      conversation: true,
+      personal: true,
+    });
+    const c = await ctx.chat.createConversation(t, u, { title: "Temporary" });
+    await db.run("UPDATE conversations SET temporary=true WHERE id=?", [c.id]);
+    await db.run(
+      "INSERT INTO messages(id,tenant_id,conversation_id,role,content,created_at) VALUES('hidden',?,?,'assistant','never retain this example',now()::text)",
+      [t, c.id],
+    );
+    expect(
+      await db.all("SELECT * FROM learning_events WHERE conversation_id=?", [
+        c.id,
+      ]),
+    ).toHaveLength(0);
+    expect(
+      await db.all("SELECT * FROM lifecycle_events WHERE correlation=?", [
+        c.id,
+      ]),
+    ).toHaveLength(0);
+    const response = await post({ op: "board" });
+    expect(response.headers["cache-control"]).toContain("no-store");
+    expect(response.body).not.toContain("never retain");
+    await db.run("UPDATE users SET platform_role='user' WHERE id=?", [u]);
+    expect((await post(stop)).statusCode).toBeGreaterThanOrEqual(400);
+    expect((await l.controls()).stops).toEqual([]);
+  } finally {
+    await app.close();
+    await env.cleanup();
+  }
+}, 30000);
+
+it("checks quota and retention, protects unrelated files, and prevents automated backup after revocation", async () => {
+  const { env, t, u, ctx, l } = await laboratory();
+  try {
+    await l.configure(t, u, { ...auto, quotaMB: 1, keepDays: 1 }, 0, true);
+    const o = await l.current(t, u);
+    const folder = join(ctx.config.dataDir, "lifecycle-scratch");
+    mkdirSync(folder);
+    for (const name of [
+      "scratch_dead.tmp",
+      "scratch_live.tmp",
+      "other.tmp",
+      "adapter.gguf",
+    ]) {
+      const path = join(folder, name);
+      writeFileSync(path, "protected");
+      if (!name.includes("live")) utimesSync(path, new Date(0), new Date(0));
+    }
+    expect((await l.inventory(t, u)).over).toBe(true);
+    expect((await l.cleanup(o, Date.now())).count).toBe(1);
+    expect(existsSync(join(folder, "scratch_dead.tmp"))).toBe(true);
+    await l.stop(t, u, "maintenance");
+    await expect(l.cleanup(o, Date.now(), true)).rejects.toThrow();
+    await l.stop(t, u, "maintenance", true);
+    await l.cleanup(o, Date.now(), true);
+    expect(existsSync(join(folder, "scratch_dead.tmp"))).toBe(false);
+    for (const name of ["scratch_live.tmp", "other.tmp", "adapter.gguf"])
+      expect(existsSync(join(folder, name))).toBe(true);
+    vi.stubEnv("NXLLM_BACKUP_DIR", join(env.dir, "archives"));
+    vi.stubEnv("NXLLM_BACKUP_KEY", randomBytes(32).toString("base64"));
+    await l.stop(t, u, "backup");
+    await expect(l.requestBackup(t, u, false)).rejects.toThrow(/stopped/);
+    expect((await l.board(t, u)).backups).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    await env.cleanup();
+  }
+}, 30000);

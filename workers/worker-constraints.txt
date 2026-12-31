@@ -1,0 +1,13 @@
+# Common direct dependency versions for compatibility checks. The immutable
+# platform manifests select interpreter versions, local wheel variants and hashes.
+# Training (packages-win32.json and packages-win32-cuda.json)
+torch==2.14.0
+transformers==5.24.1
+safetensors==0.8.0
+psutil==7.2.2
+gguf==0.19.0
+# Speech (media-manifest.json)
+onnxruntime==1.32.0
+piper-tts==1.8.0
+# Search (runtime-manifest.json)
+waitress==3.0.2

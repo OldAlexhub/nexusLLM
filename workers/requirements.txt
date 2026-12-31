@@ -1,0 +1,6 @@
+# The server runs Python workers in separate, digest-verified environments.
+# The auxiliary host only needs the standard library. Keep its bootstrap offline.
+# Installing both CPU and CUDA Torch here, or sharing NumPy across these workers,
+# breaks the independent runtime locks. See docs/NEXUS_3_INSTALLATION.md.
+--no-index
+-c worker-constraints.txt

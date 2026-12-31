@@ -2,6 +2,7 @@ import type { AppContext } from "../../context";
 import { AppError, newId } from "../shared";
 import {
   policy,
+  allocation,
   campaign,
   local,
   type Policy,
@@ -235,6 +236,10 @@ export class State {
         );
         if (area === "all" || area === "learning" || area === "research")
           await this.db.run(
+            "UPDATE lifecycle_campaigns SET state='paused',note='Stopped by installation owner' WHERE state='active'",
+          );
+        if (area === "all" || area === "learning" || area === "research")
+          await this.db.run(
             "UPDATE academy_studies SET status='paused',updated=? WHERE status='active'",
             [Date.now()],
           );
@@ -316,11 +321,54 @@ export class State {
           target: spec.target,
           priority: spec.priority,
           training: !!spec.training,
+          poolApproved: spec.poolApproved,
         },
         id,
         spec.scope,
       );
       return { id };
+    });
+  }
+  async allocate(
+    t: string,
+    u: string,
+    id: string,
+    version: number,
+    input: unknown,
+  ) {
+    const { boostDays, ...shares } = allocation.parse(input);
+    await this.db.transaction(async () => {
+      await this.owner(t, u, true);
+      const o = await this.current(t, u, true);
+      const g = await this.db.get<Goal>(
+        "SELECT * FROM lifecycle_campaigns WHERE id=? AND tenant_id=? AND user_id=? AND state IN ('active','paused') FOR UPDATE",
+        [id, t, u],
+      );
+      if (!g || (g.spec.allocationVersion ?? 0) !== version)
+        throw AppError.conflict("Campaign changed. Refresh before editing.");
+      const existing = await this.db.get<{ allocated: number }>(
+        "SELECT coalesce(sum((spec->>'minimum')::int),0)::int allocated FROM lifecycle_campaigns WHERE tenant_id=? AND user_id=? AND id<>? AND state IN ('active','paused')",
+        [t, u, id],
+      );
+      if (existing!.allocated + shares.minimum > 100)
+        throw AppError.invalid("Minimum allocations exceed 100%.");
+      const boostUntil =
+        boostDays === -1
+          ? g.spec.boostUntil
+          : boostDays
+            ? Date.now() + boostDays * 86400000
+            : undefined;
+      const changes = { ...shares, boostUntil, allocationVersion: version + 1 };
+      const next = campaign.parse({ ...g.spec, ...changes });
+      await this.db.run(
+        "UPDATE lifecycle_campaigns SET spec=?::jsonb WHERE id=?",
+        [json(next), id],
+      );
+      await this.db.run(
+        "UPDATE lifecycle_policy SET next_tick=0 WHERE tenant_id=? AND user_id=?",
+        [t, u],
+      );
+      await this.log(o, "campaign", "allocation", changes, id, g.scope);
     });
   }
   async change(
@@ -329,34 +377,46 @@ export class State {
     id: string,
     state: "active" | "paused" | "archived" | "terminated",
   ) {
-    await this.owner(t, u);
-    const x = await this.db.get<Goal>(
-      "UPDATE lifecycle_campaigns SET state=? WHERE id=? AND tenant_id=? AND user_id=? AND state IN ('paused','active') RETURNING *",
-      [state, id, t, u],
-    );
-    if (!x) throw AppError.conflict("Campaign unavailable");
-    await this.log(
-      await this.current(t, u),
-      "campaign",
-      state,
-      {},
-      id,
-      x.scope,
-    );
-    if (x.study) {
-      const s = await this.ctx.academy.get([t, u, x.scope], x.study);
+    await this.db.transaction(async () => {
+      await this.owner(t, u, true);
+      const policy = await this.current(t, u, true);
       if (
-        (s.status === "active" && state !== "active") ||
-        (s.status === "paused" && state === "active")
+        state === "active" &&
+        (!policy.settings.manage.includes("learning") ||
+          policy.settings.mode !== "auto" ||
+          !(await this.db.get("SELECT 1 WHERE lifecycle_open('learning')")))
       )
-        await this.ctx.academy.control(
-          [t, u, x.scope],
-          x.study,
-          state === "active" ? "resume" : "pause",
+        throw AppError.conflict(
+          "Authorize and release learning before resuming.",
         );
-    }
-    if (x.program && state !== "active")
-      await this.ctx.continuous.stop(t, u, x.program);
+      const x = await this.db.get<Goal>(
+        "UPDATE lifecycle_campaigns SET state=? WHERE id=? AND tenant_id=? AND user_id=? AND state IN ('paused','active') RETURNING *",
+        [state, id, t, u],
+      );
+      if (!x) throw AppError.conflict("Campaign unavailable");
+      await this.log(
+        await this.current(t, u),
+        "campaign",
+        state,
+        {},
+        id,
+        x.scope,
+      );
+      if (x.study) {
+        const s = await this.ctx.academy.get([t, u, x.scope], x.study);
+        if (
+          (s.status === "active" && state !== "active") ||
+          (s.status === "paused" && state === "active")
+        )
+          await this.ctx.academy.control(
+            [t, u, x.scope],
+            x.study,
+            state === "active" ? "resume" : "pause",
+          );
+      }
+      if (x.program && state !== "active")
+        await this.ctx.continuous.stop(t, u, x.program);
+    });
   }
   async consume(o: Owner, now: number) {
     const { tenant_id: t, user_id: u } = o;

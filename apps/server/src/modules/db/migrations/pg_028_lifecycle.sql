@@ -11,14 +11,14 @@ CREATE TABLE lifecycle_policy(
  PRIMARY KEY(tenant_id,user_id)
 );
 CREATE TABLE lifecycle_campaigns(
- id text PRIMARY KEY,tenant_id text NOT NULL,user_id text NOT NULL,scope text NOT NULL,
+ id text PRIMARY KEY,tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,scope text NOT NULL,
  spec jsonb NOT NULL,state text NOT NULL,due bigint NOT NULL,at bigint NOT NULL,
  study text, program text, cycles int NOT NULL DEFAULT 0, spent bigint NOT NULL DEFAULT 0,
  failures int NOT NULL DEFAULT 0, note text NOT NULL DEFAULT '',
  FOREIGN KEY(tenant_id,user_id) REFERENCES lifecycle_policy ON DELETE CASCADE
 );
 CREATE TABLE lifecycle_events(
- id bigserial PRIMARY KEY,tenant_id text NOT NULL,user_id text NOT NULL,scope text NOT NULL DEFAULT '',
+ id bigserial PRIMARY KEY,tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,scope text NOT NULL DEFAULT '',
  kind text NOT NULL,origin text NOT NULL,ref text NOT NULL,correlation text NOT NULL,
  version int NOT NULL DEFAULT 1, depth int NOT NULL DEFAULT 0 CHECK(depth BETWEEN 0 AND 3),
  at bigint NOT NULL DEFAULT (extract(epoch FROM clock_timestamp())*1000)::bigint,
@@ -28,25 +28,25 @@ CREATE TABLE lifecycle_events(
 );
 CREATE INDEX lifecycle_pending ON lifecycle_events(tenant_id,user_id,due,id) WHERE state='pending';
 CREATE TABLE lifecycle_log(
- id bigserial PRIMARY KEY,tenant_id text NOT NULL,user_id text NOT NULL,scope text NOT NULL DEFAULT '',
+ id bigserial PRIMARY KEY,tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,scope text NOT NULL DEFAULT '',
  at bigint NOT NULL,revision int NOT NULL,activity text NOT NULL,correlation text NOT NULL,
  status text NOT NULL,detail jsonb NOT NULL, event bigint UNIQUE REFERENCES lifecycle_events
 );
 CREATE INDEX lifecycle_history ON lifecycle_log(tenant_id,user_id,at DESC);
 CREATE TABLE lifecycle_links(
- tenant_id text NOT NULL,user_id text NOT NULL,source text PRIMARY KEY,competition text UNIQUE,
+ tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,source text PRIMARY KEY,competition text UNIQUE,
  at bigint NOT NULL, attempts int NOT NULL DEFAULT 0, due bigint NOT NULL DEFAULT 0,
  state text NOT NULL DEFAULT 'eligible',note text NOT NULL DEFAULT ''
 );
 CREATE TABLE lifecycle_reports(
- tenant_id text NOT NULL,user_id text NOT NULL,period text NOT NULL,label text NOT NULL,
+ tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,period text NOT NULL,label text NOT NULL,
  at bigint NOT NULL,report jsonb NOT NULL,PRIMARY KEY(tenant_id,user_id,period,label)
 );
 CREATE TABLE lifecycle_health(
  at bigint PRIMARY KEY, sample jsonb NOT NULL
 );
 CREATE TABLE lifecycle_backups(
- id text PRIMARY KEY, tenant_id text NOT NULL,user_id text NOT NULL,at bigint NOT NULL,
+ id text PRIMARY KEY, tenant_id text NOT NULL REFERENCES tenants ON DELETE CASCADE,user_id text NOT NULL REFERENCES users ON DELETE CASCADE,at bigint NOT NULL,
  state text NOT NULL,receipt jsonb NOT NULL
 );
 -- Controls cover this installation. A restored database is fenced before use.
@@ -71,7 +71,7 @@ CREATE FUNCTION lifecycle_area(job text) RETURNS text LANGUAGE sql IMMUTABLE AS 
  SELECT CASE split_part(job,'.',1)
  WHEN 'lifecycle' THEN 'backup' WHEN 'training' THEN 'training' WHEN 'evolution' THEN CASE WHEN job='evolution.govern' THEN 'promotion' ELSE 'evaluation' END
  WHEN 'academy' THEN 'learning' WHEN 'agents' THEN 'assignments' WHEN 'assignments' THEN 'assignments'
- WHEN 'specialist' THEN 'assignments' WHEN 'evaluation' THEN 'evaluation' ELSE 'background' END
+ WHEN 'coding' THEN 'assignments' WHEN 'specialist' THEN 'assignments' WHEN 'evaluation' THEN 'evaluation' ELSE 'background' END
 $$;
 CREATE FUNCTION lifecycle_fence() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE area text:=TG_ARGV[0];
@@ -97,6 +97,7 @@ BEGIN
    ELSE k:='feedback received'; END IF;
  ELSIF src='memories' THEN
    IF NEW.user_id IS NULL OR NEW.scope<>'user' THEN RETURN NEW; END IF;
+   IF TG_OP='UPDATE' AND NEW.content IS NOT DISTINCT FROM OLD.content THEN RETURN NEW; END IF;
    t:=NEW.tenant_id;u:=NEW.user_id;r:=NEW.id;k:='memory updated';c:=txid_current()::text;
  ELSIF src='assignments' THEN
    t:=NEW.tenant_id;u:=NEW.user_id;s:=coalesce(NEW.project_id,'');r:=NEW.id;

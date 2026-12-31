@@ -53,6 +53,8 @@ export function evaluationWorker(
 export interface ResourceBudget {
   /** RAM Nexus LLM may use for all loaded models together. */
   ramBytes: number;
+  /** Maximum capacity without temporary pressure from other processes. */
+  ceilingBytes?: number;
   threads: number;
   idleUnloadMs: number;
   maxContext: number;
@@ -309,13 +311,28 @@ export class WorkerPool {
     return total;
   }
 
+  // On a cold voice turn leave space for the speech worker. Do not evict an
+  // existing worker just to change its context or reduce the OS reserve.
+  private async loadBudget(spoken: boolean) {
+    const budget = await this.opts.budget();
+    if (!spoken) return budget;
+    return {
+      ...budget,
+      maxContext: Math.min(budget.maxContext, 4096),
+      chatSlots: 1,
+    };
+  }
+
   /** What loading this model would need, without loading it. */
-  async preview(model: WorkerModel): Promise<{
+  async preview(
+    model: WorkerModel,
+    spoken = false,
+  ): Promise<{
     plan: WorkerPlan | null;
     fits: boolean;
     reason: string | null;
   }> {
-    const budget = await this.opts.budget();
+    const budget = await this.loadBudget(spoken);
     const plan = this.choosePlan(model, budget, budget.ramBytes);
     if (!plan) {
       const min = planWorker(model, budget, 2048, 1);
@@ -357,9 +374,30 @@ export class WorkerPool {
       signal?: AbortSignal;
       queueTimeoutMs?: number;
       interactive?: boolean;
+      spoken?: boolean;
     } = {},
   ): Promise<WorkerLease> {
     const k = this.key(model.id, model.kind, model.sha256);
+    // Wait outside the spawn lock only when transient host pressure is the
+    // limiting factor. Already loaded workers and permanent limits stay fast.
+    if (model.kind === "chat" && !this.workers.has(k)) {
+      const deadline = Date.now() + Math.min(6000, opts.queueTimeoutMs ?? 6000);
+      while (!this.workers.has(k) && Date.now() < deadline) {
+        if (opts.signal?.aborted) throw AppError.invalid("Request cancelled.");
+        const b = await this.loadBudget(!!opts.spoken);
+        if (
+          b.ceilingBytes == null ||
+          b.ceilingBytes <= b.ramBytes ||
+          this.choosePlan(model, b, b.ramBytes) ||
+          !this.choosePlan(model, b, b.ceilingBytes)
+        )
+          break;
+        await new Promise((resolve) =>
+          setTimeout(resolve, Math.min(500, deadline - Date.now())),
+        );
+      }
+      if (opts.signal?.aborted) throw AppError.invalid("Request cancelled.");
+    }
     let unlock!: () => void;
     const previous = this.loading;
     this.loading = new Promise<void>((resolve) => {
@@ -372,7 +410,7 @@ export class WorkerPool {
       w =
         existing && existing.state !== "failed" && existing.state !== "stopping"
           ? existing
-          : await this.spawnWorker(model);
+          : await this.spawnWorker(model, !!opts.spoken);
       w.pending++;
     } finally {
       unlock();
@@ -474,7 +512,10 @@ export class WorkerPool {
     });
   }
 
-  private async spawnWorker(model: WorkerModel): Promise<Worker> {
+  private async spawnWorker(
+    model: WorkerModel,
+    spoken = false,
+  ): Promise<Worker> {
     const exe = await this.opts.serverPath();
     if (!exe)
       throw AppError.unavailable(
@@ -486,7 +527,7 @@ export class WorkerPool {
         `The model file for ${model.name} is missing.`,
         "Reinstall the model in Model Manager.",
       );
-    const budget = await this.opts.budget();
+    const budget = await this.loadBudget(spoken);
     const k = this.key(model.id, model.kind, model.sha256);
 
     // Make room: evict idle workers (LRU) until the model fits.

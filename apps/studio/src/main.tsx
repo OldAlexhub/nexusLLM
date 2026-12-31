@@ -53,6 +53,7 @@ import {
 } from "./skills";
 
 import {Laboratory} from "./laboratory";
+import {ControlCenter} from "./lifecycle";
 import {EvolutionCenter} from "./evolution";
 import {Continuous} from "./continuous";
 type Row = Record<string, any>;
@@ -4837,6 +4838,7 @@ function App() {
   const primary = [
     "Home",
     "AI Workspace",
+    ...(s.user.platformRole==="owner"?["Control Center"]:[]),
     "My Projects",
     ...(s.permissions.includes("agents.write")?["Task Center"]:[]),
     ...(s.permissions.includes("memory.write")&&s.permissions.includes("chat.use")?["Learning Center"]:[]),
@@ -5064,6 +5066,8 @@ function App() {
             </>
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
+          ) : page === "Control Center" && s.user.platformRole==="owner" ? (
+            <ControlCenter navigate={navigate} />
           ) : page === "Intelligence Evolution Center" && s.user.platformRole==="owner" ? (
             <EvolutionCenter navigate={navigate}/>
           ) : page === "Intelligence Laboratory" && s.permissions.includes("training.manage") ? (

@@ -2,16 +2,7 @@ import { AppError, newId } from "../shared";
 import { queue, register } from "./backup";
 import { Reports, day } from "./reports";
 import { type Goal, type Owner, type Context, json } from "./state";
-import {
-  rank,
-  local,
-  allowed,
-  inside,
-  intent,
-  type Work,
-  type Area,
-  type Policy,
-} from "./plan";
+import { rank, local, intent, type Work, type Area } from "./plan";
 import { type Spec } from "../academy/plan";
 export class Lifecycle extends Reports {
   private next = 0;
@@ -67,6 +58,13 @@ export class Lifecycle extends Reports {
       "UPDATE lifecycle_backups b SET state='failed' FROM jobs j WHERE b.tenant_id=? AND b.user_id=? AND b.state='queued' AND b.receipt->>'job'=j.id AND j.status IN ('cancelled','failed')",
       [t, u],
     );
+    if (p.mode !== "auto") {
+      await this.db.run(
+        "UPDATE lifecycle_policy SET next_tick=? WHERE tenant_id=? AND user_id=? AND revision=?",
+        [now + 30000, t, u, o.revision],
+      );
+      return;
+    }
     const sample = await this.sample(now);
     const q = [t, u],
       work: Work[] = [];
@@ -115,7 +113,10 @@ export class Lifecycle extends Reports {
       "SELECT * FROM lifecycle_campaigns WHERE tenant_id=? AND user_id=? AND state='active' AND due<=? ORDER BY due LIMIT 100",
       [...q, now],
     );
-    const spent = campaigns.reduce((a, x) => a + x.spent, 0);
+    const spent = (await this.db.get<{ total: number }>(
+      "SELECT coalesce(sum(spent),0)::bigint total FROM lifecycle_campaigns WHERE tenant_id=? AND user_id=? AND state='active'",
+      q,
+    ))!.total;
     const recent = await this.db.get<{ ms: number }>(
       "SELECT coalesce(sum((data->>'used')::bigint),0)::bigint ms FROM academy_studies WHERE tenant_id=? AND user_id=? AND updated>?",
       [...q, now - day],
@@ -123,6 +124,7 @@ export class Lifecycle extends Reports {
     const focus = (await this.ctx.learning.briefing(t, u)) as
       { priority?: string } | undefined;
     const priority = (x: Goal) =>
+      (x.study ? 30 : 0) +
       x.spec.priority +
       (x.spec.boostUntil && x.spec.boostUntil > now ? 3 : 0) +
       (spent && (100 * x.spent) / spent < x.spec.minimum ? 4 : 0) +
@@ -133,8 +135,8 @@ export class Lifecycle extends Reports {
         (x) =>
           x.study ||
           !spent ||
-          (100 * x.spent) / spent < x.spec.maximum ||
-          (campaigns.length === 1 && x.spec.maximum === 100),
+          x.spec.maximum === 100 ||
+          (100 * x.spent) / spent < x.spec.maximum,
       )
       .sort((a, b) => priority(b) - priority(a))[0];
     if (
@@ -167,14 +169,25 @@ export class Lifecycle extends Reports {
       )
     )
       add("promotion", "Recheck independent authorization", now);
-    if (
+    const memory = await this.db.get<{ nightly: boolean; weekly: boolean }>(
+      `SELECT
+      settings->>'nightly'='true' AND (nightly IS NULL OR nightly::timestamptz<now()-interval '23 hours') nightly,
+      settings->>'weekly'='true' AND (weekly IS NULL OR weekly::timestamptz<now()-interval '7 days') weekly
+      FROM memory_preferences WHERE tenant_id=? AND user_id=? AND settings->>'mode'<>'disabled' AND (settings->>'hour')::int<=?`,
+      [...q, Number(clock.time.slice(0, 2))],
+    );
+    const reviewDue =
       clock.time >= p.briefing &&
       !(await this.db.get(
         "SELECT 1 FROM lifecycle_reports WHERE tenant_id=? AND user_id=? AND period='daily' AND label=?",
         [...q, clock.day],
-      ))
-    )
-      add("maintenance", "Review measured activity", o.updated);
+      ));
+    if (reviewDue || memory?.nightly || memory?.weekly)
+      add(
+        "maintenance",
+        reviewDue ? "Review measured activity" : "Scheduled memory maintenance",
+        o.updated,
+      );
     if (
       !(await this.db.get(
         "SELECT 1 FROM lifecycle_backups WHERE tenant_id=? AND user_id=? AND at>?",
@@ -244,7 +257,7 @@ export class Lifecycle extends Reports {
         "UPDATE lifecycle_policy SET admitted=?::text[],grants_until=?,next_tick=? WHERE tenant_id=? AND user_id=?",
         [
           "{" + grants.join(",") + "}",
-          now + 60000,
+          Math.min(now + 60000, Math.floor(now / 60000) * 60000 + 59999),
           now + (area ? 10000 : 30000),
           t,
           u,
@@ -288,22 +301,53 @@ export class Lifecycle extends Reports {
     if (!selected) return { options, token };
     const area = selected.area;
     try {
-      if (area === "learning" && goal) await this.study(o, goal, now);
+      if (area === "learning" && goal)
+        await this.study(o, goal, now, recent!.ms);
       if (area === "evaluation" && target) await this.submit(o, target, now);
       if (area === "maintenance") {
-        if (p.cleanup) await this.cleanup(o, now, true);
-        for (const period of [
-          "daily",
-          "weekly",
-          "monthly",
-          "quarterly",
-          "annual",
-        ] as const)
-          await this.report(o, period, now);
-        await this.log(o, area, "completed", { day: clock.day }, token);
+        if (
+          !(await this.db.get(
+            "SELECT 1 WHERE lifecycle_permit(?,?,'maintenance')",
+            q,
+          ))
+        )
+          return;
+        for (const weekly of [false, true]) {
+          if (!(weekly ? memory?.weekly : memory?.nightly)) continue;
+          const result = await this.ctx.memory.center.maintain(
+            t,
+            u,
+            weekly,
+            false,
+            () =>
+              this.ctx.engine.pool.status().some((w) => w.inflight > 0) ||
+              this.ctx.assignments.resources.holds.size > 0,
+          );
+          if (result)
+            await this.log(o, "memory", "completed", { weekly }, token);
+        }
+        if (reviewDue) {
+          if (p.cleanup) await this.cleanup(o, now, true);
+          for (const period of [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "annual",
+          ] as const)
+            await this.report(o, period, now);
+          await this.log(o, area, "completed", { day: clock.day }, token);
+        }
       }
-      if (area === "backup")
-        await this.requestBackup(t, u, p.includeArtifacts, true);
+      if (area === "backup") {
+        const receipt = await this.requestBackup(
+          t,
+          u,
+          p.includeArtifacts,
+          true,
+        );
+        await this.log(o, "backup", "queued", receipt, token);
+      }
     } catch (e) {
       await this.log(
         o,
@@ -325,21 +369,36 @@ export class Lifecycle extends Reports {
     }
     return { area, options, token };
   }
-  async study(o: Owner, g: Goal, now: number) {
+  async study(o: Owner, g: Goal, now: number, used = 0) {
     const { tenant_id: t, user_id: u } = o;
     await this.db.transaction(async () => {
       const fresh = await this.current(t, u, true);
       if (
         fresh.revision !== o.revision ||
         !(await this.db.get(
-          "SELECT 1 FROM lifecycle_campaigns WHERE id=? AND due<=? AND state='active' AND lifecycle_permit(tenant_id,user_id,'learning') FOR UPDATE",
-          [g.id, now],
+          "SELECT 1 FROM lifecycle_campaigns WHERE id=? AND tenant_id=? AND user_id=? AND due<=? AND cycles=? AND coalesce((spec->>'allocationVersion')::int,0)=? AND study IS NOT DISTINCT FROM ?::text AND state='active' AND lifecycle_permit(tenant_id,user_id,'learning') FOR UPDATE",
+          [g.id, t, u, now, g.cycles, g.spec.allocationVersion ?? 0, g.study],
         ))
       )
         return;
       const s: [string, string, string] = [t, u, g.scope];
       if (g.study) {
         const x = await this.ctx.academy.get(s, g.study);
+        if (x.status === "paused") {
+          await this.db.run(
+            "UPDATE lifecycle_campaigns SET state='paused',note='Study paused in Learning Center' WHERE id=?",
+            [g.id],
+          );
+          await this.log(
+            o,
+            "campaign",
+            "paused",
+            { study: g.study },
+            g.id,
+            g.scope,
+          );
+          return;
+        }
         if (!["completed", "cancelled", "failed"].includes(x.status)) return;
         const spent = g.spent + x.data.used;
         const finished =
@@ -352,7 +411,17 @@ export class Lifecycle extends Reports {
           o.settings.manage.includes("training") &&
           g.spec.training.maxSeconds <= o.settings.trainingMinutes * 60
         ) {
-          const train = { ...g.spec.training, studies: [g.study] };
+          // A single export is capped. Never expand to other studies without explicit consent.
+          const previous = await this.db.all<{ id: string }>(
+            "SELECT detail->>'id' id FROM lifecycle_log WHERE tenant_id=? AND user_id=? AND correlation=? AND activity='study' AND status='completed' ORDER BY at DESC LIMIT 31",
+            [t, u, g.id],
+          );
+          const train = {
+            ...g.spec.training,
+            studies: g.spec.poolApproved
+              ? []
+              : [g.study, ...previous.map((x) => x.id)],
+          };
           program = (await this.ctx.continuous.enable(t, u, train, true)).id;
         }
         await this.db.run(
@@ -387,7 +456,7 @@ export class Lifecycle extends Reports {
       }
       const seconds = Math.min(
         g.spec.study.seconds ?? Infinity,
-        o.settings.studyMinutes * 60,
+        Math.floor(o.settings.studyMinutes * 60 - used / 1000),
         Math.floor((g.spec.minutes * 60000 - g.spent) / 1000),
       );
       if (seconds < 5) throw AppError.invalid("Campaign study budget reached.");
@@ -483,8 +552,15 @@ export class Lifecycle extends Reports {
     }
   }
   async ask(t: string, u: string, text: string) {
-    const kind = intent(text),
-      d = await this.board(t, u);
+    const kind = intent(text);
+    const since = /since installation/i.test(text)
+      ? 0
+      : /this month|الشهر ده/i.test(text)
+        ? Date.now() - 30 * day
+        : /last night|امبارح/i.test(text)
+          ? Date.now() - day
+          : undefined;
+    const d = await this.board(t, u, since);
     switch (kind) {
       case "tomorrow":
       case "all":
@@ -495,15 +571,45 @@ export class Lifecycle extends Reports {
       case "activity":
         return {
           kind,
-          data: { workers: d.workers, jobs: d.jobs, campaigns: d.campaigns },
+          message: d.sample.busy
+            ? "A local model is processing a request."
+            : d.jobs.some((x) => x.status === "running")
+              ? "Background jobs are running."
+              : "No running jobs in this workspace.",
+          data: {
+            workers: d.workers,
+            jobs: d.jobs,
+            campaigns: d.campaigns,
+            tasks: d.tasks,
+          },
         };
       case "training":
         return {
           kind,
-          data: { programs: d.programs, parameters: d.summary.training },
+          message:
+            "See the selected period, most recent failure records and current programs below.",
+          data: {
+            programs: d.programs,
+            parameters: d.summary.training,
+            failures: await this.db.all(
+              "SELECT id,updated_at,left(error,240) reason FROM training_runs WHERE tenant_id=? AND created_by=? AND status='failed' ORDER BY updated_at DESC LIMIT 5",
+              [t, u],
+            ),
+          },
         };
       case "review":
-        return { kind, data: d.reports[0] ?? d.summary };
+        return {
+          kind,
+          message:
+            d.summary.studies.length +
+            " study records changed in the requested interval. Practice alone does not establish improvement.",
+          data: {
+            summary: d.summary,
+            campaigns: d.campaigns,
+            studies: d.summary.studies,
+            learning: d.learning,
+          },
+        };
       case "rejected":
         return {
           kind,
@@ -513,12 +619,28 @@ export class Lifecycle extends Reports {
           ),
         };
       case "weakness":
-        return { kind, data: d.summary.causes };
+        return {
+          kind,
+          message: d.summary.causes.length
+            ? "Review the leading issue in " +
+              d.summary.causes[0]?.capability +
+              ". " +
+              d.summary.causes[0]?.recommendation
+            : "No supported diagnosis is available for this period.",
+          data: d.summary.causes,
+        };
       case "evolution":
         return {
           kind,
+          message:
+            d.summary.competitions.length +
+            " recent comparisons in this interval. Verify the reference, uncertainty and retention for each run before drawing conclusions.",
           data: {
             generations: d.generations,
+            decisions: await this.db.all(
+              "SELECT kind,run,at,generation FROM evolution_events WHERE tenant_id=? AND user_id=? AND generation IS NOT NULL ORDER BY at DESC LIMIT 10",
+              [t, u],
+            ),
             comparisons: d.summary.competitions,
             limitations: d.summary.interpretation,
           },

@@ -124,9 +124,12 @@ export async function localMedia(
     );
   const memoryMb = kind === "vision" ? 3072 : kind === "speech" ? 1536 : 1024;
   const release = await ctx.engine
-    .reserveExternal(memoryMb * 1024 ** 2)
+    .reserveExternal(
+      memoryMb * 1024 ** 2,
+      kind === "speech" ? signal : undefined,
+    )
     .catch((error) => {
-      if (kind !== "speech") throw error;
+      if (kind !== "speech" || signal.aborted) throw error;
       throw AppError.unavailable(
         "Voice needs 1.5 GiB of available server memory in addition to the system reserve. Wait for running jobs or choose a smaller model.",
       );

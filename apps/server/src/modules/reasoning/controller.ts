@@ -5,6 +5,7 @@ import type { Policy, Candidate } from "../orchestration/policy";
 import type { Task } from "../orchestration/classify";
 import type { Services } from "../orchestration/profiles";
 import type { Invocation } from "../orchestration/tools";
+import { requestsR } from "../skills/science-intent";
 import type { SkillResult, SkillScope } from "../skills";
 import { storeFile } from "../skills/files";
 import { readTables } from "../skills/data";
@@ -516,7 +517,8 @@ export class Controller {
       /on.time|punctual|regression|monte carlo|classification|cluster|hypothesis|cross.validation|feature importance|sensitivity|forecast|optimi[sz]|minimi[sz]|maximi[sz]/i.test(
         q,
       ) &&
-      !/\b(?:python|using r|using sql|compare.*contract|chart)\b/i.test(q) &&
+      !requestsR(q) &&
+      !/\b(?:python|using sql|compare.*contract|chart)\b/i.test(q) &&
       files.some((f) => /\.(xlsx|csv|tsv)$/i.test(f))
     ) {
       if (this.assignment.tools.includes("science") && !enabled("science"))

@@ -35,6 +35,12 @@ export function classifyFailure(e: unknown, n: Node) {
       "Inspect the input and output format before retrying.",
       false,
     ] as const;
+  if (e instanceof AppError && e.status === 503 && n.tool === "export")
+    return [
+      "Export worker unavailable",
+      "Retry with available worker capacity.",
+      true,
+    ] as const;
   if (/ECONN|network|database|timeout|abort/i.test(message))
     return [
       "Temporary infrastructure failure",

@@ -925,7 +925,7 @@ export class MemoryCenter {
       user_id: string;
       settings: Options;
     }>(
-      "SELECT * FROM memory_preferences WHERE (settings->>'hour')::int<=? AND settings->>'mode'<>'disabled' AND ((settings->>'nightly'='true' AND (nightly IS NULL OR nightly::timestamptz<now()-interval '23 hours')) OR (settings->>'weekly'='true' AND (weekly IS NULL OR weekly::timestamptz<now()-interval '7 days'))) LIMIT 4",
+      "SELECT * FROM memory_preferences WHERE lifecycle_permit(tenant_id,user_id,'maintenance') AND (settings->>'hour')::int<=? AND settings->>'mode'<>'disabled' AND ((settings->>'nightly'='true' AND (nightly IS NULL OR nightly::timestamptz<now()-interval '23 hours')) OR (settings->>'weekly'='true' AND (weekly IS NULL OR weekly::timestamptz<now()-interval '7 days'))) LIMIT 4",
       [hour],
     );
     for (const r of rows)

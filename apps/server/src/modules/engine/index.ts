@@ -91,6 +91,13 @@ export class Engine {
     );
     return {
       capacityBytes,
+      ceilingBytes: Math.max(
+        0,
+        Math.min(
+          total - 1.5 * GB,
+          configured ? configured * 1024 * 1024 : total * 0.5,
+        ) - this.externalReserved,
+      ),
       ramBytes: Math.max(0, capacityBytes - this.externalReserved),
       threads,
       idleUnloadMs:
@@ -101,9 +108,27 @@ export class Engine {
       allowOversized: s.allowOversized,
     };
   }
-  async reserveExternal(bytes: number): Promise<() => void> {
+  async reserveExternal(
+    bytes: number,
+    retainWarm?: AbortSignal,
+  ): Promise<() => void> {
     if (!Number.isSafeInteger(bytes) || bytes <= 0)
       throw new Error("Invalid background memory reservation.");
+    // A speech burst can overlap garbage collection or another native worker.
+    // Wait briefly without holding a reservation before evicting a warm model.
+    if (retainWarm && this.pool.usedBytes()) {
+      for (let n = 0; n < 8; n++) {
+        retainWarm.throwIfAborted();
+        const budget = await this.budget();
+        if (
+          this.pool.usedBytes() + bytes <= budget.ramBytes &&
+          os.freemem() >= bytes + 1.5 * GB
+        )
+          break;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      retainWarm.throwIfAborted();
+    }
     this.externalReserved += bytes;
     try {
       const fits = await this.pool.trimIdleUntil(async () => {

@@ -1,3 +1,4 @@
+import { setTimeout as waitForResources } from "node:timers/promises";
 import { createHash } from "node:crypto";
 import { local, inside } from "../automation/schedule";
 import { rules } from "../automation/plan";
@@ -1329,17 +1330,37 @@ export class Training {
         throw AppError.invalid("A verified deployment base is required.");
       await this.assertUsable(tenantId, by, data.id, config.parentId);
       const basePath = this.pathFor(manifest.id);
-      if (
-        config.ramBudgetMb * 1024 ** 2 >
-          budget.ramBytes - this.ctx.engine.pool.usedBytes() ||
-        os.freemem() < (config.ramBudgetMb + 1536) * 1024 ** 2
-      )
+      // Let the shared engine reclaim idle workers before declaring pressure.
+      // ReserveExternal still checks the application limit and the OS floor.
+      const admissionDeadline = Date.now() + 20000;
+      for (;;) {
+        signal.throwIfAborted();
+        try {
+          releaseBudget = await this.ctx.engine.reserveExternal(
+            config.ramBudgetMb * 1024 ** 2,
+          );
+          break;
+        } catch (e) {
+          if (!(e instanceof Error) || !e.message.includes("memory budget"))
+            throw e;
+          if (Date.now() >= admissionDeadline)
+            throw AppError.unavailable(
+              "Insufficient RAM after waiting for the training budget. Reduce other workloads before retrying.",
+            );
+          context.progress({
+            phase: "waiting for memory",
+            requiredMb: config.ramBudgetMb,
+            freeMb: Math.floor(os.freemem() / 1048576),
+          });
+          await waitForResources(1000, undefined, { signal });
+        }
+      }
+      await this.authorize(tenantId, by);
+      await this.assertUsable(tenantId, by, data.id, config.parentId);
+      if (program && (await checkWindow()))
         throw AppError.unavailable(
-          "There is not enough free RAM within the application budget for this training job. Unload idle models or lower other workloads, then resume.",
+          "Training window closed while waiting for memory.",
         );
-      releaseBudget = await this.ctx.engine.reserveExternal(
-        config.ramBudgetMb * 1024 ** 2,
-      );
       let verifiedFiles = 0;
       for (const file of manifest.files) {
         signal.throwIfAborted();

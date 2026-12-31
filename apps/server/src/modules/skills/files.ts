@@ -103,8 +103,8 @@ export async function renderFile(
       const timer = setTimeout(
         () =>
           done(
-            AppError.invalid(
-              "File creation exceeded 20 seconds. Use a smaller report.",
+            AppError.unavailable(
+              "File creation timeout after 20 seconds. Retry when resources are available.",
             ),
           ),
         20000,

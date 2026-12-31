@@ -165,6 +165,12 @@ export class Reports extends State {
       `SELECT id,plan->'spec'->>'category' category,plan->'spec'->>'foundation' foundation,plan->'environment'->>'cpu' cpu,plan->>'panelHash' panel,state,updated,
  (report#>>'{candidates,0,against,0,main,effect}')::float delta,
  (report#>>'{candidates,0,against,0,retention,effect}')::float retention,
+ report#>>'{candidates,0,against,0,main,finding}' finding,
+ (report#>>'{candidates,0,against,0,main,lower}')::float lower,
+ (report#>>'{candidates,0,against,0,main,upper}')::float upper,
+ (report#>>'{candidates,0,against,0,main,n}')::int pairs,
+ (report#>>'{candidates,0,against,0,main,before}')::float baseline,
+ (report#>>'{candidates,0,against,0,main,after}')::float challenger,
  report->'recommendation' recommendation FROM evolution_runs WHERE tenant_id=? AND user_id=? AND updated BETWEEN ? AND ? ORDER BY updated DESC LIMIT 100`,
       q,
     );
@@ -174,7 +180,20 @@ export class Reports extends State {
     );
     const weakness = await this.db.get<{
       report: {
-        weaknesses: { cause: string; capability: string }[];
+        weaknesses: {
+          cause: string;
+          capability: string;
+          id: string;
+          ci: number[];
+          ratio: number;
+          n: number;
+          trend: number;
+          modelGap: boolean;
+          score: number;
+          state: string;
+          supported: boolean;
+          remediation: string[];
+        }[];
         active: string[];
       };
     }>(
@@ -182,18 +201,26 @@ export class Reports extends State {
       q,
     );
     const causes =
-      weakness?.report.weaknesses
-        ?.slice(0, 8)
-        .map((x) => ({
-          capability: x.capability,
-          cause: x.cause,
-          recommendation: remedy(
-            x.cause,
-            competitions.filter(
-              (c) => c.state === "rejected" && c.category === x.capability,
-            ).length,
-          ),
-        })) ?? [];
+      weakness?.report.weaknesses?.slice(0, 8).map((x) => ({
+        capability: x.capability,
+        cause: x.cause,
+        reference: x.id,
+        observations: x.n,
+        failureRate: x.ratio,
+        interval: x.ci,
+        trend: x.trend,
+        state: x.state,
+        supported: x.supported,
+        modelGap: x.modelGap,
+        priority: x.score,
+        alternatives: x.remediation,
+        recommendation: remedy(
+          x.cause,
+          competitions.filter(
+            (c) => c.state === "rejected" && c.category === x.capability,
+          ).length,
+        ),
+      })) ?? [];
     const resources = await this.db.get(
       "SELECT count(*)::int samples,max((sample->>'cpu')::float) peak_cpu,min((sample->>'freeMB')::int) minimum_free_mb,min((sample->>'diskMB')::int) minimum_disk_mb FROM lifecycle_health WHERE at BETWEEN ? AND ?",
       [start, end],
@@ -304,31 +331,29 @@ export class Reports extends State {
       training: trainingBases.some((b) => b.ggufCatalogId === m.catalogId),
       catalog: m.catalogId,
     }));
-    const workers = this.ctx.engine.pool
-      .status()
-      .map((w) => ({
-        id: w.id,
-        model: w.modelId,
-        state: w.state,
-        queued: w.queued,
-        inflight: w.inflight,
-        bytes: w.estimateBytes,
-      }));
+    const workers = this.ctx.engine.pool.status().map((w) => ({
+      id: w.id,
+      model: w.modelId,
+      state: w.state,
+      queued: w.queued,
+      inflight: w.inflight,
+      bytes: w.estimateBytes,
+    }));
     const jobs = await this.db.all<{
       id: string;
       type: string;
       status: string;
       heartbeat_at: string;
     }>(
-      "SELECT id,type,status,created_at,started_at,heartbeat_at,attempts FROM jobs WHERE tenant_id=? AND created_by=? AND status IN ('queued','running','failed') ORDER BY (status='failed'),created_at DESC LIMIT 80",
+      "SELECT id,type,status,created_at,started_at,heartbeat_at,attempts,progress::jsonb->>'percent' percent FROM jobs WHERE tenant_id=? AND created_by=? AND status IN ('queued','running','failed') ORDER BY (status='failed'),created_at DESC LIMIT 80",
       q,
     );
     const tasks = await this.db.all(
-      "SELECT id,status,project_id,next_at,priority,deadline,updated_at FROM assignments WHERE tenant_id=? AND user_id=? AND status NOT IN ('archived','completed','cancelled') ORDER BY updated_at DESC LIMIT 40",
+      "SELECT id,status,project_id,next_at,priority,deadline,updated_at,data->>'stage' stage,(data->>'revision')::int revision, data->>'started' started FROM assignments WHERE tenant_id=? AND user_id=? AND status NOT IN ('archived','completed','cancelled') ORDER BY updated_at DESC LIMIT 40",
       q,
     );
     const campaigns = await this.db.all(
-      "SELECT id,scope,spec->'study'->>'request' objective,spec->>'priority' priority,spec->>'minimum' minimum,spec->>'maximum' maximum,spec->>'target' target,state,due,cycles,spent,study,program,note FROM lifecycle_campaigns WHERE tenant_id=? AND user_id=? ORDER BY at DESC LIMIT 60",
+      "SELECT id,scope,coalesce((spec->>'allocationVersion')::int,0) version,(spec->>'boostUntil')::bigint boost_until,CASE WHEN state='active' THEN 100.0::float*spent/NULLIF(sum(spent) FILTER(WHERE state='active') OVER (),0)::float END actual,spec->'study'->>'request' objective,spec->>'priority' priority,spec->>'minimum' minimum,spec->>'maximum' maximum,spec->>'target' target,state,due,cycles,spent,study,program,note FROM lifecycle_campaigns WHERE tenant_id=? AND user_id=? ORDER BY at DESC LIMIT 60",
       q,
     );
     const log = await this.db.all(
@@ -353,6 +378,25 @@ export class Reports extends State {
  (SELECT array_agg(DISTINCT study) FROM training_lineage WHERE dataset=d.id) sources FROM training_datasets d LEFT JOIN training_snapshots s ON d.id=s.dataset LEFT JOIN training_runs r ON r.dataset_id=d.id WHERE d.tenant_id=? AND d.created_by=? ORDER BY d.created_at DESC LIMIT 60`,
       q,
     );
+    const privacy = {
+      scopes: await this.db.all(
+        "SELECT scope,policy->'enabled' enabled,policy->'conversation' conversation,policy->'corrections' corrections,policy->'synthetic' synthetic,policy->'export' export,policy->'retention' days FROM learning_settings WHERE tenant_id=? AND user_id=? ORDER BY scope LIMIT 100",
+        q,
+      ),
+      memoryTraining: (await this.ctx.memory.center.settings(t, u)).training,
+      collected: await this.db.all(
+        "SELECT scope,count(*)::int n,max(at) latest FROM experiences WHERE tenant_id=? AND user_id=? GROUP BY scope ORDER BY latest DESC LIMIT 100",
+        q,
+      ),
+      lineage: await this.db.all(
+        "SELECT d.id dataset,l.study,count(*)::int examples,s.blocked FROM training_datasets d JOIN training_lineage l ON l.dataset=d.id JOIN training_snapshots s ON s.dataset=d.id WHERE d.tenant_id=? AND d.created_by=? GROUP BY d.id,l.study,s.blocked ORDER BY d.id DESC LIMIT 100",
+        q,
+      ),
+      queue: await this.db.all(
+        "SELECT state,count(*)::int n FROM lifecycle_events WHERE tenant_id=? AND user_id=? GROUP BY state",
+        q,
+      ),
+    };
     const slots = await this.db.all(
       "SELECT * FROM evolution_slots WHERE tenant_id=? AND user_id=? ORDER BY since DESC",
       q,
@@ -378,6 +422,7 @@ export class Reports extends State {
         ({
           id,
           name,
+          ggufCatalogId,
           supportedDevices,
           minimumVramMb,
           minimumCpuRamMb,
@@ -385,6 +430,7 @@ export class Reports extends State {
         }) => ({
           id,
           name,
+          ggufCatalogId,
           supportedDevices,
           minimumVramMb,
           minimumCpuRamMb,
@@ -447,6 +493,7 @@ export class Reports extends State {
       );
     return {
       diagnostics,
+      privacy,
       current,
       controls,
       sample,

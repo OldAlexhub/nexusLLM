@@ -1,0 +1,8 @@
+__pycache__/
+*.exe
+*.obj
+*.dll
+*.bin
+*.nxlg
+*.gguf
+*.partial

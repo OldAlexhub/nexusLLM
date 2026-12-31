@@ -10,6 +10,8 @@ The [end-to-end experiment](docs/PHASE_10_ACCEPTANCE.md) produced a real adapter
 
 ## Inference research
 
+[Virtual Neural Memory Phase 1](docs/NVNM_PHASE_1_RESULTS.md) measures bounded SSD-backed inference on a Windows workstation. The experimental loader and Studio controls are opt-in. See [reproduction steps](docs/NVNM_REPRODUCIBILITY.md), [operating limits](docs/NVNM_SAFETY_LIMITS.md) and [acceptance evidence](docs/NVNM_PHASE_1_ACCEPTANCE.md).
+
 **Open-source research and infrastructure for running capable LLMs on ordinary consumer hardware — CPU-first,
 memory-aware, and fully self-hosted.**
 

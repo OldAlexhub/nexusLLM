@@ -58,6 +58,7 @@ import {
 } from "./skills";
 
 import {Laboratory} from "./laboratory";
+import {Nvnm} from "./nvnm";
 import {ControlCenter} from "./lifecycle";
 import {EvolutionCenter} from "./evolution";
 import {Continuous} from "./continuous";
@@ -80,6 +81,7 @@ const nav = [
   "Evaluation",
   "Intelligence Laboratory",
   "Intelligence Evolution Center",
+  "Nexus Virtual Neural Memory",
   "Activity",
   "System Settings",
 ];
@@ -5053,7 +5055,7 @@ function App() {
           <details className="advanced-navigation">
             <summary>Workspace tools</summary>
             {nav
-              .filter((item) => !primary.includes(item) && (item!=="Intelligence Evolution Center"||s.user.platformRole==="owner") && (item!=="Intelligence Laboratory"||s.permissions.includes("training.manage")))
+              .filter((item) => !primary.includes(item) && (!["Intelligence Evolution Center","Nexus Virtual Neural Memory"].includes(item)||s.user.platformRole==="owner") && (item!=="Intelligence Laboratory"||s.permissions.includes("training.manage")))
               .map((item) => (
                 <button
                   key={item}
@@ -5214,6 +5216,8 @@ function App() {
             <TrainingCenter session={s} navigate={navigate} />
           ) : page === "Control Center" && s.user.platformRole==="owner" ? (
             <ControlCenter navigate={navigate} />
+          ) : page === "Nexus Virtual Neural Memory" && s.user.platformRole==="owner" ? (
+            <Nvnm />
           ) : page === "Intelligence Evolution Center" && s.user.platformRole==="owner" ? (
             <EvolutionCenter navigate={navigate}/>
           ) : page === "Intelligence Laboratory" && s.permissions.includes("training.manage") ? (

@@ -1,0 +1,580 @@
+[
+  {
+    "file": "2026-11-29T06-25-13-282Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "passed correctness smoke",
+    "verifiedAggregate": false,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 21.8788,
+        "prompt": 16,
+        "ws": 2986831872,
+        "private": 618381312,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": null,
+        "tps": 22.350314,
+        "prompt": 16,
+        "ws": 2986962944,
+        "private": 618168320,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream",
+        "depth": null,
+        "tps": 0.066377,
+        "prompt": 16,
+        "ws": 1368985600,
+        "private": 1159315456,
+        "deviceSystem": 2795678208,
+        "exact": null
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T06-33-35-280Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T14-42-59-427Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T16-26-57-332Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T20-30-33-240Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T21-13-21-789Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T23-17-32-458Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T23-18-00-299Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": []
+  },
+  {
+    "file": "2026-11-29T23-18-17-355Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 2,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 27.5877,
+        "prompt": 16,
+        "ws": 2053267456,
+        "private": 615186432,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 26.071166,
+        "prompt": 16,
+        "ws": 2053709824,
+        "private": 615022592,
+        "deviceSystem": null,
+        "exact": null
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-19-19-575Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 8,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 23.816,
+        "prompt": 16,
+        "ws": 2408177664,
+        "private": 615055360,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 22.193328,
+        "prompt": 16,
+        "ws": 2407706624,
+        "private": 615002112,
+        "deviceSystem": null,
+        "exact": null
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-20-21-470Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 8,
+    "status": "incomplete",
+    "verifiedAggregate": false,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 24.8754,
+        "prompt": 16,
+        "ws": 2408337408,
+        "private": 615219200,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 22.635496,
+        "prompt": 16,
+        "ws": 2408013824,
+        "private": 614981632,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream-file-d0-r0",
+        "depth": 0,
+        "tps": 6.032491,
+        "prompt": 16,
+        "ws": 1316073472,
+        "private": 1161793536,
+        "deviceSystem": 1683443712,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r0",
+        "depth": 2,
+        "tps": 7.930231,
+        "prompt": 16,
+        "ws": 1324023808,
+        "private": 1170206720,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r1",
+        "depth": 2,
+        "tps": 7.84452,
+        "prompt": 16,
+        "ws": 1324306432,
+        "private": 1170276352,
+        "deviceSystem": null,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-21-46-733Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 8,
+    "status": "passed correctness smoke",
+    "verifiedAggregate": true,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 25.9998,
+        "prompt": 16,
+        "ws": 2408562688,
+        "private": 615325696,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 24.263276,
+        "prompt": 16,
+        "ws": 2407645184,
+        "private": 614993920,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream-file-d0-r0",
+        "depth": 0,
+        "tps": 5.155654,
+        "prompt": 16,
+        "ws": 1316265984,
+        "private": 1161814016,
+        "deviceSystem": 1501777920,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r0",
+        "depth": 2,
+        "tps": 7.773793,
+        "prompt": 16,
+        "ws": 1324154880,
+        "private": 1170202624,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r1",
+        "depth": 2,
+        "tps": 7.815829,
+        "prompt": 16,
+        "ws": 1324048384,
+        "private": 1170296832,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d0-r1",
+        "depth": 0,
+        "tps": 6.000755,
+        "prompt": 16,
+        "ws": 1315860480,
+        "private": 1161678848,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d0-r2",
+        "depth": 0,
+        "tps": 6.028516,
+        "prompt": 16,
+        "ws": 1315926016,
+        "private": 1161781248,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r2",
+        "depth": 2,
+        "tps": 7.841258,
+        "prompt": 16,
+        "ws": 1324003328,
+        "private": 1170235392,
+        "deviceSystem": null,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-23-40-938Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 256,
+    "policy": "lru",
+    "tokens": 8,
+    "status": "passed correctness smoke",
+    "verifiedAggregate": true,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 23.4481,
+        "prompt": 16,
+        "ws": 2408140800,
+        "private": 614989824,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 23.331397,
+        "prompt": 16,
+        "ws": 2407858176,
+        "private": 615051264,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream-file-d0-r0",
+        "depth": 0,
+        "tps": 3.48225,
+        "prompt": 16,
+        "ws": 1047252992,
+        "private": 891953152,
+        "deviceSystem": 1828231168,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r0",
+        "depth": 2,
+        "tps": 4.623786,
+        "prompt": 16,
+        "ws": 1055571968,
+        "private": 900366336,
+        "deviceSystem": 2325707776,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r1",
+        "depth": 2,
+        "tps": 4.655913,
+        "prompt": 16,
+        "ws": 1055293440,
+        "private": 900198400,
+        "deviceSystem": 2366950400,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d0-r1",
+        "depth": 0,
+        "tps": 3.448252,
+        "prompt": 16,
+        "ws": 1047187456,
+        "private": 891891712,
+        "deviceSystem": 1774865920,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d0-r2",
+        "depth": 0,
+        "tps": 3.46552,
+        "prompt": 16,
+        "ws": 1047400448,
+        "private": 892354560,
+        "deviceSystem": 1759104512,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r2",
+        "depth": 2,
+        "tps": 4.710966,
+        "prompt": 16,
+        "ws": 1055502336,
+        "private": 900268032,
+        "deviceSystem": 2359919104,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-25-20-539Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+    "bytes": 4213512672,
+    "cache": 512,
+    "policy": "lru",
+    "tokens": 8,
+    "status": "incomplete",
+    "verifiedAggregate": true,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 19.1862,
+        "prompt": 16,
+        "ws": 3653603328,
+        "private": 618496000,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 18.352227,
+        "prompt": 16,
+        "ws": 3653222400,
+        "private": 618225664,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream-file-d0-r0",
+        "depth": 0,
+        "tps": 3.889323,
+        "prompt": 16,
+        "ws": 1375731712,
+        "private": 1166282752,
+        "deviceSystem": 2263929856,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r0",
+        "depth": 2,
+        "tps": 5.599464,
+        "prompt": 16,
+        "ws": 1384046592,
+        "private": 1174773760,
+        "deviceSystem": 3014389248,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r1",
+        "depth": 2,
+        "tps": 5.566318,
+        "prompt": 16,
+        "ws": 1384046592,
+        "private": 1174745088,
+        "deviceSystem": 3004797952,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d0-r1",
+        "depth": 0,
+        "tps": 3.991366,
+        "prompt": 16,
+        "ws": 1375649792,
+        "private": 1166159872,
+        "deviceSystem": 2367412736,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "file": "2026-11-29T23-27-03-273Z-e4-stream-smoke.json",
+    "host": "ae201f611759",
+    "model": "olmoe-1b-7b-0924-instruct-q2_k.gguf",
+    "bytes": 2562763232,
+    "cache": 256,
+    "policy": "lfu",
+    "tokens": 8,
+    "status": "passed correctness smoke",
+    "verifiedAggregate": true,
+    "runs": [
+      {
+        "name": "upstream",
+        "depth": null,
+        "tps": 24.3937,
+        "prompt": 16,
+        "ws": 2408337408,
+        "private": 615194624,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "reference",
+        "depth": 0,
+        "tps": 23.148108,
+        "prompt": 16,
+        "ws": 2408198144,
+        "private": 614993920,
+        "deviceSystem": null,
+        "exact": null
+      },
+      {
+        "name": "stream-file-d2-r0",
+        "depth": 2,
+        "tps": 5.892297,
+        "prompt": 16,
+        "ws": 1055293440,
+        "private": 900263936,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r1",
+        "depth": 2,
+        "tps": 5.955173,
+        "prompt": 16,
+        "ws": 1055444992,
+        "private": 900210688,
+        "deviceSystem": null,
+        "exact": true
+      },
+      {
+        "name": "stream-file-d2-r2",
+        "depth": 2,
+        "tps": 5.845151,
+        "prompt": 16,
+        "ws": 1055326208,
+        "private": 900222976,
+        "deviceSystem": 2205550080,
+        "exact": true
+      }
+    ]
+  }
+]

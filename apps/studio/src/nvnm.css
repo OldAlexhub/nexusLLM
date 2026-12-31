@@ -1,0 +1,95 @@
+.nvnm {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 36px);
+  line-height: 1.5;
+  min-width: 0;
+}
+.nvnm h1 {
+  margin: 0.3em 0;
+  letter-spacing: -0.04em;
+}
+.nvnm h2 {
+  margin: 1.5em 0 0.4em;
+  font-size: 1.2rem;
+}
+.nvnm h3,
+.nvnm article h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+}
+.nvnm strong {
+  font-size: 1.65rem;
+}
+.nvnm article {
+  border: 1px solid #7e99994f;
+  border-radius: 16px;
+  padding: 1.15rem;
+  min-width: 0;
+  background: #267c7406;
+}
+.nvnm small {
+  letter-spacing: 0.09em;
+  font-weight: 600;
+}
+.nvnm p {
+  opacity: 0.84;
+}
+.nvgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
+  gap: 14px;
+}
+.nvbar {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: center;
+  font-size: 0.84rem;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nvbar b {
+  text-align: right;
+}
+.nvbar meter {
+  width: 100%;
+  accent-color: #158777;
+}
+.nvbuttons,
+.nvline {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nvbuttons button:first-child {
+  background: #126e61;
+  color: white;
+}
+.nvbuttons button:disabled {
+  opacity: 0.5;
+}
+.nvline {
+  height: 44px;
+  align-items: end;
+  gap: 3px;
+}
+.nvline i {
+  background: #158777;
+  flex: 1;
+}
+.nvtable {
+  max-height: 380px;
+  overflow: auto;
+}
+.nvtable table {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 100%;
+}
+.nvtable td,
+.nvtable th {
+  text-align: right;
+  padding: 8px;
+  font-size: 0.83rem;
+  border-bottom: 1px solid #76989844;
+}

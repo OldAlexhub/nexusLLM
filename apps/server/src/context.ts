@@ -289,6 +289,14 @@ export async function createContext(
   });
   const sweep = setInterval(() => rateLimiter.sweep(), 5 * 60_000);
   sweep.unref();
+  const maintenance = setInterval(
+    () =>
+      void memory.center
+        .tick(() => engine.pool.status().some((w) => w.inflight > 0))
+        .catch(() => log.warn("Memory maintenance deferred")),
+    300000,
+  );
+  maintenance.unref();
   const studioRuntimes = new StudioRuntimes(
     config.runtimeDir,
     config.modelsDir,
@@ -396,6 +404,7 @@ export async function createContext(
     startedAt: Date.now(),
     async close() {
       clearInterval(sweep);
+      clearInterval(maintenance);
       managedSearch.close();
       databaseTools.close();
       await automation.stop();

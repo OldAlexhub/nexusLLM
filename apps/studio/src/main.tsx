@@ -30,6 +30,7 @@ import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
+import {MemoryCenter} from "./memory-center"
 import { SemanticMemory } from "./memory-semantic";
 import { AdapterReview } from "./adapter-review";
 import { DatabaseIntegrations, type DatabaseLookup } from "./database-tools";
@@ -458,7 +459,9 @@ function Workspace({
   const [messages, setMessages] = useState<Row[]>([]);
   const [text, setText] = useState("");
   const adaptive=useResource("/routing")
-  const [routingMode,setRoutingMode]=useState("")
+  const [temporaryChat,setTemporaryChat]=useState(false)
+ const [memoryNote,memoryFeedback]=useState("")
+ const [routingMode,setRoutingMode]=useState("")
   const [modelId, setModel] = useState("");
   const [agentId, setAgent] = useState(project?.agent_id ?? "");
   const automatic = useResource<Row>(
@@ -505,7 +508,7 @@ function Workspace({
     );
     followLatest.current = true;
     setShowLatest(false);
-    setId(next);
+    setId(next);memoryFeedback('');setTemporaryChat(false)
     if (!next) {
       setConversationTitle("");
       setAgent(project?.agent_id ?? "");
@@ -531,7 +534,7 @@ function Workspace({
       api(`/conversations/${id}`)
         .then((data) => {
           if (!active) return;
-          setMessages(data.messages);
+          setMessages(data.messages);setTemporaryChat(!!data.temporary)
           setOrganization({ folder: data.folder, pinned: data.pinned });
           setAgent(data.agentId || "");
           if (loadedConversation.current !== id)
@@ -726,7 +729,7 @@ function Workspace({
           regenerate,
           profile,
           modelId: modelId.startsWith("evaluation:") ? null : modelId || null,
-          routingMode:routingMode||undefined,
+          temporary:temporaryChat,routingMode:routingMode||undefined,
           evaluationRunId: modelId.startsWith("evaluation:")
             ? modelId.slice(11)
             : null,
@@ -734,6 +737,9 @@ function Workspace({
         },
         signal,
         (event, data) => {
+          if(event==="memory")memoryFeedback("Memory saved")
+ if(event==="memory_suggestions")memoryFeedback("Memory awaiting review")
+ if(event==="start"&&data.memories?.length)memoryFeedback("Used "+data.memories.length+" memories")
           if (event === "start")
             replyDetails = {
               model: data.model,
@@ -951,6 +957,8 @@ function Workspace({
           </div>
         </div>
         <div className="chat-options">
+ {(!id||temporaryChat)&&<button title="Keep chat history without saving or using long-term memory" disabled={!!id||locked} aria-pressed={temporaryChat} onClick={()=>setTemporaryChat(!temporaryChat)}>{temporaryChat?"Temporary · memory off":"Temporary"}</button>}
+ {memoryNote&&<small role="status">{memoryNote}</small>}
           {(!agentId||project?.agent?.draft?.adaptiveModels?.length>0)&&adaptive.data?.settings.enabled&&<select aria-label="Routing mode" disabled={talking||!!modelId} value={modelId?"manual":routingMode} onChange={e=>setRoutingMode(e.target.value)}>
           <option value="">Default · {adaptive.data.settings.mode}</option>
           {modes.map(m=><option key={m} value={m}>{m.toUpperCase()}</option>)}</select>}
@@ -1197,7 +1205,9 @@ function Workspace({
                   )}
                 </div>
                 <Markdown text={m.content} />
-                <FileResults files={m.meta?.files} />
+                {m.meta?.memoryIds?.length>0&&<details><summary>Memories used</summary>{m.meta.memoryIds.map((mid:string)=><MemoryReference key={mid} mid={mid}/>)}</details>}
+ {m.role==="user"&&m.id&&!agentId&&!temporaryChat&&<details><summary>Memory options</summary><Action run={async()=>{const r=await api("/memory/center","POST",{op:"review",message:m.id});memoryFeedback(r.pending?"Suggestion ready in Memory":"No new suggestion")}}>Suggest memory with local model</Action></details>}
+ <FileResults files={m.meta?.files} />
                 {m.role === "assistant" &&
                   m.meta?.skill === "desktop_review" &&
                   m.meta?.desktop?.task && (
@@ -2056,6 +2066,10 @@ function Knowledge() {
   );
 }
 
+function MemoryReference({mid}:{mid:string}) {
+ const [value,set]=useState("")
+ return <div><button onClick={()=>api("/memory/center","POST",{op:"inspect",id:mid}).then(r=>set(r.summary)).catch(()=>set("No longer available"))}>{value||"View current memory · "+mid}</button></div>
+}
 function MemoryReview({ changed }: { changed: () => Promise<unknown> }) {
   const preferences = useResource<Row>("/memory/preferences");
   const suggestions = useResource<Row[]>("/memory/suggestions", 4000);
@@ -2186,6 +2200,7 @@ function Memory({ initialProjectId = "" }: { initialProjectId?: string } = {}) {
           Export memories
         </a>
       </div>
+      {!initialProjectId&&<MemoryCenter changed={()=>resource.refresh()} review={<a href="#pending-review">Review suggestions below</a>}/>}
       <div className="toolbar memory-toolbar">
         <select
           aria-label="Memory scope"
@@ -2243,6 +2258,7 @@ function Memory({ initialProjectId = "" }: { initialProjectId?: string } = {}) {
           changed={resource.refresh}
         />
       )}
+      <div id="pending-review"/>
       {scope !== "organization" && (
         <MemoryReview changed={() => resource.refresh()} />
       )}

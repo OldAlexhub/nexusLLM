@@ -1,0 +1,225 @@
+.mc {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  margin: 0 0 28px;
+}
+.mc aside {
+  background: #f5f9f8;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-right: 1px solid var(--line);
+}
+.mc aside button,
+.mc-card {
+  background: transparent;
+  text-align: left;
+  border: 0;
+  color: var(--ink);
+  box-shadow: none;
+}
+.mc aside button {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 11px 12px;
+  justify-content: flex-start;
+}
+.mc aside button:hover,
+.mc-card:hover {
+  background: #edf6f3;
+}
+.mc aside button[aria-current] {
+  background: #d7eee7;
+  color: #075749;
+  font-weight: 700;
+}
+.mc-body {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 32px);
+  overflow-wrap: anywhere;
+}
+.mc-heading,
+.mc-line {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.mc-heading {
+  justify-content: space-between;
+}
+.mc-heading h2 {
+  margin: 2px 0;
+  font-size: 24px;
+}
+.mc-heading small,
+.mc-card small {
+  color: #177260;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.mc-metrics,
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  gap: 10px;
+}
+.mc-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mc-metrics div {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #536b71;
+  font-size: 12px;
+}
+.mc-metrics b {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(17px, 1.6vw, 25px);
+  letter-spacing: -0.04em;
+  margin-bottom: 4px;
+}
+.mc p,
+.mc summary,
+.mc label,
+.mc input,
+.mc select {
+  font-size: 13px;
+}
+.mc summary {
+  cursor: pointer;
+  color: #126956;
+  padding: 9px 0;
+}
+.mc p {
+  color: #536b71;
+  line-height: 1.6;
+}
+.mc-filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 222px), 1fr));
+  margin-bottom: 18px;
+}
+.mc-filters > * {
+  min-width: 0;
+  width: 100%;
+}
+.mc-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--green);
+  padding: 8px;
+}
+.mc-progress progress {
+  height: 9px;
+  width: min(210px, 50%);
+  accent-color: var(--green);
+}
+.mc-row p {
+  margin: 6px 8px;
+}
+.mc-row {
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.mc .mc-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  white-space: normal;
+  padding: 12px 8px;
+  font-weight: 500;
+}
+.mc-card small {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mc-card span {
+  grid-column: 1;
+  line-height: 1.6;
+}
+.mc-card time {
+  grid-column: 2;
+  grid-row: 1/3;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mc-inspect,
+.mc-form {
+  background: #f6faf9;
+  padding: 16px;
+  border-radius: 12px;
+}
+.mc-form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.mc .mc-line > * {
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+}
+.mc .mc-line input,
+.mc .mc-line select {
+  flex: 1 1 158px;
+}
+.mc .mc-line button,
+.mc-form label {
+  text-transform: capitalize;
+}
+.mc-form input[type="checkbox"] {
+  width: auto;
+  vertical-align: middle;
+}
+.mc-edge {
+  padding: 8px;
+  background: #ebf7f3;
+  text-align: center;
+}
+.mc-edge button {
+  font-size: inherit;
+}
+@media (max-width: 1100px) {
+  .mc {
+    display: block;
+  }
+  .mc aside {
+    flex-direction: row;
+    overflow: auto;
+    padding: 8px;
+  }
+  .mc aside button {
+    white-space: nowrap;
+  }
+  .mc-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .mc-card time {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .mc .mc-card {
+    display: block;
+  }
+  .mc-card > * {
+    display: block;
+  }
+}

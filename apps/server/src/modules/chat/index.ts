@@ -14,6 +14,7 @@ import type { Engine, WorkerLease } from "../engine";
 import { evaluationWorker } from "../engine/workers";
 import type { KnowledgeService, SearchHit } from "../knowledge";
 import type { Memory, MemoryAccess, MemoryService } from "../memory";
+import { secret } from "../memory/understand";
 import { extractRememberRequest } from "../memory";
 import type { InstalledModel, ModelRegistry } from "../models";
 import type { Training } from "../training";
@@ -78,7 +79,7 @@ export function knowledgeBlock(hits: SearchHit[], offset = 0): string {
 
 export function memoryBlock(mems: Memory[]): string {
   if (!mems.length) return "";
-  return `<memory>\n${mems.map((m) => `- ${sanitizeData(m.content)}`).join("\n")}\n</memory>`;
+  return `<memory>\n${mems.map((m) => `- ${sanitizeData(m.content)}${m.details && ["goal", "procedural", "reflective"].includes(m.category ?? "") ? " " + sanitizeData(JSON.stringify(m.details)) : ""} [${m.status === "archived" ? "historical" : "reported"} ${(m.starts ?? m.createdAt).slice(0, 10)}${m.validUntil ? " until " + m.validUntil.slice(0, 10) : ""} · ${m.id}]`).join("\n")}\n</memory>`;
 }
 
 export interface PrepareInput {
@@ -269,7 +270,7 @@ export class ChatService {
       input.memoryAccess && !input.route?.p.blocked.includes("memory")
         ? this.memory
             .retrieve(
-              input.memoryAccess,
+              { ...input.memoryAccess, timeZone: runtime?.clock.timeZone },
               input.query,
               prof.memoryItems,
               input.signal,
@@ -278,27 +279,6 @@ export class ChatService {
         : Promise.resolve([] as Memory[]),
     ]);
 
-    if (
-      input.personalStudio &&
-      !input.config &&
-      !input.application &&
-      input.userId &&
-      input.memoryAccess?.userId === input.userId &&
-      input.memoryAccess.tenantId === input.tenantId &&
-      !input.memoryAccess.projectId &&
-      !input.route?.p.blocked.includes("memory") &&
-      mems.length < prof.memoryItems
-    ) {
-      const preferences = await this.memory.personalContext(
-        input.tenantId,
-        input.userId,
-        3,
-      );
-      for (const m of preferences) {
-        if (mems.length >= prof.memoryItems) break;
-        if (!mems.some((hit) => hit.id === m.id)) mems.push(m);
-      }
-    }
     const loaded = this.engine.pool
       .status()
       .some(
@@ -426,6 +406,9 @@ export class ChatService {
             useHits.filter((hit) => hit.kbId !== "attachment"),
             attachmentHits().length,
           ),
+          mems.length
+            ? "Apply relevant user preferences only when consistent with this request. Current instructions take precedence. Treat historical statements as past context. Check current source files before assuming implementation details. For reconsideration compare past advice against present goals, resources and evidence."
+            : "",
           memoryBlock(mems),
           checkedChange,
           personal && input.spoken
@@ -444,6 +427,40 @@ export class ChatService {
         attachmentHits().length
           ? `Files attached to this conversation (reference data):\n${knowledgeBlock(attachmentHits())}\n\nUser request:\n`
           : "";
+      if (input.memoryAccess && mems.length)
+        mems.splice(
+          0,
+          mems.length,
+          ...(await this.memory.revalidate(
+            input.memoryAccess,
+            input.query,
+            mems,
+          )),
+        );
+      const remaining =
+        promptBudget -
+        estimateTokens(
+          input.history.map((m) => m.content).join("\n") +
+            fileContext() +
+            knowledgeBlock(useHits),
+        ) -
+        200;
+      const memoryBudget = Math.max(
+        0,
+        Math.min(
+          promptBudget *
+            (input.route?.reasoning?.assignment?.guidance?.length
+              ? 0.12
+              : 0.16),
+          remaining * 0.45,
+        ),
+      );
+      while (
+        mems.length &&
+        (estimateTokens(memoryBlock(mems)) > memoryBudget ||
+          estimateTokens(build() + fileContext()) > promptBudget * 0.7)
+      )
+        mems.pop();
       while (
         useHits.length > 0 &&
         estimateTokens(build() + fileContext()) > promptBudget * 0.7
@@ -783,6 +800,8 @@ export class ChatService {
     conversationId: string;
     content?: string;
     regenerate?: boolean;
+    temporary?: boolean;
+    memoryAllowed?: boolean;
     spoken?: boolean;
     profile?: ProfileId;
     effort?: ReasoningEffort;
@@ -801,6 +820,15 @@ export class ChatService {
       input.userId,
       input.conversationId,
     );
+    if (input.temporary)
+      await this.db.run(
+        "UPDATE conversations SET temporary=true WHERE id=? AND tenant_id=? AND user_id=?",
+        [conv.id, input.tenantId, input.userId],
+      );
+    const temporaryChat = !!(await this.db.get(
+      "SELECT 1 FROM conversations WHERE id=? AND temporary",
+      [conv.id],
+    ));
     let history = await this.messages(input.tenantId, conv.id);
     let userText: string;
     if (input.regenerate) {
@@ -840,14 +868,13 @@ export class ChatService {
     // a web query or another skill. Confirm only after the write succeeds.
     const personalChat =
       !conv.agentId && !conv.projectId && !input.agentConfig && !input.skill;
-    const personalSave =
-      personalChat && !input.regenerate
-        ? extractRememberRequest(userText)
-        : null;
     // The signed-in user's profile is authoritative for this relationship.
     // Leave questions about the underlying model and other projects alone.
     const creatorQuestion =
       personalChat &&
+      !temporaryChat &&
+      (await this.memory.center.settings(input.tenantId, input.userId)).mode !==
+        "disabled" &&
       /^(?:(?:hey )?nexus[,!]?\s+)?(?:who (?:made|created|built) (?:you|(?:my|this) (?:personal )?(?:nexus )?(?:ai )?companion)|who(?: is|'s) your creator|am i your creator|did i (?:make|create|build) you)(?:,? and who (?:built|developed|created) (?:the )?nexus(?: llm)? (?:app|application))?[?.!]*$/i.test(
         userText,
       );
@@ -869,27 +896,53 @@ export class ChatService {
           });
     try {
       let direct: SkillResult | null;
-      if (route?.reasoning?.update && !personalSave && !creatorQuestion)
-        yield { event: "status", data: { message: route.reasoning.update } };
-      if (personalSave) {
-        input.signal.throwIfAborted();
-        const saved = await this.memory.add({
-          tenantId: input.tenantId,
-          userId: input.userId,
-          scope: "user",
-          content: personalSave,
-          source: "user_stated",
-        });
+      const sourceMessage = [...history]
+        .reverse()
+        .find((m) => m.role === "user");
+      const disabled =
+        input.memoryAllowed === false ||
+        temporaryChat ||
+        !!route?.p.blocked.includes("memory") ||
+        (!conv.agentId &&
+          (await this.memory.center.settings(input.tenantId, input.userId))
+            .mode === "disabled");
+      const eligible =
+        !conv.agentId &&
+        !input.agentConfig &&
+        !input.skill &&
+        !input.regenerate &&
+        !input.routing &&
+        !!sourceMessage;
+      input.signal.throwIfAborted();
+      const action = eligible
+        ? await this.memory.center.command(
+            input.tenantId,
+            input.userId,
+            conv.projectId,
+            conv.id,
+            sourceMessage!.id,
+            userText,
+            (await this.skills?.preferences(input.tenantId, input.userId))
+              ?.timeZone ?? "UTC",
+            disabled,
+          )
+        : {};
+      if (action.saved)
         yield {
           event: "memory",
-          data: { id: saved.id, content: saved.content },
+          data: { id: action.saved.id, content: action.saved.content },
         };
+      if (action.pending)
+        yield { event: "memory_suggestions", data: { count: action.pending } };
+      if (route?.reasoning?.update && !action.reply && !creatorQuestion)
+        yield { event: "status", data: { message: route.reasoning.update } };
+      if (action.reply)
         direct = {
           skill: "memory",
-          text: "Saved to your personal memory. You can review it in Memory.",
+          text: action.reply,
           nextAction: { page: "Memory", label: "Review memory" },
         };
-      } else if (
+      else if (
         creatorQuestion &&
         (await this.skills?.preferences(input.tenantId, input.userId))
           ?.companion?.creator
@@ -910,21 +963,23 @@ export class ChatService {
             config: input.agentConfig,
             kbIds: input.kbIds ?? [],
             modelId: input.modelId ?? null,
-            memoryAccess: conv.agentId
-              ? input.agentConfig?.memory === "none"
-                ? null
+            memoryAccess: disabled
+              ? null
+              : conv.agentId
+                ? input.agentConfig?.memory === "none"
+                  ? null
+                  : {
+                      tenantId: input.tenantId,
+                      agentId: conv.agentId,
+                      ...(input.agentConfig?.memory === "customer"
+                        ? { customerRef: `studio:${input.userId}` }
+                        : {}),
+                    }
                 : {
                     tenantId: input.tenantId,
-                    agentId: conv.agentId,
-                    ...(input.agentConfig?.memory === "customer"
-                      ? { customerRef: `studio:${input.userId}` }
-                      : {}),
-                  }
-              : {
-                  tenantId: input.tenantId,
-                  userId: input.userId,
-                  projectId: conv.projectId,
-                },
+                    userId: input.userId,
+                    projectId: conv.projectId,
+                  },
             ...(input.allowResearch !== undefined
               ? { allowResearch: input.allowResearch }
               : {}),
@@ -1017,6 +1072,9 @@ export class ChatService {
 
       // Explicit "remember that…" requests become personal memories (user-stated, never model-generated).
       const remember =
+        !conv.agentId ||
+        disabled ||
+        secret(userText) ||
         input.regenerate ||
         ["none", "agent"].includes(input.agentConfig?.memory ?? "")
           ? null
@@ -1057,14 +1115,15 @@ export class ChatService {
             [conv.projectId, input.tenantId, input.userId],
           )
         : null;
-      const projectHistory: ChatMessage[] = project?.instructions
-        ? [
-            {
-              role: "system",
-              content: `Project context and preferences:\n${project.instructions}`,
-            },
-          ]
-        : [];
+      const projectHistory: ChatMessage[] =
+        !temporaryChat && project?.instructions
+          ? [
+              {
+                role: "system",
+                content: `Project context and preferences:\n${project.instructions}`,
+              },
+            ]
+          : [];
       const statusEvents: string[] = [];
       const automatic =
         !route && personalChat && !input.modelId && !input.routing
@@ -1087,7 +1146,7 @@ export class ChatService {
       let prepared: Prepared | null = null;
       try {
         const plan: PrepareInput = {
-          personalStudio: !conv.agentId && !conv.projectId,
+          personalStudio: !disabled && !conv.agentId && !conv.projectId,
           spoken: input.spoken,
           tenantId: input.tenantId,
           userId: input.userId,
@@ -1125,22 +1184,24 @@ export class ChatService {
           ...(input.effort ? { effort: input.effort } : {}),
           modelId: input.modelId ?? null,
           kbIds: input.kbIds ?? [],
-          memoryAccess: conv.agentId
-            ? input.agentConfig?.memory === "none"
-              ? null
+          memoryAccess: disabled
+            ? null
+            : conv.agentId
+              ? input.agentConfig?.memory === "none"
+                ? null
+                : {
+                    tenantId: input.tenantId,
+                    agentId: conv.agentId,
+                    ...(input.agentConfig?.memory === "customer"
+                      ? { customerRef: `studio:${input.userId}` }
+                      : {}),
+                  }
               : {
                   tenantId: input.tenantId,
-                  agentId: conv.agentId,
-                  ...(input.agentConfig?.memory === "customer"
-                    ? { customerRef: `studio:${input.userId}` }
-                    : {}),
-                }
-            : {
-                tenantId: input.tenantId,
-                userId: input.userId,
-                projectId: conv.projectId,
-                includeOrganization: true,
-              },
+                  userId: input.userId,
+                  projectId: conv.projectId,
+                  includeOrganization: true,
+                },
           signal: input.signal,
           onStatus: (s) => statusEvents.push(s),
         };
@@ -1286,6 +1347,7 @@ export class ChatService {
             status,
             toJson(usage),
             toJson({
+              memoryIds: p.memories.map((m) => m.id),
               citations: p.citations,
               stats,
               routing: input.routing ?? null,
@@ -1326,6 +1388,10 @@ export class ChatService {
       if (
         status === "complete" &&
         !input.regenerate &&
+        eligible &&
+        !disabled &&
+        !action.pending &&
+        !action.saved &&
         !remember &&
         !conv.agentId
       ) {
@@ -1334,11 +1400,13 @@ export class ChatService {
           .find((message) => message.role === "user");
         if (source)
           try {
-            const count = await this.memory.suggestFromMessage(
+            const count = await this.memory.center.observe(
               input.tenantId,
               input.userId,
+              conv.projectId,
               conv.id,
               source.id,
+              userText,
             );
             if (count) yield { event: "memory_suggestions", data: { count } };
           } catch (error) {
@@ -1364,6 +1432,7 @@ export class ChatService {
 }
 
 interface ConvRow {
+  temporary: boolean;
   folder: string;
   pinned: boolean;
   id: string;
@@ -1378,6 +1447,7 @@ interface ConvRow {
   updated_at: string;
 }
 const toConv = (r: ConvRow) => ({
+  temporary: r.temporary,
   folder: r.folder,
   pinned: r.pinned,
   id: r.id,

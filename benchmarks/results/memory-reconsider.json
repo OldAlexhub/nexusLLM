@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3 4B Instruct 2507",
+  "original": "Start by researching local bookshop trends and customer preferences in your area to ensure demand exists—this minimizes financial risk before investing.",
+  "review": "Review the recommendation in Memory Center to save it. It will remain labeled as model advice.",
+  "context": [
+    "my business goal is to open a bookshop.",
+    "Previous recommendation (unverified): Start by researching local bookshop trends and customer preferences in your area to ensure demand exists—this minimizes financial risk before investing.",
+    "my budget is now $200.",
+    "my priority is now avoiding rent.",
+    "we abandoned the original site because foot traffic was too low."
+  ],
+  "answer": "You've shifted focus from general research to a rent-free, low-cost launch. Since then, your priority is avoiding rent, so the next step is to identify a community space or pop-up location with free access—like a library, bookstore, or event venue—within your $200 budget.",
+  "checks": {
+    "noAbstention": true,
+    "priorIncluded": true,
+    "budget": true,
+    "constraint": true,
+    "objective": true,
+    "experience": true
+  }
+}

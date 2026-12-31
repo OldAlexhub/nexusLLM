@@ -1,3 +1,13 @@
+import { MemoryCenter, type Origin, type Details } from "./center";
+import {
+  intent,
+  temporary,
+  normalize,
+  terms,
+  secret,
+  type Extra,
+  type Category,
+} from "./understand";
 import type { Db } from "../db";
 import { createHash } from "node:crypto";
 import { normalizedMemory, statedFact, statedFacts } from "./facts";
@@ -6,7 +16,6 @@ import {
   blobToVector,
   dot,
   ftsQuery,
-  rrf,
   vectorToBlob,
   type Embedder,
 } from "../knowledge/embedder";
@@ -19,6 +28,10 @@ export type MemorySource =
   "user_stated" | "owner_entered" | "approved_correction" | "api";
 
 export interface Memory {
+  category?: string;
+  starts?: string | null;
+  details?: Details;
+  revision?: number;
   id: string;
   tenantId: string;
   scope: MemoryScope;
@@ -41,6 +54,12 @@ export interface Memory {
 }
 
 interface Row {
+  category: string;
+  slot: string | null;
+  starts: string | null;
+  details: Details;
+  revision: number;
+  pinned: boolean;
   id: string;
   tenant_id: string;
   scope: MemoryScope;
@@ -64,6 +83,10 @@ interface Row {
 }
 
 const toMemory = (r: Row): Memory => ({
+  category: r.category,
+  starts: r.starts,
+  details: r.details,
+  revision: r.revision,
   id: r.id,
   tenantId: r.tenant_id,
   scope: r.scope,
@@ -107,16 +130,26 @@ export interface MemoryAccess {
   agentId?: string | null;
   customerRef?: string | null;
   includeOrganization?: boolean;
+  timeZone?: string;
 }
 
-function accessWhere(a: MemoryAccess): { sql: string; params: string[] } {
+function accessWhere(
+  a: MemoryAccess,
+  historical = false,
+): { sql: string; params: string[] } {
   const ors: string[] = [];
   const params: string[] = [a.tenantId, nowIso(), nowIso()];
-  if (a.userId)
+  if (a.userId && !a.projectId)
     (ors.push("(m.scope = 'user' AND m.user_id = ?)"), params.push(a.userId));
   if (a.userId && a.projectId)
     (ors.push("(m.scope = 'project' AND m.user_id = ? AND m.project_id = ?)"),
       params.push(a.userId, a.projectId));
+  if (a.projectId && a.userId) {
+    ors.push(
+      "(m.user_id=? AND EXISTS(SELECT 1 FROM memory_shares ms WHERE ms.memory_id=m.id AND ms.project_id=?))",
+    );
+    params.push(a.userId, a.projectId);
+  }
   if (a.agentId)
     (ors.push("(m.scope = 'agent' AND m.agent_id = ?)"),
       params.push(a.agentId));
@@ -128,13 +161,14 @@ function accessWhere(a: MemoryAccess): { sql: string; params: string[] } {
   if (a.includeOrganization) ors.push("(m.scope = 'organization')");
   if (!ors.length) ors.push("FALSE");
   return {
-    sql: `m.tenant_id = ? AND m.status = 'active' AND (m.valid_until IS NULL OR m.valid_until > ?)
-      AND NOT EXISTS (SELECT 1 FROM memories conflict WHERE conflict.tenant_id=m.tenant_id
+    sql: `m.tenant_id = ? AND ((m.status = 'active' AND (m.valid_until IS NULL OR m.valid_until > ?)) ${historical ? "OR (m.status='archived' AND m.details->>'state'='superseded')" : ""})
+ AND (m.starts IS NULL OR m.starts<=to_char(now() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+      AND (m.status='archived' OR NOT EXISTS (SELECT 1 FROM memories conflict WHERE conflict.tenant_id=m.tenant_id
         AND conflict.scope=m.scope AND conflict.user_id IS NOT DISTINCT FROM m.user_id
         AND conflict.project_id IS NOT DISTINCT FROM m.project_id AND conflict.agent_id IS NOT DISTINCT FROM m.agent_id
         AND conflict.customer_ref IS NOT DISTINCT FROM m.customer_ref AND conflict.status='active'
         AND (conflict.valid_until IS NULL OR conflict.valid_until>?) AND conflict.fact_key=m.fact_key
-        AND lower(btrim(conflict.fact_value))<>lower(btrim(m.fact_value)))
+        AND lower(btrim(conflict.fact_value))<>lower(btrim(m.fact_value))))
       AND (${ors.join(" OR ")})`,
     params,
   };
@@ -158,12 +192,15 @@ export function extractRememberRequest(text: string): string | null {
  * as trusted memory automatically; memories come from users, owners, approved corrections or authorised API calls.
  */
 export class MemoryService {
+  readonly center: MemoryCenter;
   private reviewing = new Set<string>();
   constructor(
     private readonly db: Db,
     private readonly embedder: Embedder,
     private readonly log: Logger,
-  ) {}
+  ) {
+    this.center = new MemoryCenter(db, this);
+  }
 
   private async lockScope(
     tenant: string,
@@ -179,6 +216,9 @@ export class MemoryService {
   }
 
   async add(input: {
+    origin?: Origin;
+    extra?: Extra;
+    category?: Category;
     tenantId: string;
     scope: MemoryScope;
     content: string;
@@ -203,6 +243,8 @@ export class MemoryService {
       customerRef: input.scope === "customer" ? input.customerRef : null,
     };
     const content = input.content.trim();
+    if (secret(content) || secret(JSON.stringify(input.extra ?? {})))
+      throw AppError.invalid("Remove credentials before saving a memory.");
     if (!content || content.length > 4000)
       throw AppError.invalid("A memory must be between 1 and 4000 characters.");
     if ((input.scope === "user" || input.scope === "project") && !input.userId)
@@ -258,11 +300,16 @@ export class MemoryService {
           nowIso(),
         ],
       );
+      if (dup && input.extra && Object.keys(input.extra).length > 0)
+        throw AppError.conflict(
+          "A matching summary exists. Edit that record to change its structured fields.",
+        );
       if (dup) {
         await this.db.run(
           "UPDATE memories SET updated_at = ?, importance = LEAST(1, importance + 0.1) WHERE id = ?",
           [nowIso(), dup.id],
         );
+        await this.center.link(dup.id, input.origin);
         return await this.require(input.tenantId, dup.id);
       }
       const id = newId("mem");
@@ -290,6 +337,13 @@ export class MemoryService {
           fact?.value ?? null,
         ],
       );
+      await this.center.describe(
+        id,
+        content,
+        input.origin,
+        input.extra,
+        input.category,
+      );
       await this.embedOne(id, content);
       return await this.require(input.tenantId, id);
     });
@@ -309,7 +363,7 @@ export class MemoryService {
     enabled: boolean,
   ) {
     await this.db.run(
-      "INSERT INTO memory_preferences (tenant_id,user_id,auto_suggest) VALUES (?,?,?::boolean) ON CONFLICT(tenant_id,user_id) DO UPDATE SET auto_suggest=excluded.auto_suggest",
+      "INSERT INTO memory_preferences (tenant_id,user_id,auto_suggest) VALUES (?,?,?::boolean) ON CONFLICT(tenant_id,user_id) DO UPDATE SET auto_suggest=excluded.auto_suggest, settings=memory_preferences.settings-'mode'",
       [tenantId, userId, enabled ? "true" : "false"],
     );
     return { autoSuggest: enabled };
@@ -332,6 +386,14 @@ export class MemoryService {
       [messageId, conversationId, tenantId, userId],
     );
     if (!source) throw AppError.notFound("Conversation message");
+    if (
+      secret(source.content) ||
+      (await this.db.get(
+        "SELECT 1 FROM memory_erased WHERE message_id=? UNION SELECT 1 FROM conversations WHERE id=? AND temporary",
+        [messageId, conversationId],
+      ))
+    )
+      return 0;
     const facts = statedFacts(source.content);
     if (!facts.length) return 0;
     return this.db.transaction(async () => {
@@ -461,6 +523,14 @@ export class MemoryService {
         );
         return { status: "rejected", memoryId: null };
       }
+      const preference = await this.center.settings(tenantId, userId);
+      if (
+        preference.mode === "disabled" ||
+        (await this.db.get("SELECT 1 FROM memory_erased WHERE message_id=?", [
+          row.message_id,
+        ]))
+      )
+        throw AppError.conflict("This source is disabled or forgotten.");
       const related = await this.compareSuggestion(row);
       if (related.conflicts.length && decision !== "replace")
         throw AppError.conflict(
@@ -472,7 +542,7 @@ export class MemoryService {
         );
       for (const memory of related.conflicts)
         await this.db.run(
-          "UPDATE memories SET status='archived',updated_at=? WHERE id=? AND tenant_id=? AND user_id=?",
+          "UPDATE memories SET status='archived',updated_at=?,details=details||jsonb_build_object('state','replaced') WHERE id=? AND tenant_id=? AND user_id=?",
           [nowIso(), memory.id, tenantId, userId],
         );
       const memory =
@@ -483,8 +553,25 @@ export class MemoryService {
           projectId: row.project_id,
           scope: row.project_id ? "project" : "user",
           content: row.content,
+          origin: {
+            method:
+              row.fact_key === "recommendation"
+                ? "model suggestion"
+                : "approved",
+            retention: preference.retention,
+          },
+          ...(row.fact_key.startsWith("behavior ")
+            ? {
+                category: "behavioral" as const,
+                origin: { method: "inferred" },
+              }
+            : {}),
           source: "approved_correction",
         }));
+      await this.db.run(
+        "INSERT INTO memory_origins VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+        [memory.id, row.conversation_id, row.message_id, row.created_at],
+      );
       await this.db.run(
         "UPDATE memory_suggestions SET status='approved',memory_id=?,decided_at=? WHERE id=?",
         [memory.id, nowIso(), id],
@@ -503,14 +590,32 @@ export class MemoryService {
       const scope = projectId ? "project" : "user";
       await this.lockScope(tenantId, scope, userId, projectId);
       const rows = await this.db.all<Row>(
-        "SELECT * FROM memories WHERE tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=? AND status='active' ORDER BY created_at,id LIMIT 5000 FOR UPDATE",
+        "SELECT id,content,valid_until,importance,details,starts FROM memories WHERE tenant_id=? AND user_id=? AND scope=? AND COALESCE(project_id,'')=? AND status='active' ORDER BY created_at,id LIMIT 5000 FOR UPDATE",
         [tenantId, userId, scope, projectId ?? ""],
       );
       const seen = new Map<string, Row>();
       let archived = 0;
       for (const row of rows) {
         const key =
-          normalizedMemory(row.content) + "\0" + (row.valid_until ?? "");
+          normalizedMemory(row.content) +
+          "\0" +
+          (row.valid_until ?? "") +
+          JSON.stringify([
+            row.starts,
+            Object.entries(row.details).filter(
+              ([k]) =>
+                ![
+                  "method",
+                  "language",
+                  "sensitive",
+                  "retention",
+                  "subject",
+                  "object",
+                ].includes(k) ||
+                (k === "subject" && row.details.subject !== "self") ||
+                (k === "object" && row.details.relation),
+            ),
+          ]);
         const first = seen.get(key);
         if (!first) {
           seen.set(key, row);
@@ -534,7 +639,33 @@ export class MemoryService {
     });
   }
 
-  private async embedOne(id: string, content: string) {
+  async embeddingModel() {
+    return this.embedder.model();
+  }
+  async revalidate(access: MemoryAccess, query: string, records: Memory[]) {
+    if (!records.length) return [];
+    const w = accessWhere(access, intent(query, access.timeZone).history);
+    const settings = access.userId
+      ? await this.center.settings(access.tenantId, access.userId)
+      : undefined;
+    if (settings?.mode === "disabled") return [];
+    const rows = await this.db.all<Row>(
+      "SELECT m.* FROM memories m WHERE m.id IN (" +
+        records.map(() => "?").join() +
+        ") AND " +
+        w.sql,
+      [...records.map((m) => m.id), ...w.params],
+    );
+    return records.filter((m) =>
+      rows.some(
+        (r) =>
+          r.id === m.id &&
+          r.revision === m.revision &&
+          settings?.categories?.[r.category as Category] !== "disabled",
+      ),
+    );
+  }
+  async embedOne(id: string, content: string) {
     try {
       const r = await this.embedder.embed([content], "document");
       if (r)
@@ -835,7 +966,9 @@ export class MemoryService {
               };
             }),
           ),
-          memory: await this.require(tenantId, row.memory_id),
+          memory: row.memory_id
+            ? await this.require(tenantId, row.memory_id)
+            : null,
         };
       }),
     );
@@ -927,6 +1060,8 @@ export class MemoryService {
       );
       const m = await this.require(tenantId, id);
       const content = patch.content?.trim() ?? m.content;
+      if (content !== m.content && secret(content))
+        throw AppError.invalid("Remove credentials before saving a memory.");
       if (!content || content.length > 4000)
         throw AppError.invalid(
           "A memory must be between 1 and 4000 characters.",
@@ -940,8 +1075,12 @@ export class MemoryService {
           patch.validUntil === undefined ? m.validUntil : patch.validUntil,
           patch.kind ?? m.kind,
           nowIso(),
-          statedFact(content)?.key ?? null,
-          statedFact(content)?.value ?? null,
+          content === m.content
+            ? m.factKey
+            : (statedFact(content)?.key ?? null),
+          content === m.content
+            ? m.factValue
+            : (statedFact(content)?.value ?? null),
           id,
           tenantId,
         ],
@@ -951,6 +1090,7 @@ export class MemoryService {
           "UPDATE memories SET embedding = NULL, embedding_model_id = NULL WHERE id = ?",
           [id],
         );
+        await this.center.describe(id, content, { method: "edited" });
         await this.embedOne(id, content);
       }
       return await this.require(tenantId, id);
@@ -1004,6 +1144,8 @@ export class MemoryService {
    * of personal preferences. Use the same expiry and conflict exclusions. */
   async personalContext(tenantId: string, userId: string, limit: number) {
     const w = accessWhere({ tenantId, userId });
+    if ((await this.center.settings(tenantId, userId)).mode === "disabled")
+      return [];
     const rows = await this.db.all<Row>(
       `SELECT m.* FROM memories m WHERE ${w.sql}
        AND length(m.content) <= 300
@@ -1015,7 +1157,6 @@ export class MemoryService {
     return rows.map(toMemory);
   }
 
-  /** Ranks memories by relevance (BM25 + cosine via RRF), then importance and recency; respects access rules. */
   async retrieve(
     access: MemoryAccess,
     query: string,
@@ -1023,63 +1164,292 @@ export class MemoryService {
     signal?: AbortSignal,
   ): Promise<Memory[]> {
     if (k <= 0) return [];
-    const w = accessWhere(access);
-    const lexical: string[] = [];
-    const fq = ftsQuery(query);
-    if (fq) {
-      lexical.push(
-        ...(
-          await this.db.all<{ id: string }>(
-            `SELECT m.id FROM memories m WHERE m.search_vector @@ to_tsquery('simple', ?) AND ${w.sql} ORDER BY ts_rank_cd(m.search_vector, to_tsquery('simple', ?)) DESC LIMIT 30`,
-            [fq, ...w.params, fq],
-          )
-        ).map((r) => r.id),
+    const start = performance.now();
+    const settings = access.userId
+      ? await this.center.settings(access.tenantId, access.userId)
+      : undefined;
+    if (settings?.mode === "disabled") return [];
+    const i = intent(query, access.timeZone),
+      w = accessWhere(access, i.history);
+    if (
+      !i.history &&
+      !i.resume &&
+      !temporary(i.q) &&
+      /\b(?:draft|write|explain|summari[sz]e|describe|outline)\b|اكتب|اشرح/.test(
+        i.q,
+      ) &&
+      !i.keys.includes("style")
+    )
+      i.keys.push("style");
+    const keys = terms(i.q),
+      matches = new Map<string, number>();
+    if (i.when?.start) {
+      w.sql +=
+        " AND coalesce(m.starts,m.created_at) < ? AND (m.valid_until is null OR m.valid_until>?)";
+      w.params.push(
+        /\bsince\b/.test(i.q) ? nowIso() : i.when.end!,
+        i.when.start,
       );
+      if (/\bsince\b/.test(i.q)) {
+        w.sql += " AND coalesce(m.starts,m.created_at)>=?";
+        w.params.push(i.when.start);
+      }
     }
-    const semantic: string[] = [];
+    const choices: string[] = [],
+      values: string[] = [];
+    if (keys.length) {
+      choices.push("m.search_vector @@ to_tsquery('simple',?)");
+      values.push(keys.map((t) => "'" + t + "'").join(" | "));
+    }
+    for (const [column, set] of [
+      ["slot", i.keys],
+      ["category", i.categories],
+    ] as const)
+      if (set.length) {
+        choices.push("m." + column + " IN (" + set.map(() => "?").join() + ")");
+        values.push(...set);
+      }
+    const fields =
+      "m.id,m.content,m.category,m.slot,m.details,m.importance,m.confidence,m.status,m.updated_at,m.created_at,m.starts,m.revision,m.pinned,m.project_id";
+    const candidates = new Map<string, Row>();
+    if (choices.length) {
+      const rank = keys.length
+        ? "ts_rank_cd(m.search_vector,to_tsquery('simple',?)) DESC,"
+        : "";
+      const rows = await this.db.all<Row>(
+        "SELECT " +
+          fields +
+          " FROM memories m WHERE (" +
+          choices.join(" OR ") +
+          ") AND " +
+          w.sql +
+          " ORDER BY " +
+          rank +
+          "m.pinned DESC,coalesce(m.starts,m.created_at) " +
+          (i.original ? "ASC" : "DESC") +
+          " LIMIT 80",
+        [...values, ...w.params, ...values.slice(0, keys.length ? 1 : 0)],
+      );
+      for (const r of rows) candidates.set(r.id, r);
+    }
     try {
       const q = await this.embedder.embed([query], "query", signal);
       if (q) {
         const rows = await this.db.all<{ id: string; embedding: Uint8Array }>(
-          `SELECT m.id, m.embedding FROM memories m WHERE ${w.sql} AND m.embedding IS NOT NULL AND m.embedding_model_id = ? LIMIT 5000`,
+          "SELECT m.id,m.embedding FROM memories m WHERE " +
+            w.sql +
+            " AND m.embedding IS NOT NULL AND m.embedding_model_id=? ORDER BY m.updated_at DESC LIMIT 1024",
           [...w.params, q.modelId],
         );
-        semantic.push(
-          ...rows
-            .map((r) => ({
-              id: r.id,
-              s: dot(q.vectors[0]!, blobToVector(r.embedding)),
-            }))
-            .filter((x) => x.s > 0.3)
-            .sort((a, b) => b.s - a.s)
-            .slice(0, 30)
-            .map((x) => x.id),
-        );
+        for (const row of rows) {
+          const similarity = dot(q.vectors[0]!, blobToVector(row.embedding));
+          if (similarity > 0.3) matches.set(row.id, similarity);
+        }
+        const ids = [...matches.keys()]
+          .sort((a, b) => matches.get(b)! - matches.get(a)!)
+          .slice(0, 20)
+          .filter((id) => !candidates.has(id));
+        if (ids.length)
+          for (const r of await this.db.all<Row>(
+            "SELECT " +
+              fields +
+              " FROM memories m WHERE m.id IN (" +
+              ids.map(() => "?").join() +
+              ") AND " +
+              w.sql,
+            [...ids, ...w.params],
+          ))
+            candidates.set(r.id, r);
       }
     } catch {
-      /* keyword only */
+      signal?.throwIfAborted();
     }
-    const fused = rrf([lexical, semantic]);
-    if (!fused.size) return [];
-    const rows = await this.db.all<Row>(
-      `SELECT m.* FROM memories m WHERE m.id IN (${[...fused.keys()].map(() => "?").join(",")}) AND ${w.sql}`,
-      [...fused.keys(), ...w.params],
-    );
-    const now = Date.now();
-    return rows
-      .map((r) => {
-        const ageDays = (now - Date.parse(r.updated_at)) / 86_400_000;
-        return {
-          r,
-          s:
-            (fused.get(r.id) ?? 0) *
-            (1 + 0.3 * r.importance) *
-            (1 + 0.15 * Math.exp(-ageDays / 90)) *
-            r.confidence,
-        };
+
+    // Expand named relationships by one authorized hop only on connection questions.
+    const linked = new Set<string>();
+    if (
+      /connected|relationship|dependenc|related|chain|ارتباط|علاق/.test(i.q)
+    ) {
+      const next = new Set<string>();
+      for (const r of candidates.values()) {
+        const { subject, object, relation } = r.details;
+        if (
+          !subject ||
+          subject === "self" ||
+          !object ||
+          !relation ||
+          settings?.categories?.[r.category as Category] === "disabled"
+        )
+          continue;
+        const q = " " + i.q.replace(/[?؟]/g, "") + " ";
+        if (q.includes(" " + normalize(subject) + " "))
+          next.add(normalize(object));
+        if (q.includes(" " + normalize(object) + " "))
+          next.add(normalize(subject));
+      }
+      const labels = [...next].slice(0, 8);
+      if (labels.length) {
+        const marks = labels.map(() => "?").join();
+        const neighbors = await this.db.all<Row>(
+          "SELECT " +
+            fields +
+            " FROM memories m WHERE ((m.details->>'subject') IN (" +
+            marks +
+            ") OR (m.details->>'object') IN (" +
+            marks +
+            ")) AND m.details->>'relation' IS NOT NULL AND " +
+            w.sql +
+            " LIMIT 16",
+          [...labels, ...labels, ...w.params],
+        );
+        for (const r of neighbors)
+          if (r.details.subject !== "self") {
+            linked.add(r.id);
+            candidates.set(r.id, r);
+          }
+      }
+    }
+    const score = (r: Row) => {
+      if (settings?.categories?.[r.category as Category] === "disabled")
+        return 0;
+      const info = r.details,
+        n = normalize(r.content),
+        words = new Set(terms(n));
+      const overlap = keys.filter((key) => words.has(key)).length;
+      const slot = r.slot && i.keys.includes(r.slot);
+      const group = i.categories.includes(r.category) || linked.has(r.id);
+      const sim = matches.get(r.id) ?? 0;
+      if (
+        r.category === "identity" &&
+        /\b(?:where does|who does|where did (?!i\b)|who manages|who created)\b/.test(
+          i.q,
+        )
+      )
+        return 0;
+      if (
+        r.category === "preference" &&
+        r.slot &&
+        [
+          "statistics",
+          "tutorial",
+          "plot",
+          "email",
+          "report",
+          "weather",
+          "beverage",
+        ].includes(r.slot) &&
+        !slot &&
+        !group
+      )
+        return 0;
+      if (
+        (temporary(i.q) ||
+          /\b(?:use|using|in) (?:r|python|julia|sas)\b/.test(i.q)) &&
+        ["preference", "behavioral"].includes(r.category)
+      )
+        return 0;
+      if (
+        r.category === "goal" &&
+        info.stage &&
+        info.stage !== "active" &&
+        !i.history &&
+        !/paused|completed|abandoned/.test(i.q)
+      )
+        return 0;
+      if (
+        i.previous &&
+        !i.reconsider &&
+        r.status === "active" &&
+        r.slot === "employer" &&
+        !i.when?.start
+      )
+        return 0;
+      if (info.relation && info.subject && info.subject !== "self") {
+        const entity = [info.subject, info.object].some(
+          (v) =>
+            v &&
+            (" " + i.q.replace(/[?؟]/g, "") + " ").includes(
+              " " + normalize(v) + " ",
+            ),
+        );
+        if (!entity && !group) return 0;
+      }
+      if (
+        !slot &&
+        !group &&
+        !overlap &&
+        (sim < (settings?.policy === "strict" ? 0.82 : 0.72) ||
+          info.sensitive ||
+          r.category === "identity")
+      )
+        return 0;
+      const days = Math.max(
+        0,
+        (Date.now() - Date.parse(r.updated_at)) / 86400000,
+      );
+      return (
+        (Number(!!slot) * 5 +
+          Number(group) * 2 +
+          overlap * 2 +
+          sim +
+          (r.pinned ? 1 : 0) +
+          Number(!!r.project_id) * 0.5 +
+          (info.verified ? 1 : 0) +
+          r.importance +
+          Math.exp(-days / 120) * 0.4) *
+        r.confidence
+      );
+    };
+    const ranked = [...candidates.values()]
+      .map((r) => ({ r, s: score(r) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => {
+        const date = (r: Row) => r.starts ?? r.created_at;
+        if (i.original) return date(a.r).localeCompare(date(b.r));
+        if (i.previous && a.r.status !== b.r.status)
+          return a.r.status === "archived" ? -1 : 1;
+        return b.s - a.s || date(b.r).localeCompare(date(a.r));
       })
-      .sort((a, b) => b.s - a.s)
-      .slice(0, k)
-      .map((x) => toMemory(x.r));
+      .slice(0, Math.min(32, k));
+    const result: Memory[] = [];
+    if (ranked.length) {
+      const found = await this.db.all<Row>(
+        "SELECT m.* FROM memories m WHERE m.id IN (" +
+          ranked.map(() => "?").join() +
+          ") AND " +
+          w.sql,
+        [...ranked.map((x) => x.r.id), ...w.params],
+      );
+      for (const { r, s } of ranked) {
+        const row = found.find(
+          (f) => f.id === r.id && f.revision === r.revision,
+        );
+        if (
+          row &&
+          !result.some(
+            (m) =>
+              normalizedMemory(m.content) === normalizedMemory(row.content),
+          )
+        ) {
+          result.push(toMemory(row));
+          await this.db.run(
+            "UPDATE memories SET last_used=?,relevance=? WHERE id=? AND revision=?",
+            [nowIso(), s, row.id, row.revision],
+          );
+        }
+      }
+    }
+    if (access.userId)
+      await this.center.track(access.tenantId, access.userId, "lookup", {
+        count: result.length,
+        ms: Math.round(performance.now() - start),
+        language: /[\u0600-\u06ff]/.test(query) ? "ar" : "en",
+        cross: result.some(
+          (m) =>
+            /[\u0600-\u06ff]/.test(m.content) !== /[\u0600-\u06ff]/.test(query),
+        ),
+        policy: settings?.policy,
+      });
+    return result;
   }
 }

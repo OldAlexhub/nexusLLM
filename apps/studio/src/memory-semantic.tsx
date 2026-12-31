@@ -247,7 +247,7 @@ export function SemanticMemory({
           {history.data.map((receipt) => (
             <article className="panel compact" key={receipt.id}>
               <small>{new Date(receipt.created_at).toLocaleString()}</small>
-              <p>{receipt.memory.content}</p>
+              <p>{receipt.memory?.content??'Derived memory removed'}</p>
               {receipt.sources.map((source) => (
                 <blockquote key={source.id}>
                   {source.content ?? "Source memory deleted"}

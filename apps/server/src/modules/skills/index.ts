@@ -569,17 +569,26 @@ export class Skills {
       schema: objectInput,
       permissions: ["chat.use", "memory.read"],
       run: async (input, s) => {
+        if (
+          s.conversationId &&
+          (await this.ctx.db.get(
+            "SELECT 1 FROM conversations WHERE id=? AND tenant_id=? AND temporary",
+            [s.conversationId, s.tenantId],
+          ))
+        )
+          throw AppError.forbidden("Memory is off for this conversation.");
         if (s.config?.memory === "none")
           throw AppError.forbidden("Memory is disabled for this project.");
         const access =
-          s.memoryAccess ??
-          (!s.apiKeyId && s.userId
-            ? {
-                tenantId: s.tenantId,
-                userId: s.userId,
-                projectId: s.projectId ?? null,
-              }
-            : null);
+          s.memoryAccess !== undefined
+            ? s.memoryAccess
+            : !s.apiKeyId && s.userId
+              ? {
+                  tenantId: s.tenantId,
+                  userId: s.userId,
+                  projectId: s.projectId ?? null,
+                }
+              : null;
         if (!access)
           throw AppError.forbidden(
             "No authorized memory scope is attached to this request.",

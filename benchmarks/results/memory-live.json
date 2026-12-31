@@ -1,0 +1,124 @@
+{
+  "cpu": true,
+  "extraction": [
+    {
+      "content": "My preferred programming language for statistical analysis is R.",
+      "pending": 1,
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "category": "preference",
+      "durable": true,
+      "grounded": true
+    },
+    {
+      "content": "I prefer paper notebooks for weather observations.",
+      "pending": 1,
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "category": "preference",
+      "durable": true,
+      "grounded": true
+    },
+    {
+      "content": "أنا بفضل القهوة في الصبح.",
+      "pending": 1,
+      "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "category": "preference",
+      "durable": true,
+      "grounded": true
+    }
+  ],
+  "answers": [
+    {
+      "content": "Give a one-line statistical analysis script to find a mean. Name the language.",
+      "answer": "You can use R: `mean(data)` to find the mean of a dataset.",
+      "used": [
+        "My preferred programming language for statistical analysis is R."
+      ],
+      "passes": true
+    },
+    {
+      "content": "Give a one-line statistical analysis script to find a mean. Name the language.",
+      "answer": "You can use Python: `print(sum(numbers) / len(numbers))` to find the mean of a list of numbers.",
+      "used": [
+        "I now prefer Python for statistical analysis."
+      ],
+      "passes": true
+    },
+    {
+      "content": "For this assignment only, use R. Name the language and show the mean function.",
+      "answer": "Language: R. Mean function: `mean()` — e.g., `mean(c(1, 2, 3, 4, 5))` returns 3.",
+      "used": [],
+      "passes": true
+    },
+    {
+      "content": "For statistical analysis which language should I use?",
+      "answer": "You prefer Python for statistical analysis.",
+      "used": [
+        "I now prefer Python for statistical analysis."
+      ],
+      "passes": true
+    },
+    {
+      "content": "Reconsider my business plan. Explain what changed and propose a next step.",
+      "answer": "You shifted focus to avoiding rent and tightened your budget to $200, abandoning the lease due to low foot traffic. Next step: explore pop-up bookshops or community events to test demand without upfront costs.",
+      "used": [
+        "my business goal is to start a bookstore.",
+        "my priority is now avoiding rent.",
+        "my budget is now $200.",
+        "we abandoned the store lease because foot traffic was too low."
+      ],
+      "passes": true
+    },
+    {
+      "content": "How do I debug a Python import? Give one command.",
+      "answer": "Use `python -c \"import your_module; print('Import successful')\"` to test and debug a Python import in one command. Replace `your_module` with the actual module name.",
+      "used": [],
+      "passes": true
+    }
+  ],
+  "semantic": [
+    {
+      "q": "Write a statistics script.",
+      "vectorRank": 1,
+      "vectorMs": 9.586199999999735,
+      "hybridRank": 1,
+      "returned": 1,
+      "hybridMs": 20.01570000000038
+    },
+    {
+      "q": "How should I record rainfall?",
+      "vectorRank": 1,
+      "vectorMs": 12.76240000000007,
+      "hybridRank": 1,
+      "returned": 1,
+      "hybridMs": 14.374099999999999
+    },
+    {
+      "q": "Which fruit do I enjoy?",
+      "vectorRank": 1,
+      "vectorMs": 9.096900000000005,
+      "hybridRank": 1,
+      "returned": 1,
+      "hybridMs": 14.054700000000139
+    },
+    {
+      "q": "What do I drink in the morning?",
+      "vectorRank": 100,
+      "vectorMs": 9.696599999999762,
+      "hybridRank": 1,
+      "returned": 1,
+      "hybridMs": 20.375800000000254
+    },
+    {
+      "q": "Where do I live?",
+      "vectorRank": 1,
+      "vectorMs": 9.109299999999621,
+      "hybridRank": 1,
+      "returned": 1,
+      "hybridMs": 13.607100000000173
+    }
+  ],
+  "embedding": "nomic-embed-text-v1.5.Q4_K_M.gguf",
+  "embed100Ms": 881,
+  "foreignHits": 0,
+  "chat": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+}

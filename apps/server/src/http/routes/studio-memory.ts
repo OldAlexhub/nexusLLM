@@ -1,3 +1,4 @@
+import { centerRoutes } from "./memory-center";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { Readable } from "node:stream";
@@ -35,6 +36,7 @@ function visibleFilter(p: UserPrincipal, scope: string | undefined) {
 }
 
 export function registerStudioMemory(app: FastifyInstance, ctx: AppContext) {
+  centerRoutes(app, ctx);
   app.post("/api/studio/memory/compare", async (req, reply) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

@@ -1,5 +1,5 @@
 const { authorize, request } = require("./client.cjs");
-const { memoryRequest } = require("./memory.cjs");
+const { memoryRequest,relevantNotes } = require("./memory.cjs");
 
 // A single UTF-8 character or SSE record can span multiple network packets.
 async function readStream(body, emit, allowPartial = false, onProgress) {
@@ -293,7 +293,7 @@ async function respond(
     history,
     signal,
     emit,
-    notes,
+    notes:relevantNotes(prompt,notes),
     chatTurn: ask ? turn : undefined,
   });
   return turn.answer;

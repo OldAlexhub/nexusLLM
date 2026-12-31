@@ -67,6 +67,7 @@ export interface AppContext {
   learning: Learning;
   academy: Academy;
   continuous: Continuous;
+  evolution: import("./modules/evolution").Evolution;
   training: Training;
   evaluation: Evaluation;
   tuning: CpuTuning;
@@ -407,6 +408,10 @@ export async function createContext(
   automation.academy = academy;
   const continuous = new Continuous(academy, training);
   automation.continuous = continuous;
+  const { Evolution } = await import("./modules/evolution");
+  const evolution = new Evolution({...orchestrator.ctx,config,jobs,chat,agents,automation,audit,assignments,continuous,learning});
+  automation.evolution = evolution;
+  orchestrator.evolution = evolution;
   automation.start();
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
@@ -444,6 +449,7 @@ export async function createContext(
     learning,
     academy,
     continuous,
+    evolution,
     orchestrator,
     skills,
     studioRuntimes,

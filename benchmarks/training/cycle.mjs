@@ -167,6 +167,10 @@ try {
     trial.manifest.membership.some((r) => report.weakness.ids.includes(r.gap)),
   );
   await assert.rejects(training.approve(t, row.id, u, true), /isolated/);
+  if(process.argv.includes("--competition")){
+    const {compete}=await import("../evolution/live.mjs");
+    await compete(f,row,report);
+  }
   const source = trial.manifest.membership.find((r) => r.gap);
   await a.control(s, source.study, "invalid", source.ordinal);
   await assert.rejects(
@@ -177,7 +181,7 @@ try {
   report.withdrawal = (await c.board(t, u)).trials[0].blocked;
   report.approved = await training.approved(t);
   report.defaultUnchanged = true;
-  writeFileSync(
+  if(!process.argv.includes("--competition"))writeFileSync(
     process.argv.includes("--repeat")
       ? "benchmarks/results/phase8-cycle-repeat.json"
       : "benchmarks/results/phase8-cycle.json",

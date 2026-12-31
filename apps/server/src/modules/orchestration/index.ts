@@ -59,6 +59,7 @@ export async function policy(ctx: Services, t: string, u: string) {
   };
 }
 export class Orchestrator {
+  evolution?: import("../evolution").Evolution;
   constructor(readonly ctx: Services) {}
   async open(r: Request) {
     if ((r.config && !r.config.adaptiveModels?.length) || (r.api && !r.config))
@@ -91,6 +92,7 @@ export class Orchestrator {
     const tokens = prior.reduce((n, m) => n + estimateTokens(m), 0);
     const task = classify(r.query, prior, tokens);
     const route = new Route(this.ctx, r, p, revision, task);
+    route.evolution = this.evolution;
     if (
       !r.config &&
       !r.pin &&
@@ -161,6 +163,8 @@ export function validate(text: string, format: unknown) {
   }
 }
 export class Route {
+  evolution?: import("../evolution").Evolution;
+  ticket?: import("../evolution/recovery").Ticket;
   reasoning?: Controller;
   private assistantBudget = 0;
   readonly started = Date.now();
@@ -734,6 +738,14 @@ export class Route {
     this.routingMs = Math.round((performance.now() - start) * 100) / 100;
     this.candidates = ranked.scores;
     this.reason = fixed ? "Kept the explicit model or adapter." : ranked.reason;
+    if (this.evolution && !fixed && !this.r.api && !this.r.selection && !cfg?.boundaries && !cfg?.adapterId && this.p.mode !== "manual") {
+      this.ticket = await this.evolution.choose({...this.r,labels:this.task.labels,allowed:this.candidates.map(c=>c.id),fast:this.p.mode==="fast"});
+      if (this.ticket) {
+        const id=this.ticket.ref.modelId;
+        this.candidates.sort((a,b)=>Number(b.id===id)-Number(a.id===id));
+        this.reason = "Verified "+this.ticket.category+" champion · "+this.ticket.generation+" · "+this.ticket.stage+"%";
+      }
+    }
     if (!this.candidates.length)
       throw AppError.unavailable(
         "No enabled model fits the current project, context and memory limits. Check the model files and runtime or reduce the request.",
@@ -763,12 +775,14 @@ export class Route {
           const m = await this.ctx.models.require(c.id);
           if (m.sha256 !== c.sha)
             throw AppError.unavailable("Model changed during routing.");
-          if (c.metric) await verifiedIdentity(m, this.r.signal);
+          if (this.ticket && this.ticket.ref.modelId !== c.id) this.ticket=undefined;
+          if (c.metric || this.ticket) await verifiedIdentity(m, this.r.signal);
           const prepared = await run({
             ...input,
             signal: this.r.signal,
             references: refs,
             route: this,
+            champion: this.ticket?.ref.adapterId ? {id:this.ticket.ref.adapterId,userId:this.ticket.owner,sha256:this.ticket.sha!} : undefined,
             modelId: c.id,
             config: cfg ? { ...cfg, modelId: c.id } : null,
           });
@@ -811,6 +825,14 @@ export class Route {
           this.stages.push({ stage: "generation", model: c.id });
           return prepared;
         } catch (e) {
+          if (this.ticket && !this.r.signal.aborted) {
+            const failed=this.ticket;
+            this.ticket=undefined;
+            const critical=/adapter|model changed|checksum|artifact|missing|unauthorized/i.test((e as Error).message);
+            await this.evolution?.health(failed,this.id,critical?"load":"failure",Date.now()-this.started).catch(()=>{});
+            this.reason="Champion unavailable. Using eligible fallback.";
+            if (failed.ref.adapterId) continue;
+          }
           if (!this.retry(e)) throw e;
         }
       }
@@ -998,13 +1020,16 @@ export class Route {
     this.saved = true;
     if (this.r.signal.aborted) outcome = "cancelled";
     if (this.verification === "partial") outcome = "partial";
+    if (this.ticket && outcome!=="cancelled") {
+      await this.evolution?.health(this.ticket,this.id,outcome==="complete"?"complete":"failure",Date.now()-this.started).catch(()=>{});
+    }
     const summary = this.summary(outcome);
     if (this.p.history) {
       const decision = {
         ...summary,
         timing: this.timing,
         sha: this.selected?.sha,
-        adapterId: this.r.config?.adapterId ?? null,
+        adapterId: this.ticket?.ref.adapterId ?? this.r.config?.adapterId ?? null,
         version,
         revision: this.revision,
         task: this.task,

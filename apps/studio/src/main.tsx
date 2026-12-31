@@ -53,6 +53,7 @@ import {
 } from "./skills";
 
 import {Laboratory} from "./laboratory";
+import {EvolutionCenter} from "./evolution";
 import {Continuous} from "./continuous";
 type Row = Record<string, any>;
 const nav = [
@@ -72,6 +73,7 @@ const nav = [
   "Clients",
   "Evaluation",
   "Intelligence Laboratory",
+  "Intelligence Evolution Center",
   "Activity",
   "System Settings",
 ];
@@ -3885,6 +3887,7 @@ function TrainingCenter({
         </div>
         <Badge>CPU / optional GPU LoRA</Badge>
       </div>
+      {!project && session.user.platformRole==="owner" && <button onClick={()=>navigate("Intelligence Evolution Center")}>Compare candidates in Evolution Center →</button>}
       {data && !project && <Continuous data={data} navigate={navigate}/>}
       {resource.error && <Notice error>{resource.error}</Notice>}
       {feedback && <Notice>{feedback}</Notice>}
@@ -4902,7 +4905,7 @@ function App() {
           <details className="advanced-navigation">
             <summary>Workspace tools</summary>
             {nav
-              .filter((item) => !primary.includes(item) && (item!=="Intelligence Laboratory"||s.permissions.includes("training.manage")))
+              .filter((item) => !primary.includes(item) && (item!=="Intelligence Evolution Center"||s.user.platformRole==="owner") && (item!=="Intelligence Laboratory"||s.permissions.includes("training.manage")))
               .map((item) => (
                 <button
                   key={item}
@@ -5061,6 +5064,8 @@ function App() {
             </>
           ) : page === "Training Center" ? (
             <TrainingCenter session={s} navigate={navigate} />
+          ) : page === "Intelligence Evolution Center" && s.user.platformRole==="owner" ? (
+            <EvolutionCenter navigate={navigate}/>
           ) : page === "Intelligence Laboratory" && s.permissions.includes("training.manage") ? (
             <Laboratory />
           ) : page === "Evaluation" ? (

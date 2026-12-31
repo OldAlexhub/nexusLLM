@@ -73,4 +73,8 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 
 ## Phase 8 · 31 December 2026
 
-[Continuous training](CONTINUOUS_TRAINING.md) links approved personal Academy examples to persistent local PyTorch training, private GGUF export, isolated inference and independent answer comparisons. [The acceptance register](PHASE_8_ACCEPTANCE.md) records 17 completed runs, 314 optimizer steps, two scheduled cycles, regression and withdrawal evidence. Changes include PostgreSQL migration `pg_026_continuous`. No candidate has sufficient evidence for promotion. The branch is local development work with open gates. Phase 9 has not started.
+[Continuous training](CONTINUOUS_TRAINING.md) links approved personal Academy examples to persistent local PyTorch training, private GGUF export, isolated inference and independent answer comparisons. [The acceptance register](PHASE_8_ACCEPTANCE.md) records 17 completed runs, 314 optimizer steps, two scheduled cycles, regression and withdrawal evidence. Changes include PostgreSQL migration `pg_026_continuous`. No candidate has sufficient evidence for promotion. The branch is local development work with open gates. Phase 9 follows below.
+
+## Phase 9 · 31 December 2026
+
+[Model evolution](MODEL_EVOLUTION.md) adds PostgreSQL migration `pg_027_evolution`, an owner-only Studio center, resumable comparisons, paired evidence, shadow review, staged routing, generation history and automatic recovery. The genuine Qwen2.5 test adapter failed its primary floor. The [acceptance register](PHASE_9_ACCEPTANCE.md) separates this outcome from synthetic software qualification and real local deployment probes. The controlled tests recovered both a missing adapter and verified quality degradation. No live changes were deployed. Production approval remains open and Phase 10 has not started.

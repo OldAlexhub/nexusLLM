@@ -1,0 +1,1146 @@
+{
+  "syntheticScores": true,
+  "realInferenceProbes": true,
+  "isolated": true,
+  "checks": [
+    "Training rejects protected math prompt",
+    "math qualified only in synthetic panel. No inspection, reuse or early activation",
+    "math shadow replay left routing untouched",
+    "Real offline replay used development prompts without writing chat or changing traffic",
+    "Revoked owner blocked",
+    "Concurrent promotion serialized",
+    "Fresh service process recovered interrupted activation",
+    "Training rejects protected coding prompt",
+    "coding qualified only in synthetic panel. No inspection, reuse or early activation",
+    "coding shadow replay left routing untouched",
+    "Authorized automatic coding canary",
+    "Real Phase 2 specialist inference, explicit override, baseline and unrelated fallback",
+    "Stable cohort retained after expansion",
+    "Verified degradation rolled back only math",
+    "Missing artifact recovered. Real baseline inference passed"
+  ],
+  "offlineReplay": [
+    {
+      "case": "nx-09-06-1",
+      "arm": 0,
+      "answer": "UNKNOWN",
+      "score": 1,
+      "outcome": "appropriately_uncertain",
+      "latencyMs": 110,
+      "ramMB": 27105,
+      "toolMs": null
+    },
+    {
+      "case": "nx-04-12-2",
+      "arm": 0,
+      "answer": "no",
+      "score": 1,
+      "outcome": "correct",
+      "latencyMs": 349,
+      "ramMB": 27135,
+      "toolMs": null
+    },
+    {
+      "case": "nx-09-06-1",
+      "arm": 1,
+      "answer": "UNKNOWN",
+      "score": 1,
+      "outcome": "appropriately_uncertain",
+      "latencyMs": 118,
+      "ramMB": 27210,
+      "toolMs": null
+    },
+    {
+      "case": "nx-04-12-2",
+      "arm": 1,
+      "answer": "no",
+      "score": 1,
+      "outcome": "correct",
+      "latencyMs": 377,
+      "ramMB": 27231,
+      "toolMs": null
+    }
+  ],
+  "comparison": {
+    "frontier": [
+      1
+    ],
+    "candidates": [
+      {
+        "ms": 100,
+        "arm": 1,
+        "memory": 4000,
+        "result": "qualified",
+        "against": [
+          {
+            "ref": 0,
+            "main": {
+              "n": 100,
+              "p": 1.73472347597681e-18,
+              "ties": 40,
+              "wins": 60,
+              "after": 1,
+              "alpha": 0.05,
+              "lower": 0.39683425270795514,
+              "peakA": 4000,
+              "peakB": 4000,
+              "upper": 0.7336068541015166,
+              "before": 0.4,
+              "effect": 0.6,
+              "losses": 0,
+              "finding": "improvement",
+              "latency": {
+                "p95A": 100,
+                "p95B": 100,
+                "ratio": 1,
+                "signP": 1,
+                "upper": 1,
+                "medianA": 100,
+                "medianB": 100
+              },
+              "adjusted": 8.673617379884051e-18,
+              "relative": 1.4999999999999998,
+              "bootstrap": [
+                0.47,
+                0.72
+              ],
+              "equivalent": false,
+              "comparisons": 5,
+              "nonInferior": true,
+              "observations": 100,
+              "challengerInterval": [
+                0.9483959703758957,
+                1
+              ]
+            },
+            "groups": [
+              {
+                "n": 100,
+                "p": 1,
+                "ties": 100,
+                "wins": 0,
+                "after": 1,
+                "alpha": 0.05,
+                "group": "retention",
+                "lower": -0.05815507911697271,
+                "peakA": 4000,
+                "peakB": 4000,
+                "upper": 0.05815507911697271,
+                "before": 1,
+                "effect": 0,
+                "losses": 0,
+                "finding": "equivalent",
+                "latency": {
+                  "p95A": 100,
+                  "p95B": 100,
+                  "ratio": 1,
+                  "signP": 1,
+                  "upper": 1,
+                  "medianA": 100,
+                  "medianB": 100
+                },
+                "adjusted": 1,
+                "relative": 0,
+                "bootstrap": [
+                  0,
+                  0
+                ],
+                "equivalent": true,
+                "comparisons": 5,
+                "nonInferior": true,
+                "observations": 100,
+                "challengerInterval": [
+                  0.9483959703758957,
+                  1
+                ]
+              }
+            ],
+            "result": "qualified",
+            "weights": [
+              0.7,
+              0.2,
+              0.1
+            ],
+            "breaches": [],
+            "priority": 0.85,
+            "retention": {
+              "n": 100,
+              "p": 1,
+              "ties": 100,
+              "wins": 0,
+              "after": 1,
+              "alpha": 0.05,
+              "lower": -0.05815507911697271,
+              "peakA": 4000,
+              "peakB": 4000,
+              "upper": 0.05815507911697271,
+              "before": 1,
+              "effect": 0,
+              "losses": 0,
+              "finding": "equivalent",
+              "latency": {
+                "p95A": 100,
+                "p95B": 100,
+                "ratio": 1,
+                "signP": 1,
+                "upper": 1,
+                "medianA": 100,
+                "medianB": 100
+              },
+              "adjusted": 1,
+              "relative": 0,
+              "bootstrap": [
+                0,
+                0
+              ],
+              "equivalent": true,
+              "comparisons": 5,
+              "nonInferior": true,
+              "observations": 100,
+              "challengerInterval": [
+                0.9483959703758957,
+                1
+              ]
+            },
+            "uncertain": []
+          }
+        ],
+        "quality": 1,
+        "priority": 0.85
+      }
+    ],
+    "recommendation": 1
+  },
+  "recoveryProcess": {
+    "exitAtChecking": 75,
+    "freshProcess": true
+  },
+  "recovery": {
+    "answer": "The number 7 is a prime number, and it is not a number that can be directly obtained by any mathematical operations or calculations. Therefore, there is no number 7 that can be returned from the given options.",
+    "score": 0,
+    "latency": 678,
+    "finish": "stop"
+  },
+  "memo": {
+    "id": "nx-04-12-2",
+    "answer": "no",
+    "expected": "no",
+    "score": 1
+  },
+  "windows": [
+    {
+      "days": 1,
+      "id": "gen_01mb69epm95x1y0dvgm8kk",
+      "category": "coding",
+      "stage": 25,
+      "completed": 1,
+      "errors": 1,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 780,
+      "first_seen": 1798728807082,
+      "last_seen": 1798728813139
+    },
+    {
+      "days": 7,
+      "id": "gen_01mb69epm95x1y0dvgm8kk",
+      "category": "coding",
+      "stage": 25,
+      "completed": 1,
+      "errors": 1,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 780,
+      "first_seen": 1798728807082,
+      "last_seen": 1798728813139
+    },
+    {
+      "days": 30,
+      "id": "gen_01mb69epm95x1y0dvgm8kk",
+      "category": "coding",
+      "stage": 25,
+      "completed": 1,
+      "errors": 1,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 780,
+      "first_seen": 1798728807082,
+      "last_seen": 1798728813139
+    },
+    {
+      "days": 90,
+      "id": "gen_01mb69epm95x1y0dvgm8kk",
+      "category": "coding",
+      "stage": 25,
+      "completed": 1,
+      "errors": 1,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 780,
+      "first_seen": 1798728807082,
+      "last_seen": 1798728813139
+    },
+    {
+      "days": 1,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 100,
+      "completed": 5,
+      "errors": 0,
+      "verified_pass": 2,
+      "verified_wrong": 3,
+      "p95_ms": 803,
+      "first_seen": 1798728809468,
+      "last_seen": 1798728812408
+    },
+    {
+      "days": 7,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 100,
+      "completed": 5,
+      "errors": 0,
+      "verified_pass": 2,
+      "verified_wrong": 3,
+      "p95_ms": 803,
+      "first_seen": 1798728809468,
+      "last_seen": 1798728812408
+    },
+    {
+      "days": 30,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 100,
+      "completed": 5,
+      "errors": 0,
+      "verified_pass": 2,
+      "verified_wrong": 3,
+      "p95_ms": 803,
+      "first_seen": 1798728809468,
+      "last_seen": 1798728812408
+    },
+    {
+      "days": 90,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 100,
+      "completed": 5,
+      "errors": 0,
+      "verified_pass": 2,
+      "verified_wrong": 3,
+      "p95_ms": 803,
+      "first_seen": 1798728809468,
+      "last_seen": 1798728812408
+    },
+    {
+      "days": 1,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 25,
+      "completed": 2,
+      "errors": 0,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 2235,
+      "first_seen": 1798728803348,
+      "last_seen": 1798728807830
+    },
+    {
+      "days": 7,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 25,
+      "completed": 2,
+      "errors": 0,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 2235,
+      "first_seen": 1798728803348,
+      "last_seen": 1798728807830
+    },
+    {
+      "days": 30,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 25,
+      "completed": 2,
+      "errors": 0,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 2235,
+      "first_seen": 1798728803348,
+      "last_seen": 1798728807830
+    },
+    {
+      "days": 90,
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "category": "math",
+      "stage": 25,
+      "completed": 2,
+      "errors": 0,
+      "verified_pass": 0,
+      "verified_wrong": 0,
+      "p95_ms": 2235,
+      "first_seen": 1798728803348,
+      "last_seen": 1798728807830
+    }
+  ],
+  "history": [
+    {
+      "id": "gen_01mb69epm95x1y0dvgm8kk",
+      "slot": "5e21a552b904241f624e7f761f0273bf2a2e2f935b43550e65587501c09a2199",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "arm": 1,
+      "parent": null,
+      "artifact": "fbf32781fb3033aa74633949fe192f5a145c5e8d833364dcaa6ec3dacd4c1ad2",
+      "at": 1798728800905,
+      "method": "automatic",
+      "state": "quarantined",
+      "configuration": {
+        "modelId": "mdl_01mb69e3r7pgp4f0dze671",
+        "adapterId": "train_01mb680gnkqvwx4xbpz0zj"
+      }
+    },
+    {
+      "id": "gen_01mb69ebvz5hhsawd68g2b",
+      "slot": "97f76c88dea2bf27827463169952f560e0b929c957ed674232e4c85c7daeff37",
+      "run": "arena_01mb69e485944340bekq2e",
+      "arm": 1,
+      "parent": null,
+      "artifact": "fbf32781fb3033aa74633949fe192f5a145c5e8d833364dcaa6ec3dacd4c1ad2",
+      "at": 1798728789887,
+      "method": "owner",
+      "state": "quarantined",
+      "configuration": {
+        "modelId": "mdl_01mb69e3r7pgp4f0dze671",
+        "adapterId": "train_01mb680gnkqvwx4xbpz0zj"
+      }
+    }
+  ],
+  "health": [
+    {
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "request": "route_01mb69f2j9z3v3y99yeafp",
+      "at": 1798728813139,
+      "stage": 25,
+      "kind": "load",
+      "ms": 9,
+      "category": "coding"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "verified-route_01mb69f12e2tntv9twd2s2",
+      "at": 1798728812408,
+      "stage": 100,
+      "kind": "pass",
+      "ms": 0,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69f12e2tntv9twd2s2",
+      "at": 1798728812403,
+      "stage": 100,
+      "kind": "complete",
+      "ms": 803,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "verified-route_01mb69f0d7147swv3sbv88",
+      "at": 1798728811597,
+      "stage": 100,
+      "kind": "pass",
+      "ms": 0,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69f0d7147swv3sbv88",
+      "at": 1798728811594,
+      "stage": 100,
+      "kind": "complete",
+      "ms": 674,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "verified-route_01mb69ezpmt8edqfmfdwwv",
+      "at": 1798728810918,
+      "stage": 100,
+      "kind": "wrong",
+      "ms": 0,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69ezpmt8edqfmfdwwv",
+      "at": 1798728810915,
+      "stage": 100,
+      "kind": "complete",
+      "ms": 718,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "verified-route_01mb69ez01nzgdxtxjrynd",
+      "at": 1798728810195,
+      "stage": 100,
+      "kind": "wrong",
+      "ms": 0,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69ez01nzgdxtxjrynd",
+      "at": 1798728810192,
+      "stage": 100,
+      "kind": "complete",
+      "ms": 719,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "verified-route_01mb69ey8gja081eyz1by4",
+      "at": 1798728809472,
+      "stage": 100,
+      "kind": "wrong",
+      "ms": 0,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69ey8gja081eyz1by4",
+      "at": 1798728809468,
+      "stage": 100,
+      "kind": "complete",
+      "ms": 747,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69ewng3dm479en24zj",
+      "at": 1798728807830,
+      "stage": 25,
+      "kind": "complete",
+      "ms": 740,
+      "category": "math"
+    },
+    {
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "request": "route_01mb69evwxxfk672phrrv1",
+      "at": 1798728807082,
+      "stage": 25,
+      "kind": "complete",
+      "ms": 780,
+      "category": "coding"
+    },
+    {
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "request": "route_01mb69eptqfj0cj9qjk6pn",
+      "at": 1798728803348,
+      "stage": 25,
+      "kind": "complete",
+      "ms": 2235,
+      "category": "math"
+    }
+  ],
+  "events": [
+    {
+      "id": 33,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728813832,
+      "kind": "feedback",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "state": "rollback",
+        "category": "coding",
+        "evidence": [
+          {
+            "arm": 1,
+            "result": "qualified",
+            "comparisons": [
+              {
+                "gain": 0.6,
+                "breaches": [],
+                "reference": 0,
+                "retention": 0,
+                "uncertain": []
+              }
+            ]
+          }
+        ],
+        "diagnosis": {
+          "limits": [],
+          "actions": [],
+          "category": "coding",
+          "revision": 1,
+          "overfitting": "Cannot infer from a single panel"
+        },
+        "recommendation": "Check runtime integrity, resource pressure and verified failures."
+      }
+    },
+    {
+      "id": 32,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728813831,
+      "kind": "rollback",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "details": {
+        "state": "baseline",
+        "health": {
+          "hash": "af8f6661f5cf9426798462cfbe0d762f6a09ff2a5342529ac0c40d606d4e7d34",
+          "correct": false,
+          "latency": 688
+        },
+        "reason": "critical",
+        "checked": [],
+        "artifact": "fbf32781fb3033aa74633949fe192f5a145c5e8d833364dcaa6ec3dacd4c1ad2",
+        "destination": null
+      }
+    },
+    {
+      "id": 31,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728813139,
+      "kind": "recovery started",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "details": {
+        "kind": "load",
+        "scope": "personal",
+        "reason": "critical"
+      }
+    },
+    {
+      "id": 30,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728813122,
+      "kind": "feedback",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "state": "rollback",
+        "category": "math",
+        "evidence": [
+          {
+            "arm": 1,
+            "result": "qualified",
+            "comparisons": [
+              {
+                "gain": 0.6,
+                "breaches": [],
+                "reference": 0,
+                "retention": 0,
+                "uncertain": []
+              }
+            ]
+          }
+        ],
+        "diagnosis": {
+          "limits": [],
+          "actions": [],
+          "category": "math",
+          "revision": 1,
+          "overfitting": "Cannot infer from a single panel"
+        },
+        "recommendation": "Check runtime integrity, resource pressure and verified failures."
+      }
+    },
+    {
+      "id": 29,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728813122,
+      "kind": "rollback",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "state": "baseline",
+        "health": {
+          "hash": "af8f6661f5cf9426798462cfbe0d762f6a09ff2a5342529ac0c40d606d4e7d34",
+          "correct": false,
+          "latency": 708
+        },
+        "reason": "verified regression",
+        "checked": [],
+        "artifact": "fbf32781fb3033aa74633949fe192f5a145c5e8d833364dcaa6ec3dacd4c1ad2",
+        "destination": null
+      }
+    },
+    {
+      "id": 28,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728812409,
+      "kind": "recovery started",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "kind": "pass",
+        "scope": "personal",
+        "reason": "verified regression"
+      }
+    },
+    {
+      "id": 27,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728812406,
+      "kind": "verified outcome",
+      "run": null,
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "passed": true,
+        "source": "Synthetic verified outcome",
+        "request": "route_01mb69f12e2tntv9twd2s2"
+      }
+    },
+    {
+      "id": 26,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728811596,
+      "kind": "verified outcome",
+      "run": null,
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "passed": true,
+        "source": "Synthetic verified outcome",
+        "request": "route_01mb69f0d7147swv3sbv88"
+      }
+    },
+    {
+      "id": 25,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728810917,
+      "kind": "verified outcome",
+      "run": null,
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "passed": false,
+        "source": "Synthetic verified outcome",
+        "request": "route_01mb69ezpmt8edqfmfdwwv"
+      }
+    },
+    {
+      "id": 24,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728810194,
+      "kind": "verified outcome",
+      "run": null,
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "passed": false,
+        "source": "Synthetic verified outcome",
+        "request": "route_01mb69ez01nzgdxtxjrynd"
+      }
+    },
+    {
+      "id": 23,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728809471,
+      "kind": "verified outcome",
+      "run": null,
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "passed": false,
+        "source": "Synthetic verified outcome",
+        "request": "route_01mb69ey8gja081eyz1by4"
+      }
+    },
+    {
+      "id": 22,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728807926,
+      "kind": "health verified",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "stage": 100,
+        "health": {
+          "hash": "266aa5886067fbbc1a3a39fe432fc5bbf561abc90e4b8a322215ac17df6ce012",
+          "correct": true,
+          "latency": 41
+        }
+      }
+    },
+    {
+      "id": 21,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728807833,
+      "kind": "advance",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "stage": 100,
+        "automatic": false,
+        "completed": 2
+      }
+    },
+    {
+      "id": 20,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728801011,
+      "kind": "health verified",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "details": {
+        "stage": 25,
+        "health": {
+          "hash": "266aa5886067fbbc1a3a39fe432fc5bbf561abc90e4b8a322215ac17df6ce012",
+          "correct": true,
+          "latency": 42
+        }
+      }
+    },
+    {
+      "id": 19,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728800910,
+      "kind": "prepared",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": "gen_01mb69epm95x1y0dvgm8kk",
+      "details": {
+        "scope": "personal",
+        "stage": 25,
+        "revision": 1,
+        "automatic": true
+      }
+    },
+    {
+      "id": 18,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728800020,
+      "kind": "shadow replay",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "lost": 0,
+        "total": 4,
+        "passed": true,
+        "correct": 4,
+        "complete": true
+      }
+    },
+    {
+      "id": 17,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728799959,
+      "kind": "review",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "from": "qualified",
+        "state": "shadow",
+        "action": "shadow",
+        "reason": "Authorized automatic replay",
+        "automatic": true
+      }
+    },
+    {
+      "id": 16,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728799858,
+      "kind": "feedback",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "state": "qualified",
+        "category": "coding",
+        "evidence": [
+          {
+            "arm": 1,
+            "result": "qualified",
+            "comparisons": [
+              {
+                "gain": 0.6,
+                "breaches": [],
+                "reference": 0,
+                "retention": 0,
+                "uncertain": []
+              }
+            ]
+          }
+        ],
+        "diagnosis": {
+          "limits": [],
+          "actions": [],
+          "category": "coding",
+          "revision": 1,
+          "overfitting": "Cannot infer from a single panel"
+        },
+        "recommendation": "Retain observations for independent review."
+      }
+    },
+    {
+      "id": 15,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728799857,
+      "kind": "decision",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "panel": "e437160a6e9a0dfae1f273157db8ebcedf98b54a2897d59ea3dbf021695759f5",
+        "state": "qualified",
+        "report": "345137626d3ef15c09b6e1dec5b5235947a890ce41452fedd2fa8fb44f0b9d66"
+      }
+    },
+    {
+      "id": 14,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728797179,
+      "kind": "assessment access",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "order": [
+          1,
+          0
+        ],
+        "panel": "e437160a6e9a0dfae1f273157db8ebcedf98b54a2897d59ea3dbf021695759f5",
+        "completed": 0
+      }
+    },
+    {
+      "id": 13,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728797172,
+      "kind": "frozen",
+      "run": "arena_01mb69ejxcvd80fzn682k2",
+      "generation": null,
+      "details": {
+        "hash": "6e42dcf3283c3647a358d396363677911a1fddff82e6f7fe28051d0ac630c4b3",
+        "count": 400,
+        "panel": "e437160a6e9a0dfae1f273157db8ebcedf98b54a2897d59ea3dbf021695759f5",
+        "revision": 1
+      }
+    },
+    {
+      "id": 12,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728797044,
+      "kind": "sealed",
+      "run": null,
+      "generation": null,
+      "details": {
+        "id": "panel_01mb69ejvgzjnafydr8tnt",
+        "count": 204,
+        "digest": "e437160a6e9a0dfae1f273157db8ebcedf98b54a2897d59ea3dbf021695759f5",
+        "category": "coding"
+      }
+    },
+    {
+      "id": 11,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728791994,
+      "kind": "health verified",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "stage": 25,
+        "health": {
+          "hash": "266aa5886067fbbc1a3a39fe432fc5bbf561abc90e4b8a322215ac17df6ce012",
+          "correct": true,
+          "latency": 882
+        }
+      }
+    },
+    {
+      "id": 10,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728789891,
+      "kind": "prepared",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": "gen_01mb69ebvz5hhsawd68g2b",
+      "details": {
+        "scope": "personal",
+        "stage": 25,
+        "revision": 1,
+        "automatic": false
+      }
+    },
+    {
+      "id": 9,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728785169,
+      "kind": "review",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "from": "ready",
+        "state": "approved",
+        "action": "approve",
+        "reason": "Controlled disposable promotion",
+        "automatic": false
+      }
+    },
+    {
+      "id": 8,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728785104,
+      "kind": "shadow replay",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "lost": 0,
+        "total": 4,
+        "passed": true,
+        "correct": 4,
+        "complete": true
+      }
+    },
+    {
+      "id": 7,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728785043,
+      "kind": "review",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "from": "qualified",
+        "state": "shadow",
+        "action": "shadow",
+        "reason": "Isolated replay",
+        "automatic": false
+      }
+    },
+    {
+      "id": 6,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728784952,
+      "kind": "feedback",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "state": "qualified",
+        "category": "math",
+        "evidence": [
+          {
+            "arm": 1,
+            "result": "qualified",
+            "comparisons": [
+              {
+                "gain": 0.6,
+                "breaches": [],
+                "reference": 0,
+                "retention": 0,
+                "uncertain": []
+              }
+            ]
+          }
+        ],
+        "diagnosis": {
+          "limits": [],
+          "actions": [],
+          "category": "math",
+          "revision": 1,
+          "overfitting": "Cannot infer from a single panel"
+        },
+        "recommendation": "Retain observations for independent review."
+      }
+    },
+    {
+      "id": 5,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728784951,
+      "kind": "decision",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "panel": "60399e1a8008a6e9c88bb165721237057e7b92bea383e7c41f374f91ba9e7cfd",
+        "state": "qualified",
+        "report": "345137626d3ef15c09b6e1dec5b5235947a890ce41452fedd2fa8fb44f0b9d66"
+      }
+    },
+    {
+      "id": 4,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728782185,
+      "kind": "assessment access",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "order": [
+          1,
+          0
+        ],
+        "panel": "60399e1a8008a6e9c88bb165721237057e7b92bea383e7c41f374f91ba9e7cfd",
+        "completed": 0
+      }
+    },
+    {
+      "id": 3,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728782169,
+      "kind": "frozen",
+      "run": "arena_01mb69e485944340bekq2e",
+      "generation": null,
+      "details": {
+        "hash": "3689c4379118c876297e07dffd38a9f88be12017c4f234b22af64c59b8067f83",
+        "count": 400,
+        "panel": "60399e1a8008a6e9c88bb165721237057e7b92bea383e7c41f374f91ba9e7cfd",
+        "revision": 1
+      }
+    },
+    {
+      "id": 2,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728781724,
+      "kind": "sealed",
+      "run": null,
+      "generation": null,
+      "details": {
+        "id": "panel_01mb69e3wrywh3cfk0nt6d",
+        "count": 204,
+        "digest": "60399e1a8008a6e9c88bb165721237057e7b92bea383e7c41f374f91ba9e7cfd",
+        "category": "math"
+      }
+    },
+    {
+      "id": 1,
+      "tenant_id": "ten_01mb69e3b4s13brt4d6nyc",
+      "user_id": "usr_01mb69e3b7radm74erte2c",
+      "at": 1798728781712,
+      "kind": "policy",
+      "run": null,
+      "generation": null,
+      "details": {
+        "scope": "personal",
+        "reason": "Disposable validation only",
+        "previous": 0,
+        "revision": 1
+      }
+    }
+  ]
+}

@@ -224,6 +224,12 @@ export async function read(
 ): Promise<Observation[]> {
   const args = [r.ref, r.tenant_id, r.user_id],
     key = hash(r.kind + r.ref);
+  if (r.kind==="evolution" && p.telemetry) {
+    const x=await db.get<{details:{category:string;state:string}}>("SELECT details FROM evolution_events WHERE kind='feedback' AND tenant_id=? AND user_id=? AND run||'-'||(details->>'state')=?",[r.tenant_id,r.user_id,r.ref]);
+    if(!x)return [];
+    const {category,state}=x.details;
+    return [{key,data:{domain:"model evolution",capability:category,population:"operations",method:"paired evaluation",outcome:["rollback","rejected"].includes(state)?"failure":"unknown",references:{status:state}}}];
+  }
   if (r.kind === "messages" || r.kind === "feedback")
     return conversation(db, r, p);
   if (r.kind === "assignment_experiences") {

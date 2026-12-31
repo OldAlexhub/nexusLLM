@@ -891,6 +891,7 @@ export class TaskStore {
         ? {
             ...(briefing.report as object),
             learning: await this.ctx.automation.learning?.briefing(t, u),
+            evolution: await this.ctx.automation.evolution?.briefing(t,u),
             academy: await this.ctx.automation.academy?.briefing(t, u),
           }
         : undefined,

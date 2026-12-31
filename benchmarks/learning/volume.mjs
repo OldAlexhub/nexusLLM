@@ -43,6 +43,7 @@ try {
     assert.equal(result.statusCode, 200);
     return result.json();
   };
+  await db.exec(readFileSync("scripts/rollback-phase9.sql", "utf8"));
   await db.exec(readFileSync("scripts/rollback-phase8.sql", "utf8"));
   await db.exec(readFileSync("scripts/rollback-phase7.sql", "utf8"));
   await db.exec(readFileSync("scripts/rollback-phase6.sql", "utf8"));

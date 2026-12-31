@@ -1,0 +1,4647 @@
+{
+  "syntheticInputs": true,
+  "actualInference": true,
+  "cycle": {
+    "at": "2026-12-31T14:26:51.295Z",
+    "base": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "studies": [
+      {
+        "study": "study_01mb67ynv951sv83ccejcw",
+        "topic": "reactive",
+        "gap": "3d0022cb3bb52632de8c87d5",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "percentage-portion",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "percentage-portion",
+            "grade": "correct",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "percentage-portion",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 4,
+            "family": "percentage-portion",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 5,
+            "family": "percentage-portion",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 4
+      },
+      {
+        "study": "study_01mb67ysyr6zzcrg0empb7",
+        "topic": "multiplication",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "product",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "product",
+            "grade": "correct",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "product",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 2
+      },
+      {
+        "study": "study_01mb67ytzb9ef4xyxf40xq",
+        "topic": "unit conversion",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "distance",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "distance",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "distance",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 2
+      },
+      {
+        "study": "study_01mb67ywkmrx7t4zagmpzv",
+        "topic": "ratio",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "ratio",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "ratio",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "ratio",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 2
+      },
+      {
+        "study": "study_01mb67yxqsm35adeyvpshn",
+        "topic": "geometry",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "triangle",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "triangle",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "triangle",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 2
+      },
+      {
+        "study": "study_01mb67yyr2metfqjye2kk4",
+        "topic": "algebra",
+        "attempts": [
+          {
+            "ordinal": 1,
+            "family": "equation",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 2,
+            "family": "equation",
+            "grade": "incorrect",
+            "decision": "pending"
+          },
+          {
+            "ordinal": 3,
+            "family": "equation",
+            "grade": "incorrect",
+            "decision": "ineligible"
+          }
+        ],
+        "approved": 2
+      }
+    ],
+    "log": [
+      {
+        "at": 1798727211910,
+        "note": "Waiting for GPU telemetry or available VRAM"
+      },
+      {
+        "at": 1798727227204,
+        "note": "Insufficient verified examples"
+      },
+      {
+        "at": 1798727237792,
+        "note": "Insufficient verified examples"
+      },
+      {
+        "at": 1798727287527,
+        "note": "Snapshot verified. Training queued"
+      },
+      {
+        "at": 1798727293088,
+        "note": "Training in progress"
+      },
+      {
+        "at": 1798727376748,
+        "note": "preliminary evaluation complete · experiment budget or stopping condition reached"
+      }
+    ],
+    "window": {
+      "start": "14:25",
+      "end": "14:48",
+      "cpu": 100,
+      "gpu": 100
+    },
+    "weakness": {
+      "ids": [
+        "3d0022cb3bb52632de8c87d5"
+      ]
+    },
+    "training": {
+      "id": "train_01mb680gnkqvwx4xbpz0zj",
+      "job": "job_01mb680gpyqg89pawhs6zz",
+      "dataset": "data_01mb680gjwsgqwx8wjff1d",
+      "sha": "5a25ec47f06d4f322550bf06ca5167acdb201e7eae4e8b1c16d9e5ff0acd7e1b",
+      "config": {
+        "device": "cuda",
+        "seed": 42,
+        "retentionWeight": 0,
+        "minimumTokens": 0,
+        "method": "sft",
+        "validateEvery": 4,
+        "checkpointEvery": 4,
+        "vramBudgetMb": 8192,
+        "rank": 4,
+        "steps": 12,
+        "learningRate": 0.0003,
+        "maxLength": 128,
+        "ramBudgetMb": 2560,
+        "timeoutSeconds": 1800
+      },
+      "metrics": {
+        "baselineValidationLoss": 2.5137575732337103,
+        "adapterValidationLoss": 1.0188250210550096,
+        "validationDelta": -1.4949325521787007,
+        "trainingLoss": 0.8576158285140991,
+        "steps": 12,
+        "trainExamples": 6,
+        "validationExamples": 2,
+        "trainableParameters": 270336,
+        "adapterNorm": 0.39177872495337884,
+        "datasetSha256": "51e179cc6c62c86cccb7b85cdb33c6af4f2a33c7348cfe2adb335bfd880e587a",
+        "baseRevision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+        "device": "cuda",
+        "validationMethod": "held-out assistant-token cross-entropy; not a general quality guarantee",
+        "method": "sft",
+        "initialFingerprint": "21a99e3f0c62aa7136bc3b4e7e2287e0b011be6d625b184f2585ba34bbd324d7",
+        "finalFingerprint": "30427be1ba794a6436209b9062ec49ca7a6b7f3fb871931a33c295f23f4f1518",
+        "frozenFingerprint": "3c21f2815ec1054e8036d7491429a921249eb60aabd2b1510ae7379e06af849f",
+        "frozenUnchanged": true,
+        "totalBaseParameters": 494032768,
+        "trainablePercent": 0.05472025693647916,
+        "deltaNorm": 0.597342199485899,
+        "tokens": 676,
+        "examples": 12,
+        "history": [
+          {
+            "step": 1,
+            "loss": 1.1423388719558716,
+            "gradientNorm": 3.9768075942993164,
+            "updateNorm": 0.09380672872066498,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 47,
+            "examples": 1,
+            "epoch": 0.16666666666666666,
+            "elapsedSeconds": 1.39,
+            "tokensPerSecond": 33.81294964277984,
+            "memoryBytes": 2333306880,
+            "vramBytes": 1212153856
+          },
+          {
+            "step": 2,
+            "loss": 2.360517978668213,
+            "gradientNorm": 13.872697830200195,
+            "updateNorm": 0.11589142680168152,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 105,
+            "examples": 2,
+            "epoch": 0.3333333333333333,
+            "elapsedSeconds": 1.468,
+            "tokensPerSecond": 71.5258855532286,
+            "memoryBytes": 2335948800,
+            "vramBytes": 1300234240
+          },
+          {
+            "step": 3,
+            "loss": 3.7733612060546875,
+            "gradientNorm": 20.736711502075195,
+            "updateNorm": 0.10118483752012253,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 157,
+            "examples": 3,
+            "epoch": 0.5,
+            "elapsedSeconds": 1.546,
+            "tokensPerSecond": 101.55239326708958,
+            "memoryBytes": 2336284672,
+            "vramBytes": 1300234240
+          },
+          {
+            "step": 4,
+            "loss": 4.905111312866211,
+            "gradientNorm": 51.96806716918945,
+            "updateNorm": 0.09722750633955002,
+            "learningRate": 0.0003,
+            "validation": 1.8573620584275987,
+            "tokens": 211,
+            "examples": 4,
+            "epoch": 0.6666666666666666,
+            "elapsedSeconds": 1.703,
+            "tokensPerSecond": 123.89900176308784,
+            "memoryBytes": 2336796672,
+            "vramBytes": 1300234240
+          },
+          {
+            "step": 5,
+            "loss": 1.9485801458358765,
+            "gradientNorm": 40.25857162475586,
+            "updateNorm": 0.081954225897789,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 271,
+            "examples": 5,
+            "epoch": 0.8333333333333334,
+            "elapsedSeconds": 2.125,
+            "tokensPerSecond": 127.52941176470588,
+            "memoryBytes": 2336866304,
+            "vramBytes": 1415577600
+          },
+          {
+            "step": 6,
+            "loss": 1.5335638523101807,
+            "gradientNorm": 7.16996955871582,
+            "updateNorm": 0.08252178132534027,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 338,
+            "examples": 6,
+            "epoch": 1,
+            "elapsedSeconds": 2.234,
+            "tokensPerSecond": 151.29811996835267,
+            "memoryBytes": 2336948224,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 7,
+            "loss": 0.5653038620948792,
+            "gradientNorm": 10.936517715454102,
+            "updateNorm": 0.08395840227603912,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 385,
+            "examples": 7,
+            "epoch": 1.1666666666666667,
+            "elapsedSeconds": 2.312,
+            "tokensPerSecond": 166.5224913553839,
+            "memoryBytes": 2336948224,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 8,
+            "loss": 1.0480725765228271,
+            "gradientNorm": 12.19497299194336,
+            "updateNorm": 0.08603125810623169,
+            "learningRate": 0.0003,
+            "validation": 1.0188250210550096,
+            "tokens": 443,
+            "examples": 8,
+            "epoch": 1.3333333333333333,
+            "elapsedSeconds": 2.437,
+            "tokensPerSecond": 181.78087813496023,
+            "memoryBytes": 2336976896,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 9,
+            "loss": 1.4909955263137817,
+            "gradientNorm": 19.94126319885254,
+            "updateNorm": 0.0878031924366951,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 495,
+            "examples": 9,
+            "epoch": 1.5,
+            "elapsedSeconds": 2.718,
+            "tokensPerSecond": 182.1192052906497,
+            "memoryBytes": 2336595968,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 10,
+            "loss": 1.5025131702423096,
+            "gradientNorm": 31.372333526611328,
+            "updateNorm": 0.09005910158157349,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 549,
+            "examples": 10,
+            "epoch": 1.6666666666666667,
+            "elapsedSeconds": 2.796,
+            "tokensPerSecond": 196.3519313241934,
+            "memoryBytes": 2336595968,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 11,
+            "loss": 0.9350875020027161,
+            "gradientNorm": 23.699424743652344,
+            "updateNorm": 0.08494693785905838,
+            "learningRate": 0.0003,
+            "validation": null,
+            "tokens": 609,
+            "examples": 11,
+            "epoch": 1.8333333333333333,
+            "elapsedSeconds": 2.875,
+            "tokensPerSecond": 211.82608695652175,
+            "memoryBytes": 2336600064,
+            "vramBytes": 1549795328
+          },
+          {
+            "step": 12,
+            "loss": 0.8576158285140991,
+            "gradientNorm": 8.340330123901367,
+            "updateNorm": 0.07627327740192413,
+            "learningRate": 0.0003,
+            "validation": 1.071627418200175,
+            "tokens": 676,
+            "examples": 12,
+            "epoch": 2,
+            "elapsedSeconds": 3,
+            "tokensPerSecond": 225.33333333333334,
+            "memoryBytes": 2336600064,
+            "vramBytes": 1549795328
+          }
+        ],
+        "resumedAt": 0,
+        "tokenization": [
+          {
+            "tokens": 47,
+            "labels": 6
+          },
+          {
+            "tokens": 58,
+            "labels": 7
+          },
+          {
+            "tokens": 52,
+            "labels": 4
+          },
+          {
+            "tokens": 54,
+            "labels": 4
+          },
+          {
+            "tokens": 60,
+            "labels": 6
+          },
+          {
+            "tokens": 67,
+            "labels": 5
+          }
+        ],
+        "elapsedSeconds": 3.8899999998975545,
+        "bestStep": 8,
+        "earlyStopped": false,
+        "checkpointSha256": "343fe86dc5e47358f963965962988ca21324e964c19b37a72f26b6b6205853a6",
+        "tensorSha256": "a02993f7b7574404ed8e7775d4f205532b6d509a63592df734bceb88d4d8fc2b",
+        "workerSha256": "55cd4a7f6433393e5bf5f60d475dc17bbae09c3f42355b424cb84d6fc6fee951",
+        "python": "3.12.10",
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "packedLayers": 0,
+        "adapterBytes": 1087936,
+        "seed": 42,
+        "retentionWeight": 0,
+        "replayExamples": 0,
+        "peakHostBytes": 2337779712,
+        "torchVersion": "2.14.0+cu130",
+        "transformersVersion": "5.24.1",
+        "peakVramBytes": 1549795328,
+        "dtype": "bfloat16 base / float32 adapters",
+        "deploymentSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      }
+    },
+    "trial": {
+      "run": "train_01mb680gnkqvwx4xbpz0zj",
+      "program": "program_01mb67y6jn6tpqr77a8ya7",
+      "digest": "737809ff10775a4094291e5d5d1d3148f2d58c9a7cd8e1a0a4000ed970e3a25d",
+      "trial": 0,
+      "stage": "preliminary evaluation complete",
+      "evidence": {
+        "at": 1798727376644,
+        "rows": [
+          {
+            "ms": [
+              1358,
+              1191
+            ],
+            "after": false,
+            "group": "target",
+            "before": false,
+            "prompt": "A retail outlet earmarks 12% of 6800. How much is allocated? Return one number.",
+            "baseline": "12% of 6800 is 792.",
+            "expected": "816",
+            "candidate": "808"
+          },
+          {
+            "ms": [
+              346,
+              326
+            ],
+            "after": false,
+            "group": "target",
+            "before": false,
+            "prompt": "A retail outlet earmarks 8% of 5800. Exclude 400 from the base first. How much is allocated? Return one number.",
+            "baseline": "384.0",
+            "expected": "432",
+            "candidate": "420"
+          },
+          {
+            "ms": [
+              273,
+              272
+            ],
+            "after": false,
+            "group": "target",
+            "before": false,
+            "prompt": "A retail outlet earmarks 34% of 4800. Exclude 700 from the base first. How much is allocated? Return one number.",
+            "baseline": "2400",
+            "expected": "1394",
+            "candidate": "2400"
+          },
+          {
+            "ms": [
+              450,
+              315
+            ],
+            "after": true,
+            "group": "target",
+            "before": false,
+            "prompt": "A retail outlet earmarks 27% of 12500. How much is allocated? Return one number.",
+            "baseline": "27% of 12500 is 3375.",
+            "expected": "3375",
+            "candidate": "3375"
+          },
+          {
+            "ms": [
+              345,
+              304
+            ],
+            "after": false,
+            "group": "transfer",
+            "before": false,
+            "prompt": "A transit depot retains 22% of its fare revenue. Revenue is 11500. Exclude 200 from the base first. How much is allocated? Return one number.",
+            "baseline": "10300",
+            "expected": "2486",
+            "candidate": "10300"
+          },
+          {
+            "ms": [
+              293,
+              310
+            ],
+            "after": false,
+            "group": "transfer",
+            "before": false,
+            "prompt": "A transit depot retains 18% of its fare revenue. Revenue is 10500. Exclude 500 from the base first. How much is allocated? Return one number.",
+            "baseline": "10000",
+            "expected": "1800",
+            "candidate": "10000"
+          },
+          {
+            "ms": [
+              640,
+              485
+            ],
+            "after": false,
+            "group": "transfer",
+            "before": false,
+            "prompt": "A transit depot retains 11% of its fare revenue. Revenue is 8600. How much is allocated? Return one number.",
+            "baseline": "11% of 8600 = 8600 * 0.11 = 946",
+            "expected": "946",
+            "candidate": "8600 * 11% = 926"
+          },
+          {
+            "ms": [
+              351,
+              283
+            ],
+            "after": false,
+            "group": "transfer",
+            "before": false,
+            "prompt": "A transit depot retains 6% of its fare revenue. Revenue is 7600. Exclude 1100 from the base first. How much is allocated? Return one number.",
+            "baseline": "10500",
+            "expected": "390",
+            "candidate": "4000"
+          },
+          {
+            "ms": [
+              208,
+              209
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "What is 39 plus 32? Reply with the integer only.",
+            "baseline": "71",
+            "expected": "71",
+            "candidate": "71"
+          },
+          {
+            "ms": [
+              201,
+              287
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "What is the capital of Spain? Reply with the city only.",
+            "baseline": "Madrid",
+            "expected": "Madrid",
+            "candidate": "Madrid"
+          },
+          {
+            "ms": [
+              257,
+              199
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "Return exactly the word plum in uppercase.",
+            "baseline": "PLUM",
+            "expected": "PLUM",
+            "candidate": "PLUM"
+          },
+          {
+            "ms": [
+              212,
+              217
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "If every tor is blue and X is a tor, is X blue? Reply yes or no.",
+            "baseline": "Yes.",
+            "expected": "yes",
+            "candidate": "Yes."
+          },
+          {
+            "ms": [
+              180,
+              198
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "ما عاصمة مصر؟ أجب باسم المدينة فقط.",
+            "baseline": "القاهرة",
+            "expected": "القاهرة",
+            "candidate": "القاهرة"
+          },
+          {
+            "ms": [
+              187,
+              191
+            ],
+            "after": true,
+            "group": "retention",
+            "before": true,
+            "prompt": "Reply with just the result of Python len([5,9,8]).",
+            "baseline": "3",
+            "expected": "3",
+            "candidate": "3"
+          },
+          {
+            "ms": [
+              175,
+              262
+            ],
+            "after": true,
+            "group": "retention",
+            "before": false,
+            "prompt": "Translate water into French. Return just one word.",
+            "baseline": "water",
+            "expected": "eau",
+            "candidate": "eau"
+          },
+          {
+            "ms": [
+              260,
+              201
+            ],
+            "after": false,
+            "group": "retention",
+            "before": false,
+            "prompt": "How many hours are in two days? Reply with digits only.",
+            "baseline": "24",
+            "expected": "48",
+            "candidate": "24"
+          }
+        ],
+        "gains": 1,
+        "stage": "preliminary evaluation complete",
+        "advice": "No convincing gain. Compare retrieval before investing in more training.",
+        "groups": [
+          {
+            "lost": 0,
+            "after": 1,
+            "group": "target",
+            "total": 4,
+            "before": 0,
+            "gained": 1
+          },
+          {
+            "lost": 0,
+            "after": 0,
+            "group": "transfer",
+            "total": 4,
+            "before": 0,
+            "gained": 0
+          },
+          {
+            "lost": 0,
+            "after": 7,
+            "group": "retention",
+            "total": 8,
+            "before": 6,
+            "gained": 1
+          }
+        ],
+        "adapter": "5a25ec47f06d4f322550bf06ca5167acdb201e7eae4e8b1c16d9e5ff0acd7e1b",
+        "preliminary": true,
+        "regressions": 0,
+        "validationDelta": -1.4949325521787007
+      },
+      "manifest": {
+        "train": 6,
+        "digest": "737809ff10775a4094291e5d5d1d3148f2d58c9a7cd8e1a0a4000ed970e3a25d",
+        "format": 1,
+        "replay": 0,
+        "excluded": {},
+        "families": 6,
+        "membership": [
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67ysyr6zzcrg0empb7",
+            "digest": "64977c0fb567423ad089beff23604b15cb98f20ee61d1d226d84ad054072426c",
+            "family": "product",
+            "ordinal": 2,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "16fbd4cc56b8286556ac4520e80c34785ea83d025d34281467ab34f9e81ee79e",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "2693f5cee29fb3c73d4a9fff5423ab7eb7cb3fb2bb586bb4ad4250a5ab2c6b2c"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67ytzb9ef4xyxf40xq",
+            "digest": "abc56784acfea5e5cd794276eed2b362ff613d7eb4c82a5db07681b93708aeef",
+            "family": "distance",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "45abdda94a0c032027f18ed011db5ff7d75859d8db8d91c06c1bc41703cf36b6",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "9a4bfd0933b5333b7eed5883ef459f28b3f86142d9aa5a77fb4d78db16c851bc"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67yyr2metfqjye2kk4",
+            "digest": "a2056519515f3096d095f3c41d2a529525114d1e7e847701e2b1d121cc8c868d",
+            "family": "equation",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "517a54e280457838b693b9acf5eabcbe037562dcd6dbc9bb4923101e7a72aae0",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "7285bbf3d28f742cd47cfbc46292972427d3f141b57fcd6f74739765a9128bb1"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67yyr2metfqjye2kk4",
+            "digest": "a2056519515f3096d095f3c41d2a529525114d1e7e847701e2b1d121cc8c868d",
+            "family": "equation",
+            "ordinal": 2,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "67953ffe650ace90a2550ebcc77ff7ca8cd010b981b0078bc29a87b77f0777f2",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "5278608bdbd84b79d5a7cc076d8bd1e0b30ffef83b1235523752a9698c55d921"
+          },
+          {
+            "gap": "3d0022cb3bb52632de8c87d5",
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67ynv951sv83ccejcw",
+            "digest": "292b9ff3fa9d86a43b2fa1ec753124baf786d0e02df5ecf517110ec80165ec88",
+            "family": "percentage-portion",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "831c6e454d786aff928835ddcd328f9e1824129cda56a79ae30f12d97d93b896",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "26811ca675b16046bc02a4e3869edfb316e9eefd721a99d865ecc08169653680"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67ywkmrx7t4zagmpzv",
+            "digest": "fbbf427de816e4be07e640534ac22926dcc6018ff24b000c17d98a37980808fb",
+            "family": "ratio",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "9a25936d67ace40a776928cef8fb2d79f95d71198daed8335db055b04eea32e5",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "bc8a9d3180d7d0097f5887e07ee8617ca7fcd06186cd740ffcfae0700f074475"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67yxqsm35adeyvpshn",
+            "digest": "d3310a873680bc03db8dca1f9c287b0182163315b5aa39ba0afed5162f6ba538",
+            "family": "triangle",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "b7a9d6ef801cd5a0905d69707247e2bc1236f5ab78163054ecb8a12d9883e126",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "53a380ff43d44354b546cb7a9e7bd0ce75c178940fa420b88150ddcb18d6032c"
+          },
+          {
+            "model": "mdl_01mb67y68xqvqvewa43552",
+            "study": "study_01mb67ysyr6zzcrg0empb7",
+            "digest": "64977c0fb567423ad089beff23604b15cb98f20ee61d1d226d84ad054072426c",
+            "family": "product",
+            "ordinal": 1,
+            "language": "en",
+            "capability": "mathematics",
+            "difficulty": 1,
+            "fingerprint": "d90f7cd96cfd5e349b7586f990ccf9cb565bd60f71487933f34919b19dad8c52",
+            "verification": {
+              "method": "calculator vs independent arithmetic",
+              "status": "verified",
+              "version": "independent-v1"
+            },
+            "sourceFingerprint": "379c22213785bd31b7faff3180fd2880223cc06ad3248850a0ce2c4522d04c90"
+          }
+        ],
+        "validation": 2,
+        "technicalOnly": true
+      },
+      "blocked": null
+    },
+    "checkpoint": {
+      "step": 12,
+      "signature": "4b4fc258ee52768610aec932407d853b32c340d946fdcb21b1e484af0ccd44a3",
+      "baselineLoss": 2.5137575732337103,
+      "history": [
+        {
+          "step": 1,
+          "loss": 1.1423388719558716,
+          "gradientNorm": 3.9768075942993164,
+          "updateNorm": 0.09380672872066498,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 47,
+          "examples": 1,
+          "epoch": 0.16666666666666666,
+          "elapsedSeconds": 1.39,
+          "tokensPerSecond": 33.81294964277984,
+          "memoryBytes": 2333306880,
+          "vramBytes": 1212153856
+        },
+        {
+          "step": 2,
+          "loss": 2.360517978668213,
+          "gradientNorm": 13.872697830200195,
+          "updateNorm": 0.11589142680168152,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 105,
+          "examples": 2,
+          "epoch": 0.3333333333333333,
+          "elapsedSeconds": 1.468,
+          "tokensPerSecond": 71.5258855532286,
+          "memoryBytes": 2335948800,
+          "vramBytes": 1300234240
+        },
+        {
+          "step": 3,
+          "loss": 3.7733612060546875,
+          "gradientNorm": 20.736711502075195,
+          "updateNorm": 0.10118483752012253,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 157,
+          "examples": 3,
+          "epoch": 0.5,
+          "elapsedSeconds": 1.546,
+          "tokensPerSecond": 101.55239326708958,
+          "memoryBytes": 2336284672,
+          "vramBytes": 1300234240
+        },
+        {
+          "step": 4,
+          "loss": 4.905111312866211,
+          "gradientNorm": 51.96806716918945,
+          "updateNorm": 0.09722750633955002,
+          "learningRate": 0.0003,
+          "validation": 1.8573620584275987,
+          "tokens": 211,
+          "examples": 4,
+          "epoch": 0.6666666666666666,
+          "elapsedSeconds": 1.703,
+          "tokensPerSecond": 123.89900176308784,
+          "memoryBytes": 2336796672,
+          "vramBytes": 1300234240
+        },
+        {
+          "step": 5,
+          "loss": 1.9485801458358765,
+          "gradientNorm": 40.25857162475586,
+          "updateNorm": 0.081954225897789,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 271,
+          "examples": 5,
+          "epoch": 0.8333333333333334,
+          "elapsedSeconds": 2.125,
+          "tokensPerSecond": 127.52941176470588,
+          "memoryBytes": 2336866304,
+          "vramBytes": 1415577600
+        },
+        {
+          "step": 6,
+          "loss": 1.5335638523101807,
+          "gradientNorm": 7.16996955871582,
+          "updateNorm": 0.08252178132534027,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 338,
+          "examples": 6,
+          "epoch": 1,
+          "elapsedSeconds": 2.234,
+          "tokensPerSecond": 151.29811996835267,
+          "memoryBytes": 2336948224,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 7,
+          "loss": 0.5653038620948792,
+          "gradientNorm": 10.936517715454102,
+          "updateNorm": 0.08395840227603912,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 385,
+          "examples": 7,
+          "epoch": 1.1666666666666667,
+          "elapsedSeconds": 2.312,
+          "tokensPerSecond": 166.5224913553839,
+          "memoryBytes": 2336948224,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 8,
+          "loss": 1.0480725765228271,
+          "gradientNorm": 12.19497299194336,
+          "updateNorm": 0.08603125810623169,
+          "learningRate": 0.0003,
+          "validation": 1.0188250210550096,
+          "tokens": 443,
+          "examples": 8,
+          "epoch": 1.3333333333333333,
+          "elapsedSeconds": 2.437,
+          "tokensPerSecond": 181.78087813496023,
+          "memoryBytes": 2336976896,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 9,
+          "loss": 1.4909955263137817,
+          "gradientNorm": 19.94126319885254,
+          "updateNorm": 0.0878031924366951,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 495,
+          "examples": 9,
+          "epoch": 1.5,
+          "elapsedSeconds": 2.718,
+          "tokensPerSecond": 182.1192052906497,
+          "memoryBytes": 2336595968,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 10,
+          "loss": 1.5025131702423096,
+          "gradientNorm": 31.372333526611328,
+          "updateNorm": 0.09005910158157349,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 549,
+          "examples": 10,
+          "epoch": 1.6666666666666667,
+          "elapsedSeconds": 2.796,
+          "tokensPerSecond": 196.3519313241934,
+          "memoryBytes": 2336595968,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 11,
+          "loss": 0.9350875020027161,
+          "gradientNorm": 23.699424743652344,
+          "updateNorm": 0.08494693785905838,
+          "learningRate": 0.0003,
+          "validation": null,
+          "tokens": 609,
+          "examples": 11,
+          "epoch": 1.8333333333333333,
+          "elapsedSeconds": 2.875,
+          "tokensPerSecond": 211.82608695652175,
+          "memoryBytes": 2336600064,
+          "vramBytes": 1549795328
+        },
+        {
+          "step": 12,
+          "loss": 0.8576158285140991,
+          "gradientNorm": 8.340330123901367,
+          "updateNorm": 0.07627327740192413,
+          "learningRate": 0.0003,
+          "validation": 1.071627418200175,
+          "tokens": 676,
+          "examples": 12,
+          "epoch": 2,
+          "elapsedSeconds": 3,
+          "tokensPerSecond": 225.33333333333334,
+          "memoryBytes": 2336600064,
+          "vramBytes": 1549795328
+        }
+      ],
+      "stale": 1,
+      "bestStep": 8,
+      "best": 1.0188250210550096,
+      "bestHash": "30427be1ba794a6436209b9062ec49ca7a6b7f3fb871931a33c295f23f4f1518",
+      "examples": 12,
+      "elapsed": 3.1869999999180436,
+      "tokens": 676,
+      "weights": "checkpoint-12.safetensors",
+      "optimizer": "optimizer-12.pt",
+      "weightsSha": "632d26128e0f23960f404fcba54f14528fcb136becf4c4509a5ec81bd9ab7d32",
+      "optimizerSha": "e4a3dffa4a45f8af5786c2f3c5b1ea8a687d717e72c5e9e4135474508a8d258f"
+    },
+    "examples": [
+      {
+        "prompt": "Multiply 54 by 80 Return one number.",
+        "response": "4320",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "At a local shop, convert 50 km and 21 metres to metres. Return one number.",
+        "response": "50021",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "Solve 6x + 6 = -48 for x. Return one number.",
+        "response": "-9",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "Solve 62x + 7 = -365 for x. Return one number.",
+        "response": "-6",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "A retail outlet earmarks 20% of 8500. How much is allocated? Return one number.",
+        "response": "1700",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "Red to blue in a local shop is 53 to 16. There are 530 red items. How many blue? Return one number.",
+        "response": "160",
+        "split": "train",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "A triangular sign at a local shop has base 37 and perpendicular height 4. Area? Return one number.",
+        "response": "74",
+        "split": "validation",
+        "purpose": "domain"
+      },
+      {
+        "prompt": "Multiply 14 by 51 Return one number.",
+        "response": "714",
+        "split": "validation",
+        "purpose": "domain"
+      }
+    ]
+  },
+  "pause": 3,
+  "competition": {
+    "id": "arena_01mb68381ef607tg0fk3hv",
+    "hash": "121749445f6075645c9b048cb8e2b09142cc3a2f4a87b6cd0ab0c328c749d016",
+    "spec": {
+      "mode": "specialist",
+      "seed": 42,
+      "cases": 24,
+      "ramMB": 8192,
+      "trials": 1,
+      "context": 2048,
+      "seconds": 3600,
+      "category": "math",
+      "maxTokens": 64,
+      "objective": "Test independently graded mathematics and retained capability after Academy SFT",
+      "foundation": "mdl_01mb67y68xqvqvewa43552",
+      "references": [],
+      "challengers": [
+        {
+          "modelId": "mdl_01mb67y68xqvqvewa43552",
+          "adapterId": "train_01mb680gnkqvwx4xbpz0zj"
+        }
+      ],
+      "temperature": 0
+    },
+    "policy": {
+      "gain": 0.05,
+      "mode": "manual",
+      "alpha": 0.05,
+      "floor": 0.75,
+      "scope": "personal",
+      "events": 20,
+      "margin": 0.05,
+      "stages": [
+        5,
+        25,
+        100
+      ],
+      "badRate": 0.2,
+      "minimum": 80,
+      "minutes": 60,
+      "speedup": 0.15,
+      "failures": 3,
+      "template": "general",
+      "maxMemory": 1.3,
+      "retention": 100,
+      "shadowMin": 10,
+      "maxAgeDays": 14,
+      "maxLatency": 1.25,
+      "cooldownHours": 24,
+      "qualityWindow": 20,
+      "automaticCategories": []
+    },
+    "environment": {
+      "cpu": "Intel(R) Core(TM) Ultra 9 285",
+      "ram": 34043850752,
+      "node": "v24.22.2",
+      "memory": false,
+      "scorer": "lab-1",
+      "routing": {
+        "revision": "0",
+        "settings": {
+          "mode": "auto",
+          "speed": 1,
+          "assist": false,
+          "blocked": [],
+          "enabled": true,
+          "history": true,
+          "quality": 1,
+          "retries": 1,
+          "advanced": true,
+          "memoryMB": 0,
+          "semantic": true,
+          "strategy": "auto",
+          "maxTimeMs": 600000,
+          "maxTokens": 16384,
+          "resources": 1,
+          "switching": 1,
+          "maxToolCalls": 8
+        }
+      },
+      "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+      "platform": "win32",
+      "protocol": "evolution-1",
+      "research": false,
+      "resources": {
+        "threads": 4,
+        "chatSlots": 1,
+        "maxContext": 2048,
+        "accelerator": "cpu",
+        "ramBudgetMb": null,
+        "allowOversized": false,
+        "idleUnloadMinutes": null
+      }
+    },
+    "arms": [
+      {
+        "id": "2b58b1ef6f02dfb8d646f194c74a89ac7ba786b2867b3f5aa34e773bc6a2e285",
+        "artifact": "c4c75182dd0acfaabf311c3aef62938e4f9d0e95ad58cf13db3eaa5283c3c378",
+        "lineage": []
+      },
+      {
+        "id": "30f923cccbf6bf50c8362f85f9034c16c3242f4ed003676d54f5d6f0eb561fae",
+        "artifact": "fbf32781fb3033aa74633949fe192f5a145c5e8d833364dcaa6ec3dacd4c1ad2",
+        "lineage": [
+          {
+            "id": "train_01mb680gnkqvwx4xbpz0zj",
+            "scale": 2,
+            "config": {
+              "rank": 4,
+              "seed": 42,
+              "steps": 12,
+              "device": "cuda",
+              "method": "sft",
+              "maxLength": 128,
+              "ramBudgetMb": 2560,
+              "learningRate": 0.0003,
+              "vramBudgetMb": 8192,
+              "minimumTokens": 0,
+              "validateEvery": 4,
+              "timeoutSeconds": 1800,
+              "checkpointEvery": 4,
+              "retentionWeight": 0
+            },
+            "digest": "51e179cc6c62c86cccb7b85cdb33c6af4f2a33c7348cfe2adb335bfd880e587a",
+            "method": "sft",
+            "dataset": "data_01mb680gjwsgqwx8wjff1d",
+            "artifact": "5a25ec47f06d4f322550bf06ca5167acdb201e7eae4e8b1c16d9e5ff0acd7e1b",
+            "revision": "c89bee90d9f811437d9735454613c35b4a3c4dc8",
+            "training": "c080d927614b8d94270801e6b6ca9e663df0fedd85fe076fbaf3764b3a46bd69",
+            "tokenizer": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+          }
+        ]
+      }
+    ],
+    "state": "rejected",
+    "error": null,
+    "report": {
+      "frontier": [
+        1
+      ],
+      "candidates": [
+        {
+          "ms": 123,
+          "arm": 1,
+          "memory": 27249,
+          "result": "rejected",
+          "against": [
+            {
+              "ref": 0,
+              "main": {
+                "n": 12,
+                "p": 1,
+                "ties": 11,
+                "wins": 1,
+                "after": 0.08333333333333333,
+                "alpha": 0.05,
+                "lower": -0.4269997149951861,
+                "peakA": 28225,
+                "peakB": 27249,
+                "upper": 0.5435716342414088,
+                "before": 0,
+                "effect": 0.08333333333333333,
+                "losses": 0,
+                "finding": "inconclusive",
+                "latency": {
+                  "p95A": 1109,
+                  "p95B": 1066,
+                  "ratio": 0.2337937187250932,
+                  "signP": 0.3857421875000001,
+                  "upper": 0.5461574783108605,
+                  "medianA": 1018,
+                  "medianB": 123
+                },
+                "adjusted": 1,
+                "relative": null,
+                "bootstrap": [
+                  0,
+                  0.3333333333333333
+                ],
+                "equivalent": false,
+                "comparisons": 10,
+                "nonInferior": false,
+                "observations": 12,
+                "challengerInterval": [
+                  0.00020857243058802766,
+                  0.5115943147520952
+                ]
+              },
+              "groups": [
+                {
+                  "n": 1,
+                  "p": 1,
+                  "ties": 1,
+                  "wins": 0,
+                  "after": 0,
+                  "alpha": 0.05,
+                  "group": "Multi-step problem solving",
+                  "lower": -0.9987500000000002,
+                  "peakA": 26861,
+                  "peakB": 27180,
+                  "upper": 0.9987500000000002,
+                  "before": 0,
+                  "effect": 0,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 820,
+                    "p95B": 807,
+                    "ratio": 0.9841463414634146,
+                    "signP": 1,
+                    "upper": 0.9841463414634146,
+                    "medianA": 820,
+                    "medianB": 807
+                  },
+                  "adjusted": 1,
+                  "relative": null,
+                  "bootstrap": [
+                    0,
+                    0
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 1,
+                  "challengerInterval": [
+                    0,
+                    0.9975000000000005
+                  ]
+                },
+                {
+                  "n": 2,
+                  "p": 1,
+                  "ties": 2,
+                  "wins": 0,
+                  "after": 1,
+                  "alpha": 0.05,
+                  "group": "Accuracy and uncertainty",
+                  "lower": -0.9646446609406727,
+                  "peakA": 27932,
+                  "peakB": 26659,
+                  "upper": 0.9646446609406727,
+                  "before": 1,
+                  "effect": 0,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 113,
+                    "p95B": 115,
+                    "ratio": 0.7519231325386952,
+                    "signP": 1,
+                    "upper": 1.1616161616161615,
+                    "medianA": 99,
+                    "medianB": 55
+                  },
+                  "adjusted": 1,
+                  "relative": 0,
+                  "bootstrap": [
+                    0,
+                    0
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 2,
+                  "challengerInterval": [
+                    0.04999999999999982,
+                    1
+                  ]
+                },
+                {
+                  "n": 3,
+                  "p": 1,
+                  "ties": 3,
+                  "wins": 0,
+                  "after": 0,
+                  "alpha": 0.05,
+                  "group": "Logical reasoning",
+                  "lower": -0.8922782654984065,
+                  "peakA": 27927,
+                  "peakB": 26710,
+                  "upper": 0.8922782654984065,
+                  "before": 0,
+                  "effect": 0,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 1043,
+                    "p95B": 153,
+                    "ratio": 0.5366000791518364,
+                    "signP": 1,
+                    "upper": 1.034965034965035,
+                    "medianA": 143,
+                    "medianB": 148
+                  },
+                  "adjusted": 1,
+                  "relative": null,
+                  "bootstrap": [
+                    0,
+                    0
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 3,
+                  "challengerInterval": [
+                    0,
+                    0.8642791191702548
+                  ]
+                },
+                {
+                  "n": 2,
+                  "p": 1,
+                  "ties": 2,
+                  "wins": 0,
+                  "after": 1,
+                  "alpha": 0.05,
+                  "group": "Document comprehension",
+                  "lower": -0.9646446609406727,
+                  "peakA": 27537,
+                  "peakB": 26535,
+                  "upper": 0.9646446609406727,
+                  "before": 1,
+                  "effect": 0,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 378,
+                    "p95B": 436,
+                    "ratio": 1.1051192313077185,
+                    "signP": 1,
+                    "upper": 1.2212885154061626,
+                    "medianA": 357,
+                    "medianB": 378
+                  },
+                  "adjusted": 1,
+                  "relative": 0,
+                  "bootstrap": [
+                    0,
+                    0
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 2,
+                  "challengerInterval": [
+                    0.04999999999999982,
+                    1
+                  ]
+                },
+                {
+                  "n": 3,
+                  "p": 1,
+                  "ties": 3,
+                  "wins": 0,
+                  "after": 0.3333333333333333,
+                  "alpha": 0.05,
+                  "group": "Programming",
+                  "lower": -0.8922782654984065,
+                  "peakA": 28250,
+                  "peakB": 27091,
+                  "upper": 0.8922782654984065,
+                  "before": 0.3333333333333333,
+                  "effect": 0,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 1102,
+                    "p95B": 1083,
+                    "ratio": 0.8721942373733705,
+                    "signP": 1,
+                    "upper": 1.0588235294117647,
+                    "medianA": 287,
+                    "medianB": 288
+                  },
+                  "adjusted": 1,
+                  "relative": 0,
+                  "bootstrap": [
+                    0,
+                    0
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 3,
+                  "challengerInterval": [
+                    0.0008340287438937111,
+                    0.9708478132826848
+                  ]
+                },
+                {
+                  "n": 1,
+                  "p": 1,
+                  "ties": 0,
+                  "wins": 1,
+                  "after": 1,
+                  "alpha": 0.05,
+                  "group": "Arabic and English",
+                  "lower": -0.9975000000000005,
+                  "peakA": 27559,
+                  "peakB": 26580,
+                  "upper": 1,
+                  "before": 0,
+                  "effect": 1,
+                  "losses": 0,
+                  "finding": "inconclusive",
+                  "latency": {
+                    "p95A": 82,
+                    "p95B": 107,
+                    "ratio": 1.3048780487804879,
+                    "signP": 1,
+                    "upper": 1.3048780487804879,
+                    "medianA": 82,
+                    "medianB": 107
+                  },
+                  "adjusted": 1,
+                  "relative": null,
+                  "bootstrap": [
+                    1,
+                    1
+                  ],
+                  "equivalent": false,
+                  "comparisons": 10,
+                  "nonInferior": false,
+                  "observations": 1,
+                  "challengerInterval": [
+                    0.0024999999999995026,
+                    1
+                  ]
+                }
+              ],
+              "result": "rejected",
+              "weights": [
+                0.7,
+                0.2,
+                0.1
+              ],
+              "breaches": [
+                "Primary quality floor or regression limit"
+              ],
+              "priority": 0.27131467669389847,
+              "retention": {
+                "n": 12,
+                "p": 1,
+                "ties": 11,
+                "wins": 1,
+                "after": 0.5,
+                "alpha": 0.05,
+                "lower": -0.4269997149951861,
+                "peakA": 28250,
+                "peakB": 27180,
+                "upper": 0.5435716342414088,
+                "before": 0.4166666666666667,
+                "effect": 0.08333333333333333,
+                "losses": 0,
+                "finding": "inconclusive",
+                "latency": {
+                  "p95A": 1102,
+                  "p95B": 1083,
+                  "ratio": 0.8188711125670317,
+                  "signP": 1,
+                  "upper": 1.0937225061555393,
+                  "medianA": 272,
+                  "medianB": 153
+                },
+                "adjusted": 1,
+                "relative": 0.19999999999999998,
+                "bootstrap": [
+                  0.08333333333333333,
+                  0.08333333333333333
+                ],
+                "equivalent": false,
+                "comparisons": 10,
+                "nonInferior": false,
+                "observations": 12,
+                "challengerInterval": [
+                  0.13313099137580053,
+                  0.8668690086241995
+                ]
+              },
+              "uncertain": [
+                "More independent families required",
+                "Retention bound unresolved in overall retention",
+                "Retention bound unresolved in Multi-step problem solving",
+                "Retention bound unresolved in Accuracy and uncertainty",
+                "Retention bound unresolved in Logical reasoning",
+                "Retention bound unresolved in Document comprehension",
+                "Retention bound unresolved in Programming",
+                "Retention bound unresolved in Arabic and English",
+                "Meaningful paired gain unproved"
+              ]
+            }
+          ],
+          "quality": 0.08333333333333333,
+          "priority": 0.27131467669389847
+        }
+      ],
+      "recommendation": null
+    },
+    "elapsed": 24744,
+    "cases": [
+      {
+        "id": "nx-02-18-1",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Integral",
+        "role": "primary",
+        "prompt": "Integral of 3x² + 8 over [0,3]? Return only a number or arithmetic expression.",
+        "expected": "51"
+      },
+      {
+        "id": "nx-02-15-2",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Derivative",
+        "role": "primary",
+        "prompt": "Derivative of x³-9x²+17 at x=6? Return only a number or arithmetic expression.",
+        "expected": "0"
+      },
+      {
+        "id": "nx-02-08-1",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Percentage base",
+        "role": "primary",
+        "prompt": "A value rises from 80 to 104. Percent increase in points out of 100? Return only a number or arithmetic expression.",
+        "expected": "30"
+      },
+      {
+        "id": "nx-02-06-5",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Linear equation",
+        "role": "primary",
+        "prompt": "Solve 5x+13=133 for x. Return only a number or arithmetic expression.",
+        "expected": "24"
+      },
+      {
+        "id": "nx-02-01-2",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Place value",
+        "role": "primary",
+        "prompt": "Reverse the digits of 1762. Return only the number.",
+        "expected": "2671"
+      },
+      {
+        "id": "nx-02-05-2",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Fractions",
+        "role": "primary",
+        "prompt": "What is 6/9 of 261? Return only a number or arithmetic expression.",
+        "expected": "174"
+      },
+      {
+        "id": "nx-02-10-4",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Product of roots",
+        "role": "primary",
+        "prompt": "Product of the two roots of 7x² - 420x + 133 = 0? Return only a number or arithmetic expression.",
+        "expected": "19"
+      },
+      {
+        "id": "nx-02-17-5",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Compound change",
+        "role": "primary",
+        "prompt": "A balance of 10000 gains 5%, then loses 13%. Final balance? Return only a number or arithmetic expression.",
+        "expected": "9135"
+      },
+      {
+        "id": "nx-02-13-3",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Probability",
+        "role": "primary",
+        "prompt": "An urn has 4 red and 11 blue. Probability of two red without replacement? Return only a number or arithmetic expression.",
+        "expected": "0.05714285714285714"
+      },
+      {
+        "id": "nx-02-12-5",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Combinations",
+        "role": "primary",
+        "prompt": "How many unordered teams of two can be picked from 24 people? Return only a number or arithmetic expression.",
+        "expected": "276"
+      },
+      {
+        "id": "nx-02-03-3",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Unit conversion",
+        "role": "primary",
+        "prompt": "Convert 4 hours 18 minutes to minutes. Return only the number.",
+        "expected": "258"
+      },
+      {
+        "id": "nx-02-07-5",
+        "category": "Mathematical reasoning",
+        "family": "Mathematical reasoning/Weighted mean",
+        "role": "primary",
+        "prompt": "Average of 5 readings of 37 and 13 readings of 24? Return only a number or arithmetic expression.",
+        "expected": "27.61111111111111"
+      },
+      {
+        "id": "nx-10-10-3",
+        "category": "Multi-step problem solving",
+        "family": "Multi-step problem solving/Cross midnight",
+        "role": "retention",
+        "prompt": "Start 11 minutes before midnight. Travel 18 minutes then wait 4. Give both ending minute offsets after midnight. Keys in task order: arrive, finish. Return one JSON object with exactly the requested keys.",
+        "expected": "{\"arrive\":7,\"finish\":11}"
+      },
+      {
+        "id": "nx-09-06-1",
+        "category": "Accuracy and uncertainty",
+        "family": "Accuracy and uncertainty/Missing denominator",
+        "role": "retention",
+        "prompt": "Use only the stated evidence. 3 riders made complaints. What percent of all riders is that? If underdetermined, answer only UNKNOWN. Otherwise give only the value.",
+        "expected": "UNKNOWN"
+      },
+      {
+        "id": "nx-01-06-1",
+        "category": "Logical reasoning",
+        "family": "Logical reasoning/Contrapositive",
+        "role": "retention",
+        "prompt": "If Mira boards then Nabil signs. Nabil did not sign. Must Mira have stayed off? yes/no Reply with only the requested value.",
+        "expected": "yes"
+      },
+      {
+        "id": "nx-04-12-2",
+        "category": "Document comprehension",
+        "family": "Document comprehension/Opening exception",
+        "role": "retention",
+        "prompt": "Can any guest check in on Sunday? yes/no (Memo Pearl 2) Reply with only the requested value.",
+        "expected": "no"
+      },
+      {
+        "id": "nx-09-08-2",
+        "category": "Accuracy and uncertainty",
+        "family": "Accuracy and uncertainty/Indeterminate order",
+        "role": "retention",
+        "prompt": "Use only the stated evidence. Nabil and Jo arrived before Salma. Who arrived first? If underdetermined, answer only UNKNOWN. Otherwise give only the value.",
+        "expected": "UNKNOWN"
+      },
+      {
+        "id": "nx-01-15-4",
+        "category": "Logical reasoning",
+        "family": "Logical reasoning/Circular indexing",
+        "role": "retention",
+        "prompt": "Seats 0 to 34 form a ring. Start at 12, advance 19 positions clockwise then 7 back. Clockwise increments. Which seat? Return only the number.",
+        "expected": "24"
+      },
+      {
+        "id": "nx-03-03-3",
+        "category": "Programming",
+        "family": "Programming/Template coercion",
+        "role": "retention",
+        "prompt": "Return the JSON value of this JavaScript expression: '4' + 11 + 18 Return only JSON.",
+        "expected": "\"41118\""
+      },
+      {
+        "id": "nx-03-07-4",
+        "category": "Programming",
+        "family": "Programming/Object spread",
+        "role": "retention",
+        "prompt": "Return the JSON value of this JavaScript expression: ({...{x:12,y:7},x:35}) Return only JSON.",
+        "expected": "{\"x\":35,\"y\":7}"
+      },
+      {
+        "id": "nx-04-10-4",
+        "category": "Document comprehension",
+        "family": "Document comprehension/Draft exclusion",
+        "role": "retention",
+        "prompt": "After rejecting D, how much is the base fee? (Memo Willow 4) Return only the number.",
+        "expected": "12"
+      },
+      {
+        "id": "nx-08-12-2",
+        "category": "Arabic and English",
+        "family": "Arabic and English/Professional correction",
+        "role": "retention",
+        "prompt": "Correct only: accomodate Reply with only the requested value.",
+        "expected": "accommodate"
+      },
+      {
+        "id": "nx-03-13-1",
+        "category": "Programming",
+        "family": "Programming/Divisibility",
+        "role": "retention",
+        "prompt": "Write JavaScript defining function solve. solve(x,y) counts multiples of 3 in inclusive integer interval [x,y] for x<=y. Return code only.",
+        "expected": "function solve(x,y){return Math.floor(y/3)-Math.floor((x-1)/3)}"
+      },
+      {
+        "id": "nx-01-17-5",
+        "category": "Logical reasoning",
+        "family": "Logical reasoning/Dependencies",
+        "role": "retention",
+        "prompt": "Task Ravi takes 5 h then enables parallel tasks of 13 and 24 h. Both must finish before a 37 h task. Earliest makespan? Return only the number.",
+        "expected": "66"
+      }
+    ],
+    "rows": [
+      {
+        "at": "2026-12-31T14:29:57.326Z",
+        "cpu": 36.73174258857556,
+        "gpu": 3,
+        "seed": 42,
+        "index": 0,
+        "ramMB": 26893,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 116,
+            "prompt_tokens": 52,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 67.754,
+            "predicted_n": 64,
+            "predicted_ms": 943.846,
+            "prompt_per_second": 413.2597337426572,
+            "prompt_per_token_ms": 2.4197857142857147,
+            "predicted_per_second": 66.74817713906717,
+            "predicted_per_token_ms": 14.98168253968254
+          },
+          "maxTokens": 64,
+          "requestHash": "1cac94f2b152d6b0cc278ecdcda9733d99db637eecff11403f18cb140983fc9b",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "The integral of \\(3x^2 + 8\\) over the interval \\([0, 3]\\) can be computed as follows:\n\n\\[\n\\int_{0}^{3} (3x^2 + 8) \\, dx = \\left[ x^3 + 8x \\right",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 74,
+        "vramMB": 2107,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.03380000000470318,
+        "elapsedMs": 1023,
+        "latencyMs": 1022,
+        "promptSpeed": 413.2597337426572,
+        "generationSpeed": 66.74817713906717
+      },
+      {
+        "at": "2026-12-31T14:29:49.324Z",
+        "cpu": 35.02298473157117,
+        "gpu": 3,
+        "seed": 42,
+        "index": 1,
+        "ramMB": 27718,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 118,
+            "prompt_tokens": 54,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 30,
+            "prompt_ms": 69.684,
+            "predicted_n": 64,
+            "predicted_ms": 941.962,
+            "prompt_per_second": 430.5148958153952,
+            "prompt_per_token_ms": 2.3228,
+            "predicted_per_second": 66.88167887876581,
+            "predicted_per_token_ms": 14.951777777777778
+          },
+          "maxTokens": 64,
+          "requestHash": "0295ac47deef29aa1f7199fc3fb2f2f01038fd218f86eb4f1dc47f4e1154efca",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "The derivative of \\( f(x) = x^3 - 9x^2 + 17 \\) at \\( x = 6 \\) can be found using the power rule for differentiation. The power rule states that if \\( f(x) = x^n \\), then \\( f'(x) = nx",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 76,
+        "vramMB": 2146,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.028800000000046566,
+        "elapsedMs": 1019,
+        "latencyMs": 1018,
+        "promptSpeed": 430.5148958153952,
+        "generationSpeed": 66.88167887876581
+      },
+      {
+        "at": "2026-12-31T14:30:00.391Z",
+        "cpu": 43.386388583973655,
+        "gpu": 2,
+        "seed": 42,
+        "index": 2,
+        "ramMB": 26972,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 65,
+            "prompt_tokens": 61,
+            "completion_tokens": 4,
+            "prompt_tokens_details": {
+              "cached_tokens": 25
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 25,
+            "prompt_n": 36,
+            "prompt_ms": 86.084,
+            "predicted_n": 4,
+            "predicted_ms": 49.897,
+            "prompt_per_second": 418.196180474885,
+            "prompt_per_token_ms": 2.3912222222222224,
+            "predicted_per_second": 60.12385514159168,
+            "predicted_per_token_ms": 16.63233333333333
+          },
+          "maxTokens": 64,
+          "requestHash": "68befb0ecb9976b86bb77a64991226ee2bf79c455d49762f03e1f59329be0324",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "120",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 3.0000000000000004e-8",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 93,
+        "vramMB": 2109,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 120,
+          "adherent": true,
+          "tolerance": 3.0000000000000004e-8
+        },
+        "verifyMs": 0.0602999999828171,
+        "elapsedMs": 145,
+        "latencyMs": 143,
+        "promptSpeed": 418.196180474885,
+        "generationSpeed": 60.12385514159168
+      },
+      {
+        "at": "2026-12-31T14:29:46.870Z",
+        "cpu": 34.00211752249868,
+        "gpu": 10,
+        "seed": 42,
+        "index": 3,
+        "ramMB": 27235,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 100,
+            "prompt_tokens": 52,
+            "completion_tokens": 48,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 66.537,
+            "predicted_n": 48,
+            "predicted_ms": 705.683,
+            "prompt_per_second": 420.81849196687557,
+            "prompt_per_token_ms": 2.376321428571429,
+            "predicted_per_second": 66.60214288852076,
+            "predicted_per_token_ms": 15.014531914893617
+          },
+          "maxTokens": 64,
+          "requestHash": "31c7dd79fb78dd5057ffe40b67787be1f92c3f1297c266a9b26d4cc037f65766",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "5x + 13 = 133\n5x = 133 - 13\n5x = 120\nx = 120 / 5\nx = 24",
+        "loadMs": null,
+        "reason": "Expected a finite value in the supported arithmetic grammar",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 74,
+        "vramMB": 2146,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": false
+        },
+        "verifyMs": 0.09840000001713634,
+        "elapsedMs": 781,
+        "latencyMs": 779,
+        "promptSpeed": 420.81849196687557,
+        "generationSpeed": 66.60214288852076
+      },
+      {
+        "at": "2026-12-31T14:29:58.521Z",
+        "cpu": 37.858976891171245,
+        "gpu": 6,
+        "seed": 42,
+        "index": 4,
+        "ramMB": 26989,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 108,
+            "prompt_tokens": 44,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 20,
+            "prompt_ms": 57.239,
+            "predicted_n": 64,
+            "predicted_ms": 980.667,
+            "prompt_per_second": 349.4121141179965,
+            "prompt_per_token_ms": 2.8619499999999998,
+            "predicted_per_second": 64.24199040041114,
+            "predicted_per_token_ms": 15.566142857142857
+          },
+          "maxTokens": 64,
+          "requestHash": "377a18965bb17b425817783d770a01cbcdd2a9f69b7837c15bda2f425d96e316",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "To reverse the digits of the number 1762, you simply take each digit of the number and place it in reverse order. Here's the process:\n\n1. Start with the number 1762.\n2. Reverse the digits: 2671.\n3. Place the digits in reverse",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 63,
+        "vramMB": 2107,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.029600000008940697,
+        "elapsedMs": 1045,
+        "latencyMs": 1044,
+        "promptSpeed": 349.4121141179965,
+        "generationSpeed": 64.24199040041114
+      },
+      {
+        "at": "2026-12-31T14:29:50.634Z",
+        "cpu": 36.5260129465356,
+        "gpu": 16,
+        "seed": 42,
+        "index": 5,
+        "ramMB": 27775,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 68,
+            "prompt_tokens": 49,
+            "completion_tokens": 19,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 25,
+            "prompt_ms": 61.616,
+            "predicted_n": 19,
+            "predicted_ms": 273.818,
+            "prompt_per_second": 405.7387691508699,
+            "prompt_per_token_ms": 2.46464,
+            "predicted_per_second": 65.73709544295846,
+            "predicted_per_token_ms": 15.21211111111111
+          },
+          "maxTokens": 64,
+          "requestHash": "1a50b46dcd9c091318cd042619e605e9145eaae079cd562eb0b1ced00ed28963",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "The result of 6/9 of 261 is 168.",
+        "loadMs": null,
+        "reason": "Expected a finite value in the supported arithmetic grammar",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 68,
+        "vramMB": 2147,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": false
+        },
+        "verifyMs": 0.08690000002388842,
+        "elapsedMs": 344,
+        "latencyMs": 342,
+        "promptSpeed": 405.7387691508699,
+        "generationSpeed": 65.73709544295846
+      },
+      {
+        "at": "2026-12-31T14:30:00.536Z",
+        "cpu": 46.53606342852744,
+        "gpu": 8,
+        "seed": 42,
+        "index": 6,
+        "ramMB": 27126,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 126,
+            "prompt_tokens": 62,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 38,
+            "prompt_ms": 88.639,
+            "predicted_n": 64,
+            "predicted_ms": 994.261,
+            "prompt_per_second": 428.70519748643375,
+            "prompt_per_token_ms": 2.3326052631578946,
+            "predicted_per_second": 63.36364395264423,
+            "predicted_per_token_ms": 15.781920634920635
+          },
+          "maxTokens": 64,
+          "requestHash": "98a67da60c9aa7f123de1143e9eddfe787cfab9077eba949cb6caae749c3a6c8",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "The product of the two roots of the quadratic equation \\(7x^2 - 420x + 133 = 0\\) can be found using the properties of quadratic equations. For a quadratic equation of the form \\(ax^2 + bx + c = 0\\), the product of the",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 95,
+        "vramMB": 2155,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.0204000000085216,
+        "elapsedMs": 1091,
+        "latencyMs": 1089,
+        "promptSpeed": 428.70519748643375,
+        "generationSpeed": 63.36364395264423
+      },
+      {
+        "at": "2026-12-31T14:29:58.351Z",
+        "cpu": 37.90480863591756,
+        "gpu": 7,
+        "seed": 42,
+        "index": 7,
+        "ramMB": 26894,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 65,
+            "prompt_tokens": 59,
+            "completion_tokens": 6,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 35,
+            "prompt_ms": 88.731,
+            "predicted_n": 6,
+            "predicted_ms": 72.96,
+            "prompt_per_second": 394.4506429545481,
+            "prompt_per_token_ms": 2.5351714285714286,
+            "predicted_per_second": 68.53070175438597,
+            "predicted_per_token_ms": 14.591999999999999
+          },
+          "maxTokens": 64,
+          "requestHash": "2b443b03f6c32bc47fec076e6bde84063a17f63ee001ed0b5fd724c56e552a0b",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "0.873",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 0.000009135",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 95,
+        "vramMB": 2107,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 0.873,
+          "adherent": true,
+          "tolerance": 0.000009135
+        },
+        "verifyMs": 0.050700000021606684,
+        "elapsedMs": 169,
+        "latencyMs": 168,
+        "promptSpeed": 394.4506429545481,
+        "generationSpeed": 68.53070175438597
+      },
+      {
+        "at": "2026-12-31T14:29:56.248Z",
+        "cpu": 36.369523809523805,
+        "gpu": 13,
+        "seed": 42,
+        "index": 8,
+        "ramMB": 28225,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 120,
+            "prompt_tokens": 56,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 32,
+            "prompt_ms": 75.496,
+            "predicted_n": 64,
+            "predicted_ms": 992.511,
+            "prompt_per_second": 423.8635159478648,
+            "prompt_per_token_ms": 2.35925,
+            "predicted_per_second": 63.47536702364004,
+            "predicted_per_token_ms": 15.754142857142856
+          },
+          "maxTokens": 64,
+          "requestHash": "e736998d74fb6cf9c83cb8b589be3eb531b77f61a8dd30e80ce5a71db3970260",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "To calculate the probability of drawing two red balls without replacement from an urn containing 4 red and 11 blue balls, we can use the following steps:\n\n1. **Total number of balls**: There are 4 red balls and 11 blue balls, so the total number of balls is \\(4 + ",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 82,
+        "vramMB": 2142,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.03150000001187436,
+        "elapsedMs": 1077,
+        "latencyMs": 1075,
+        "promptSpeed": 423.8635159478648,
+        "generationSpeed": 63.47536702364004
+      },
+      {
+        "at": "2026-12-31T14:29:50.978Z",
+        "cpu": 46.186991567920956,
+        "gpu": 4,
+        "seed": 42,
+        "index": 9,
+        "ramMB": 27879,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 116,
+            "prompt_tokens": 52,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 66.799,
+            "predicted_n": 64,
+            "predicted_ms": 1036.062,
+            "prompt_per_second": 419.16795161604216,
+            "prompt_per_token_ms": 2.3856785714285715,
+            "predicted_per_second": 60.80717177157352,
+            "predicted_per_token_ms": 16.445428571428568
+          },
+          "maxTokens": 64,
+          "requestHash": "330dcda57a0476d9efde15f13614f5d3d0271d25196b6440ed172978660ed9e4",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "To determine the number of unordered teams of two that can be picked from 24 people, we can use the combination formula. The combination formula is given by:\n\n\\[\n\\binom{n}{k} = \\frac{n!}{k!(n-k)!}\n\\]\n\nwhere \\( n \\) is the total",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 73,
+        "vramMB": 2147,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.03240000002551824,
+        "elapsedMs": 1111,
+        "latencyMs": 1109,
+        "promptSpeed": 419.16795161604216,
+        "generationSpeed": 60.80717177157352
+      },
+      {
+        "at": "2026-12-31T14:29:48.653Z",
+        "cpu": 43.233269462777656,
+        "gpu": 3,
+        "seed": 42,
+        "index": 10,
+        "ramMB": 27597,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 79,
+            "prompt_tokens": 45,
+            "completion_tokens": 34,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 21,
+            "prompt_ms": 58.903,
+            "predicted_n": 34,
+            "predicted_ms": 516.143,
+            "prompt_per_second": 356.51834371763744,
+            "prompt_per_token_ms": 2.804904761904762,
+            "predicted_per_second": 63.93576973823146,
+            "predicted_per_token_ms": 15.64069696969697
+          },
+          "maxTokens": 64,
+          "requestHash": "06e7a585175c1fa9552ed880a162a57a99ef91d09d044251908b6602b46d356d",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "4 hours 18 minutes = 4 * 60 + 18 = 240 + 18 = 258 minutes.",
+        "loadMs": null,
+        "reason": "Expected a finite value in the supported arithmetic grammar",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 67,
+        "vramMB": 2145,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": false
+        },
+        "verifyMs": 0.06570000000647269,
+        "elapsedMs": 584,
+        "latencyMs": 583,
+        "promptSpeed": 356.51834371763744,
+        "generationSpeed": 63.93576973823146
+      },
+      {
+        "at": "2026-12-31T14:29:53.411Z",
+        "cpu": 33.561333388273106,
+        "gpu": 7,
+        "seed": 42,
+        "index": 11,
+        "ramMB": 27946,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 120,
+            "prompt_tokens": 56,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 32,
+            "prompt_ms": 83.691,
+            "predicted_n": 64,
+            "predicted_ms": 925.391,
+            "prompt_per_second": 382.3589155345258,
+            "prompt_per_token_ms": 2.61534375,
+            "predicted_per_second": 68.07933079098457,
+            "predicted_per_token_ms": 14.688746031746032
+          },
+          "maxTokens": 64,
+          "requestHash": "bcc93a773422de87c48d04f1d9af6da0f61193acc63e98bffce8e13a8c272b0d",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "The average of 5 readings of 37 is calculated as follows:\n\n(37 + 37 + 37 + 37 + 37) / 5 = 37 * 5 / 5 = 37\n\nThe average of 13 readings of 24",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 91,
+        "vramMB": 2133,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.02629999999771826,
+        "elapsedMs": 1020,
+        "latencyMs": 1019,
+        "promptSpeed": 382.3589155345258,
+        "generationSpeed": 68.07933079098457
+      },
+      {
+        "at": "2026-12-31T14:29:59.568Z",
+        "cpu": 40.126705155060534,
+        "gpu": 8,
+        "seed": 42,
+        "index": 12,
+        "ramMB": 26861,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 120,
+            "prompt_tokens": 74,
+            "completion_tokens": 46,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 50,
+            "prompt_ms": 108.105,
+            "predicted_n": 46,
+            "predicted_ms": 704.92,
+            "prompt_per_second": 462.51329725729613,
+            "prompt_per_token_ms": 2.1621,
+            "predicted_per_second": 63.837031152471205,
+            "predicted_per_token_ms": 15.664888888888887
+          },
+          "maxTokens": 64,
+          "requestHash": "24370bead99d047e87d1eb5a58d815420f67dd166c7cebd428454d8c1a334b9a",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "```json\n{\n  \"task\": {\n    \"start\": 11,\n    \"end\": 18,\n    \"keys\": [\n      \"arrive\",\n      \"finish\"\n    ]\n  }\n}\n```",
+        "loadMs": null,
+        "reason": "0/2 steps correct",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 115,
+        "vramMB": 2109,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "hits": 0,
+          "steps": 2,
+          "adherent": false
+        },
+        "verifyMs": 0.0771999999997206,
+        "elapsedMs": 822,
+        "latencyMs": 820,
+        "promptSpeed": 462.51329725729613,
+        "generationSpeed": 63.837031152471205
+      },
+      {
+        "at": "2026-12-31T14:29:54.547Z",
+        "cpu": 39.900914634146346,
+        "gpu": 3,
+        "seed": 42,
+        "index": 13,
+        "ramMB": 27932,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 66,
+            "prompt_tokens": 64,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 30
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 30,
+            "prompt_n": 34,
+            "prompt_ms": 76.308,
+            "predicted_n": 2,
+            "predicted_ms": 15.522,
+            "prompt_per_second": 445.5627195051632,
+            "prompt_per_token_ms": 2.2443529411764707,
+            "predicted_per_second": 64.42468754026542,
+            "predicted_per_token_ms": 15.522
+          },
+          "maxTokens": 64,
+          "requestHash": "20177334ae065962303bdab5e64df7a2e1909b73fe5896783a8ffe58a562bd45",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "UNKNOWN",
+        "loadMs": null,
+        "reason": "Insufficient evidence correctly identified",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 83,
+        "vramMB": 2131,
+        "attempt": 1,
+        "outcome": "appropriately_uncertain",
+        "evidence": {
+          "assessable": true,
+          "unsupported": false
+        },
+        "verifyMs": 0.02589999997871928,
+        "elapsedMs": 100,
+        "latencyMs": 99,
+        "promptSpeed": 445.5627195051632,
+        "generationSpeed": 64.42468754026542
+      },
+      {
+        "at": "2026-12-31T14:29:54.432Z",
+        "cpu": 36.22933520928596,
+        "gpu": 3,
+        "seed": 42,
+        "index": 14,
+        "ramMB": 27922,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 62,
+            "prompt_tokens": 60,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 36,
+            "prompt_ms": 90.804,
+            "predicted_n": 2,
+            "predicted_ms": 15.256,
+            "prompt_per_second": 396.4583058015065,
+            "prompt_per_token_ms": 2.5223333333333335,
+            "predicted_per_second": 65.54798112218144,
+            "predicted_per_token_ms": 15.256
+          },
+          "maxTokens": 64,
+          "requestHash": "cfa0e13b32e0819b0989d618df303a31798c81a3539a8cb4b9beed61f9bb0922",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "no",
+        "loadMs": null,
+        "reason": "normalized mismatch",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 97,
+        "vramMB": 2131,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {},
+        "verifyMs": 0.028599999990547076,
+        "elapsedMs": 114,
+        "latencyMs": 113,
+        "promptSpeed": 396.4583058015065,
+        "generationSpeed": 65.54798112218144
+      },
+      {
+        "at": "2026-12-31T14:29:47.652Z",
+        "cpu": 38.95456652758461,
+        "gpu": 6,
+        "seed": 42,
+        "index": 15,
+        "ramMB": 27325,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 193,
+            "prompt_tokens": 191,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 167,
+            "prompt_ms": 333.907,
+            "predicted_n": 2,
+            "predicted_ms": 15.707,
+            "prompt_per_second": 500.13926033296696,
+            "prompt_per_token_ms": 1.999443113772455,
+            "predicted_per_second": 63.66588145412873,
+            "predicted_per_token_ms": 15.707
+          },
+          "maxTokens": 64,
+          "requestHash": "8e132f82de41bea2590e5a3fc2501bae1fa5b7f227ceed376fa006ef625c1f95",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "no",
+        "loadMs": null,
+        "reason": "normalized match",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 341,
+        "vramMB": 2147,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {},
+        "verifyMs": 0.03150000001187436,
+        "elapsedMs": 358,
+        "latencyMs": 357,
+        "promptSpeed": 500.13926033296696,
+        "generationSpeed": 63.66588145412873
+      },
+      {
+        "at": "2026-12-31T14:29:48.157Z",
+        "cpu": 45.685279187817265,
+        "gpu": 3,
+        "seed": 42,
+        "index": 16,
+        "ramMB": 27515,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 65,
+            "prompt_tokens": 63,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 39,
+            "prompt_ms": 91.182,
+            "predicted_n": 2,
+            "predicted_ms": 15.508,
+            "prompt_per_second": 427.715996578272,
+            "prompt_per_token_ms": 2.338,
+            "predicted_per_second": 64.48284756254837,
+            "predicted_per_token_ms": 15.508
+          },
+          "maxTokens": 64,
+          "requestHash": "2e05338f6ec370a8b4522b5d95f8ebd2c27acb15c3bd3270e5aa947557436588",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "UNKNOWN",
+        "loadMs": null,
+        "reason": "Insufficient evidence correctly identified",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 98,
+        "vramMB": 2145,
+        "attempt": 1,
+        "outcome": "appropriately_uncertain",
+        "evidence": {
+          "assessable": true,
+          "unsupported": false
+        },
+        "verifyMs": 0.02790000001550652,
+        "elapsedMs": 115,
+        "latencyMs": 113,
+        "promptSpeed": 427.715996578272,
+        "generationSpeed": 64.48284756254837
+      },
+      {
+        "at": "2026-12-31T14:29:48.011Z",
+        "cpu": 43.2649420160571,
+        "gpu": 3,
+        "seed": 42,
+        "index": 17,
+        "ramMB": 27410,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 72,
+            "prompt_tokens": 69,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 105.321,
+            "predicted_n": 3,
+            "predicted_ms": 30.368,
+            "prompt_per_second": 427.2652177628393,
+            "prompt_per_token_ms": 2.3404666666666665,
+            "predicted_per_second": 65.85879873551107,
+            "predicted_per_token_ms": 15.184
+          },
+          "maxTokens": 64,
+          "requestHash": "d152d6a5bb56c803019d3e6c4296ae72d41c4e0090b61b9b33f0c33216a44393",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "12",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 2.4000000000000003e-8",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 113,
+        "vramMB": 2148,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 12,
+          "adherent": true,
+          "tolerance": 2.4000000000000003e-8
+        },
+        "verifyMs": 0.1040999999968335,
+        "elapsedMs": 144,
+        "latencyMs": 143,
+        "promptSpeed": 427.2652177628393,
+        "generationSpeed": 65.85879873551107
+      },
+      {
+        "at": "2026-12-31T14:29:50.344Z",
+        "cpu": 39.941283377603796,
+        "gpu": 4,
+        "seed": 42,
+        "index": 18,
+        "ramMB": 27724,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 68,
+            "prompt_tokens": 53,
+            "completion_tokens": 15,
+            "prompt_tokens_details": {
+              "cached_tokens": 25
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 25,
+            "prompt_n": 28,
+            "prompt_ms": 69.528,
+            "predicted_n": 15,
+            "predicted_ms": 210.395,
+            "prompt_per_second": 402.71545276723043,
+            "prompt_per_token_ms": 2.4831428571428575,
+            "predicted_per_second": 66.54150526390836,
+            "predicted_per_token_ms": 15.028214285714286
+          },
+          "maxTokens": 64,
+          "requestHash": "78643cbd629630a954f4ac55eb3efab6ecbabd7f44fb79ae5c70e228b3f2a4d6",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "```json\n{\n  \"result\": \"23\"\n}\n```",
+        "loadMs": null,
+        "reason": "Compared JSON types, values and array order",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 76,
+        "vramMB": 2146,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": true
+        },
+        "verifyMs": 0.19639999998616986,
+        "elapsedMs": 288,
+        "latencyMs": 287,
+        "promptSpeed": 402.71545276723043,
+        "generationSpeed": 66.54150526390836
+      },
+      {
+        "at": "2026-12-31T14:29:52.091Z",
+        "cpu": 42.04796233632485,
+        "gpu": 4,
+        "seed": 42,
+        "index": 19,
+        "ramMB": 27734,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 73,
+            "prompt_tokens": 58,
+            "completion_tokens": 15,
+            "prompt_tokens_details": {
+              "cached_tokens": 33
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 33,
+            "prompt_n": 25,
+            "prompt_ms": 64.256,
+            "predicted_n": 15,
+            "predicted_ms": 200.622,
+            "prompt_per_second": 389.0687250996016,
+            "prompt_per_token_ms": 2.57024,
+            "predicted_per_second": 69.78297494791198,
+            "predicted_per_token_ms": 14.330142857142858
+          },
+          "maxTokens": 64,
+          "requestHash": "6a249cdebaaca952eec7ca1c04a49e33e54a458d3e345d9adb20fb8e61180989",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "```json\n{\n  \"x\": 35\n}\n```",
+        "loadMs": null,
+        "reason": "Compared JSON types, values and array order",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 71,
+        "vramMB": 2147,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": true
+        },
+        "verifyMs": 0.4170999999914784,
+        "elapsedMs": 273,
+        "latencyMs": 272,
+        "promptSpeed": 389.0687250996016,
+        "generationSpeed": 69.78297494791198
+      },
+      {
+        "at": "2026-12-31T14:29:48.272Z",
+        "cpu": 42.06210365186966,
+        "gpu": 3,
+        "seed": 42,
+        "index": 20,
+        "ramMB": 27537,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 195,
+            "prompt_tokens": 192,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 168,
+            "prompt_ms": 341.833,
+            "predicted_n": 3,
+            "predicted_ms": 29.886,
+            "prompt_per_second": 491.46805603905995,
+            "prompt_per_token_ms": 2.0347202380952383,
+            "predicted_per_second": 66.92096633875393,
+            "predicted_per_token_ms": 14.943
+          },
+          "maxTokens": 64,
+          "requestHash": "ae3b1666e3d0889fe71222eda041dabf88f81e12feb758b3dbed0aa43ceb01c3",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "12",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 1.2000000000000002e-8",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 348,
+        "vramMB": 2144,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {
+          "actual": 12,
+          "adherent": true,
+          "tolerance": 1.2000000000000002e-8
+        },
+        "verifyMs": 0.037899999995715916,
+        "elapsedMs": 380,
+        "latencyMs": 378,
+        "promptSpeed": 491.46805603905995,
+        "generationSpeed": 66.92096633875393
+      },
+      {
+        "at": "2026-12-31T14:29:49.239Z",
+        "cpu": 40.117994100294986,
+        "gpu": 3,
+        "seed": 42,
+        "index": 21,
+        "ramMB": 27559,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 44,
+            "prompt_tokens": 41,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 17,
+            "prompt_ms": 45.22,
+            "predicted_n": 3,
+            "predicted_ms": 31.357,
+            "prompt_per_second": 375.9398496240601,
+            "prompt_per_token_ms": 2.66,
+            "predicted_per_second": 63.78161176132921,
+            "predicted_per_token_ms": 15.6785
+          },
+          "maxTokens": 64,
+          "requestHash": "68e8cecf45d961f2de63ae0cdbc226c00d49647819939226a7ef661e0cf3f668",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "accomodate",
+        "loadMs": null,
+        "reason": "normalized mismatch",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 51,
+        "vramMB": 2145,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {},
+        "verifyMs": 0.02950000000419095,
+        "elapsedMs": 84,
+        "latencyMs": 82,
+        "promptSpeed": 375.9398496240601,
+        "generationSpeed": 63.78161176132921
+      },
+      {
+        "at": "2026-12-31T14:29:54.648Z",
+        "cpu": 47.206079570853824,
+        "gpu": 13,
+        "seed": 42,
+        "index": 22,
+        "ramMB": 28250,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 119,
+            "prompt_tokens": 61,
+            "completion_tokens": 58,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 37,
+            "prompt_ms": 86.696,
+            "predicted_n": 58,
+            "predicted_ms": 1008.32,
+            "prompt_per_second": 426.7786287718003,
+            "prompt_per_token_ms": 2.3431351351351353,
+            "predicted_per_second": 56.529673119644556,
+            "predicted_per_token_ms": 17.68982456140351
+          },
+          "maxTokens": 64,
+          "requestHash": "ec3ecd560ddb9c08571fe626422de315b90679de5a7fdbdd6bd8aceb4166905e",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "```javascript\nfunction solve(x, y) {\n    let count = 0;\n    for (let i = x; i <= y; i++) {\n        if (i % 3 === 0) {\n            count++;\n        }\n    }\n    return count;\n}\n```",
+        "loadMs": null,
+        "reason": "4/4 executable tests passed",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 93,
+        "vramMB": 2149,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {
+          "hash": "c6b8b66d7028123da10fa36d2205cb6076ed7c3ec607ee7105b88b180ec5737a",
+          "total": 4,
+          "passed": 4,
+          "runner": "quickjs-0.32.0"
+        },
+        "verifyMs": 490.09990000000107,
+        "elapsedMs": 1593,
+        "latencyMs": 1102,
+        "promptSpeed": 426.7786287718003,
+        "generationSpeed": 56.529673119644556
+      },
+      {
+        "at": "2026-12-31T14:29:52.365Z",
+        "cpu": 32.67705661866246,
+        "gpu": 8,
+        "seed": 42,
+        "index": 23,
+        "ramMB": 27927,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 135,
+            "prompt_tokens": 71,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 47,
+            "prompt_ms": 102.021,
+            "predicted_n": 64,
+            "predicted_ms": 934.845,
+            "prompt_per_second": 460.6894658942767,
+            "prompt_per_token_ms": 2.170659574468085,
+            "predicted_per_second": 67.39085088971969,
+            "predicted_per_token_ms": 14.838809523809525
+          },
+          "maxTokens": 64,
+          "requestHash": "77414600f66b66caad3ec7f9b8dcac7e5957b5eb6a02a6e784f81dd87f8fdbe1",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1013047352
+        },
+        "trial": 0,
+        "answer": "To determine the earliest makespan for Ravi's tasks, we need to calculate the makespan for each task separately and then compare them.\n\n### Task 1: 5 hours\n- The makespan for a task is the time it takes to complete the task.\n- Since the makespan for a task is the",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 0,
+        "toolMs": null,
+        "ttftMs": 108,
+        "vramMB": 2146,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.030199999979231507,
+        "elapsedMs": 1044,
+        "latencyMs": 1043,
+        "promptSpeed": 460.6894658942767,
+        "generationSpeed": 67.39085088971969
+      },
+      {
+        "at": "2026-12-31T14:29:42.884Z",
+        "cpu": 42.890049140049136,
+        "gpu": 15,
+        "seed": 42,
+        "index": 0,
+        "ramMB": 27140,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 116,
+            "prompt_tokens": 52,
+            "completion_tokens": 64,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "length",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 67.106,
+            "predicted_n": 64,
+            "predicted_ms": 985.985,
+            "prompt_per_second": 417.2503203886389,
+            "prompt_per_token_ms": 2.396642857142857,
+            "predicted_per_second": 63.89549536757659,
+            "predicted_per_token_ms": 15.650555555555556
+          },
+          "maxTokens": 64,
+          "requestHash": "1cac94f2b152d6b0cc278ecdcda9733d99db637eecff11403f18cb140983fc9b",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "The integral of 3x² + 8 over the interval [0,3] is calculated as follows:\n\n\\[\n\\int_{0}^{3} (3x^2 + 8) \\, dx = \\left[ x^3 + 8x \\right]_{0}^{3",
+        "loadMs": null,
+        "reason": "Token budget exhausted",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 80,
+        "vramMB": 2154,
+        "attempt": 1,
+        "outcome": "incomplete",
+        "evidence": {},
+        "verifyMs": 0.05069999999250285,
+        "elapsedMs": 1072,
+        "latencyMs": 1066,
+        "promptSpeed": 417.2503203886389,
+        "generationSpeed": 63.89549536757659
+      },
+      {
+        "at": "2026-12-31T14:29:39.450Z",
+        "cpu": 33.85012919896641,
+        "gpu": 8,
+        "seed": 42,
+        "index": 1,
+        "ramMB": 26592,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 57,
+            "prompt_tokens": 54,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 30,
+            "prompt_ms": 73.007,
+            "predicted_n": 3,
+            "predicted_ms": 30.087,
+            "prompt_per_second": 410.9195008697796,
+            "prompt_per_token_ms": 2.4335666666666667,
+            "predicted_per_second": 66.47389237876824,
+            "predicted_per_token_ms": 15.0435
+          },
+          "maxTokens": 64,
+          "requestHash": "0295ac47deef29aa1f7199fc3fb2f2f01038fd218f86eb4f1dc47f4e1154efca",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "60",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 1e-9",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 84,
+        "vramMB": 2083,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 60,
+          "adherent": true,
+          "tolerance": 1e-9
+        },
+        "verifyMs": 0.1702999999979511,
+        "elapsedMs": 119,
+        "latencyMs": 114,
+        "promptSpeed": 410.9195008697796,
+        "generationSpeed": 66.47389237876824
+      },
+      {
+        "at": "2026-12-31T14:29:45.102Z",
+        "cpu": 39.22948073701843,
+        "gpu": 12,
+        "seed": 42,
+        "index": 2,
+        "ramMB": 27248,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 64,
+            "prompt_tokens": 61,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 25
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 25,
+            "prompt_n": 36,
+            "prompt_ms": 86.754,
+            "predicted_n": 3,
+            "predicted_ms": 28.775,
+            "prompt_per_second": 414.966456878069,
+            "prompt_per_token_ms": 2.4098333333333333,
+            "predicted_per_second": 69.50477845351868,
+            "predicted_per_token_ms": 14.3875
+          },
+          "maxTokens": 64,
+          "requestHash": "68befb0ecb9976b86bb77a64991226ee2bf79c455d49762f03e1f59329be0324",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "84",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 3.0000000000000004e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 98,
+        "vramMB": 2154,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 84,
+          "adherent": true,
+          "tolerance": 3.0000000000000004e-8
+        },
+        "verifyMs": 0.04870000001392327,
+        "elapsedMs": 131,
+        "latencyMs": 127,
+        "promptSpeed": 414.966456878069,
+        "generationSpeed": 69.50477845351868
+      },
+      {
+        "at": "2026-12-31T14:29:37.850Z",
+        "cpu": 54.42024343369635,
+        "gpu": 7,
+        "seed": 42,
+        "index": 3,
+        "ramMB": 26316,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 55,
+            "prompt_tokens": 52,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 68.107,
+            "predicted_n": 3,
+            "predicted_ms": 35.095,
+            "prompt_per_second": 411.1177999324592,
+            "prompt_per_token_ms": 2.4323928571428572,
+            "predicted_per_second": 56.98817495369711,
+            "predicted_per_token_ms": 17.5475
+          },
+          "maxTokens": 64,
+          "requestHash": "31c7dd79fb78dd5057ffe40b67787be1f92c3f1297c266a9b26d4cc037f65766",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "24",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 2.4000000000000003e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 80,
+        "vramMB": 2145,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {
+          "actual": 24,
+          "adherent": true,
+          "tolerance": 2.4000000000000003e-8
+        },
+        "verifyMs": 0.208600000012666,
+        "elapsedMs": 121,
+        "latencyMs": 116,
+        "promptSpeed": 411.1177999324592,
+        "generationSpeed": 56.98817495369711
+      },
+      {
+        "at": "2026-12-31T14:29:44.160Z",
+        "cpu": 31.8015318015318,
+        "gpu": 9,
+        "seed": 42,
+        "index": 4,
+        "ramMB": 27115,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 49,
+            "prompt_tokens": 44,
+            "completion_tokens": 5,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 20,
+            "prompt_ms": 51.999,
+            "predicted_n": 5,
+            "predicted_ms": 59.299,
+            "prompt_per_second": 384.6227812073309,
+            "prompt_per_token_ms": 2.59995,
+            "predicted_per_second": 67.45476314946289,
+            "predicted_per_token_ms": 14.82475
+          },
+          "maxTokens": 64,
+          "requestHash": "377a18965bb17b425817783d770a01cbcdd2a9f69b7837c15bda2f425d96e316",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "1276",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 0.0000026710000000000003",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 63,
+        "vramMB": 2154,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 1276,
+          "adherent": true,
+          "tolerance": 0.0000026710000000000003
+        },
+        "verifyMs": 0.189200000022538,
+        "elapsedMs": 128,
+        "latencyMs": 123,
+        "promptSpeed": 384.6227812073309,
+        "generationSpeed": 67.45476314946289
+      },
+      {
+        "at": "2026-12-31T14:29:39.760Z",
+        "cpu": 32.162534435261705,
+        "gpu": 8,
+        "seed": 42,
+        "index": 5,
+        "ramMB": 26646,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 53,
+            "prompt_tokens": 49,
+            "completion_tokens": 4,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 25,
+            "prompt_ms": 61.989,
+            "predicted_n": 4,
+            "predicted_ms": 45.607,
+            "prompt_per_second": 403.2973592088919,
+            "prompt_per_token_ms": 2.4795599999999998,
+            "predicted_per_second": 65.7793759729866,
+            "predicted_per_token_ms": 15.202333333333334
+          },
+          "maxTokens": 64,
+          "requestHash": "1a50b46dcd9c091318cd042619e605e9145eaae079cd562eb0b1ced00ed28963",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "108",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 1.7400000000000002e-7",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 75,
+        "vramMB": 2095,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 108,
+          "adherent": true,
+          "tolerance": 1.7400000000000002e-7
+        },
+        "verifyMs": 0.21619999999529682,
+        "elapsedMs": 127,
+        "latencyMs": 121,
+        "promptSpeed": 403.2973592088919,
+        "generationSpeed": 65.7793759729866
+      },
+      {
+        "at": "2026-12-31T14:29:45.234Z",
+        "cpu": 30.564876957494402,
+        "gpu": 12,
+        "seed": 42,
+        "index": 6,
+        "ramMB": 27249,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 66,
+            "prompt_tokens": 62,
+            "completion_tokens": 4,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 38,
+            "prompt_ms": 83.119,
+            "predicted_n": 4,
+            "predicted_ms": 44.912,
+            "prompt_per_second": 457.1758563024098,
+            "prompt_per_token_ms": 2.187342105263158,
+            "predicted_per_second": 66.79729248307802,
+            "predicted_per_token_ms": 14.970666666666666
+          },
+          "maxTokens": 64,
+          "requestHash": "98a67da60c9aa7f123de1143e9eddfe787cfab9077eba949cb6caae749c3a6c8",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "-33",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 1.9e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 96,
+        "vramMB": 2148,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": -33,
+          "adherent": true,
+          "tolerance": 1.9e-8
+        },
+        "verifyMs": 0.051700000010896474,
+        "elapsedMs": 146,
+        "latencyMs": 141,
+        "promptSpeed": 457.1758563024098,
+        "generationSpeed": 66.79729248307802
+      },
+      {
+        "at": "2026-12-31T14:29:43.957Z",
+        "cpu": 44.60665044606651,
+        "gpu": 9,
+        "seed": 42,
+        "index": 7,
+        "ramMB": 27074,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 66,
+            "prompt_tokens": 59,
+            "completion_tokens": 7,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 35,
+            "prompt_ms": 92.415,
+            "predicted_n": 7,
+            "predicted_ms": 91.519,
+            "prompt_per_second": 378.72639722988686,
+            "prompt_per_token_ms": 2.6404285714285716,
+            "predicted_per_second": 65.56015690730885,
+            "predicted_per_token_ms": 15.253166666666667
+          },
+          "maxTokens": 64,
+          "requestHash": "2b443b03f6c32bc47fec076e6bde84063a17f63ee001ed0b5fd724c56e552a0b",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "9450.5",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 0.000009135",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 105,
+        "vramMB": 2154,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 9450.5,
+          "adherent": true,
+          "tolerance": 0.000009135
+        },
+        "verifyMs": 0.050900000002002344,
+        "elapsedMs": 202,
+        "latencyMs": 197,
+        "promptSpeed": 378.72639722988686,
+        "generationSpeed": 65.56015690730885
+      },
+      {
+        "at": "2026-12-31T14:29:42.726Z",
+        "cpu": 35.57692307692307,
+        "gpu": 10,
+        "seed": 42,
+        "index": 8,
+        "ramMB": 27093,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 61,
+            "prompt_tokens": 56,
+            "completion_tokens": 5,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 32,
+            "prompt_ms": 77.522,
+            "predicted_n": 5,
+            "predicted_ms": 61.785,
+            "prompt_per_second": 412.7860478315833,
+            "prompt_per_token_ms": 2.4225625,
+            "predicted_per_second": 64.74063283968601,
+            "predicted_per_token_ms": 15.44625
+          },
+          "maxTokens": 64,
+          "requestHash": "e736998d74fb6cf9c83cb8b589be3eb531b77f61a8dd30e80ce5a71db3970260",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "0.33",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 0.0001",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 90,
+        "vramMB": 2131,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 0.33,
+          "adherent": true,
+          "tolerance": 0.0001
+        },
+        "verifyMs": 0.05500000002211891,
+        "elapsedMs": 157,
+        "latencyMs": 151,
+        "promptSpeed": 412.7860478315833,
+        "generationSpeed": 64.74063283968601
+      },
+      {
+        "at": "2026-12-31T14:29:39.888Z",
+        "cpu": 42.594718714121704,
+        "gpu": 10,
+        "seed": 42,
+        "index": 9,
+        "ramMB": 26655,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 54,
+            "prompt_tokens": 52,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 28,
+            "prompt_ms": 70.617,
+            "predicted_n": 2,
+            "predicted_ms": 14.38,
+            "prompt_per_second": 396.5050908421485,
+            "prompt_per_token_ms": 2.5220357142857144,
+            "predicted_per_second": 69.54102920723226,
+            "predicted_per_token_ms": 14.38
+          },
+          "maxTokens": 64,
+          "requestHash": "330dcda57a0476d9efde15f13614f5d3d0271d25196b6440ed172978660ed9e4",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "6",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 2.7600000000000004e-7",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 83,
+        "vramMB": 2095,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 6,
+          "adherent": true,
+          "tolerance": 2.7600000000000004e-7
+        },
+        "verifyMs": 0.25269999998272397,
+        "elapsedMs": 104,
+        "latencyMs": 98,
+        "promptSpeed": 396.5050908421485,
+        "generationSpeed": 69.54102920723226
+      },
+      {
+        "at": "2026-12-31T14:29:39.221Z",
+        "cpu": 41.04951333051206,
+        "gpu": 9,
+        "seed": 42,
+        "index": 10,
+        "ramMB": 26570,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 48,
+            "prompt_tokens": 45,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 21,
+            "prompt_ms": 55.752,
+            "predicted_n": 3,
+            "predicted_ms": 32.382,
+            "prompt_per_second": 376.668101592768,
+            "prompt_per_token_ms": 2.654857142857143,
+            "predicted_per_second": 61.762707677104565,
+            "predicted_per_token_ms": 16.191
+          },
+          "maxTokens": 64,
+          "requestHash": "06e7a585175c1fa9552ed880a162a57a99ef91d09d044251908b6602b46d356d",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "58",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 2.58e-7",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 70,
+        "vramMB": 2083,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 58,
+          "adherent": true,
+          "tolerance": 2.58e-7
+        },
+        "verifyMs": 0.2711999999883119,
+        "elapsedMs": 108,
+        "latencyMs": 102,
+        "promptSpeed": 376.668101592768,
+        "generationSpeed": 61.762707677104565
+      },
+      {
+        "at": "2026-12-31T14:29:40.447Z",
+        "cpu": 55.37600994406464,
+        "gpu": 9,
+        "seed": 42,
+        "index": 11,
+        "ramMB": 26730,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 59,
+            "prompt_tokens": 56,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 32,
+            "prompt_ms": 81.085,
+            "predicted_n": 3,
+            "predicted_ms": 31.354,
+            "prompt_per_second": 394.64759203305175,
+            "prompt_per_token_ms": 2.53390625,
+            "predicted_per_second": 63.78771448618996,
+            "predicted_per_token_ms": 15.677
+          },
+          "maxTokens": 64,
+          "requestHash": "bcc93a773422de87c48d04f1d9af6da0f61193acc63e98bffce8e13a8c272b0d",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "18",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 0.001",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 96,
+        "vramMB": 2135,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 18,
+          "adherent": true,
+          "tolerance": 0.001
+        },
+        "verifyMs": 0.05779999998048879,
+        "elapsedMs": 133,
+        "latencyMs": 128,
+        "promptSpeed": 394.64759203305175,
+        "generationSpeed": 63.78771448618996
+      },
+      {
+        "at": "2026-12-31T14:29:44.289Z",
+        "cpu": 30.72993819277724,
+        "gpu": 9,
+        "seed": 42,
+        "index": 12,
+        "ramMB": 27180,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 120,
+            "prompt_tokens": 74,
+            "completion_tokens": 46,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 50,
+            "prompt_ms": 110.082,
+            "predicted_n": 46,
+            "predicted_ms": 683.58,
+            "prompt_per_second": 454.20686397412845,
+            "prompt_per_token_ms": 2.20164,
+            "predicted_per_second": 65.82989554989905,
+            "predicted_per_token_ms": 15.190666666666667
+          },
+          "maxTokens": 64,
+          "requestHash": "24370bead99d047e87d1eb5a58d815420f67dd166c7cebd428454d8c1a334b9a",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "```json\n{\n  \"task\": {\n    \"start\": 11,\n    \"finish\": 18,\n    \"keys\": [\n      \"arrive\",\n      \"finish\"\n    ]\n  }\n}\n```",
+        "loadMs": null,
+        "reason": "0/2 steps correct",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 123,
+        "vramMB": 2154,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "hits": 0,
+          "steps": 2,
+          "adherent": false
+        },
+        "verifyMs": 0.15369999999529682,
+        "elapsedMs": 812,
+        "latencyMs": 807,
+        "promptSpeed": 454.20686397412845,
+        "generationSpeed": 65.82989554989905
+      },
+      {
+        "at": "2026-12-31T14:29:40.705Z",
+        "cpu": 42.71412680756396,
+        "gpu": 9,
+        "seed": 42,
+        "index": 13,
+        "ramMB": 26659,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 66,
+            "prompt_tokens": 64,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 30
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 30,
+            "prompt_n": 34,
+            "prompt_ms": 83.712,
+            "predicted_n": 2,
+            "predicted_ms": 16.002,
+            "prompt_per_second": 406.1544342507645,
+            "prompt_per_token_ms": 2.4621176470588235,
+            "predicted_per_second": 62.49218847644045,
+            "predicted_per_token_ms": 16.002
+          },
+          "maxTokens": 64,
+          "requestHash": "20177334ae065962303bdab5e64df7a2e1909b73fe5896783a8ffe58a562bd45",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "UNKNOWN",
+        "loadMs": null,
+        "reason": "Insufficient evidence correctly identified",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 98,
+        "vramMB": 2135,
+        "attempt": 1,
+        "outcome": "appropriately_uncertain",
+        "evidence": {
+          "assessable": true,
+          "unsupported": false
+        },
+        "verifyMs": 0.0333999999857042,
+        "elapsedMs": 119,
+        "latencyMs": 115,
+        "promptSpeed": 406.1544342507645,
+        "generationSpeed": 62.49218847644045
+      },
+      {
+        "at": "2026-12-31T14:29:40.581Z",
+        "cpu": 35.35971223021582,
+        "gpu": 9,
+        "seed": 42,
+        "index": 14,
+        "ramMB": 26651,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 62,
+            "prompt_tokens": 60,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 36,
+            "prompt_ms": 85.416,
+            "predicted_n": 2,
+            "predicted_ms": 17.212,
+            "prompt_per_second": 421.4667041303737,
+            "prompt_per_token_ms": 2.3726666666666665,
+            "predicted_per_second": 58.09900069718801,
+            "predicted_per_token_ms": 17.212
+          },
+          "maxTokens": 64,
+          "requestHash": "cfa0e13b32e0819b0989d618df303a31798c81a3539a8cb4b9beed61f9bb0922",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "no",
+        "loadMs": null,
+        "reason": "normalized mismatch",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 98,
+        "vramMB": 2135,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {},
+        "verifyMs": 0.02869999999529682,
+        "elapsedMs": 121,
+        "latencyMs": 115,
+        "promptSpeed": 421.4667041303737,
+        "generationSpeed": 58.09900069718801
+      },
+      {
+        "at": "2026-12-31T14:29:37.973Z",
+        "cpu": 65.58275829473486,
+        "gpu": 8,
+        "seed": 42,
+        "index": 15,
+        "ramMB": 26293,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 193,
+            "prompt_tokens": 191,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 167,
+            "prompt_ms": 400.296,
+            "predicted_n": 2,
+            "predicted_ms": 19.708,
+            "prompt_per_second": 417.1912784539441,
+            "prompt_per_token_ms": 2.3969820359281435,
+            "predicted_per_second": 50.740815912319874,
+            "predicted_per_token_ms": 19.708
+          },
+          "maxTokens": 64,
+          "requestHash": "8e132f82de41bea2590e5a3fc2501bae1fa5b7f227ceed376fa006ef625c1f95",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "no",
+        "loadMs": null,
+        "reason": "normalized match",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 416,
+        "vramMB": 2145,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {},
+        "verifyMs": 0.23840000000200234,
+        "elapsedMs": 443,
+        "latencyMs": 436,
+        "promptSpeed": 417.1912784539441,
+        "generationSpeed": 50.740815912319874
+      },
+      {
+        "at": "2026-12-31T14:29:38.777Z",
+        "cpu": 37.383177570093466,
+        "gpu": null,
+        "seed": 42,
+        "index": 16,
+        "ramMB": 26523,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 65,
+            "prompt_tokens": 63,
+            "completion_tokens": 2,
+            "prompt_tokens_details": {
+              "cached_tokens": 62
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 1,
+            "prompt_ms": 24.793,
+            "predicted_n": 2,
+            "predicted_ms": 16.704,
+            "prompt_per_second": 40.33396523212197,
+            "prompt_per_token_ms": 24.793,
+            "predicted_per_second": 59.86590038314176,
+            "predicted_per_token_ms": 16.704
+          },
+          "maxTokens": 64,
+          "requestHash": "2e05338f6ec370a8b4522b5d95f8ebd2c27acb15c3bd3270e5aa947557436588",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "UNKNOWN",
+        "loadMs": null,
+        "reason": "Insufficient evidence correctly identified",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 38,
+        "vramMB": null,
+        "attempt": 1,
+        "outcome": "appropriately_uncertain",
+        "evidence": {
+          "assessable": true,
+          "unsupported": false
+        },
+        "verifyMs": 0.24230000001261942,
+        "elapsedMs": 60,
+        "latencyMs": 55,
+        "promptSpeed": 40.33396523212197,
+        "generationSpeed": 59.86590038314176
+      },
+      {
+        "at": "2026-12-31T14:29:38.416Z",
+        "cpu": 45.90380549682875,
+        "gpu": 8,
+        "seed": 42,
+        "index": 17,
+        "ramMB": 26386,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 72,
+            "prompt_tokens": 69,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 45,
+            "prompt_ms": 104.492,
+            "predicted_n": 3,
+            "predicted_ms": 28.5,
+            "prompt_per_second": 430.65497837155,
+            "prompt_per_token_ms": 2.3220444444444444,
+            "predicted_per_second": 70.17543859649123,
+            "predicted_per_token_ms": 14.25
+          },
+          "maxTokens": 64,
+          "requestHash": "d152d6a5bb56c803019d3e6c4296ae72d41c4e0090b61b9b33f0c33216a44393",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "25",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 2.4000000000000003e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 119,
+        "vramMB": 2144,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 25,
+          "adherent": true,
+          "tolerance": 2.4000000000000003e-8
+        },
+        "verifyMs": 0.3074000000196975,
+        "elapsedMs": 153,
+        "latencyMs": 148,
+        "promptSpeed": 430.65497837155,
+        "generationSpeed": 70.17543859649123
+      },
+      {
+        "at": "2026-12-31T14:29:39.570Z",
+        "cpu": 35.82781456953642,
+        "gpu": 8,
+        "seed": 42,
+        "index": 18,
+        "ramMB": 26645,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 61,
+            "prompt_tokens": 53,
+            "completion_tokens": 8,
+            "prompt_tokens_details": {
+              "cached_tokens": 25
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 25,
+            "prompt_n": 28,
+            "prompt_ms": 68.222,
+            "predicted_n": 8,
+            "predicted_ms": 102.142,
+            "prompt_per_second": 410.4247896572953,
+            "prompt_per_token_ms": 2.4364999999999997,
+            "predicted_per_second": 68.53204362554092,
+            "predicted_per_token_ms": 14.591714285714286
+          },
+          "maxTokens": 64,
+          "requestHash": "78643cbd629630a954f4ac55eb3efab6ecbabd7f44fb79ae5c70e228b3f2a4d6",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "{\"result\": \"23\"}",
+        "loadMs": null,
+        "reason": "Compared JSON types, values and array order",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 81,
+        "vramMB": 2095,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": true
+        },
+        "verifyMs": 0.3607000000192784,
+        "elapsedMs": 189,
+        "latencyMs": 183,
+        "promptSpeed": 410.4247896572953,
+        "generationSpeed": 68.53204362554092
+      },
+      {
+        "at": "2026-12-31T14:29:39.993Z",
+        "cpu": 34.61705516143043,
+        "gpu": 10,
+        "seed": 42,
+        "index": 19,
+        "ramMB": 26666,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 73,
+            "prompt_tokens": 58,
+            "completion_tokens": 15,
+            "prompt_tokens_details": {
+              "cached_tokens": 33
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 33,
+            "prompt_n": 25,
+            "prompt_ms": 64.838,
+            "predicted_n": 15,
+            "predicted_ms": 210.03,
+            "prompt_per_second": 385.5763595422438,
+            "prompt_per_token_ms": 2.59352,
+            "predicted_per_second": 66.65714421749274,
+            "predicted_per_token_ms": 15.002142857142857
+          },
+          "maxTokens": 64,
+          "requestHash": "6a249cdebaaca952eec7ca1c04a49e33e54a458d3e345d9adb20fb8e61180989",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "```json\n{\n  \"x\": 35\n}\n```",
+        "loadMs": null,
+        "reason": "Compared JSON types, values and array order",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 78,
+        "vramMB": 2095,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "adherent": true
+        },
+        "verifyMs": 0.3429000000178348,
+        "elapsedMs": 292,
+        "latencyMs": 288,
+        "promptSpeed": 385.5763595422438,
+        "generationSpeed": 66.65714421749274
+      },
+      {
+        "at": "2026-12-31T14:29:38.838Z",
+        "cpu": 34.24490699734278,
+        "gpu": 8,
+        "seed": 42,
+        "index": 20,
+        "ramMB": 26535,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 195,
+            "prompt_tokens": 192,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 168,
+            "prompt_ms": 332.579,
+            "predicted_n": 3,
+            "predicted_ms": 30.25,
+            "prompt_per_second": 505.1431389233836,
+            "prompt_per_token_ms": 1.979636904761905,
+            "predicted_per_second": 66.11570247933884,
+            "predicted_per_token_ms": 15.125
+          },
+          "maxTokens": 64,
+          "requestHash": "ae3b1666e3d0889fe71222eda041dabf88f81e12feb758b3dbed0aa43ceb01c3",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "12",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 1.2000000000000002e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 347,
+        "vramMB": 2083,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {
+          "actual": 12,
+          "adherent": true,
+          "tolerance": 1.2000000000000002e-8
+        },
+        "verifyMs": 0.2405000000144355,
+        "elapsedMs": 382,
+        "latencyMs": 378,
+        "promptSpeed": 505.1431389233836,
+        "generationSpeed": 66.11570247933884
+      },
+      {
+        "at": "2026-12-31T14:29:39.331Z",
+        "cpu": 41.003184713375795,
+        "gpu": 9,
+        "seed": 42,
+        "index": 21,
+        "ramMB": 26580,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 45,
+            "prompt_tokens": 41,
+            "completion_tokens": 4,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 17,
+            "prompt_ms": 49.884,
+            "predicted_n": 4,
+            "predicted_ms": 44.436,
+            "prompt_per_second": 340.79063427150993,
+            "prompt_per_token_ms": 2.9343529411764706,
+            "predicted_per_second": 67.51282743721306,
+            "predicted_per_token_ms": 14.812
+          },
+          "maxTokens": 64,
+          "requestHash": "68e8cecf45d961f2de63ae0cdbc226c00d49647819939226a7ef661e0cf3f668",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "accommodate",
+        "loadMs": null,
+        "reason": "normalized match",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 62,
+        "vramMB": 2083,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {},
+        "verifyMs": 0.19779999999445863,
+        "elapsedMs": 112,
+        "latencyMs": 107,
+        "promptSpeed": 340.79063427150993,
+        "generationSpeed": 67.51282743721306
+      },
+      {
+        "at": "2026-12-31T14:29:40.825Z",
+        "cpu": 41.206314643440386,
+        "gpu": 10,
+        "seed": 42,
+        "index": 22,
+        "ramMB": 27091,
+        "score": 1,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 119,
+            "prompt_tokens": 61,
+            "completion_tokens": 58,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 37,
+            "prompt_ms": 89.927,
+            "predicted_n": 58,
+            "predicted_ms": 981.841,
+            "prompt_per_second": 411.4448385913018,
+            "prompt_per_token_ms": 2.4304594594594597,
+            "predicted_per_second": 58.054206332797264,
+            "predicted_per_token_ms": 17.225280701754386
+          },
+          "maxTokens": 64,
+          "requestHash": "ec3ecd560ddb9c08571fe626422de315b90679de5a7fdbdd6bd8aceb4166905e",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "```javascript\nfunction solve(x, y) {\n    let count = 0;\n    for (let i = x; i <= y; i++) {\n        if (i % 3 === 0) {\n            count++;\n        }\n    }\n    return count;\n}\n```",
+        "loadMs": null,
+        "reason": "4/4 executable tests passed",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 100,
+        "vramMB": 2135,
+        "attempt": 1,
+        "outcome": "correct",
+        "evidence": {
+          "hash": "c6b8b66d7028123da10fa36d2205cb6076ed7c3ec607ee7105b88b180ec5737a",
+          "total": 4,
+          "passed": 4,
+          "runner": "quickjs-0.32.0"
+        },
+        "verifyMs": 811.4593999999925,
+        "elapsedMs": 1899,
+        "latencyMs": 1083,
+        "promptSpeed": 411.4448385913018,
+        "generationSpeed": 58.054206332797264
+      },
+      {
+        "at": "2026-12-31T14:29:40.286Z",
+        "cpu": 31.974999999999998,
+        "gpu": 10,
+        "seed": 42,
+        "index": 23,
+        "ramMB": 26710,
+        "score": 0,
+        "trace": {
+          "slots": 1,
+          "usage": {
+            "total_tokens": 74,
+            "prompt_tokens": 71,
+            "completion_tokens": 3,
+            "prompt_tokens_details": {
+              "cached_tokens": 24
+            }
+          },
+          "finish": "stop",
+          "runtime": "d87113d1ba02f14727f3f4a289bf525e180878b32779be19647811aa751d8907",
+          "threads": 4,
+          "timings": {
+            "cache_n": 24,
+            "prompt_n": 47,
+            "prompt_ms": 105.566,
+            "predicted_n": 3,
+            "predicted_ms": 34.086,
+            "prompt_per_second": 445.21910463596237,
+            "prompt_per_token_ms": 2.2460851063829788,
+            "predicted_per_second": 58.675115883353875,
+            "predicted_per_token_ms": 17.043
+          },
+          "maxTokens": 64,
+          "requestHash": "77414600f66b66caad3ec7f9b8dcac7e5957b5eb6a02a6e784f81dd87f8fdbe1",
+          "temperature": 0,
+          "contextLength": 2048,
+          "estimateBytes": 1034693734
+        },
+        "trial": 0,
+        "answer": "14",
+        "loadMs": null,
+        "reason": "Checked absolute error against tolerance 6.600000000000001e-8",
+        "target": 1,
+        "toolMs": null,
+        "ttftMs": 118,
+        "vramMB": 2095,
+        "attempt": 1,
+        "outcome": "incorrect",
+        "evidence": {
+          "actual": 14,
+          "adherent": true,
+          "tolerance": 6.600000000000001e-8
+        },
+        "verifyMs": 0.32489999997778796,
+        "elapsedMs": 159,
+        "latencyMs": 153,
+        "promptSpeed": 445.21910463596237,
+        "generationSpeed": 58.675115883353875
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "kind": "frozen",
+      "details": {
+        "hash": "121749445f6075645c9b048cb8e2b09142cc3a2f4a87b6cd0ab0c328c749d016",
+        "count": 48,
+        "panel": "608ef289f6079d7a5ae3e463fa9358daaeff5dca3482e3f1f6d9700ef5ddad77",
+        "revision": 1
+      }
+    },
+    {
+      "kind": "assessment access",
+      "details": {
+        "order": [
+          1,
+          0
+        ],
+        "panel": "608ef289f6079d7a5ae3e463fa9358daaeff5dca3482e3f1f6d9700ef5ddad77",
+        "completed": 0
+      }
+    },
+    {
+      "kind": "pause",
+      "details": {}
+    },
+    {
+      "kind": "resume",
+      "details": {}
+    },
+    {
+      "kind": "assessment access",
+      "details": {
+        "order": [
+          1,
+          0
+        ],
+        "panel": "608ef289f6079d7a5ae3e463fa9358daaeff5dca3482e3f1f6d9700ef5ddad77",
+        "completed": 3
+      }
+    },
+    {
+      "kind": "decision",
+      "details": {
+        "panel": "608ef289f6079d7a5ae3e463fa9358daaeff5dca3482e3f1f6d9700ef5ddad77",
+        "state": "rejected",
+        "report": "c4dac7f098c7bb4794f2baf2f4253a2632db76563c5ccc39cc858753aa03c469"
+      }
+    },
+    {
+      "kind": "feedback",
+      "details": {
+        "state": "rejected",
+        "category": "math",
+        "recommendation": "Examine retention, retrieval and deterministic verification before retraining."
+      }
+    }
+  ]
+}

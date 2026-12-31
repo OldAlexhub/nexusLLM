@@ -83,6 +83,8 @@ export function memoryBlock(mems: Memory[]): string {
 }
 
 export interface PrepareInput {
+  /** Internal only. Created after champion scope and route admission checks. */
+  champion?: {id:string;userId:string;sha256:string};
   route?: Route;
   /** Optional comparison context, never read from an incoming chat request. */
   evaluationContext?: number;
@@ -286,8 +288,9 @@ export class ChatService {
           w.modelId === model.id && w.kind === "chat" && w.state === "ready",
       );
     if (!loaded) input.onStatus?.(`Loading ${model.name}…`);
-    const worker =
-      input.config?.adapterId && this.training
+    const worker = input.champion && this.training
+      ? (await this.training.evaluationModel(input.tenantId,input.champion.id,model.id,input.champion.userId,input.champion.sha256)).model
+      : input.config?.adapterId && this.training
         ? input.adapterEvaluation
           ? (
               await this.training.evaluationModel(
@@ -526,7 +529,7 @@ export class ChatService {
       return {
         lease,
         model,
-        adapterId: input.config?.adapterId ?? null,
+        adapterId: input.champion?.id ?? input.config?.adapterId ?? null,
         params: {
           messages,
           maxTokens,

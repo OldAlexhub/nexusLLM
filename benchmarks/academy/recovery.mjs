@@ -204,10 +204,11 @@ try {
     0,
   );
   await ctx.jobs.stop();
+  await ctx.db.exec(readFileSync("scripts/rollback-phase9.sql", "utf8"));
   await ctx.db.exec(readFileSync("scripts/rollback-phase8.sql", "utf8"));
   await ctx.db.exec(readFileSync("scripts/rollback-phase7.sql", "utf8"));
   out.migration = await ctx.db.migrate(schemaMigrations);
-  assert.deepEqual(out.migration, ["pg_025_academy","pg_026_continuous"]);
+  assert.deepEqual(out.migration, ["pg_025_academy","pg_026_continuous","pg_027_evolution"]);
   writeFileSync(
     "benchmarks/results/academy-recovery.json",
     JSON.stringify(out, null, 2) + "\n",

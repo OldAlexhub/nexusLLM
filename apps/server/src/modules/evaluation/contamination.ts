@@ -55,6 +55,9 @@ export function detector(items: Item[]) {
     return false;
   };
 }
+export async function sealed(db:Db,tenant:string) {
+  return db.all<{hash:string;items:{item:Item}[]}>("SELECT hash,items FROM evolution_panels WHERE tenant_id=? ORDER BY hash",[tenant]);
+}
 export async function guardTraining(
   db: Db,
   tenant: string,
@@ -71,6 +74,7 @@ export async function guardTraining(
   );
   const check = detector([
     ...library,
+    ...(await sealed(db,tenant)).flatMap(p=>p.items.map(x=>x.item)),
     ...packs.flatMap((p) => JSON.parse(p.cases) as Item[]),
   ]);
   if (

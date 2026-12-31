@@ -1,5 +1,5 @@
 import type { Db } from "../db";
-import { detector } from "../evaluation/contamination";
+import { detector, sealed } from "../evaluation/contamination";
 import { library, libraryHash } from "../evaluation/library";
 import type { Item } from "../evaluation/definition";
 import { hash, math, normal, restricted, type Policy } from "./diagnosis";
@@ -74,9 +74,10 @@ export async function partitions(db: Db, t: string) {
     "SELECT DISTINCT ON (sha256) sha256,cases FROM evaluation_suites WHERE tenant_id=? AND lab_pack IS NOT NULL ORDER BY sha256",
     [t],
   );
+  const panels=await sealed(db,t);
   return guard(
-    [...library, ...packs.flatMap((p) => JSON.parse(p.cases) as Item[])],
-    hash(libraryHash + packs.map((p) => p.sha256).join(",")),
+    [...library,...panels.flatMap(p=>p.items.map(x=>x.item)), ...packs.flatMap((p) => JSON.parse(p.cases) as Item[])],
+    hash(libraryHash + panels.map(p=>p.hash).join(",") + packs.map((p) => p.sha256).join(",")),
   );
 }
 export type Guard = ReturnType<typeof guard>;

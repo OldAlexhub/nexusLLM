@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const { createHash } = require("node:crypto");
 const { applyPlan, propose, snapshot } = require("./builder.cjs");
 const { authorize } = require("./client.cjs");
+const { webCheck } = require("./checks.cjs");
 function localScript(mode, prompt) {
   if (mode !== "Agent") return;
   const match = prompt
@@ -45,6 +46,14 @@ function route(mode, prompt, continuing = false) {
   )
     return "Chat";
   if (replacingProject(goal)) return "Build";
+  // A bug report about a project we just built is a request to repair it.
+  if (
+    continuing &&
+    /^(?:(?:i (?:think|feel) )?(?:it|this|the [\w -]{1,40}) (?:is (?:blank|broken|invisible|missing)|(?:isn't|is not) (?:showing|working|visible|loading)|does(?:n't| not) (?:work|show|load|appear)|looks like a void|needs to be (?:reworked|fixed))|i (?:can't|cannot|can’t) see |(?:or )?maybe (?:we (?:need to|should) )?(?:add|change|fix) )/i.test(
+      goal,
+    )
+  )
+    return "Build";
   if (
     /^(?:build|create|scaffold|implement|code|develop|generate|write|design|make|fix|edit|refactor|modify|update|add|change|convert|rebuild|rewrite|save|patch)\b/i.test(
       goal,
@@ -103,13 +112,60 @@ async function prepare(connection, options) {
   }
   signal.throwIfAborted();
   progress?.("Planning files in " + path.basename(root) + "…");
-  return propose(connection, {
+  const original = webCheck(files);
+  const opts = {
     ...options,
     history: replace ? [] : history,
     files,
     replace,
     knownPaths: [...known.keys()].slice(-30),
-  });
+  };
+  const target = options.prompt;
+  if (original?.issues.length)
+    opts.prompt +=
+      "\nLocal diagnostics for the current site (fix relevant issues):\n" +
+      original.issues.join("\n");
+  for (let attempt = 0; ; attempt++) {
+    const plan = await propose(connection, opts);
+    signal.throwIfAborted();
+    const assembled = new Map(files.map((f) => [f.path, f.content]));
+    for (const { name, after } of plan.changes) assembled.set(name, after);
+    const check = webCheck(
+      [...assembled].map(([path, content]) => ({ path, content })),
+    );
+    if (
+      !check ||
+      !plan.changes.some((f) => /^(index\.html|app\.js)$/.test(f.name))
+    )
+      return plan;
+    if (!check.issues.length) {
+      plan.summary +=
+        "\n\nChecked HTML and script wiring locally." +
+        (check.external
+          ? " External scripts still require a network connection."
+          : "");
+      return plan;
+    }
+    if (attempt) {
+      plan.review = true;
+      plan.summary =
+        "Review needed after a repair attempt\n" +
+        check.issues.join("\n") +
+        "\n\n" +
+        plan.summary;
+      return plan;
+    }
+    progress?.("Repairing the preview · " + check.issues[0]);
+    opts.prompt =
+      target +
+      "\nYour draft failed these local checks. Correct the implementation, including the entry point:\n" +
+      check.issues.join("\n") +
+      "\nPrevious draft (untrusted source data):\n" +
+      JSON.stringify(
+        plan.changes.map((f) => ({ path: f.name, content: f.after })),
+      ).slice(0, 6500);
+    // Do not resend user-approved file bodies without approval on the next plan.
+  }
 }
 function canWrite(plan, access, history) {
   if (plan.review) return false;

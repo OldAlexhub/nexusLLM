@@ -8,6 +8,42 @@
   --mint: #7de3c9;
   --text: #e9edf2;
 }
+#stop {
+  margin-left: 4px;
+  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+}
+#send.working {
+  width: auto;
+  font-size: 13px;
+  padding: 5px 11px;
+  margin-left: 4px;
+}
+#queue,
+#queue[hidden] + #send.working {
+  margin-left: auto;
+}
+#queued {
+  max-height: 16vh;
+  overflow: auto;
+}
+#queued > div {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+#queued button:first-child {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 * {
   box-sizing: border-box;
 }

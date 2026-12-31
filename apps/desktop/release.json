@@ -1,7 +1,7 @@
 {
   "name": "Nexus-AI-Workspace-Setup.exe",
-  "version": "0.1.1",
-  "bytes": 123661003,
-  "sha256": "7209722ebcadebdfaabe4e74cc889e53f430b6d3c74823438d8235d4f7f335c8",
-  "signature": "jlDNFyR5LzTH8vP/htBk6eIGLYU0Mw1z1Z/ylxg6YbVovXTmXIQOoTDyMd8NeytFnfFJfzVJs5XtheLdMhm0Cw=="
+  "version": "0.1.2",
+  "bytes": 123658594,
+  "sha256": "e6cab6b808cbd35431e91168b0b811e2a8c406112a30e0bc2c5fd1b368f8b4c8",
+  "signature": "WPWLLM08LWGtf9T829l/37cHjH/wIn2QOObak7KMIuJfFlU3lYr4YPlVaFHt3yCAYvJ58i2p2uRZmW3iZu7iAg=="
 }

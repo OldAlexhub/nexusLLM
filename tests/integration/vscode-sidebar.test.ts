@@ -16,6 +16,7 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const requests: any[] = [];
+  let holdPlan = false;
   const key = "fake-project-key";
   const memory = new Map<string, unknown>();
   memory.set("chat:fixture", [
@@ -92,6 +93,27 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
       });
     const body = JSON.parse(options.body);
     requests.push(body);
+    if (holdPlan && body.response_format?.json_schema.schema.properties.paths) {
+      holdPlan = false;
+      return new Promise<Response>((_, reject) => {
+        options.signal.addEventListener(
+          "abort",
+          () => reject(options.signal.reason),
+          { once: true },
+        );
+      });
+    }
+    if (body.nexus_skill) {
+      return Response.json({
+        nexus: {
+          skill: "research",
+          citations: [
+            { url: "https://example.com/doc", title: "Documentation" },
+          ],
+        },
+        choices: [{ message: { content: "Confirmed by a source [1]" } }],
+      });
+    }
     const content = body.response_format
       ? JSON.stringify(
           body.response_format.json_schema.schema.properties.paths
@@ -100,9 +122,11 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
                 paths: ["index.html"],
               }
             : {
-                content: body.messages.at(-1).content.includes("3d earth")
-                  ? "<main>Earth</main>"
-                  : "<main>result</main>",
+                content: body.messages.at(-1).content.includes("add the sun")
+                  ? "<main>Earth and Sun</main>"
+                  : body.messages.at(-1).content.includes("3d earth")
+                    ? "<main>Earth</main>"
+                    : "<main>result</main>",
               },
         )
       : "Answer <img src=x> ✓";
@@ -217,6 +241,59 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     expect(await readFile(join(root, "index.html"), "utf8")).toBe(
       "<main>Earth</main>",
     );
+    await page.fill("#prompt", "Hello, who built you ?");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".reply:has-text('Mohamed Gad')");
+    await page.fill("#prompt", "Search the web who is Mohamed Gad");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".source:has-text('Documentation')");
+    expect(requests.at(-1).nexus_skill.input.query).toBe("who is Mohamed Gad");
+    expect(JSON.stringify(requests.at(-1))).not.toContain("Earth");
+    holdPlan = true;
+    await page.fill(
+      "#prompt",
+      "the earth is not showing, it looks like a void",
+    );
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("#status:has-text('Planning project')");
+    await page.fill("#prompt", "Discard this");
+    await page.click("#queue");
+    await page.click("#queued [aria-label='Remove from queue']");
+    await page.fill("#prompt", "Explain the lighting");
+    await page.press("#prompt", "Control+Shift+Enter");
+    await page.waitForSelector(
+      "#queued button:has-text('Explain the lighting')",
+    );
+    await page.fill("#prompt", "maybe add the sun");
+    await page.press("#prompt", "Enter");
+    await page.fill("#prompt", "my unsent draft");
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".request:last-of-type") ||
+        [...document.querySelectorAll(".request")].at(-1)?.textContent ===
+          "Explain the lighting",
+    );
+    await page.waitForSelector("#send[aria-label='Send']");
+    expect(await page.inputValue("#prompt")).toBe("my unsent draft");
+    expect(await page.locator(".reply").last().innerText()).toContain("Answer");
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
+      "<main>Earth and Sun</main>",
+    );
+    expect(requests.at(-1).nexus_editor).toBe("ask");
+    expect(JSON.stringify(requests)).not.toContain("Discard this");
+    expect(await page.locator(".failed:has-text('Stopped')").count()).toBe(0);
+    holdPlan = true;
+    await page.fill("#prompt", "Fix the lighting");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("#status:has-text('Planning project')");
+    await page.fill("#prompt", "A paused question");
+    await page.click("#queue");
+    await page.waitForSelector("#queued button");
+    await page.click("#stop");
+    await page.waitForSelector(".failed:has-text('Stopped')");
+    await page.click("button:has-text('Paused')");
+    expect(await page.inputValue("#prompt")).toBe("A paused question");
+    expect(JSON.stringify(requests)).not.toContain("A paused question");
     await page.click("#new");
     await page.waitForSelector("#build");
     expect(await page.locator("#history option").count()).toBe(4);

@@ -16,6 +16,7 @@ const tmp = mkdtempSync(join(tmpdir(), "nexus-app-test-")),
 mkdirSync(root);
 writeFileSync(join(root, "april notes.txt"), "local-only sample 946");
 const modelRequests = [];
+let holdPlan = false;
 const server = createServer(async (req, res) => {
   if (req.headers.authorization !== "Bearer fixture")
     return res.writeHead(401).end();
@@ -25,7 +26,7 @@ const server = createServer(async (req, res) => {
     return res.end(
       JSON.stringify({
         version: 1,
-        capabilities: { desktopSkills: ["vscode"] },
+        capabilities: { desktopSkills: ["vscode"], editorResearch: true },
       }),
     );
   if (req.url === "/v1/models")
@@ -39,6 +40,30 @@ const server = createServer(async (req, res) => {
   const body = JSON.parse(raw);
   modelRequests.push(raw);
   const schema = body.response_format?.json_schema.schema;
+  if (holdPlan && schema?.properties.paths) {
+    holdPlan = false;
+    return;
+  }
+  if (body.nexus_skill) {
+    return res.end(
+      JSON.stringify({
+        nexus: {
+          skill: "research",
+          citations: [
+            { title: "Official docs", url: "https://example.com/docs" },
+          ],
+        },
+        choices: [
+          {
+            message: {
+              content:
+                "Search verified [1]\n\nSources and retrieved evidence:\n\nEvidence",
+            },
+          },
+        ],
+      }),
+    );
+  }
   const content = schema
     ? JSON.stringify(
         schema.properties.paths
@@ -47,7 +72,9 @@ const server = createServer(async (req, res) => {
               content: body.messages
                 .at(-1)
                 .content.includes("Write only app.js")
-                ? "console.log('demo');"
+                ? body.messages.at(-1).content.includes("add the sun")
+                  ? "console.log('sun');"
+                  : "console.log('demo');"
                 : '<main>Test</main><script src="app.js"></script>',
             },
       )
@@ -142,6 +169,33 @@ try {
     }
   }
   await page.selectOption("#access", "Read only");
+  await ask("Hello, who built you ?");
+  assert.match(
+    await page.locator(".reply").last().innerText(),
+    /Mohamed Gad built NEXUS at Old Alex Hub/,
+  );
+  await ask("Remember that my project color is jade");
+  await page.click("#new");
+  await page.waitForSelector("#welcome");
+  await ask("What do you remember?");
+  assert.match(
+    await page.locator(".reply").last().innerText(),
+    /project color is jade/,
+  );
+  await ask("What color should I use?");
+  assert.match(modelRequests.at(-1), /project color is jade/);
+  await ask("Search the web who is Mohamed Gad");
+  assert.equal(
+    JSON.parse(modelRequests.at(-1)).nexus_skill.input.query,
+    "who is Mohamed Gad",
+  );
+  assert.doesNotMatch(modelRequests.at(-1), /jade|april notes/);
+  assert.equal(
+    await page.locator(".reply").last().innerText(),
+    "Search verified [1]",
+  );
+  await page.waitForSelector(".source:has-text('Official docs')");
+  await ask("forget memory 1");
   await ask("rename may notes.txt to march notes.txt");
   assert(!existsSync(join(root, "march notes.txt")));
   await ask("Build a project");
@@ -154,6 +208,31 @@ try {
     readFileSync(join(root, "app.js"), "utf8"),
     "console.log('demo');",
   );
+  holdPlan = true;
+  await page.fill("#prompt", "the earth is not showing, it looks like a void");
+  await page.press("#prompt", "Enter");
+  await page.waitForSelector("#progress:has-text('Planning project')");
+  await page.fill("#prompt", "What changed?");
+  await page.click("#queue");
+  await page.waitForSelector("#queued button");
+  await page.fill("#prompt", "maybe add the sun");
+  await page.press("#prompt", "Enter");
+  await page.fill("#prompt", "my draft");
+  await page.waitForSelector("#send[aria-label='Send']:enabled");
+  assert.equal(await page.inputValue("#prompt"), "my draft");
+  assert.equal(
+    readFileSync(join(root, "app.js"), "utf8"),
+    "console.log('sun');",
+  );
+  assert.equal(
+    JSON.parse(modelRequests.at(-1)).messages.at(-1).content,
+    "What changed?",
+  );
+  assert.equal(
+    await page.locator(".reply").last().innerText(),
+    "Welcome to the workspace",
+  );
+  await ask("Change the javascript project");
   await page.selectOption("#access", "Review");
   await ask("Change the javascript project");
   await page.waitForSelector(".failed");

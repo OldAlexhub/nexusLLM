@@ -4,6 +4,16 @@ Run the x64 installer from `apps/desktop/dist/Nexus-AI-Workspace-Setup.exe`. Thi
 
 Choose a folder, then select access for this session. Selecting another folder resets access to Review.
 
+## Working in Agent
+
+Ask directly in the composer. “Search the web for Three.js lighting” uses project research and shows source links. The server needs managed SearXNG or a working JSON provider, the Web research skill and explicit public queries enabled on the published project. Only put public information in a search request. For private context, keep the public query separate using **Web**. “Visit https://example.org and find pricing” offers a browser session. “Open Notepad” offers a reviewed PC task.
+
+During a build, **Enter** steers the draft before it can be saved. **Queue** or **Ctrl+Shift+Enter** saves a separate request. During chat, Enter queues a follow-up. Queued messages can be edited, reordered or removed. A stop, error or file review pauses pending messages in history. Select a paused message to put it back in the composer. **Shift+Enter** adds a line. **■** stops the current request.
+
+“Review this project” can propose relevant saved source files to send to the project model. You can decline. Builds check draft syntax where supported and inspect simple HTML entry points for common wiring and lighting problems. Nexus attempts one additional repair for these site checks. Inspect any remaining issues before applying. These checks do not prove a site rendered successfully.
+
+“Remember that I prefer TypeScript” saves a personal note across chats in this desktop connection. “What do you remember?” lists saved notes. “Forget memory 1” removes one. Notes provide context to the project model for chat replies. They stay separate from Studio, VS Code and public search queries. Disconnecting removes local notes and chats. Past messages may contain copies of saved information.
+
 | Access | Local actions |
 | --- | --- |
 | Read only | Chat, explicit attachments and optional research. No project writes, scripts or PC tasks. |
@@ -25,7 +35,7 @@ Search is limited to the selected folder, 20,000 entries, 50 results and 32 MiB 
 
 ## Updates
 
-Install 0.1.1 from Studio once if you have 0.1.0. Connected clients check at launch and every six hours, or choose **Check for updates**. The server requires a key for a published project with VS Code enabled. Nexus checks the release signature against its bundled public key and verifies the download size and SHA-256 before starting Windows setup with your approval. Save drafts first. Windows may show an unknown publisher because the EXE has no Authenticode signature.
+Install the latest version from Studio once if you have 0.1.0. Connected clients check at launch and every six hours, or choose **Check for updates**. The server requires a key for a published project with VS Code enabled. Nexus checks the release signature against its bundled public key and verifies the download size and SHA-256 before starting Windows setup with your approval. Save drafts first. Windows may show an unknown publisher because the EXE has no Authenticode signature.
 
 ## Build from source
 

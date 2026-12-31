@@ -1,7 +1,7 @@
 {
   "name": "nexus-ai-workspace",
   "productName": "Nexus AI Workspace",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A folder-based desktop assistant for your self-hosted Nexus project",
   "author": "Old Alex Hub, LLC",
   "private": true,
@@ -22,7 +22,6 @@
     "appId": "com.oldalexhub.nexus.workspace",
     "files": [
       "main.cjs",
-      "files.cjs",
       "updates.cjs",
       "update-key.pem",
       "preload.cjs",
@@ -36,18 +35,24 @@
         "to": "core",
         "filter": [
           "client.cjs",
+          "context.cjs",
+          "files.cjs",
+          "work.cjs",
+          "followups.js",
           "builder.cjs",
           "conversation.cjs",
           "browser-agent.cjs",
           "routines.cjs",
           "tasks.cjs",
-          "agent.cjs"
+          "agent.cjs",
+          "memory.cjs",
+          "checks.cjs"
         ]
       }
     ],
     "win": {
       "icon": "icon.png",
-      "signAndEditExecutable": false,
+      "signExecutable": false,
       "artifactName": "Nexus-AI-Workspace-Setup.exe"
     },
     "nsis": {

@@ -10,6 +10,11 @@ const mode = $("mode"),
 let state = {},
   lastReply;
 const send = (type, fields = {}) => api.postMessage({ type, ...fields });
+const follow = window.nexusFollowups({
+  submit: (fields) => send("follow", fields),
+  stop: () => send("stop"),
+  notice,
+});
 function node(tag, text, cls) {
   const el = document.createElement(tag);
   el.textContent = text ?? "";
@@ -72,7 +77,10 @@ function controls() {
     Browser: "What should I find on this site?",
     Task: "Open Calculator then open Notepad",
   }[mode.value];
-  $("send").disabled = !!(state.busy ? !state.stoppable : state.files);
+  follow.render(state.work, state.stoppable, !!(state.busy || state.files));
+  if (state.work) {
+    for (const id of ["mode", "add", "web"]) $(id).hidden = true;
+  } else mode.hidden = false;
 }
 function render(s) {
   state = s;
@@ -108,6 +116,23 @@ function render(s) {
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
     format(lastReply, t.answer);
     $("messages").append(req, by, lastReply);
+    if (t.preview !== undefined)
+      $("messages").append(node("pre", t.preview || "(Empty file)"));
+    for (const name of t.matches || []) {
+      const b = button(
+        name,
+        () => {
+          if (!follow.restore('Read "' + name + '"')) return;
+          mode.value = "Agent";
+          controls();
+        },
+        "source",
+      );
+      b.title = "Preview in this folder";
+      b.disabled = s.busy || t.folder !== s.destination;
+      $("messages").append(b);
+    }
+    if (!s.busy) follow.paused(t, $("messages"));
     if (
       (t.retry || (t.failed && t.mode === "Build")) &&
       i === s.turns.length - 1 &&
@@ -194,9 +219,6 @@ function render(s) {
   );
   $("status").textContent = s.status;
   $("status").hidden = !s.status;
-  $("send").textContent = s.busy ? "■" : "↑";
-  $("send").title = s.busy ? "Stop" : "Send (Enter)";
-  $("send").setAttribute("aria-label", s.busy ? "Stop" : "Send");
   for (const id of [
     "new",
     "menu",
@@ -213,9 +235,22 @@ function render(s) {
 }
 window.addEventListener("message", ({ data: m }) => {
   if (m.type === "state") render(m);
+  if (m.type === "work") {
+    if (state.work?.id === m.value.id) {
+      state.work = m.value;
+      const request = $("messages")
+        .querySelectorAll(".request")
+        .item(state.turns.length - 1);
+      if (request?.firstChild) request.firstChild.textContent = m.value.prompt;
+      controls();
+    }
+  }
+  if (m.type === "restore") follow.restore(m.text);
   if (m.type === "notice") notice(m.text);
   if (m.type === "accepted" || m.type === "reset") {
-    promptBox.value = query.value = url.value = "";
+    if (m.type === "reset") promptBox.value = "";
+    else follow.accepted(m.prompt);
+    query.value = url.value = "";
     notice("");
     $("web").setAttribute("aria-pressed", "false");
     if (m.type === "reset") mode.value = "Agent";
@@ -285,7 +320,7 @@ $("web").onclick = () => {
   if (!query.hidden) query.focus();
 };
 $("send").onclick = () => {
-  if (state.busy) return send("stop");
+  if (state.busy) return follow.follow(false);
   if (!query.hidden && !query.value.trim())
     return notice("Enter a public query for Web.");
   if (!url.hidden && !url.value.trim())
@@ -297,12 +332,6 @@ $("send").onclick = () => {
     query: query.hidden ? "" : query.value.trim(),
     start: url.hidden ? "" : url.value.trim(),
   });
-};
-promptBox.onkeydown = (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-    e.preventDefault();
-    if (!state.busy) $("send").click();
-  }
 };
 async function files(list) {
   if (state.busy || !state.project || $("add").hidden) return;

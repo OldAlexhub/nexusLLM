@@ -1,8 +1,28 @@
 const $ = (id) => document.getElementById(id),
   api = window.workspace,
   main = document.querySelector("main");
-let state = {},
+await import(
+  location.search === "?packaged"
+    ? "./core/followups.js"
+    : "../vscode/followups.js"
+);
+let work,
+  state = {},
   busy = false;
+const follow = window.nexusFollowups({
+  submit: async (data) => {
+    try {
+      const result = await api.invoke("follow", data);
+      if (result.error) return error(result.error);
+      if (result.restore) follow.restore(result.restore);
+      follow.accepted(data.text);
+    } catch (e) {
+      error(e.message);
+    }
+  },
+  notice: error,
+  stop: () => api.invoke("stop"),
+});
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   node.textContent = text ?? "";
@@ -28,8 +48,14 @@ function lock(value, action) {
   ))
     target.disabled = value;
   $("notice").disabled = false;
-  $("send").disabled = value && !["send", "run", "update"].includes(action);
-  $("send").textContent = value ? "Stop ■" : "Send ↑";
+  follow.render(
+    work,
+    value && ["send", "run", "update"].includes(action),
+    value || !!state.changes,
+  );
+  if (value && !work) $("send").textContent = "Working…";
+  if (value && action === "send") $("prompt").disabled = false;
+  if (!value) mode();
 }
 function mode() {
   const name = $("mode").value;
@@ -114,6 +140,7 @@ function render(s) {
         ),
       );
     messages.append(reply);
+    follow.paused(turn, messages);
     if (turn.preview !== undefined)
       messages.append(el("pre", turn.preview || "(Empty file)"));
     if (turn.mode === "Access" && !turn.failed)
@@ -234,7 +261,9 @@ async function invoke(action, data) {
     const result = await api.invoke(action, data);
     if (result.error) error(result.error);
     else if (["send", "new", "thread", "logout"].includes(action)) {
-      $("prompt").value = $("query").value = $("start").value = "";
+      if (action !== "send") $("prompt").value = "";
+      else if (!work) follow.accepted(data.prompt);
+      $("query").value = $("start").value = "";
       $("query").hidden = true;
       if (action !== "send" || $("mode").value === "Files")
         $("mode").value = "Agent";
@@ -244,11 +273,28 @@ async function invoke(action, data) {
   } catch (e) {
     error(e.message);
   } finally {
+    work = undefined;
     lock(false);
     $("progress").textContent = "";
   }
 }
 api.listen((value) => {
+  if (value?.snapshot) {
+    render(value.snapshot);
+    lock(true, "send");
+    return;
+  }
+  if (value?.work) {
+    if (!work) {
+      follow.accepted(value.work.prompt);
+      $("query").hidden = true;
+    }
+    if (work?.prompt !== value.work.prompt)
+      $("live").textContent = value.work.prompt;
+    work = value.work;
+    follow.render(work, true, true);
+    return;
+  }
   if (typeof value === "object" && "update" in value)
     return displayUpdate(value.update);
   if (typeof value === "string") $("progress").textContent = value;
@@ -291,7 +337,7 @@ $("web").onclick = () => {
   if (!$("query").hidden) $("query").focus();
 };
 $("send").onclick = () => {
-  if (busy) return api.invoke("stop");
+  if (busy) return follow.follow(false);
   if (!$("prompt").value.trim()) return $("prompt").focus();
   if (!$("query").hidden && !$("query").value.trim())
     return error("Enter a public query.");
@@ -301,11 +347,5 @@ $("send").onclick = () => {
     query: $("query").hidden ? "" : $("query").value.trim(),
     start: $("start").value.trim(),
   });
-};
-$("prompt").onkeydown = (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-    e.preventDefault();
-    if (!busy) $("send").click();
-  }
 };
 invoke("state");

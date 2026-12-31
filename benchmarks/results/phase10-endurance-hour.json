@@ -1,0 +1,1816 @@
+{
+  "profile": "hour",
+  "target": 3600000,
+  "wall": 1798729832038,
+  "startupMs": 542,
+  "elapsedMs": 3600010,
+  "iterations": 60,
+  "completed": true,
+  "errors": [],
+  "samples": [
+    {
+      "cpu": 41,
+      "gpu": {
+        "use": 4,
+        "free": 13915,
+        "used": 2063
+      },
+      "freeMB": 7619,
+      "diskMB": 232191,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 152,
+      "dbBytes": 14259903,
+      "uptime": 1,
+      "rss": 158867456,
+      "at": 1798729833061,
+      "chatMs": 67.88889999999992,
+      "memoryMs": 1.6011999999998352,
+      "boardMs": 131.60259999999994,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 34,
+      "gpu": {
+        "use": 4,
+        "free": 13920,
+        "used": 2058
+      },
+      "freeMB": 2883,
+      "diskMB": 232198,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 111,
+      "dbBytes": 14374591,
+      "uptime": 61,
+      "rss": 115539968,
+      "at": 1798729892792,
+      "chatMs": 20.800199999997858,
+      "memoryMs": 0.9435999999986961,
+      "boardMs": 129.4239000000016,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 24,
+      "gpu": {
+        "use": 10,
+        "free": 13915,
+        "used": 2063
+      },
+      "freeMB": 3469,
+      "diskMB": 232240,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 115,
+      "dbBytes": 14407359,
+      "uptime": 121,
+      "rss": 120500224,
+      "at": 1798729952920,
+      "chatMs": 155.41389999999956,
+      "memoryMs": 4.996199999994133,
+      "boardMs": 122.5112999999983,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 19,
+      "gpu": {
+        "use": 3,
+        "free": 13926,
+        "used": 2052
+      },
+      "freeMB": 6088,
+      "diskMB": 232239,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 117,
+      "dbBytes": 14407359,
+      "uptime": 181,
+      "rss": 122089472,
+      "at": 1798730012809,
+      "chatMs": 43.96330000000307,
+      "memoryMs": 3.482300000003306,
+      "boardMs": 112.2107000000251,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 2,
+        "free": 13930,
+        "used": 2048
+      },
+      "freeMB": 7983,
+      "diskMB": 232241,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 118,
+      "dbBytes": 14448319,
+      "uptime": 241,
+      "rss": 123068416,
+      "at": 1798730072766,
+      "chatMs": 9.049200000008568,
+      "memoryMs": 0.8018000000156462,
+      "boardMs": 125.13349999999627,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 2,
+        "free": 13903,
+        "used": 2075
+      },
+      "freeMB": 3734,
+      "diskMB": 232232,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 128,
+      "dbBytes": 14620351,
+      "uptime": 301,
+      "rss": 134144000,
+      "at": 1798730132999,
+      "chatMs": 47.13179999997374,
+      "memoryMs": 4.983399999968242,
+      "boardMs": 117.30270000000019,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 3,
+        "free": 13913,
+        "used": 2065
+      },
+      "freeMB": 6249,
+      "diskMB": 232233,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 125,
+      "dbBytes": 14620351,
+      "uptime": 361,
+      "rss": 130293760,
+      "at": 1798730192907,
+      "chatMs": 23.057800000009593,
+      "memoryMs": 4.34230000001844,
+      "boardMs": 141.6292999999714,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 24,
+      "gpu": {
+        "use": 5,
+        "free": 13748,
+        "used": 2230
+      },
+      "freeMB": 7900,
+      "diskMB": 232224,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 125,
+      "dbBytes": 14628543,
+      "uptime": 421,
+      "rss": 130650112,
+      "at": 1798730252896,
+      "chatMs": 32.66800000000512,
+      "memoryMs": 4.7295000000158325,
+      "boardMs": 150.92349999997532,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 6,
+        "free": 13839,
+        "used": 2139
+      },
+      "freeMB": 4509,
+      "diskMB": 232223,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 125,
+      "dbBytes": 14636735,
+      "uptime": 481,
+      "rss": 130871296,
+      "at": 1798730312916,
+      "chatMs": 55.164700000023004,
+      "memoryMs": 5.1124999999883585,
+      "boardMs": 149.22960000002058,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 5,
+        "free": 13700,
+        "used": 2278
+      },
+      "freeMB": 5208,
+      "diskMB": 232237,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 125,
+      "dbBytes": 14653119,
+      "uptime": 541,
+      "rss": 130994176,
+      "at": 1798730372846,
+      "chatMs": 10.510899999993853,
+      "memoryMs": 0.9151999999303371,
+      "boardMs": 134.18089999991935,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 2,
+        "free": 13548,
+        "used": 2430
+      },
+      "freeMB": 4015,
+      "diskMB": 232131,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 137,
+      "dbBytes": 14710463,
+      "uptime": 601,
+      "rss": 142848000,
+      "at": 1798730433065,
+      "chatMs": 49.65580000006594,
+      "memoryMs": 4.312399999937043,
+      "boardMs": 135.5505000000121,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 26,
+      "gpu": {
+        "use": 1,
+        "free": 13722,
+        "used": 2256
+      },
+      "freeMB": 1494,
+      "diskMB": 232163,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 127,
+      "dbBytes": 14759615,
+      "uptime": 661,
+      "rss": 132190208,
+      "at": 1798730492870,
+      "chatMs": 24.43900000001304,
+      "memoryMs": 4.634100000024773,
+      "boardMs": 124.76259999989998,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 30,
+      "gpu": {
+        "use": 38,
+        "free": 13679,
+        "used": 2299
+      },
+      "freeMB": 2657,
+      "diskMB": 232142,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 128,
+      "dbBytes": 14767807,
+      "uptime": 721,
+      "rss": 133918720,
+      "at": 1798730553010,
+      "chatMs": 156.06389999995008,
+      "memoryMs": 5.055999999982305,
+      "boardMs": 150.02630000002682,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 32,
+      "gpu": {
+        "use": 3,
+        "free": 13666,
+        "used": 2312
+      },
+      "freeMB": 1052,
+      "diskMB": 232139,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 128,
+      "dbBytes": 14792383,
+      "uptime": 781,
+      "rss": 133648384,
+      "at": 1798730612851,
+      "chatMs": 9.918599999975413,
+      "memoryMs": 1.0488999999361113,
+      "boardMs": 133.19860000000335,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 28,
+      "gpu": {
+        "use": 2,
+        "free": 13882,
+        "used": 2096
+      },
+      "freeMB": 2612,
+      "diskMB": 231909,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 140,
+      "dbBytes": 14792383,
+      "uptime": 841,
+      "rss": 146141184,
+      "at": 1798730672841,
+      "chatMs": 9.99420000007376,
+      "memoryMs": 0.8817999999737367,
+      "boardMs": 129.79610000003595,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 48,
+      "gpu": {
+        "use": 8,
+        "free": 13838,
+        "used": 2140
+      },
+      "freeMB": 1474,
+      "diskMB": 231883,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 149,
+      "dbBytes": 14833343,
+      "uptime": 903,
+      "rss": 155402240,
+      "at": 1798730734308,
+      "chatMs": 20.227700000046752,
+      "memoryMs": 0.8533999999053776,
+      "boardMs": 147.8395999999484,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 35,
+      "gpu": {
+        "use": 7,
+        "free": 13889,
+        "used": 2089
+      },
+      "freeMB": 1852,
+      "diskMB": 231902,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 139,
+      "dbBytes": 14857919,
+      "uptime": 961,
+      "rss": 145231872,
+      "at": 1798730792890,
+      "chatMs": 24.013800000073388,
+      "memoryMs": 5.430599999963306,
+      "boardMs": 124.44910000008531,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 30,
+      "gpu": {
+        "use": 6,
+        "free": 13865,
+        "used": 2113
+      },
+      "freeMB": 2504,
+      "diskMB": 231911,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 14882495,
+      "uptime": 1021,
+      "rss": 147058688,
+      "at": 1798730852933,
+      "chatMs": 54.48349999997299,
+      "memoryMs": 4.096199999912642,
+      "boardMs": 141.73730000003707,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 34,
+      "gpu": {
+        "use": 4,
+        "free": 13875,
+        "used": 2103
+      },
+      "freeMB": 1059,
+      "diskMB": 231908,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 14890687,
+      "uptime": 1081,
+      "rss": 148246528,
+      "at": 1798730912929,
+      "chatMs": 51.19969999999739,
+      "memoryMs": 4.890699999872595,
+      "boardMs": 131.71950000012293,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 3,
+        "free": 13880,
+        "used": 2098
+      },
+      "freeMB": 1047,
+      "diskMB": 231906,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 14898879,
+      "uptime": 1141,
+      "rss": 147562496,
+      "at": 1798730972936,
+      "chatMs": 54.11210000002757,
+      "memoryMs": 4.472999999998137,
+      "boardMs": 133.24809999996796,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 5,
+        "free": 13876,
+        "used": 2102
+      },
+      "freeMB": 1301,
+      "diskMB": 231902,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 152,
+      "dbBytes": 14948031,
+      "uptime": 1201,
+      "rss": 159318016,
+      "at": 1798731033080,
+      "chatMs": 73.69719999982044,
+      "memoryMs": 5.228300000075251,
+      "boardMs": 131.00490000005811,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 2,
+        "free": 13850,
+        "used": 2128
+      },
+      "freeMB": 948,
+      "diskMB": 231905,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 14997183,
+      "uptime": 1261,
+      "rss": 148119552,
+      "at": 1798731092949,
+      "chatMs": 58.30019999993965,
+      "memoryMs": 5.6502000000327826,
+      "boardMs": 147.26859999983571,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 31,
+      "gpu": {
+        "use": 2,
+        "free": 13838,
+        "used": 2140
+      },
+      "freeMB": 7187,
+      "diskMB": 231858,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 15046335,
+      "uptime": 1321,
+      "rss": 147308544,
+      "at": 1798731152897,
+      "chatMs": 8.984900000039488,
+      "memoryMs": 0.631800000090152,
+      "boardMs": 109.31649999995716,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 3,
+        "free": 13721,
+        "used": 2257
+      },
+      "freeMB": 6788,
+      "diskMB": 231897,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 15062719,
+      "uptime": 1381,
+      "rss": 148377600,
+      "at": 1798731212872,
+      "chatMs": 8.194499999983236,
+      "memoryMs": 0.546400000108406,
+      "boardMs": 106.95809999993071,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 24,
+      "gpu": {
+        "use": 2,
+        "free": 13714,
+        "used": 2264
+      },
+      "freeMB": 5050,
+      "diskMB": 231897,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 15095487,
+      "uptime": 1441,
+      "rss": 148180992,
+      "at": 1798731273038,
+      "chatMs": 147.4525999999605,
+      "memoryMs": 3.570300000021234,
+      "boardMs": 108.96770000015385,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 4,
+        "free": 13783,
+        "used": 2195
+      },
+      "freeMB": 7381,
+      "diskMB": 231898,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 152,
+      "dbBytes": 15136447,
+      "uptime": 1501,
+      "rss": 158556160,
+      "at": 1798731332985,
+      "chatMs": 18.780499999877065,
+      "memoryMs": 0.6284999998752028,
+      "boardMs": 105.83340000011958,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 6,
+        "free": 13894,
+        "used": 2084
+      },
+      "freeMB": 4032,
+      "diskMB": 231904,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 15161023,
+      "uptime": 1561,
+      "rss": 147898368,
+      "at": 1798731392874,
+      "chatMs": 8.225300000049174,
+      "memoryMs": 0.6759999999776483,
+      "boardMs": 132.42420000000857,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 28,
+      "gpu": {
+        "use": 2,
+        "free": 13609,
+        "used": 2369
+      },
+      "freeMB": 4965,
+      "diskMB": 231872,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 142,
+      "dbBytes": 15161023,
+      "uptime": 1621,
+      "rss": 148123648,
+      "at": 1798731452945,
+      "chatMs": 42.67549999989569,
+      "memoryMs": 3.640000000130385,
+      "boardMs": 114.54639999987558,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 37,
+      "gpu": {
+        "use": 3,
+        "free": 13776,
+        "used": 2202
+      },
+      "freeMB": 4384,
+      "diskMB": 231859,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 168,
+      "dbBytes": 15177407,
+      "uptime": 1681,
+      "rss": 175370240,
+      "at": 1798731512898,
+      "chatMs": 8.602000000188127,
+      "memoryMs": 1.4594999998807907,
+      "boardMs": 139.78389999992214,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 30,
+      "gpu": {
+        "use": 1,
+        "free": 13804,
+        "used": 2174
+      },
+      "freeMB": 6080,
+      "diskMB": 231768,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 168,
+      "dbBytes": 15210175,
+      "uptime": 1741,
+      "rss": 175812608,
+      "at": 1798731572921,
+      "chatMs": 8.168899999931455,
+      "memoryMs": 0.7590999999083579,
+      "boardMs": 125.25769999995828,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 47,
+      "gpu": {
+        "use": 6,
+        "free": 13922,
+        "used": 2056
+      },
+      "freeMB": 8501,
+      "diskMB": 231548,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 178,
+      "dbBytes": 15283903,
+      "uptime": 1802,
+      "rss": 185950208,
+      "at": 1798731633568,
+      "chatMs": 61.91079999995418,
+      "memoryMs": 5.090899999951944,
+      "boardMs": 126.5054999999702,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 5,
+        "free": 13926,
+        "used": 2052
+      },
+      "freeMB": 5242,
+      "diskMB": 231484,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 160,
+      "dbBytes": 15292095,
+      "uptime": 1861,
+      "rss": 167616512,
+      "at": 1798731692998,
+      "chatMs": 46.19430000009015,
+      "memoryMs": 5.454299999866635,
+      "boardMs": 131.90880000009201,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 26,
+      "gpu": {
+        "use": 3,
+        "free": 13926,
+        "used": 2052
+      },
+      "freeMB": 7615,
+      "diskMB": 231311,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 161,
+      "dbBytes": 15308479,
+      "uptime": 1921,
+      "rss": 167993344,
+      "at": 1798731753015,
+      "chatMs": 48.31060000020079,
+      "memoryMs": 4.8845000001601875,
+      "boardMs": 119.39409999991767,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 26,
+      "gpu": {
+        "use": 2,
+        "free": 13815,
+        "used": 2163
+      },
+      "freeMB": 4927,
+      "diskMB": 230954,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 161,
+      "dbBytes": 15324863,
+      "uptime": 1982,
+      "rss": 168116224,
+      "at": 1798731813134,
+      "chatMs": 151.2025999999605,
+      "memoryMs": 4.646500000031665,
+      "boardMs": 133.24120000004768,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 29,
+      "gpu": {
+        "use": 2,
+        "free": 13923,
+        "used": 2055
+      },
+      "freeMB": 5939,
+      "diskMB": 230670,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 161,
+      "dbBytes": 15365823,
+      "uptime": 2042,
+      "rss": 168624128,
+      "at": 1798731873386,
+      "chatMs": 155.61170000000857,
+      "memoryMs": 5.085400000214577,
+      "boardMs": 148.24399999994785,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 23,
+      "gpu": {
+        "use": 5,
+        "free": 13927,
+        "used": 2051
+      },
+      "freeMB": 5366,
+      "diskMB": 231983,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 174,
+      "dbBytes": 15423167,
+      "uptime": 2102,
+      "rss": 182390784,
+      "at": 1798731933658,
+      "chatMs": 168.88810000009835,
+      "memoryMs": 4.711200000252575,
+      "boardMs": 141.69180000014603,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 24,
+      "gpu": {
+        "use": 3,
+        "free": 13798,
+        "used": 2180
+      },
+      "freeMB": 1471,
+      "diskMB": 231879,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 160,
+      "dbBytes": 15431359,
+      "uptime": 2161,
+      "rss": 163483648,
+      "at": 1798731993048,
+      "chatMs": 47.91630000015721,
+      "memoryMs": 4.428599999751896,
+      "boardMs": 159.56409999961033,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 4,
+        "free": 13795,
+        "used": 2183
+      },
+      "freeMB": 5843,
+      "diskMB": 231923,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 156,
+      "dbBytes": 15496895,
+      "uptime": 2221,
+      "rss": 162942976,
+      "at": 1798732053058,
+      "chatMs": 47.6535000000149,
+      "memoryMs": 4.349000000394881,
+      "boardMs": 139.48290000017732,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 29,
+      "gpu": {
+        "use": 5,
+        "free": 13826,
+        "used": 2152
+      },
+      "freeMB": 6320,
+      "diskMB": 231896,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 156,
+      "dbBytes": 15513279,
+      "uptime": 2282,
+      "rss": 163127296,
+      "at": 1798732113215,
+      "chatMs": 151.93310000002384,
+      "memoryMs": 4.673699999693781,
+      "boardMs": 162.51049999985844,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 35,
+      "gpu": {
+        "use": 26,
+        "free": 13807,
+        "used": 2171
+      },
+      "freeMB": 2175,
+      "diskMB": 231891,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 156,
+      "dbBytes": 15521471,
+      "uptime": 2342,
+      "rss": 163377152,
+      "at": 1798732173110,
+      "chatMs": 63.93060000007972,
+      "memoryMs": 5.446500000078231,
+      "boardMs": 166.6394000002183,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 34,
+      "gpu": {
+        "use": 4,
+        "free": 13820,
+        "used": 2158
+      },
+      "freeMB": 1851,
+      "diskMB": 231887,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 155,
+      "dbBytes": 15611583,
+      "uptime": 2402,
+      "rss": 162418688,
+      "at": 1798732233484,
+      "chatMs": 44.41080000018701,
+      "memoryMs": 5.052000000141561,
+      "boardMs": 142.35030000004917,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 31,
+      "gpu": {
+        "use": 1,
+        "free": 13898,
+        "used": 2080
+      },
+      "freeMB": 6259,
+      "diskMB": 231943,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 15619775,
+      "uptime": 2462,
+      "rss": 147357696,
+      "at": 1798732293194,
+      "chatMs": 147.31300000008196,
+      "memoryMs": 4.318800000008196,
+      "boardMs": 166.35559999989346,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 4,
+        "free": 13558,
+        "used": 2420
+      },
+      "freeMB": 8060,
+      "diskMB": 231919,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 15627967,
+      "uptime": 2522,
+      "rss": 147394560,
+      "at": 1798732353141,
+      "chatMs": 53.53800000017509,
+      "memoryMs": 4.649600000120699,
+      "boardMs": 157.48310000030324,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 28,
+      "gpu": {
+        "use": 1,
+        "free": 13484,
+        "used": 2494
+      },
+      "freeMB": 4623,
+      "diskMB": 231913,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 15627967,
+      "uptime": 2582,
+      "rss": 147517440,
+      "at": 1798732413137,
+      "chatMs": 53.85960000008345,
+      "memoryMs": 4.821900000330061,
+      "boardMs": 155.16170000005513,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 20,
+      "gpu": {
+        "use": 2,
+        "free": 13665,
+        "used": 2313
+      },
+      "freeMB": 6347,
+      "diskMB": 231915,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 141,
+      "dbBytes": 15660735,
+      "uptime": 2642,
+      "rss": 147697664,
+      "at": 1798732473156,
+      "chatMs": 54.346300000324845,
+      "memoryMs": 4.554900000337511,
+      "boardMs": 168.07709999987856,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 4,
+        "free": 13785,
+        "used": 2193
+      },
+      "freeMB": 5254,
+      "diskMB": 231974,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 144,
+      "dbBytes": 15750847,
+      "uptime": 2702,
+      "rss": 150614016,
+      "at": 1798732533489,
+      "chatMs": 48.086899999994785,
+      "memoryMs": 4.6200999999418855,
+      "boardMs": 154.71510000014678,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 22,
+      "gpu": {
+        "use": 4,
+        "free": 13784,
+        "used": 2194
+      },
+      "freeMB": 5462,
+      "diskMB": 231919,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 132,
+      "dbBytes": 15759039,
+      "uptime": 2762,
+      "rss": 137998336,
+      "at": 1798732593144,
+      "chatMs": 50.25430000014603,
+      "memoryMs": 4.491600000299513,
+      "boardMs": 157.272699999623,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 20,
+      "gpu": {
+        "use": 8,
+        "free": 13635,
+        "used": 2343
+      },
+      "freeMB": 3807,
+      "diskMB": 231911,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 133,
+      "dbBytes": 15799999,
+      "uptime": 2822,
+      "rss": 138502144,
+      "at": 1798732653127,
+      "chatMs": 47.38090000022203,
+      "memoryMs": 3.591000000014901,
+      "boardMs": 152.43709999974817,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 29,
+      "gpu": {
+        "use": 2,
+        "free": 13699,
+        "used": 2279
+      },
+      "freeMB": 3438,
+      "diskMB": 231908,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 133,
+      "dbBytes": 15808191,
+      "uptime": 2882,
+      "rss": 138571776,
+      "at": 1798732713200,
+      "chatMs": 49.94650000007823,
+      "memoryMs": 5.353699999861419,
+      "boardMs": 152.3719000001438,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 31,
+      "gpu": {
+        "use": 3,
+        "free": 13693,
+        "used": 2285
+      },
+      "freeMB": 2249,
+      "diskMB": 231905,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 130,
+      "dbBytes": 15816383,
+      "uptime": 2942,
+      "rss": 136212480,
+      "at": 1798732773151,
+      "chatMs": 49.894299999810755,
+      "memoryMs": 4.77019999967888,
+      "boardMs": 155.55689999973401,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 29,
+      "gpu": {
+        "use": 2,
+        "free": 13701,
+        "used": 2277
+      },
+      "freeMB": 6783,
+      "diskMB": 231876,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 129,
+      "dbBytes": 15865535,
+      "uptime": 3002,
+      "rss": 135122944,
+      "at": 1798732833255,
+      "chatMs": 42.453199999872595,
+      "memoryMs": 4.638199999928474,
+      "boardMs": 128.68390000006184,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 27,
+      "gpu": {
+        "use": 7,
+        "free": 13702,
+        "used": 2276
+      },
+      "freeMB": 2461,
+      "diskMB": 231874,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 115,
+      "dbBytes": 15881919,
+      "uptime": 3062,
+      "rss": 120201216,
+      "at": 1798732893157,
+      "chatMs": 49.56080000009388,
+      "memoryMs": 4.2633000002242625,
+      "boardMs": 147.0472999997437,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 2,
+        "free": 13675,
+        "used": 2303
+      },
+      "freeMB": 1550,
+      "diskMB": 231872,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 115,
+      "dbBytes": 15898303,
+      "uptime": 3122,
+      "rss": 120586240,
+      "at": 1798732953156,
+      "chatMs": 51.00399999972433,
+      "memoryMs": 4.33919999981299,
+      "boardMs": 144.20800000010058,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 3,
+        "free": 13739,
+        "used": 2239
+      },
+      "freeMB": 3060,
+      "diskMB": 231882,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 116,
+      "dbBytes": 15931071,
+      "uptime": 3182,
+      "rss": 120672256,
+      "at": 1798733013147,
+      "chatMs": 48.69109999993816,
+      "memoryMs": 4.392500000074506,
+      "boardMs": 143.80290000000969,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 32,
+      "gpu": {
+        "use": 2,
+        "free": 13885,
+        "used": 2093
+      },
+      "freeMB": 6865,
+      "diskMB": 231929,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 116,
+      "dbBytes": 15947455,
+      "uptime": 3242,
+      "rss": 120848384,
+      "at": 1798733073195,
+      "chatMs": 44.90580000029877,
+      "memoryMs": 4.483900000341237,
+      "boardMs": 205.09899999992922,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 34,
+      "gpu": {
+        "use": 3,
+        "free": 13850,
+        "used": 2128
+      },
+      "freeMB": 6141,
+      "diskMB": 231011,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 121,
+      "dbBytes": 16021183,
+      "uptime": 3302,
+      "rss": 126726144,
+      "at": 1798733133407,
+      "chatMs": 56.51150000002235,
+      "memoryMs": 5.071299999952316,
+      "boardMs": 179.13990000030026,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 28,
+      "gpu": {
+        "use": 3,
+        "free": 13847,
+        "used": 2131
+      },
+      "freeMB": 4301,
+      "diskMB": 231919,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 111,
+      "dbBytes": 16029375,
+      "uptime": 3362,
+      "rss": 115552256,
+      "at": 1798733193222,
+      "chatMs": 58.56430000020191,
+      "memoryMs": 5.514899999834597,
+      "boardMs": 185.16960000013933,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 20,
+      "gpu": {
+        "use": 2,
+        "free": 13724,
+        "used": 2254
+      },
+      "freeMB": 7399,
+      "diskMB": 231874,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 111,
+      "dbBytes": 16062143,
+      "uptime": 3422,
+      "rss": 115826688,
+      "at": 1798733253197,
+      "chatMs": 55.0785000002943,
+      "memoryMs": 6.445300000254065,
+      "boardMs": 150.43730000033975,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 25,
+      "gpu": {
+        "use": 1,
+        "free": 13806,
+        "used": 2172
+      },
+      "freeMB": 5977,
+      "diskMB": 231923,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 110,
+      "dbBytes": 16062143,
+      "uptime": 3482,
+      "rss": 115253248,
+      "at": 1798733313202,
+      "chatMs": 49.52249999996275,
+      "memoryMs": 4.9777999999932945,
+      "boardMs": 162.55580000020564,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 17,
+      "gpu": {
+        "use": 1,
+        "free": 13800,
+        "used": 2178
+      },
+      "freeMB": 4363,
+      "diskMB": 231968,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 0,
+      "workerQueue": 0,
+      "rssMB": 111,
+      "dbBytes": 16086719,
+      "uptime": 3542,
+      "rss": 115814400,
+      "at": 1798733373186,
+      "chatMs": 53.17460000002757,
+      "memoryMs": 4.200900000054389,
+      "boardMs": 146.87719999998808,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "id": "task_01mb6ae659f2hb3n3y0jhg",
+      "status": "completed",
+      "ms": 244
+    },
+    {
+      "id": "task_01mb6aqb56552kz62xm1c0",
+      "status": "completed",
+      "ms": 133
+    },
+    {
+      "id": "task_01mb6b0g5ecpgy9xmhrxmj",
+      "status": "completed",
+      "ms": 174
+    },
+    {
+      "id": "task_01mb6b9n4t0hve746b7a17",
+      "status": "completed",
+      "ms": 1391
+    },
+    {
+      "id": "task_01mb6bjt548gv2rtyte3vz",
+      "status": "completed",
+      "ms": 139
+    },
+    {
+      "id": "task_01mb6bvz4671pwh4e2f2a0",
+      "status": "completed",
+      "ms": 123
+    },
+    {
+      "id": "task_01mb6c545vybjjmhmx7erx",
+      "status": "completed",
+      "ms": 524
+    },
+    {
+      "id": "task_01mb6ce98kav2thgz12xkf",
+      "status": "completed",
+      "ms": 504
+    },
+    {
+      "id": "task_01mb6cqe4xtzxd1558xbre",
+      "status": "completed",
+      "ms": 410
+    },
+    {
+      "id": "task_01mb6d0k5ag9ddbbxteyca",
+      "status": "completed",
+      "ms": 346
+    },
+    {
+      "id": "task_01mb6d9r52rxr323f64z7p",
+      "status": "completed",
+      "ms": 135
+    },
+    {
+      "id": "task_01mb6djx4anyy7mj84d4at",
+      "status": "completed",
+      "ms": 181
+    }
+  ],
+  "restarts": 1,
+  "answers": 60
+}

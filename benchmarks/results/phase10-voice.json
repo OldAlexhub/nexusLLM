@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "voice": "Kokoro",
+  "rows": [
+    {
+      "text": "What is the capital of France?",
+      "transcript": "What is the capital of France?",
+      "bytes": 100844,
+      "rate": 24000,
+      "speakMs": 1314,
+      "asrMs": 717,
+      "speakPeak": 992260096,
+      "asrPeak": 827781120
+    },
+    {
+      "text": "A morning train departs at eight. Please bring your transit card for inspection.",
+      "transcript": "A morning train departs at 8.  Please bring your transit card for inspection.",
+      "bytes": 255644,
+      "rate": 24000,
+      "speakMs": 1721,
+      "asrMs": 868,
+      "speakPeak": 1061433344,
+      "asrPeak": 828567552
+    },
+    {
+      "text": "The library opens at nine tomorrow morning. The library opens at nine tomorrow morning. The library opens at nine tomorrow morning. The library opens at nine tomorrow morning. The library opens at nine tomorrow morning. ",
+      "transcript": "The library opens at 9-Tomorrow morning, the library opens at 9-Tomorrow morning, the library  opens at 9-Tomorrow morning, the library opens at 9-Tomorrow morning.",
+      "bytes": 768044,
+      "rate": 24000,
+      "speakMs": 3203,
+      "asrMs": 964,
+      "speakPeak": 1061490688,
+      "asrPeak": 829116416
+    }
+  ]
+}

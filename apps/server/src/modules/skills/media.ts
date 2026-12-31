@@ -122,7 +122,20 @@ export async function localMedia(
     throw AppError.unavailable(
       `Install the ${kind} capability in Skills & Integrations first.`,
     );
-  const memoryMb = kind === "vision" ? 3072 : kind === "speech" ? 1536 : 1024;
+  // Short local voice probes peak near 1 GiB for synthesis and 791 MiB
+  // for recognition. Use the same limit for admission and the Windows job.
+  const memoryMb =
+    kind === "vision"
+      ? 3072
+      : operation === "speak"
+        ? input.text && input.text.length <= 96
+          ? 1280
+          : 1536
+        : operation === "transcribe"
+          ? input.content && wavDuration(input.content) <= 15
+            ? 1152
+            : 1536
+          : 1024;
   const release = await ctx.engine
     .reserveExternal(
       memoryMb * 1024 ** 2,
@@ -131,7 +144,7 @@ export async function localMedia(
     .catch((error) => {
       if (kind !== "speech" || signal.aborted) throw error;
       throw AppError.unavailable(
-        "Voice needs 1.5 GiB of available server memory in addition to the system reserve. Wait for running jobs or choose a smaller model.",
+        `Voice needs ${memoryMb} MiB of available server memory in addition to the system reserve. Wait for running jobs or choose a smaller model.`,
       );
     });
   const parent = join(ctx.studioRuntimes.root, "tasks");
@@ -387,10 +400,21 @@ export async function mediaSkill(
   s: SkillScope,
 ): Promise<SkillResult> {
   if (s.editorImage) {
-    if (operation !== "vision" || !s.apiKeyId || !s.agentId || !s.config?.tools.includes("vscode") || !s.config.tools.includes("vision"))
+    if (
+      operation !== "vision" ||
+      !s.apiKeyId ||
+      !s.agentId ||
+      !s.config?.tools.includes("vscode") ||
+      !s.config.tools.includes("vision")
+    )
       throw AppError.forbidden("Editor images require an authorized project.");
-    const result = await localMedia(ctx, "vision", { ...s.editorImage, question: input.question }, s.signal);
-    return {text:result.text};
+    const result = await localMedia(
+      ctx,
+      "vision",
+      { ...s.editorImage, question: input.question },
+      s.signal,
+    );
+    return { text: result.text };
   }
   if (s.voiceTurn) {
     if (

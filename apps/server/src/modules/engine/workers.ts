@@ -599,6 +599,11 @@ export class WorkerPool {
       String(plan.threads),
       "--no-webui",
       "--metrics",
+      // Interactive speech shares RAM with the audio workers. Avoid a
+      // second packed CPU weight buffer and bound prompt scratch space.
+      ...(spoken && model.kind === "chat" && !model.deviceFit
+        ? ["--no-repack", "-ub", "128"]
+        : []),
       // Explicit, so behaviour doesn't change with upstream defaults: mmap'd weights, budgeted prompt cache.
       "--load-mode",
       "mmap",

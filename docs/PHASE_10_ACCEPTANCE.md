@@ -21,6 +21,8 @@ node scripts/test-postgres.mjs --script --import tsx benchmarks/tasks/acceptance
 node scripts/test-postgres.mjs --script --import tsx benchmarks/lifecycle/operations.mjs
 node scripts/test-postgres.mjs --script --import tsx benchmarks/lifecycle/performance.mjs
 node --import tsx benchmarks/lifecycle/audit.mjs --artifacts
+node scripts/test-postgres.mjs --script --import tsx benchmarks/lifecycle/voice.mjs
+npm.cmd run nexus:simulate -- --commit HEAD --phase10 --nexus "D:\My Projects\Smart Windows Server Platform" --studio-runtimes ".nxllm-dev/runtime"
 ```
 
 Each command uses an independent disposable database. Keep the original development model and training files available. The golden script and governance drill share the candidate digest. They have separate tenants and test cases. A resource or runtime failure may leave a partial checkpoint. Inspect the exit status, evidence completeness and audit before interpreting results. The golden fixture asserts rejection for this small development panel. A changed outcome requires separate review.
@@ -48,7 +50,7 @@ A pass applies to the named workload. Partial means a narrower component or cont
 
 | Test | Result and evidence |
 | --- | --- |
-| 1 · Fresh install | Partial. Disposable PostgreSQL, schema, startup, chat and [local GGUF inference](../benchmarks/results/phase10-performance.json) exercised. Clean hardware installation remains open. |
+| 1 · Fresh install | [Clean Git installation](../benchmarks/results/phase10-installation.json), disposable PostgreSQL, schema, startup, chat and [local GGUF inference](../benchmarks/results/phase10-performance.json) exercised. Clean hardware installation remains open. |
 | 2 · Upgrade | [Tested](../tests/integration/lifecycle.test.ts) by removing 028, populating representative prior records, applying migration and comparing records. Repeat against a scrubbed copy of the actual installation. |
 | 3 · Interactive | Calculation, premise correction, routed tools, controlled technical tests and actual model chat. See the regression results for browser exceptions. |
 | 4 · Personalization | Cross-thread preference and correction paths in companion and memory continuity tests. |

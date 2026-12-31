@@ -1,0 +1,471 @@
+{
+  "profile": "smoke",
+  "target": 120000,
+  "wall": 1798733128609,
+  "startupMs": 719,
+  "elapsedMs": 120011,
+  "iterations": 12,
+  "completed": true,
+  "errors": [],
+  "samples": [
+    {
+      "cpu": 50,
+      "gpu": {
+        "use": 1,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 6263,
+      "diskMB": 231022,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 169,
+      "dbBytes": 14456511,
+      "uptime": 5,
+      "rss": 176271360,
+      "at": 1798733132803,
+      "chatMs": 70.21080000000029,
+      "memoryMs": 1.6574000000000524,
+      "boardMs": 192.11639999999989,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 45,
+      "gpu": {
+        "use": 1,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 5357,
+      "diskMB": 230800,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 112,
+      "dbBytes": 14456511,
+      "uptime": 13,
+      "rss": 116772864,
+      "at": 1798733140462,
+      "chatMs": 23.679900000001,
+      "memoryMs": 1.3667999999997846,
+      "boardMs": 133.59380000000056,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 19,
+      "gpu": {
+        "use": 1,
+        "free": 13853,
+        "used": 2125
+      },
+      "freeMB": 5308,
+      "diskMB": 230844,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 114,
+      "dbBytes": 14489279,
+      "uptime": 22,
+      "rss": 119214080,
+      "at": 1798733150380,
+      "chatMs": 10.960100000000239,
+      "memoryMs": 0.8641999999999825,
+      "boardMs": 120.37220000000161,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 23,
+      "gpu": {
+        "use": 1,
+        "free": 13853,
+        "used": 2125
+      },
+      "freeMB": 4579,
+      "diskMB": 230815,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 115,
+      "dbBytes": 14497471,
+      "uptime": 33,
+      "rss": 120205312,
+      "at": 1798733160450,
+      "chatMs": 11.22950000000128,
+      "memoryMs": 1.0637000000024273,
+      "boardMs": 156.99150000000373,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 35,
+      "gpu": {
+        "use": 2,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 4819,
+      "diskMB": 230782,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 115,
+      "dbBytes": 14530239,
+      "uptime": 43,
+      "rss": 120582144,
+      "at": 1798733170446,
+      "chatMs": 9.194299999995565,
+      "memoryMs": 0.9259000000020023,
+      "boardMs": 133.6059000000023,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 34,
+      "gpu": {
+        "use": 2,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 5196,
+      "diskMB": 231920,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 1014,
+      "workerQueue": 0,
+      "rssMB": 127,
+      "dbBytes": 14702271,
+      "uptime": 53,
+      "rss": 132947968,
+      "at": 1798733180562,
+      "chatMs": 31.644599999999627,
+      "memoryMs": 5.028700000002573,
+      "boardMs": 121.34239999999409,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 33,
+      "gpu": {
+        "use": 1,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 4481,
+      "diskMB": 231919,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 118,
+      "dbBytes": 14825151,
+      "uptime": 64,
+      "rss": 123031552,
+      "at": 1798733191952,
+      "chatMs": 27.865399999995134,
+      "memoryMs": 4.443099999996775,
+      "boardMs": 124.24180000000342,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 18,
+      "gpu": {
+        "use": 1,
+        "free": 13851,
+        "used": 2127
+      },
+      "freeMB": 3600,
+      "diskMB": 231918,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 118,
+      "dbBytes": 14825151,
+      "uptime": 73,
+      "rss": 123490304,
+      "at": 1798733200423,
+      "chatMs": 11.060300000011921,
+      "memoryMs": 0.9346000000077765,
+      "boardMs": 112.44599999999627,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 20,
+      "gpu": {
+        "use": 3,
+        "free": 13847,
+        "used": 2131
+      },
+      "freeMB": 4075,
+      "diskMB": 231916,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 119,
+      "dbBytes": 14841535,
+      "uptime": 83,
+      "rss": 123879424,
+      "at": 1798733210418,
+      "chatMs": 11.389100000000326,
+      "memoryMs": 0.8834999999962747,
+      "boardMs": 121.68310000000929,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 23,
+      "gpu": {
+        "use": 3,
+        "free": 13847,
+        "used": 2131
+      },
+      "freeMB": 3821,
+      "diskMB": 231919,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 119,
+      "dbBytes": 14680591,
+      "uptime": 93,
+      "rss": 124178432,
+      "at": 1798733220424,
+      "chatMs": 10.026299999997718,
+      "memoryMs": 0.8500000000058208,
+      "boardMs": 129.66139999999723,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 2,
+        "free": 13796,
+        "used": 2182
+      },
+      "freeMB": 3135,
+      "diskMB": 231918,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 128,
+      "dbBytes": 14882495,
+      "uptime": 103,
+      "rss": 133513216,
+      "at": 1798733230615,
+      "chatMs": 22.425900000002002,
+      "memoryMs": 1.0449999999982538,
+      "boardMs": 124.90820000000531,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    },
+    {
+      "cpu": 21,
+      "gpu": {
+        "use": 2,
+        "free": 13796,
+        "used": 2182
+      },
+      "freeMB": 8110,
+      "diskMB": 231882,
+      "active": 0,
+      "reservedMB": 0,
+      "inference": false,
+      "busy": false,
+      "modelMB": 912,
+      "workerQueue": 0,
+      "rssMB": 118,
+      "dbBytes": 14939839,
+      "uptime": 113,
+      "rss": 123109376,
+      "at": 1798733240598,
+      "chatMs": 19.724300000001676,
+      "memoryMs": 5.226500000004307,
+      "boardMs": 113.26460000000952,
+      "health": {
+        "queued": 0,
+        "stalled": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "id": "task_01mb6djt3bdy484k14s5h3",
+      "status": "completed",
+      "ms": 236
+    },
+    {
+      "id": "task_01mb6dmayxgzjsdgrsh9rm",
+      "status": "completed",
+      "ms": 145
+    },
+    {
+      "id": "task_01mb6dnvtbv7jxgthdqb9j",
+      "status": "completed",
+      "ms": 150
+    }
+  ],
+  "restarts": 1,
+  "answers": 12,
+  "mixed": true,
+  "probes": [
+    {
+      "i": 0,
+      "searchMs": 9.79989999999998,
+      "generationMs": 2448.5244,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 1,
+      "searchMs": 3.2531999999991967,
+      "generationMs": 430.2405000000017,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 2,
+      "searchMs": 1.7700000000004366,
+      "generationMs": 375.72279999999955,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 3,
+      "searchMs": 2.2289999999993597,
+      "generationMs": 405.58770000000004,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 4,
+      "searchMs": 1.7448999999978696,
+      "generationMs": 406.6785999999993,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 5,
+      "searchMs": 1.7427000000025146,
+      "generationMs": 383.887999999999,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 6,
+      "searchMs": 7.247300000002724,
+      "generationMs": 1785.7309000000023,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 7,
+      "searchMs": 1.8081999999994878,
+      "generationMs": 366.0158999999985,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 8,
+      "searchMs": 2.2335999999922933,
+      "generationMs": 384.747199999998,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 9,
+      "searchMs": 1.6668999999965308,
+      "generationMs": 365.00509999999485,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 10,
+      "searchMs": 8.140400000003865,
+      "generationMs": 362.0072000000073,
+      "answer": "17",
+      "exact": true
+    },
+    {
+      "i": 11,
+      "searchMs": 1.8267999999952735,
+      "generationMs": 535.4337000000087,
+      "answer": "17",
+      "exact": true
+    }
+  ],
+  "model": {
+    "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "indexMs": 123.76159999999982
+}

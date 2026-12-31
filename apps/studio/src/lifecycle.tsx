@@ -130,6 +130,8 @@ export function ControlCenter({ navigate }: { navigate: (x: string) => void }) {
     [notify, notifications] = useState(false),
     [filter, search] = useState("");
   const seq = useRef(0),
+    submitting = useRef(0),
+    lastAction = useRef(0),
     notice = useRef("");
   async function refresh(reset = false) {
     const n = ++seq.current;
@@ -160,7 +162,8 @@ export function ControlCenter({ navigate }: { navigate: (x: string) => void }) {
   }
   useEffect(() => {
     const poll = () => {
-      if (!document.hidden) refresh().catch((e) => fail(e.message));
+      if (!document.hidden && !submitting.current)
+        refresh().catch((e) => fail(e.message));
     };
     poll();
     const id = setInterval(poll, 15000);
@@ -204,10 +207,21 @@ export function ControlCenter({ navigate }: { navigate: (x: string) => void }) {
     }
   }, [data, notify]);
   async function run(body: Row, done: string, action?: (x: Row) => void) {
+    const request = ++lastAction.current;
+    submitting.current++;
     try {
       fail("");
       say("Working…");
       const result = await post(body);
+      try {
+        await refresh(body.op === "configure");
+      } catch {
+        if (request !== lastAction.current) return;
+        fail("The action succeeded. Refresh to see the latest state.");
+        say("");
+        return;
+      }
+      if (request !== lastAction.current) return;
       action?.(result);
       say(
         done +
@@ -215,10 +229,13 @@ export function ControlCenter({ navigate }: { navigate: (x: string) => void }) {
             ? " Workers signalled · " + result.signalled
             : ""),
       );
-      await refresh(body.op === "configure");
     } catch (e) {
-      say("");
-      fail((e as Error).message);
+      if (request === lastAction.current) {
+        say("");
+        fail((e as Error).message);
+      }
+    } finally {
+      submitting.current--;
     }
   }
   function control(area: string, resume = false) {

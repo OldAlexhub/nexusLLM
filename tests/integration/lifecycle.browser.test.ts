@@ -122,6 +122,12 @@ it("directs lifecycle work and emergency stops in a signed-in workspace", async 
     await click("Review stops");
     await click("Release all");
     await area.getByText(/Stop released/).waitFor();
+    expect(
+      await area
+        .getByRole("button", { name: "Release all", exact: true })
+        .count(),
+    ).toBe(0);
+    expect((await ctx.lifecycle.controls()).stops).not.toContain("all");
     await click("Autopilot");
     await capture("policy");
     await page.setViewportSize({ width: 390, height: 844 });

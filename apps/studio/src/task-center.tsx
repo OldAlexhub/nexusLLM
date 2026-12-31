@@ -1111,6 +1111,7 @@ export function TaskCenter() {
                       ))}
                       <FileLinks files={brief.files} />
                       <p>{brief.candidates} reviewed candidates</p>
+                      {brief.academy?.map((v:Row,i:number)=><article key={i}><strong>Academy · {v.lab}</strong><p>{v.correct} correct across {v.attempted} submissions in 24 hours · {v.approved} approved examples · {v.ms} ms inference</p><small>{v.stage}</small></article>)}
                       {brief.learning && (
                         <article>
                           <strong>

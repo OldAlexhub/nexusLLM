@@ -287,7 +287,7 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
     const j = await ctx.jobs.get(id);
-    if (j?.type === "specialist.task" || j?.type === "assignments.run")
+    if (j?.type === "specialist.task" || j?.type === "assignments.run" || j?.type === "academy.step")
       throw AppError.notFound("Task");
     if (
       j &&

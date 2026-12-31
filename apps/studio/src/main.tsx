@@ -31,6 +31,7 @@ import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
 import {TaskCenter,TaskCard,AssignmentMode,openAssignment} from "./task-center"
+import {studyIntent} from "./academy"
 import {LearningCenter} from "./learning-center"
 import {MemoryCenter} from "./memory-center"
 import { SemanticMemory } from "./memory-semantic";
@@ -419,8 +420,10 @@ function Workspace({
   navigate,
   testing = false,
   canLoadModel = false,
+  canStudy = false,
 }: {
   canLoadModel?: boolean;
+  canStudy?: boolean;
   project?: Row;
   navigate?: (page: string) => void;
   testing?: boolean;
@@ -671,6 +674,11 @@ function Workspace({
       (!regenerate && !(voice?.prompt ?? text).trim())
     )
       return;
+    if(canStudy&&!voice&&!regenerate&&!project&&!testing&&!agentId&&!temporaryChat&&navigate&&/^\/study\s+/i.test(text.trim())){
+      studyIntent.request=text.trim().replace(/^\/study\s+/i,"")
+      navigate("Learning Center")
+      return
+    }
     followLatest.current = true;
     setShowLatest(false);
     setBusy(true);
@@ -5015,6 +5023,7 @@ function App() {
             <Workspace
               navigate={navigate}
               canLoadModel={s.permissions.includes("models.manage")}
+              canStudy={["agents.write", "chat.use", "memory.write"].every(k => s.permissions.includes(k))}
             />
           ) : page === "Coding Workspace" ? (
             <CodingWorkspace />
@@ -5039,7 +5048,7 @@ function App() {
               navigate={navigate}
             />
           ) : page==="Learning Center"&&s.permissions.includes("memory.write")&&s.permissions.includes("chat.use")?(
-            <LearningCenter/>
+            <LearningCenter canStudy={s.permissions.includes("agents.write")}/>
           ) : page==="Task Center"&&s.permissions.includes("agents.write")?(
             <TaskCenter/>
           ) : page === "Activity" ? (

@@ -1,0 +1,9 @@
+# Exercise generation
+
+`labs.ts` maps a lab, topic, seed, difficulty, mode and runtime to a prompt, answer, independent check data, method and hint. The study ID and ordinal derive a stable seed using SHA-256. Previously used normalized prompts are excluded with at most 32 alternative seeds. A participant receives only the prompt and explicitly allowed observations. A separate grader has access to test inputs and reference implementations.
+
+The [practice corpus](../benchmarks/results/academy-practice.jsonl) is a reproducible local demonstration, not a training export. It contains reference fields. Do not use these prompts as protected evaluations. The [collection runner](../benchmarks/academy/collection.mjs) deterministically samples ten groups and discards collisions before measuring positive and negative controls. It uses JavaScript in QuickJS, SQLite in workers and a single batched Python process for statistical reference checks. Live studies use the per-item verifier.
+
+The [run](../benchmarks/results/academy-collection.json) retained 1,000 distinct prompts across 13 template families. The generator discarded 22 collisions from 1,022 proposals. No matched held-out items were admitted. Distinct seeds alone would overstate diversity. SQL initially produced only eight visible task variants. Requiring a variable inclusive ID range and testing rows outside that range fixed the specific repetition issue. Surface variation within these families does not establish broad transfer.
+
+Positive controls use the reference output as a submission. Negative controls use a distinct plausible value, faulty program, count query or altered field. Statistical controls compare the Python value and an offset to the key in the benchmark. These checks detect specific defects. They are not an independent editorial audit of 1,000 word problems.

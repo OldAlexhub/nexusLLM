@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "mathematics": {
+      "count": 100,
+      "families": [
+        "product",
+        "percentage-portion",
+        "percentage-net"
+      ],
+      "ms": 642
+    },
+    "programming": {
+      "count": 100,
+      "families": [
+        "linear-javascript"
+      ],
+      "ms": 178340
+    },
+    "statistics": {
+      "count": 100,
+      "families": [
+        "mean",
+        "median"
+      ],
+      "ms": 5833
+    },
+    "sql": {
+      "count": 100,
+      "families": [
+        "weighted-join"
+      ],
+      "ms": 43257
+    },
+    "documents": {
+      "count": 100,
+      "families": [
+        "amendment"
+      ],
+      "ms": 867
+    },
+    "arabic": {
+      "count": 100,
+      "families": [
+        "dialect-slot"
+      ],
+      "ms": 1220
+    },
+    "logic": {
+      "count": 100,
+      "families": [
+        "entailment"
+      ],
+      "ms": 693
+    },
+    "business": {
+      "count": 100,
+      "families": [
+        "contribution"
+      ],
+      "ms": 636
+    },
+    "transportation": {
+      "count": 100,
+      "families": [
+        "capacity"
+      ],
+      "ms": 652
+    },
+    "tools": {
+      "count": 100,
+      "families": [
+        "tool-choice"
+      ],
+      "ms": 854
+    }
+  },
+  "guard": "598173495e07e63aca689bac4e7c768aa5127430b707b392429fcc2275388bbc",
+  "hash": "5c1a97a3b2824a20c538968ee5c4503b9fa04b9f4472db24e852c54831d526c3",
+  "unique": 1000,
+  "families": 13,
+  "collisions": 22,
+  "overlap": 0,
+  "fail": 0,
+  "accept": 0,
+  "reject": 0,
+  "ms": 232997,
+  "perSecond": 4.2918943787918105,
+  "cpu": {
+    "user": 270969000,
+    "system": 35922000
+  },
+  "peakRSSKiB": 328424
+}

@@ -9,6 +9,11 @@ try {
   );
   const insert = db.prepare("INSERT INTO t VALUES(?,?,?)");
   for (const r of workerData.rows) insert.run(...r);
+  if (workerData.teams) {
+    db.exec("CREATE TABLE teams(code TEXT PRIMARY KEY, factor INTEGER)");
+    const add = db.prepare("INSERT INTO teams VALUES(?,?)");
+    for (const row of workerData.teams) add.run(...row);
+  }
   db.exec("PRAGMA query_only=ON");
   const allowed = new Set([
     "sum",
@@ -27,7 +32,7 @@ try {
   ]);
   db.setAuthorizer((action, table, field) =>
     action === c.SQLITE_SELECT ||
-    (action === c.SQLITE_READ && table === "t") ||
+    (action === c.SQLITE_READ && (table === "t" || (workerData.teams && table === "teams"))) ||
     (action === c.SQLITE_FUNCTION && allowed.has(field))
       ? c.SQLITE_OK
       : c.SQLITE_DENY,

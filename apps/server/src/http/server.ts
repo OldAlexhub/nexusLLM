@@ -17,6 +17,7 @@ import { registerStudioAgents } from "./routes/studio-agents";
 import { registerStudioAuth } from "./routes/studio-auth";
 import { registerStudioChat } from "./routes/studio-chat";
 import { registerAssignments } from "./routes/studio-assignments";
+import { registerAcademy } from "./routes/studio-academy";
 import { registerLearning } from "./routes/studio-learning";
 import { registerStudioAutomation } from "./routes/studio-automation";
 import { registerStudioTraining } from "./routes/studio-training";
@@ -191,6 +192,7 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioAutomation(app, ctx);
   registerAssignments(app, ctx);
   registerLearning(app, ctx);
+  registerAcademy(app, ctx);
   registerStudioTraining(app, ctx);
   registerStudioEvaluation(app, ctx);
   registerStudioAttachments(app, ctx);

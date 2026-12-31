@@ -223,6 +223,7 @@ export function strategy(x: Profile, p: Policy) {
     x.passed / x.n >= 0.9 &&
     x.ci[1] < 0.4 &&
     x.population !== "feedback" &&
+    x.population !== "academy" &&
     x.strategy !== "unknown"
   );
 }

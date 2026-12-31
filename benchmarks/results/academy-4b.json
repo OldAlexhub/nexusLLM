@@ -1,0 +1,1383 @@
+{
+  "name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "sessions": [
+    {
+      "plan": {
+        "gap": "3d0022cb3bb52632de8c87d5",
+        "lab": "mathematics",
+        "code": "python",
+        "daily": false,
+        "level": 1,
+        "night": true,
+        "skill": "Percentage of a quantity",
+        "action": "Check arithmetic using the local calculator",
+        "lesson": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+        "reason": "percentage · tool improvement",
+        "target": 2,
+        "modules": [
+          {
+            "name": "Fractions and units",
+            "waived": false,
+            "depends": "",
+            "lessons": [
+              "Diagnostic",
+              "Multiply the base by the rate divided by 100. A percentage point is a difference of rates."
+            ]
+          },
+          {
+            "name": "Percentage of a quantity",
+            "waived": false,
+            "depends": "Fractions and units",
+            "lessons": [
+              "Guided example",
+              "Independent practice",
+              "Correct errors and retry"
+            ]
+          },
+          {
+            "name": "Assessment",
+            "waived": false,
+            "depends": "Percentage of a quantity",
+            "lessons": [
+              "Closed book",
+              "Transfer"
+            ]
+          }
+        ],
+        "seconds": 600,
+        "baseline": 9,
+        "criteria": "At least 5 closed attempts at target and 85% accuracy, plus transfer and delayed review",
+        "language": "en",
+        "foundation": "Fractions and units"
+      },
+      "report": {
+        "subject": "mathematics",
+        "objective": "Percentage of a quantity",
+        "model": "mdl_01mb64kqa8ky74srxqyvqz",
+        "updated": 1798723730932,
+        "at": 1798723722873,
+        "status": "completed",
+        "stage": "Study complete • review evidence",
+        "total": 5,
+        "verified": 5,
+        "correct": 4,
+        "incorrect": 1,
+        "scores": [
+          {
+            "mode": "guided",
+            "n": 1,
+            "correct": 1,
+            "ci": [
+              0.20654329147389294,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "assisted",
+            "n": 1,
+            "correct": 1,
+            "ci": [
+              0.20654329147389294,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "closed",
+            "n": 2,
+            "correct": 2,
+            "ci": [
+              0.3423719528896193,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "tool exam",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "retention",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "transfer",
+            "n": 1,
+            "correct": 0,
+            "ci": [
+              0,
+              0.7934567085261071
+            ],
+            "accuracy": 0,
+            "status": "Insufficient evidence"
+          }
+        ],
+        "pending": 0,
+        "ready": 1,
+        "duplicates": 3,
+        "decisions": {
+          "approved": 4,
+          "ineligible": 1
+        },
+        "levels": {
+          "1": 5
+        },
+        "languages": {
+          "en": 5
+        },
+        "sources": 0,
+        "chapters": [],
+        "used": 7754,
+        "inference": 7587,
+        "estimate": 0,
+        "advice": "Correct with evidence and retry"
+      },
+      "resources": {
+        "cpu": 50,
+        "gpu": {
+          "use": 2,
+          "free": 13717,
+          "used": 2261
+        },
+        "busy": false,
+        "rssMB": 186,
+        "active": 1,
+        "diskMB": 5731822,
+        "freeMB": 1549,
+        "modelMB": 3188,
+        "inference": true,
+        "reservedMB": 576,
+        "workerQueue": 0
+      },
+      "study": {
+        "card": {
+          "id": "9a2ff09035c87936b96c4d5870ea191d2c96775d10d79a188801bf09d5555a7e",
+          "body": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+          "title": "Percentage of a quantity",
+          "rights": "NEXUS original"
+        },
+        "facts": [],
+        "records": [],
+        "questions": []
+      },
+      "attempts": [
+        {
+          "study": "study_01mb64kqks0cf57e6e15de",
+          "ordinal": 1,
+          "fingerprint": "d1989d0e63969d6c7f68c4a48cde78d21dcab51bd9e57876bb178544b30e8eb9",
+          "at": 1798723727119,
+          "decision": "approved",
+          "data": {
+            "ms": 4122,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "calculator vs independent arithmetic",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "360",
+            "exercise": {
+              "key": "360",
+              "lab": "mathematics",
+              "hint": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+              "mode": "guided",
+              "seed": 18426624,
+              "level": 1,
+              "family": "percentage-portion",
+              "method": "calculator vs independent arithmetic",
+              "oracle": "360",
+              "prompt": "A retail outlet earmarks 12% of 3000. How much is allocated? Return one number.",
+              "formula": "(3000-0)*12/100",
+              "language": "en"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 4114
+          }
+        },
+        {
+          "study": "study_01mb64kqks0cf57e6e15de",
+          "ordinal": 2,
+          "fingerprint": "f2ebdf4eb1c15e6a0bc4960ae7ffb0d2aeb30995b9d2acbdc35b8a6c308fdad1",
+          "at": 1798723728124,
+          "decision": "approved",
+          "data": {
+            "ms": 980,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "calculator",
+            "grade": {
+              "score": 1,
+              "method": "calculator vs independent arithmetic",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "294",
+            "exercise": {
+              "key": "294",
+              "lab": "mathematics",
+              "hint": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+              "mode": "assisted",
+              "seed": 59908299,
+              "level": 1,
+              "family": "percentage-portion",
+              "method": "calculator vs independent arithmetic",
+              "oracle": "294",
+              "prompt": "A retail outlet earmarks 6% of 4900. How much is allocated? Return one number.",
+              "formula": "(4900-0)*6/100",
+              "language": "en"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 974
+          }
+        },
+        {
+          "study": "study_01mb64kqks0cf57e6e15de",
+          "ordinal": 3,
+          "fingerprint": "510d0b22f9d48312079d6e5ad5fe6ac003391de8b3c51bbcbe7442095bf2c1a3",
+          "at": 1798723729005,
+          "decision": "approved",
+          "data": {
+            "ms": 777,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "calculator vs independent arithmetic",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "546",
+            "exercise": {
+              "key": "546",
+              "lab": "mathematics",
+              "hint": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+              "mode": "closed",
+              "seed": 200161909,
+              "level": 1,
+              "family": "percentage-portion",
+              "method": "calculator vs independent arithmetic",
+              "oracle": "546",
+              "prompt": "A retail outlet earmarks 6% of 9100. How much is allocated? Return one number.",
+              "formula": "(9100-0)*6/100",
+              "language": "en"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 770
+          }
+        },
+        {
+          "study": "study_01mb64kqks0cf57e6e15de",
+          "ordinal": 4,
+          "fingerprint": "b58e984c0b430b2440a7b32dc7d97bb5b0cd7e2287a7aee617af197379ea6adf",
+          "at": 1798723729781,
+          "decision": "approved",
+          "data": {
+            "ms": 677,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "calculator vs independent arithmetic",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "782",
+            "exercise": {
+              "key": "782",
+              "lab": "mathematics",
+              "hint": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+              "mode": "closed",
+              "seed": 16880140,
+              "level": 1,
+              "family": "percentage-portion",
+              "method": "calculator vs independent arithmetic",
+              "oracle": "782",
+              "prompt": "A retail outlet earmarks 23% of 3400. How much is allocated? Return one number.",
+              "formula": "(3400-0)*23/100",
+              "language": "en"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 669
+          }
+        },
+        {
+          "study": "study_01mb64kqks0cf57e6e15de",
+          "ordinal": 5,
+          "fingerprint": "896a318aa30bf36c165083bc45cee3d64b1436024ee2106380b781ba97f15a1e",
+          "at": 1798723730929,
+          "decision": "ineligible",
+          "data": {
+            "ms": 1060,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 0,
+              "method": "calculator vs independent arithmetic",
+              "outcome": "incorrect",
+              "version": "independent-v1",
+              "feedback": "calculator vs independent arithmetic failed. Multiply the base by the rate divided by 100. A percentage point is a difference of rates. Checked correction • 350",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "3500",
+            "exercise": {
+              "key": "350",
+              "lab": "mathematics",
+              "hint": "Multiply the base by the rate divided by 100. A percentage point is a difference of rates.",
+              "mode": "transfer",
+              "seed": 29637020,
+              "level": 1,
+              "family": "percentage-portion",
+              "method": "calculator vs independent arithmetic",
+              "oracle": "350",
+              "prompt": "A transit depot retains 7% of its fare revenue. Revenue is 5000. How much is allocated? Return one number.",
+              "formula": "(5000-0)*7/100",
+              "language": "en"
+            },
+            "strategy": "Correct with evidence and retry",
+            "diagnosis": "percentage calculation error",
+            "inference": 1060,
+            "correction": "350"
+          }
+        }
+      ]
+    },
+    {
+      "plan": {
+        "lab": "programming",
+        "code": "python",
+        "daily": false,
+        "level": 1,
+        "night": false,
+        "skill": "Pure transformations",
+        "action": "Test on independent examples",
+        "lesson": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+        "reason": "Owner request",
+        "target": 4,
+        "modules": [
+          {
+            "name": "Variables and operators",
+            "waived": false,
+            "depends": "",
+            "lessons": [
+              "Diagnostic",
+              "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs."
+            ]
+          },
+          {
+            "name": "Pure transformations",
+            "waived": false,
+            "depends": "Variables and operators",
+            "lessons": [
+              "Guided example",
+              "Independent practice",
+              "Correct errors and retry"
+            ]
+          },
+          {
+            "name": "Assessment",
+            "waived": false,
+            "depends": "Pure transformations",
+            "lessons": [
+              "Closed book",
+              "Transfer"
+            ]
+          }
+        ],
+        "seconds": 600,
+        "baseline": 0,
+        "criteria": "At least 5 closed attempts at target and 85% accuracy, plus transfer and delayed review",
+        "language": "en",
+        "foundation": "Variables and operators"
+      },
+      "report": {
+        "subject": "programming",
+        "objective": "Pure transformations",
+        "model": "mdl_01mb64kqa8ky74srxqyvqz",
+        "updated": 1798723805897,
+        "at": 1798723731021,
+        "status": "completed",
+        "stage": "Study complete • review evidence",
+        "total": 3,
+        "verified": 3,
+        "correct": 3,
+        "incorrect": 0,
+        "scores": [
+          {
+            "mode": "guided",
+            "n": 1,
+            "correct": 1,
+            "ci": [
+              0.20654329147389294,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "assisted",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "closed",
+            "n": 1,
+            "correct": 1,
+            "ci": [
+              0.20654329147389294,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "tool exam",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "retention",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "transfer",
+            "n": 1,
+            "correct": 1,
+            "ci": [
+              0.20654329147389294,
+              1
+            ],
+            "accuracy": 1,
+            "status": "Insufficient evidence"
+          }
+        ],
+        "pending": 0,
+        "ready": 1,
+        "duplicates": 1,
+        "decisions": {
+          "approved": 2,
+          "ineligible": 1
+        },
+        "levels": {
+          "1": 3
+        },
+        "languages": {
+          "python": 3
+        },
+        "sources": 0,
+        "chapters": [],
+        "used": 49441,
+        "inference": 4124,
+        "estimate": 0,
+        "advice": "Continue varied practice"
+      },
+      "resources": {
+        "cpu": 31,
+        "gpu": {
+          "use": 3,
+          "free": 13708,
+          "used": 2270
+        },
+        "busy": false,
+        "rssMB": 139,
+        "active": 1,
+        "diskMB": 5731819,
+        "freeMB": 2894,
+        "modelMB": 3188,
+        "inference": true,
+        "reservedMB": 2048,
+        "workerQueue": 0
+      },
+      "study": {
+        "card": {
+          "id": "ad39e18f2940305746dc56cce7b35221e156ad58a8adf31150a7e92787a6149b",
+          "body": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+          "title": "Pure transformations",
+          "rights": "NEXUS original"
+        },
+        "facts": [],
+        "records": [],
+        "questions": []
+      },
+      "attempts": [
+        {
+          "study": "study_01mb64kzjd7czx10wdpgfn",
+          "ordinal": 1,
+          "fingerprint": "09dfc6515180a58816f53abcf2c151d795cf6d4a57dfacefdd16e76648552c70",
+          "at": 1798723762472,
+          "decision": "approved",
+          "data": {
+            "ms": 16187,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "isolated python · six hidden vectors",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "13 * x + 30",
+            "exercise": {
+              "key": "13 * x + 30",
+              "lab": "programming",
+              "hint": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+              "mode": "guided",
+              "seed": 17124969,
+              "level": 1,
+              "family": "linear-python",
+              "inputs": [
+                0,
+                -1,
+                1,
+                5,
+                -30,
+                131
+              ],
+              "method": "isolated python · six hidden vectors",
+              "oracle": "[30,17,43,95,-360,1733]",
+              "prompt": "At a retail outlet the charge for x units is 13 per unit, plus a fixed 30. Return only a python arithmetic expression in x using integers, +, - and *. No assignment.",
+              "language": "python"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 1564
+          }
+        },
+        {
+          "study": "study_01mb64kzjd7czx10wdpgfn",
+          "ordinal": 2,
+          "fingerprint": "46c49798a36d08d3e42c021f268bb0564910839d37978016c0f950fd183804f5",
+          "at": 1798723790374,
+          "decision": "approved",
+          "data": {
+            "ms": 17758,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "isolated python · six hidden vectors",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "36 * x + 32",
+            "exercise": {
+              "key": "36 * x + 32",
+              "lab": "programming",
+              "hint": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+              "mode": "closed",
+              "seed": 195471423,
+              "level": 1,
+              "family": "linear-python",
+              "inputs": [
+                0,
+                -1,
+                1,
+                5,
+                -32,
+                122
+              ],
+              "method": "isolated python · six hidden vectors",
+              "oracle": "[32,-4,68,212,-1120,4424]",
+              "prompt": "At a retail outlet the charge for x units is 36 per unit, plus a fixed 32. Return only a python arithmetic expression in x using integers, +, - and *. No assignment.",
+              "language": "python"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 1337
+          }
+        },
+        {
+          "study": "study_01mb64kzjd7czx10wdpgfn",
+          "ordinal": 3,
+          "fingerprint": "a3ab5a384803293ddc66b6b438dc2e505bfff0c39b9124958002bfb58fb4aaad",
+          "at": 1798723805887,
+          "decision": "ineligible",
+          "data": {
+            "ms": 15418,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 1,
+              "method": "isolated python · six hidden vectors",
+              "outcome": "correct",
+              "version": "independent-v1",
+              "feedback": "All checks passed",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "43 * x + 31",
+            "exercise": {
+              "key": "43 * x + 31",
+              "lab": "programming",
+              "hint": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+              "mode": "transfer",
+              "seed": 47268234,
+              "level": 1,
+              "family": "linear-python",
+              "inputs": [
+                0,
+                -1,
+                1,
+                3,
+                -31,
+                108
+              ],
+              "method": "isolated python · six hidden vectors",
+              "oracle": "[31,-12,74,160,-1302,4675]",
+              "prompt": "A sensor maps reading x to 43 times x, plus a fixed 31. Return only a python arithmetic expression in x using integers, +, - and *. No assignment.",
+              "language": "python"
+            },
+            "strategy": "Continue varied practice",
+            "diagnosis": "Passed",
+            "inference": 1223
+          }
+        }
+      ]
+    },
+    {
+      "plan": {
+        "lab": "documents",
+        "code": "python",
+        "daily": false,
+        "level": 1,
+        "night": false,
+        "skill": "Amendments and exceptions",
+        "action": "Test on independent examples",
+        "lesson": "Apply the effective amendment before using an original tier. Explicit exceptions take precedence.",
+        "reason": "Owner request",
+        "target": 2,
+        "modules": [
+          {
+            "name": "Dates and clauses",
+            "waived": false,
+            "depends": "",
+            "lessons": [
+              "Diagnostic",
+              "Apply the effective amendment before using an original tier. Explicit exceptions take precedence."
+            ]
+          },
+          {
+            "name": "Amendments and exceptions",
+            "waived": false,
+            "depends": "Dates and clauses",
+            "lessons": [
+              "Guided example",
+              "Independent practice",
+              "Correct errors and retry"
+            ]
+          },
+          {
+            "name": "Assessment",
+            "waived": false,
+            "depends": "Amendments and exceptions",
+            "lessons": [
+              "Closed book",
+              "Transfer"
+            ]
+          }
+        ],
+        "seconds": 600,
+        "baseline": 0,
+        "criteria": "At least 5 closed attempts at target and 85% accuracy, plus transfer and delayed review",
+        "language": "en",
+        "foundation": "Dates and clauses"
+      },
+      "report": {
+        "subject": "documents",
+        "objective": "Amendments and exceptions",
+        "model": "mdl_01mb64kqa8ky74srxqyvqz",
+        "updated": 1798723810498,
+        "at": 1798723806034,
+        "status": "completed",
+        "stage": "Study complete • review evidence",
+        "total": 3,
+        "verified": 3,
+        "correct": 0,
+        "incorrect": 3,
+        "scores": [
+          {
+            "mode": "guided",
+            "n": 1,
+            "correct": 0,
+            "ci": [
+              0,
+              0.7934567085261071
+            ],
+            "accuracy": 0,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "assisted",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "closed",
+            "n": 1,
+            "correct": 0,
+            "ci": [
+              0,
+              0.7934567085261071
+            ],
+            "accuracy": 0,
+            "status": "Insufficient evidence"
+          },
+          {
+            "mode": "tool exam",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "retention",
+            "n": 0,
+            "correct": 0,
+            "ci": [
+              0,
+              1
+            ],
+            "accuracy": null,
+            "status": "Unassessed"
+          },
+          {
+            "mode": "transfer",
+            "n": 1,
+            "correct": 0,
+            "ci": [
+              0,
+              0.7934567085261071
+            ],
+            "accuracy": 0,
+            "status": "Insufficient evidence"
+          }
+        ],
+        "pending": 0,
+        "ready": 0,
+        "duplicates": 0,
+        "decisions": {
+          "ineligible": 3
+        },
+        "levels": {
+          "1": 3
+        },
+        "languages": {
+          "en": 3
+        },
+        "sources": 1,
+        "chapters": [
+          {
+            "title": "Chapter 1 Vehicles",
+            "definitions": 1,
+            "tested": 1,
+            "correct": 0
+          },
+          {
+            "title": "Chapter 2 Duties",
+            "definitions": 1,
+            "tested": 1,
+            "correct": 0
+          }
+        ],
+        "used": 4283,
+        "inference": 4156,
+        "estimate": 0,
+        "advice": "Revisit prerequisite and simplify"
+      },
+      "resources": {
+        "cpu": 43,
+        "gpu": {
+          "use": 3,
+          "free": 13703,
+          "used": 2275
+        },
+        "busy": false,
+        "rssMB": 157,
+        "active": 1,
+        "diskMB": 5731819,
+        "freeMB": 1523,
+        "modelMB": 3188,
+        "inference": true,
+        "reservedMB": 512,
+        "workerQueue": 0
+      },
+      "study": {
+        "card": {
+          "id": "edd0b189ffa1861f64a444d720d75dc5941aa8e95d951bab2cc726e528698545",
+          "body": "Apply the effective amendment before using an original tier. Explicit exceptions take precedence.",
+          "title": "Amendments and exceptions",
+          "rights": "NEXUS original"
+        },
+        "facts": [
+          {
+            "term": "shuttle",
+            "status": "single source",
+            "variants": [
+              {
+                "ids": [
+                  "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36"
+                ],
+                "value": "a short route vehicle"
+              }
+            ]
+          },
+          {
+            "term": "standby",
+            "status": "single source",
+            "variants": [
+              {
+                "ids": [
+                  "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36"
+                ],
+                "value": "available reserve duty"
+              }
+            ]
+          }
+        ],
+        "records": [
+          {
+            "at": 1798723806092,
+            "id": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+            "kind": "local",
+            "issue": "",
+            "title": "Transit primers",
+            "rights": "original",
+            "status": "Untrusted • study only",
+            "edition": "unspecified",
+            "chapters": [
+              {
+                "title": "Chapter 1 Vehicles",
+                "concepts": [
+                  {
+                    "term": "Shuttle",
+                    "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+                    "chapter": "Chapter 1 Vehicles",
+                    "passage": "Shuttle means a short route vehicle.",
+                    "definition": "a short route vehicle"
+                  }
+                ],
+                "examples": [
+                  "Example: a station bus."
+                ],
+                "formulas": [],
+                "exceptions": [],
+                "prerequisites": []
+              },
+              {
+                "title": "Chapter 2 Duties",
+                "concepts": [
+                  {
+                    "term": "Standby",
+                    "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+                    "chapter": "Chapter 2 Duties",
+                    "passage": "Standby means available reserve duty.",
+                    "definition": "available reserve duty"
+                  }
+                ],
+                "examples": [],
+                "formulas": [],
+                "exceptions": [
+                  "Exception: closed days."
+                ],
+                "prerequisites": []
+              }
+            ],
+            "location": "owner supplied"
+          }
+        ],
+        "questions": [
+          {
+            "term": "Shuttle",
+            "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+            "chapter": "Chapter 1 Vehicles",
+            "passage": "Shuttle means a short route vehicle.",
+            "definition": "a short route vehicle"
+          },
+          {
+            "term": "Standby",
+            "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+            "chapter": "Chapter 2 Duties",
+            "passage": "Standby means available reserve duty.",
+            "definition": "available reserve duty"
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "study": "study_01mb64p8tjj0f5hm3ztq7g",
+          "ordinal": 1,
+          "fingerprint": "bb3a1b0bea61c0c8a580c3f99ad99c70efc4b8ff46d0bb1f266c3c0fdb344251",
+          "at": 1798723807345,
+          "decision": "ineligible",
+          "data": {
+            "ms": 1189,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 0,
+              "method": "literal span in approved text",
+              "outcome": "incorrect",
+              "version": "independent-v1",
+              "feedback": "literal span in approved text failed. Copy only the definition without its final period. Checked correction • a short route vehicle",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "Shuttle means a short route vehicle.",
+            "exercise": {
+              "key": "a short route vehicle",
+              "lab": "documents",
+              "hint": "Copy only the definition without its final period.",
+              "mode": "guided",
+              "seed": 7437227,
+              "level": 1,
+              "family": "read-back",
+              "method": "literal span in approved text",
+              "oracle": "a short route vehicle",
+              "prompt": "From Chapter 1 Vehicles, quote only the definition of Shuttle in this excerpt.\nShuttle means a short route vehicle.",
+              "source": {
+                "term": "Shuttle",
+                "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+                "chapter": "Chapter 1 Vehicles",
+                "passage": "Shuttle means a short route vehicle.",
+                "definition": "a short route vehicle"
+              },
+              "language": "en"
+            },
+            "strategy": "Correct with evidence and retry",
+            "diagnosis": "literal span in approved text mismatch",
+            "inference": 1184,
+            "correction": "a short route vehicle"
+          }
+        },
+        {
+          "study": "study_01mb64p8tjj0f5hm3ztq7g",
+          "ordinal": 2,
+          "fingerprint": "052a91ada8ca13b55dfd99dac5215bb22fa060775291e6dbbaea88b1103c659a",
+          "at": 1798723808526,
+          "decision": "ineligible",
+          "data": {
+            "ms": 1101,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 0,
+              "method": "literal span in approved text",
+              "outcome": "incorrect",
+              "version": "independent-v1",
+              "feedback": "literal span in approved text failed. Copy only the definition without its final period. Checked correction • available reserve duty",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "Standby means available reserve duty.",
+            "exercise": {
+              "key": "available reserve duty",
+              "lab": "documents",
+              "hint": "Copy only the definition without its final period.",
+              "mode": "closed",
+              "seed": 104952013,
+              "level": 1,
+              "family": "read-back",
+              "method": "literal span in approved text",
+              "oracle": "available reserve duty",
+              "prompt": "From Chapter 2 Duties, quote only the definition of Standby in this excerpt.\nStandby means available reserve duty.",
+              "source": {
+                "term": "Standby",
+                "source": "f84dabc9a29aba9cf7d45ab8eaafd014914f150a20f3b1920153972f720e1e36",
+                "chapter": "Chapter 2 Duties",
+                "passage": "Standby means available reserve duty.",
+                "definition": "available reserve duty"
+              },
+              "language": "en"
+            },
+            "strategy": "Revisit prerequisite and simplify",
+            "diagnosis": "literal span in approved text mismatch",
+            "inference": 1096,
+            "correction": "available reserve duty"
+          }
+        },
+        {
+          "study": "study_01mb64p8tjj0f5hm3ztq7g",
+          "ordinal": 3,
+          "fingerprint": "2410932c08f91f7f52138719e106a314d204b98b395c6e237483e17cd19da8c7",
+          "at": 1798723810495,
+          "decision": "ineligible",
+          "data": {
+            "ms": 1881,
+            "sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+            "tool": "none",
+            "grade": {
+              "score": 0,
+              "method": "two-field reconciliation",
+              "outcome": "incorrect",
+              "version": "independent-v1",
+              "feedback": "two-field reconciliation failed. Apply the effective amendment before using an original tier. Explicit exceptions take precedence. Checked correction • 3,1701",
+              "verified": true
+            },
+            "model": "mdl_01mb64kqa8ky74srxqyvqz",
+            "answer": "Return: June 3, fee: 21",
+            "exercise": {
+              "key": "3,1701",
+              "lab": "documents",
+              "hint": "Apply the effective amendment before using an original tier. Explicit exceptions take precedence.",
+              "mode": "transfer",
+              "seed": 9762931,
+              "level": 1,
+              "family": "amendment",
+              "method": "two-field reconciliation",
+              "oracle": "3,1701",
+              "prompt": "Fictional rail agreement. Original due May 3 at 8 per unit. Signed amendment supersedes original, due June 3, rate 16 up to 40 units or 21 on all units above 40. Pilot orders waive all fees. 81 units, standard. Return June day and total fee as day,fee.",
+              "language": "en"
+            },
+            "strategy": "Revisit prerequisite and simplify",
+            "diagnosis": "two-field reconciliation mismatch",
+            "inference": 1876,
+            "correction": "3,1701"
+          }
+        }
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "e": {
+        "lab": "programming",
+        "mode": "closed",
+        "seed": 247,
+        "level": 3,
+        "family": "linear-python",
+        "method": "isolated python · six hidden vectors",
+        "prompt": "At a retail outlet the charge for x units is 65 per unit, minus a fixed 6. Return only a python arithmetic expression in x using integers, +, - and *. No assignment.",
+        "key": "65 * x - 6",
+        "oracle": "[-6,-71,59,384,-396,8769]",
+        "hint": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+        "language": "python",
+        "inputs": [
+          0,
+          -1,
+          1,
+          6,
+          -6,
+          135
+        ]
+      },
+      "good": {
+        "outcome": "correct",
+        "score": 1,
+        "feedback": "All checks passed",
+        "verified": true,
+        "method": "isolated python · six hidden vectors",
+        "version": "independent-v1"
+      },
+      "bad": {
+        "outcome": "incorrect",
+        "score": 0,
+        "feedback": "isolated python · six hidden vectors failed. Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs. Checked correction • 65 * x - 6",
+        "verified": true,
+        "method": "isolated python · six hidden vectors",
+        "version": "independent-v1"
+      },
+      "ms": 28820
+    },
+    {
+      "e": {
+        "lab": "statistics",
+        "mode": "closed",
+        "seed": 247,
+        "level": 3,
+        "family": "median",
+        "method": "isolated python vs ordered sample",
+        "prompt": "Orders [65, 6, 71, 6, 77, 9, 1006, null]. Ignore null. Report the median as one number.",
+        "key": "65",
+        "oracle": "runtime",
+        "hint": "Remove missing observations before sorting. The median is the middle order statistic or the average of the middle pair.",
+        "language": "python",
+        "values": [
+          65,
+          6,
+          71,
+          6,
+          77,
+          9,
+          1006
+        ]
+      },
+      "good": {
+        "outcome": "correct",
+        "score": 1,
+        "feedback": "All checks passed",
+        "verified": true,
+        "method": "isolated python vs ordered sample",
+        "version": "independent-v1"
+      },
+      "bad": {
+        "outcome": "incorrect",
+        "score": 0,
+        "feedback": "isolated python vs ordered sample failed. Remove missing observations before sorting. The median is the middle order statistic or the average of the middle pair. Checked correction • 65",
+        "verified": true,
+        "method": "isolated python vs ordered sample",
+        "version": "independent-v1"
+      },
+      "ms": 15662
+    },
+    {
+      "e": {
+        "lab": "statistics",
+        "mode": "closed",
+        "seed": 247,
+        "level": 3,
+        "family": "median",
+        "method": "isolated r vs ordered sample",
+        "prompt": "Orders [65, 6, 71, 6, 77, 9, 1006, null]. Ignore null. Report the median as one number.",
+        "key": "65",
+        "oracle": "runtime",
+        "hint": "Remove missing observations before sorting. The median is the middle order statistic or the average of the middle pair.",
+        "language": "r",
+        "values": [
+          65,
+          6,
+          71,
+          6,
+          77,
+          9,
+          1006
+        ]
+      },
+      "good": {
+        "outcome": "correct",
+        "score": 1,
+        "feedback": "All checks passed",
+        "verified": true,
+        "method": "isolated r vs ordered sample",
+        "version": "independent-v1"
+      },
+      "bad": {
+        "outcome": "incorrect",
+        "score": 0,
+        "feedback": "isolated r vs ordered sample failed. Remove missing observations before sorting. The median is the middle order statistic or the average of the middle pair. Checked correction • 65",
+        "verified": true,
+        "method": "isolated r vs ordered sample",
+        "version": "independent-v1"
+      },
+      "ms": 4125
+    },
+    {
+      "e": {
+        "lab": "programming",
+        "mode": "closed",
+        "seed": 247,
+        "level": 3,
+        "family": "linear-javascript",
+        "method": "isolated javascript · six hidden vectors",
+        "prompt": "At a retail outlet the charge for x units is 65 per unit, minus a fixed 6. Return only a javascript arithmetic expression in x using integers, +, - and *. No assignment.",
+        "key": "65 * x - 6",
+        "oracle": "[-6,-71,59,384,-396,8769]",
+        "hint": "Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs.",
+        "language": "javascript",
+        "inputs": [
+          0,
+          -1,
+          1,
+          6,
+          -6,
+          135
+        ]
+      },
+      "good": {
+        "outcome": "correct",
+        "score": 1,
+        "feedback": "All checks passed",
+        "verified": true,
+        "method": "isolated javascript · six hidden vectors",
+        "version": "independent-v1"
+      },
+      "bad": {
+        "outcome": "incorrect",
+        "score": 0,
+        "feedback": "isolated javascript · six hidden vectors failed. Use x for input. Multiply the variable by the per-unit amount before adding fixed charges. Test zero and negative inputs. Checked correction • 65 * x - 6",
+        "verified": true,
+        "method": "isolated javascript · six hidden vectors",
+        "version": "independent-v1"
+      },
+      "ms": 1755
+    },
+    {
+      "e": {
+        "lab": "sql",
+        "mode": "closed",
+        "seed": 247,
+        "level": 3,
+        "family": "weighted-join",
+        "method": "SQLite vs independent fold",
+        "prompt": "SQLite stock counts t(id,team,value) and teams(code,factor). Match t.team to teams.code. Return one SELECT computing sum of each value times its factor for ids 248 through 251 inclusive.",
+        "key": "SELECT sum(value * factor) FROM t JOIN teams ON t.team=teams.code WHERE id BETWEEN 248 AND 251",
+        "oracle": "4681",
+        "hint": "Join a foreign key to its unique code. Multiply each value by its own factor before summing. Check the cardinality.",
+        "language": "en",
+        "rows": [
+          [
+            248,
+            0,
+            65
+          ],
+          [
+            249,
+            1,
+            6
+          ],
+          [
+            250,
+            0,
+            6
+          ],
+          [
+            251,
+            1,
+            5
+          ]
+        ],
+        "inputs": [
+          65,
+          6
+        ]
+      },
+      "good": {
+        "outcome": "correct",
+        "score": 1,
+        "feedback": "All checks passed",
+        "verified": true,
+        "method": "SQLite vs independent fold",
+        "version": "independent-v1"
+      },
+      "bad": {
+        "outcome": "incorrect",
+        "score": 0,
+        "feedback": "SQLite vs independent fold failed. Join a foreign key to its unique code. Multiply each value by its own factor before summing. Check the cardinality. Checked correction • SELECT sum(value * factor) FROM t JOIN teams ON t.team=teams.code WHERE id BETWEEN 248 AND 251",
+        "verified": true,
+        "method": "SQLite vs independent fold",
+        "version": "independent-v1"
+      },
+      "ms": 449
+    }
+  ],
+  "started": "2026-12-31T13:28:28.364Z",
+  "dataset": {
+    "jsonl": "{\"id\":\"1946b5a381ea2573b3087152b7b4b184059d3ba44e917f9e9023e7e4ab5a1545\",\"exercise\":\"study_01mb64kqks0cf57e6e15de-1\",\"objective\":\"Percentage of a quantity\",\"input\":\"A retail outlet earmarks 12% of 3000. How much is allocated? Return one number.\",\"preferred\":\"360\",\"messages\":[{\"role\":\"user\",\"content\":\"A retail outlet earmarks 12% of 3000. How much is allocated? Return one number.\"},{\"role\":\"assistant\",\"content\":\"360\"}],\"fingerprint\":\"a069e5cca5eba744d59b9289db34a5678e9e57c7865d6a258fac81b2a24c0f7e\",\"origin\":\"deterministic synthetic\",\"method\":\"academy-1\",\"family\":\"percentage-portion\",\"sources\":[\"9a2ff09035c87936b96c4d5870ea191d2c96775d10d79a188801bf09d5555a7e\"],\"model\":\"mdl_01mb64kqa8ky74srxqyvqz\",\"verification\":{\"version\":\"independent-v1\",\"method\":\"calculator vs independent arithmetic\",\"status\":\"verified\"},\"difficulty\":1,\"language\":\"en\",\"capability\":\"mathematics\",\"privacy\":\"personal synthetic\",\"partition\":\"train\",\"history\":[\"generation\",\"attempt\",\"independent verification\",\"owner approval\",\"revalidation\"],\"eligibility\":\"owner approved\"}\n",
+    "manifest": {
+      "digest": "8c4173c92f2f8713bb1c0cc46ad56995151465bc971a77a8b1af8ba5a7dfc489",
+      "version": "academy-1",
+      "guard": "598173495e07e63aca689bac4e7c768aa5127430b707b392429fcc2275388bbc",
+      "study": "study_01mb64kqks0cf57e6e15de",
+      "count": 1,
+      "duplicates": 3,
+      "limited": 0,
+      "cap": 4,
+      "synthetic": 1,
+      "partition": "train",
+      "schema": "academy.messages.v1"
+    }
+  },
+  "briefing": [
+    {
+      "lab": "documents",
+      "status": "completed",
+      "stage": "Study complete • review evidence",
+      "attempted": 3,
+      "correct": 0,
+      "approved": 0,
+      "ms": 4156
+    },
+    {
+      "lab": "programming",
+      "status": "completed",
+      "stage": "Study complete • review evidence",
+      "attempted": 3,
+      "correct": 3,
+      "approved": 2,
+      "ms": 4124
+    },
+    {
+      "lab": "mathematics",
+      "status": "completed",
+      "stage": "Study complete • review evidence",
+      "attempted": 5,
+      "correct": 4,
+      "approved": 4,
+      "ms": 7587
+    }
+  ],
+  "unchanged": {
+    "size": 2497281120,
+    "mtime": 1795987534000,
+    "trainingRuns": 0
+  }
+}

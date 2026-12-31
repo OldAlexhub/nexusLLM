@@ -92,6 +92,7 @@ if (process.argv[2] === "worker") {
     assert.equal(results.operationTries.outbox, 2);
     await recovered.automation.stop();
     await recovered.jobs.stop();
+    await recovered.db.exec(readFileSync("scripts/rollback-phase7.sql", "utf8"));
     await recovered.db.exec(
       readFileSync("scripts/rollback-phase6.sql", "utf8"),
     );
@@ -100,7 +101,7 @@ if (process.argv[2] === "worker") {
     );
     assert.ok(await recovered.db.get("SELECT id FROM users WHERE id=?", [u]));
     const applied = await recovered.db.migrate(schemaMigrations);
-    assert.deepEqual(applied, ["pg_023_assignments", "pg_024_learning"]);
+    assert.deepEqual(applied, ["pg_023_assignments", "pg_024_learning", "pg_025_academy"]);
     results.reapplied = applied;
     writeFileSync(
       "benchmarks/results/tasks-crash.json",

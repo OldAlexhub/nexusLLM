@@ -5,17 +5,21 @@ import { existsSync } from "node:fs";
 import { diskSpace } from "../engine/hardware";
 import type { Services } from "./operations";
 import { inside, local } from "./schedule";
-import type { Rules, Task, Node } from "./plan";
+import type { Rules, Task as Assignment, Node as Operation } from "./plan";
+type Node = Pick<Operation, "tool">;
+type Task = Pick<Assignment, "id" | "priority" | "project_id"> & {
+  data: Pick<Assignment["data"], "lastWindow" | "modelMs"> & {
+    spec: Pick<Assignment["data"]["spec"], "overnight" | "quotaMB">;
+  };
+};
 const counts = () =>
-  os
-    .cpus()
-    .reduce(
-      (a, c) => ({
-        idle: a.idle + c.times.idle,
-        total: a.total + Object.values(c.times).reduce((x, y) => x + y, 0),
-      }),
-      { idle: 0, total: 0 },
-    );
+  os.cpus().reduce(
+    (a, c) => ({
+      idle: a.idle + c.times.idle,
+      total: a.total + Object.values(c.times).reduce((x, y) => x + y, 0),
+    }),
+    { idle: 0, total: 0 },
+  );
 const mb = 1048576;
 export const isModel = (n: Node) =>
   ["model", "research", "specialist", "repair"].includes(n.tool);

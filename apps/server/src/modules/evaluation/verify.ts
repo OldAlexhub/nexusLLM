@@ -26,12 +26,17 @@ function verdict(
 }
 export const failure = (outcome: string, reason: string) =>
   verdict(null, reason, {}, outcome);
-export function sqlQuery(sql: string, rows: Item["rows"], signal: AbortSignal) {
+export function sqlQuery(
+  sql: string,
+  rows: Item["rows"],
+  signal: AbortSignal,
+  teams?: [string, number][],
+) {
   signal.throwIfAborted();
   return new Promise<{ rows?: unknown[][]; error?: string }>(
     (resolve, reject) => {
       const worker = new Worker(new URL("./sql-worker.mjs", import.meta.url), {
-        workerData: { rows, sql },
+        workerData: { rows, sql, teams },
         env: {},
         resourceLimits: { maxOldGenerationSizeMb: 32 },
       });

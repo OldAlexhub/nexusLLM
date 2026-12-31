@@ -86,6 +86,7 @@ export class Learning {
     p.exclude = [...new Set([...root.exclude, ...p.exclude])];
     p.retention = Math.min(p.retention, root.retention);
     p.quota = Math.min(p.quota, root.quota);
+    p.budget = Math.min(p.budget, root.budget);
     return p;
   }
   async configure(s: Scope, value: unknown) {
@@ -121,6 +122,30 @@ export class Learning {
       ) {
         await this.db.run("DELETE FROM learning_events WHERE " + clause, args);
         await this.db.run("DELETE FROM learning_reports WHERE " + clause, args);
+      }
+      if (!p.enabled || !p.synthetic) {
+        await this.db.run("DELETE FROM academy_studies WHERE " + clause, args);
+        await this.db.run(
+          "DELETE FROM academy_screenings WHERE " + clause,
+          args,
+        );
+      } else if (old.project && !p.project) {
+        await this.db.run(
+          "DELETE FROM academy_studies WHERE scope<>'' AND " + clause,
+          args,
+        );
+        await this.db.run(
+          "DELETE FROM academy_screenings WHERE scope<>'' AND " + clause,
+          args,
+        );
+      }
+      if ((old.corrections && !p.corrections) || (old.review && !p.review)) {
+        await this.db.run(
+          "UPDATE academy_attempts SET decision='withdrawn' WHERE decision IN ('pending','approved') AND study IN (SELECT id FROM academy_studies WHERE " +
+            clause +
+            ")",
+          args,
+        );
       }
       if (gates.some((g) => old[g] && !p[g])) {
         await this.db.run(

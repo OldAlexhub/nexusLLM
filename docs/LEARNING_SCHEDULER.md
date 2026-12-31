@@ -1,0 +1,9 @@
+# Learning scheduler
+
+Task Center sets local timezone, night start and end, CPU, RAM, GPU, VRAM, disk and concurrency constraints. Per-study settings narrow the time budget, priority, start, deadline, daily pacing, retry count, number of sources, exercises and subsequent assessments. Project restrictions still apply. Night research is off unless explicitly allowed. Resource thresholds are admission checks, not hard process-wide OS quotas.
+
+Only the Automation leader checks due records. A short [PostgreSQL row lock](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE) claims a study and enqueues an ordinary resumable Jobs step. The job ID fences the commit. One worker reads the approved material or runs one inference and grade. It reserves Phase 5 resources, checks policies and calls the local registry and chat pool. There is no second timer or distributed execution. Each model request has a bounded generation length and step deadline. A priority of 2–5 keeps interactive work ahead at admission.
+
+Pause and cancel break the job fence. Committed rows survive restart and an interrupted request can be reissued within the remaining allowance. Inference execution is not exactly once. The unique ordinal and prompt keys protect persisted results. A blocked study retries later. One active call can complete before newly arriving chat gains the slot. Night limits apply on admission. Set a deadline for an additional hard time boundary.
+
+Measurements in [the report](PHASE_7_ACCEPTANCE.md) are machine-specific. The estimate uses elapsed work per committed exercise and remaining practice count. It excludes queue delays and future review gaps. Repeated science runtime launches dominate this CPU workflow. A thousand verified controls do not predict a thousand local-model answers per night.

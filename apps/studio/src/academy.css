@@ -1,0 +1,105 @@
+.ac-layout {
+  display: grid;
+  grid-template-columns: 207px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 26px;
+}
+.lc .ac nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: none;
+  gap: 2px;
+  margin: 0;
+}
+.lc .ac nav button {
+  text-align: left;
+  padding: 8px 10px;
+}
+.ac-page {
+  min-width: 0;
+}
+.ac-page h2 {
+  margin: 0;
+}
+.ac-page textarea,
+.ac-page label select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 5px;
+}
+.ac-page textarea {
+  padding: 14px;
+  border: 1px solid #c4d6d6;
+  border-radius: 10px;
+  min-height: 90px;
+  font: inherit;
+}
+.ac-page summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.ac-page details[open] summary {
+  margin-bottom: 12px;
+}
+.ac-page progress {
+  accent-color: #45ddbd;
+  width: 100%;
+  height: 8px;
+  margin: 10px 0;
+}
+.ac-page .lc-banner .lc-actions,
+.ac-page h3 {
+  margin-top: 16px;
+}
+.ac-page .lc-banner .lc-main {
+  color: #123f40;
+  background: #83efd4;
+  border-color: transparent;
+}
+.ac-page .lc-row select {
+  max-width: min(100%, 380px);
+}
+.ac-page .lc-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(172px, 100%), 1fr));
+}
+.ac-score {
+  display: grid;
+  grid-template-columns: 105px 55px 1fr 55px 2fr;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #ebf0f1;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.ac-score meter {
+  width: 100%;
+  accent-color: #126f60;
+}
+.ac-score strong,
+.ac-page h3 {
+  text-transform: capitalize;
+}
+@media (max-width: 870px) {
+  .ac-layout {
+    display: block;
+  }
+  .lc .ac nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .lc .ac nav button {
+    white-space: nowrap;
+  }
+  .ac-score {
+    grid-template-columns: 90px 45px 1fr 40px;
+    gap: 8px;
+  }
+  .ac-score small {
+    grid-column: 1/-1;
+  }
+}

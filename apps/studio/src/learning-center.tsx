@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { api } from "./api";
 import "./learning-center.css";
+import { Academy, studyIntent } from "./academy";
 type Row = Record<string, any>;
 const tabs = [
   "Overview",
@@ -165,7 +166,8 @@ function Inspect({
     </dialog>
   );
 }
-export function LearningCenter() {
+export function LearningCenter({ canStudy = false }: { canStudy?: boolean }) {
+  const [academy, switchView] = useState(canStudy && !!studyIntent.request);
   const [tab, setTab] = useState(0),
     [scope, setScope] = useState(""),
     [d, set] = useState<Row>({}),
@@ -318,6 +320,21 @@ export function LearningCenter() {
       </div>
     </article>
   );
+  if (academy)
+    return (
+      <section className="lc">
+        <Academy
+          key={scope}
+          scope={scope}
+          projects={d.projects ?? []}
+          change={setScope}
+          back={(privacy) => {
+            switchView(false);
+            setTab(privacy ? 13 : 0);
+          }}
+        />
+      </section>
+    );
   return (
     <section className="lc">
       <header>
@@ -345,6 +362,9 @@ export function LearningCenter() {
               </option>
             ))}
           </select>
+          {canStudy && (
+            <button onClick={() => switchView(true)}>Learning Academy</button>
+          )}
           {enabled && (
             <button
               className="lc-main"

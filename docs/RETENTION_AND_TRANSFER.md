@@ -1,0 +1,7 @@
+# Retention and transfer
+
+Select any ascending subset of 1, 3, 7, 14, 30 and 90 days as gaps after the previous assessment. The API accepts up to 12 increasing intervals. A miss halves the next gap, rounded up to at least a day. The scheduler enforces the configured window and deadline. Set retention policy long enough for gaps and check reading expiry. No reviews are scheduled by default.
+
+Guided study permits an approved hint or worked example. Literal evidence questions are guided work. Assisted practice and tool exams can include an actual calculator result on supported problems. Closed, transfer and delayed prompts omit prior solutions and hints. Transfer uses a different scenario and fresh values, for example retail allocations become transit receipts. Each outcome retains its own level, model, tool and mode. The scorer does not combine aided and unaided performance to assign proficiency.
+
+[Retrieval practice](https://pubmed.ncbi.nlm.nih.gov/16507066/) and [spacing research](https://pubmed.ncbi.nlm.nih.gov/19076480/) concern human learners. They motivate separate tests after delays. They provide no evidence that repeated inference changes a static model. The recovery benchmark advances the queue clock. Its new case checks scheduling and isolation only. Actual elapsed-day retention, longitudinal calibration, unseen template transfer and improvement attribution remain unmeasured.

@@ -221,7 +221,7 @@ export class TaskStore {
     for (const n of built.nodes) this.allowed(s, n, rs, settings.blocked);
     return { ...built, versions: v };
   }
-  allowed(s: Spec, n: Node, rs: Rules[], blocked: string[]) {
+  allowed(s: Spec, n: Pick<Node, "tool">, rs: Rules[], blocked: string[]) {
     const alias = (
       {
         analysis: "data",
@@ -836,7 +836,7 @@ export class TaskStore {
   }
   async maintain(now: number) {
     const people = await this.db.all<{ tenant_id: string; user_id: string }>(
-      "SELECT DISTINCT tenant_id,user_id FROM assignments WHERE (data->'spec'->>'overnight'='true' OR status='archived')",
+      "SELECT DISTINCT tenant_id,user_id FROM assignments WHERE (data->'spec'->>'overnight'='true' OR status='archived') UNION SELECT tenant_id,user_id FROM academy_studies WHERE data->'plan'->>'night'='true'",
     );
     for (const { tenant_id: t, user_id: u } of people) {
       const [r] = await this.settings(t, u);
@@ -891,6 +891,7 @@ export class TaskStore {
         ? {
             ...(briefing.report as object),
             learning: await this.ctx.automation.learning?.briefing(t, u),
+            academy: await this.ctx.automation.academy?.briefing(t, u),
           }
         : undefined,
     };

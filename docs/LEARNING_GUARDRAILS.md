@@ -1,0 +1,8 @@
+# Learning guardrails
+
+- The authenticated Studio route requires the Studio header, chat, memory-write and agent permissions. Every study is keyed to tenant, user and project. Authorization and inherited policies are checked during background work.
+- Start requires a reviewed draft. The model receives no file access, tools to edit policies, private memory, chat history, training API, arbitrary interpreter or deployment credentials. Calculation observations are injected by a bounded trusted workflow.
+- Only the Phase 6 deny-only interface handles validation and protected packs. The learner receives no answer key from a held-out suite. The firewall uses normalized content, phrase overlap, family and template signals. Assessment-like text and instruction patterns can be rejected. Screening records carry a digest, time and reason. False positives and unseen paraphrases remain possible.
+- Excluded subjects cannot start or export. Pause, resume, cancel, stop all, disable and delete are available. Project exports stay blocked. Deletion cascades through attempts, learning events and manifest metadata. Revocation cannot retrieve a downloaded file.
+- The current privacy filter is heuristic. Supply authorized, minimized educational material. Drafts contain the approved input. Use delete to remove a study and its resources. Study cleanup follows the inherited inactivity period. Sensitive or suspicious source material should be reviewed outside the practice workflow.
+- State-changing tests use disposable PostgreSQL schemas. No production connection, server deployment, software installation, model training, promotion or unapproved external delivery is required.

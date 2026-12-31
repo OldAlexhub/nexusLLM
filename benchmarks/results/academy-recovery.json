@@ -1,0 +1,59 @@
+{
+  "screened": [
+    "restricted or instructional content",
+    "assessment quarantine",
+    "assessment quarantine"
+  ],
+  "restricted": "project lookup and export denied",
+  "before": "28e7aa2a3ad1fc6ba6cda6c2596c185961caa7166caf476d314ceacde0269b4a",
+  "contention": "Yielding to active model work",
+  "firstReview": 1798810484745,
+  "after": [
+    {
+      "fingerprint": "28e7aa2a3ad1fc6ba6cda6c2596c185961caa7166caf476d314ceacde0269b4a",
+      "ordinal": 1,
+      "mode": "guided",
+      "decision": "pending"
+    },
+    {
+      "fingerprint": "aa5f03e8accf3bc17dca9636e8af583389f45d7278ae2aeb68a0160469758041",
+      "ordinal": 2,
+      "mode": "assisted",
+      "decision": "pending"
+    },
+    {
+      "fingerprint": "e4598837ed945413ea9f525d2bbddd590031a70b3b98455727fddb5ad2de965b",
+      "ordinal": 3,
+      "mode": "closed",
+      "decision": "pending"
+    },
+    {
+      "fingerprint": "56d7b971c94d6f40cd03476bd33cf212634e2d0bba6052c4e2eb6047cfa29fd6",
+      "ordinal": 4,
+      "mode": "transfer",
+      "decision": "ineligible"
+    },
+    {
+      "fingerprint": "dbc0a9b2da28d33eec0c98ea39a7b0b3e1aa532b2620a722e9197e29bae26198",
+      "ordinal": 5,
+      "mode": "retention",
+      "decision": "ineligible"
+    }
+  ],
+  "simulated": true,
+  "checkpoint": "application services and jobs closed, recreated against same isolated schema after attempt one",
+  "briefing": [
+    {
+      "lab": "mathematics",
+      "status": "active",
+      "stage": "Retention review scheduled",
+      "attempted": 5,
+      "correct": 1,
+      "approved": 0,
+      "ms": 3615
+    }
+  ],
+  "migration": [
+    "pg_025_academy"
+  ]
+}

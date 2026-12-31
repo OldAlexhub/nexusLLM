@@ -1,0 +1,9 @@
+# Curriculum engine
+
+`plan.ts` validates bounded requests. Selection modes are owner-directed subject matching, the highest ranked supported matching Phase 6 weakness, or the least attempted approved subject. Unsupported or ambiguous requests should be revised in the preview. Selection occurs during planning. It does not silently create new studies after approval. A request mentioning multiple subjects currently selects a single lab.
+
+The proposal records a prerequisite, lessons, independent practice, assessment, intended application, goal, evaluator scope and delayed reviews. Prior closed work may waive the introductory level. Self-reported experience never waives verification. Arithmetic plans favor deterministic calculation. Retrieval and knowledge gaps prompt evidence inspection. The current mapper is rule-based. It cannot diagnose every cause or turn arbitrary topics into verified courses.
+
+Levels 1–6 denote foundational work, basic application, intermediate, advanced, expert-level exercises and integrated applications. They are exercise settings. Level effects vary by generator. A short introductory diagnostic starts at level one. Recent independently scored work at the current level controls progression, with a configurable minimum and accuracy requirement and Wilson lower bound of 0.4. Consecutive misses revisit foundations. Five unresolved misses pause the study. Repeated infrastructure failures have a separate retry ceiling. Experiments cannot add themselves to the reactive pool or automatically become a successful strategy.
+
+The current status rule requires closed evidence at target, successful transfer and delayed review before reporting proficiency under tested conditions. There is no statistically supported claim of unrestricted mastery. A future calibration pass should narrow prerequisites by individual skill and difficulty and validate thresholds externally.

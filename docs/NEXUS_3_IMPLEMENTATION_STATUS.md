@@ -65,4 +65,8 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 
 ## Phase 6 · 31 December 2026
 
-[Experience intelligence](EXPERIENCE_INTELLIGENCE.md) adds opt-in event collection, correction checks, evidence profiles, diagnostic review, curriculum proposals and restricted local candidate preparation. The reversible migration is `pg_024_learning`. The [acceptance register](PHASE_6_ACCEPTANCE.md) records the laboratory, local inference, data-volume trials, browser checks and limitations. No training or production deployment occurred. Phase 7 remains closed.
+[Experience intelligence](EXPERIENCE_INTELLIGENCE.md) adds opt-in event collection, correction checks, evidence profiles, diagnostic review, curriculum proposals and restricted local candidate preparation. The reversible migration is `pg_024_learning`. The [acceptance register](PHASE_6_ACCEPTANCE.md) records the laboratory, local inference, data-volume trials, browser checks and limitations. No training or production deployment occurred. Phase 7 was outside that change.
+
+## Phase 7 · 31 December 2026
+
+[Autonomous learning](AUTONOMOUS_LEARNING.md) adds an approval-based Learning Academy in Studio. It reuses existing scheduling, knowledge, evaluation, memory consent and isolated execution. See the [acceptance register](PHASE_7_ACCEPTANCE.md) for the migration, 1,000 exercise controls, genuine CPU attempts, negative outcomes, restart drill and limitations. Phase 7 is a local development implementation with open acceptance gates. Phase 8 remains closed.

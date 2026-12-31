@@ -304,6 +304,33 @@ async function task(prompt, signal) {
 }
 async function send(data, signal, previous) {
   const prompt = data.prompt?.trim();
+  if (/^\/assignment\b/i.test(prompt || "")) {
+    if (previous || access === "Read only")
+      throw Error("Choose Review access for this assignment.");
+    const text = await core("client").assignmentControl(
+      connection,
+      prompt,
+      confirm,
+      signal,
+    );
+    await dialog.showMessageBox(win, { message: text });
+    return;
+  }
+  if (/^\/pair\b/i.test(prompt || "")) {
+    if (previous || access === "Read only")
+      throw Error("Choose Review access for this assignment.");
+    if (!root) await selectFolder(true);
+    const text = await core("client").pairInventory(
+      connection,
+      prompt,
+      "desktop",
+      root,
+      confirm,
+      signal,
+    );
+    await dialog.showMessageBox(win, { message: text });
+    return;
+  }
   if (
     !prompt ||
     prompt.length > 12000 ||

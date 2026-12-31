@@ -17,7 +17,9 @@ export type Step = {
   alternative?: (signal: AbortSignal) => unknown | Promise<unknown>;
 };
 type State = "pending" | "complete" | "failed" | "blocked" | "skipped";
-export function validatePlan(steps: Step[]) {
+export function validatePlan(
+  steps: Pick<Step, "id" | "depends" | "timeoutMs" | "budget" | "retries">[],
+) {
   const ids = new Set(steps.map((n) => n.id)),
     done = new Set<string>();
   if (

@@ -1,0 +1,122 @@
+{
+  "name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "warm": 11599.9237,
+  "yieldReason": "Yielding to active model work",
+  "elapsed": 13224,
+  "base": 3641.3408999999992,
+  "latency": 4490.1263,
+  "changePct": 23.309693415411914,
+  "cpuPct": 21.301604153775124,
+  "freeDeltaMB": 1272.83984375,
+  "peakNodeMB": 385.06640625,
+  "modelEstimateMB": 3564,
+  "queue": 22,
+  "status": "completed",
+  "output": "Suggested next step (draft) • Investigate missed service hours by route and shift.",
+  "steps": [
+    [
+      "memory",
+      11,
+      1,
+      "Authorized formatting preferences only"
+    ],
+    [
+      "input-0",
+      1,
+      1,
+      "Matched source hash"
+    ],
+    [
+      "analysis",
+      2,
+      1,
+      "Unique provider periods, range checks and inverse arithmetic on every derived metric"
+    ],
+    [
+      "model",
+      5529,
+      1,
+      "Local model selected a qualitative follow-up"
+    ],
+    [
+      "report",
+      0,
+      1,
+      "Compiled from 3 recorded operations"
+    ],
+    [
+      "export-md",
+      58,
+      1,
+      "Reopen and inspect md"
+    ],
+    [
+      "export-pdf",
+      774,
+      1,
+      "Reopen and inspect pdf"
+    ],
+    [
+      "export-json",
+      53,
+      1,
+      "Reopen and inspect json"
+    ],
+    [
+      "export-xlsx",
+      1268,
+      1,
+      "Reopen and inspect xlsx"
+    ],
+    [
+      "export-svg",
+      0,
+      1,
+      "Reopen and inspect svg"
+    ],
+    [
+      "qa",
+      1,
+      1,
+      "Stored SHA-256 and dependency coverage"
+    ]
+  ],
+  "files": [
+    [
+      "reproduce.cjs",
+      1933,
+      "63408dec27e070b68541191f4ae190261b95834e11768df26df13dbd4a2aa725"
+    ],
+    [
+      "sources.json",
+      98,
+      "67b5434281bbd52656013b0f41badbf2d6e4dbe6335f8dfc638f79ad175a0677"
+    ],
+    [
+      "nexus-report.md",
+      567,
+      "d21a9077fcfc94ebe147e7da15f98e2f2823c1581580197aa738111d4072b15b"
+    ],
+    [
+      "nexus-report.pdf",
+      16652,
+      "61aa89a8dd63f596fb93ae3156e6b168050712ff94dc63a4bdf104d2d06ea8cf"
+    ],
+    [
+      "nexus-report.json",
+      1620,
+      "50ecbf8f228337cb7a13c88448dd0dc472a687bbde4bb741a1e2ee40520dad3c"
+    ],
+    [
+      "nexus-report.xlsx",
+      7028,
+      "6cf6ff402fb8effda4d2a9c1ca45dd261f4f2b50c5d77af4e2d6c2b27b4ee97d"
+    ],
+    [
+      "chart.svg",
+      851,
+      "cabf8a6771d04b66a6c87e4d426f97334dd03bf147de5b40028a6a4b189908ce"
+    ]
+  ],
+  "scriptReplayed": true
+}

@@ -117,6 +117,7 @@ type Dependencies = Pick<
 >;
 
 export class Automation {
+  assignments?: import("./assignments").Assignments;
   private timer: NodeJS.Timeout | null = null;
   private scheduling: Promise<void> | null = null;
   constructor(private readonly ctx: Dependencies) {
@@ -1061,6 +1062,9 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
   }
   async scheduleDue(now = Date.now()) {
     if (!this.ctx.jobs.isLeader) return;
+    await this.assignments
+      ?.due(now)
+      .catch(() => this.ctx.log.warn("Assignment scheduling deferred"));
     await this.ctx.db.transaction(async () => {
       const due = await this.ctx.db.all<{
         id: string;
@@ -1113,7 +1117,7 @@ HTTP calls only selected APIs. Put its ID in target and a JSON object of approve
           .finally(() => {
             this.scheduling = null;
           });
-    }, 5000);
+    }, 1000);
     this.timer.unref();
   }
   async stop() {

@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { AppConfig } from "./config";
 import { Agents } from "./modules/agents";
+import { Assignments } from "./modules/automation/assignments";
 import { Automation } from "./modules/automation";
 import { Training } from "./modules/training";
 import { Evaluation } from "./modules/evaluation";
@@ -59,6 +60,7 @@ export interface AppContext {
   memory: MemoryService;
   agents: Agents;
   automation: Automation;
+  assignments: Assignments;
   training: Training;
   evaluation: Evaluation;
   tuning: CpuTuning;
@@ -238,7 +240,7 @@ export async function createContext(
     databaseTools,
     mcp,
   });
-  automation.start();
+
   const evaluation = new Evaluation({
     config,
     engine,
@@ -292,7 +294,11 @@ export async function createContext(
   const maintenance = setInterval(
     () =>
       void memory.center
-        .tick(() => engine.pool.status().some((w) => w.inflight > 0))
+        .tick(
+          () =>
+            assignments.resources.holds.size > 0 ||
+            engine.pool.status().some((w) => w.inflight > 0),
+        )
         .catch(() => log.warn("Memory maintenance deferred")),
     300000,
   );
@@ -363,6 +369,26 @@ export async function createContext(
     mcp,
   });
   chat.orchestrator = orchestrator;
+  const assignments = new Assignments({
+    db,
+    jobs,
+    automation,
+    models,
+    engine,
+    orchestrator,
+    memory,
+    chat,
+    coding,
+    attachments,
+    skills,
+    databaseTools,
+    agents,
+    knowledge,
+    studioRuntimes,
+    log,
+  });
+  automation.assignments = assignments;
+  automation.start();
   // Enqueue only after every job handler and the optional OCR extractor are connected.
   await knowledge.repairLegacyIndex();
 
@@ -395,6 +421,7 @@ export async function createContext(
     integrations,
     databaseTools,
     chat,
+    assignments,
     orchestrator,
     skills,
     studioRuntimes,

@@ -1,0 +1,23 @@
+[
+  {
+    "language": "python",
+    "ms": 9816,
+    "check": "python dimensions matched the local parser",
+    "status": "completed",
+    "excerpt": "shape 4 9\n       scheduled_hours  actual_hours  completed_trips  on_time_pct       revenue  complaints  vehicle_availability_pct\ncount         4.00000"
+  },
+  {
+    "language": "r",
+    "ms": 2197,
+    "check": "r dimensions matched the local parser",
+    "status": "completed",
+    "excerpt": "shape 4 9 \n      provider       period  scheduled_hours  actual_hours   completed_trips\n Length   :4   Length   :4   Min.   :100     Min.   : 80.0   M"
+  },
+  {
+    "language": "ocr",
+    "ms": 1013,
+    "check": "Nonempty text for all documents",
+    "status": "partially completed",
+    "excerpt": "Page 1\nNEXUS LOCAL OCR TEST\nInvoice total 125.50 USD\n"
+  }
+]

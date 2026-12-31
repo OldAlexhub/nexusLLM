@@ -215,6 +215,36 @@ function register(context, vscode, { dispatch, taskCommand }) {
   }
   async function submit(msg, previous) {
     const prompt = msg.prompt?.trim();
+    if (/^\/assignment\b/i.test(prompt || "")) {
+      if (previous || !ws.isTrusted || access === "Read only" || plan)
+        throw Error("Use a trusted workspace in Review mode.");
+      const text = await require("./client.cjs").assignmentControl(
+        connection,
+        prompt,
+        confirm,
+        AbortSignal.timeout(120000),
+      );
+      post({ type: "accepted", prompt });
+      await ui.showInformationMessage(text);
+      return;
+    }
+    if (/^\/pair\b/i.test(prompt || "")) {
+      if (previous || !ws.isTrusted || access === "Read only" || plan)
+        throw Error(
+          "Use a trusted workspace in Review mode and finish pending work first.",
+        );
+      const text = await require("./client.cjs").pairInventory(
+        connection,
+        prompt,
+        "vscode",
+        await root(true),
+        confirm,
+        AbortSignal.timeout(120000),
+      );
+      post({ type: "accepted", prompt });
+      post({ type: "notice", text });
+      return;
+    }
     const script = !previous && agent.localScript(msg.mode, prompt || "");
     if (script && !plan && !attachments.length && !msg.query) {
       await runScript(script);

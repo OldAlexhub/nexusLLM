@@ -21,6 +21,8 @@
     "nexus:preflight": "node infrastructure/nexus/preflight.mjs",
     "nexus:simulate": "node scripts/test-postgres.mjs --script infrastructure/nexus/simulate-release.mjs",
     "bench": "node benchmarks/bench.mjs",
+    "bench:tasks": "node scripts/test-postgres.mjs --script --import tsx benchmarks/tasks/laboratory.mjs",
+    "test:tasks": "node scripts/test-postgres.mjs tests/integration/assignments.test.ts tests/integration/task-center.browser.test.ts",
     "bench:anatomy": "node --import tsx benchmarks/anatomy.mjs",
     "trace:collect": "node benchmarks/trace/collect.mjs",
     "trace:analyze": "node benchmarks/trace/analyze.mjs",

@@ -287,7 +287,8 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
     const p = await requireUser(ctx, req);
     const { id } = req.params as { id: string };
     const j = await ctx.jobs.get(id);
-    if (j?.type === "specialist.task") throw AppError.notFound("Task");
+    if (j?.type === "specialist.task" || j?.type === "assignments.run")
+      throw AppError.notFound("Task");
     if (
       j &&
       [
@@ -321,8 +322,13 @@ export function registerStudioAdmin(app: FastifyInstance, ctx: AppContext) {
       return ctx.jobs.require(id, p.tenantId);
     }
     if (j.type === "evaluation.lab") {
-      await ctx.evaluation.lab.change(p.tenantId,p.userId,String(j.payload.runId),"cancel");
-      return ctx.jobs.require(id,p.tenantId);
+      await ctx.evaluation.lab.change(
+        p.tenantId,
+        p.userId,
+        String(j.payload.runId),
+        "cancel",
+      );
+      return ctx.jobs.require(id, p.tenantId);
     }
     if (j.type === "evaluation.run") {
       await ctx.evaluation.cancel(

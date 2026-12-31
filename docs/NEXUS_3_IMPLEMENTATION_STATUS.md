@@ -57,4 +57,8 @@ The pre-change audit verified 40 Quick responses, 100 Standard responses, six Cu
 | Storage | [Architecture and rollback](MEMORY_ARCHITECTURE.md) cover pg_022_memory, revision tracking, temporal relationships, origins, grants, owner schedules and a separate opt-in candidate interface. |
 | Product | The [Memory Center](PERSONAL_INTELLIGENCE.md) includes 13 sections. Studio supports saved preferences, corrections, goals, temporary chat and optional local proposals. Editor and desktop clients share scoped local notebook behavior. |
 | Evidence | [Acceptance register](PHASE_4_ACCEPTANCE.md) covers 20 scenarios, benchmark comparisons, local CPU inference, browser captures, restart and offline migration. |
-| Release gate | Local validation only. Packaged-client and independent-history validation, extended schedule testing and destination machine acceptance remain open. No weight updates, production deployment or Phase 5 execution. |
+| Release gate | Local validation only. Packaged-client and independent-history validation, extended schedule testing and destination machine acceptance remain open. No weight updates or production deployment in that phase. |
+
+## Phase 5 · 31 December 2026
+
+[Autonomous execution](AUTONOMOUS_EXECUTION.md) extends the existing Automation and Jobs services with versioned graphs, a Task Center, owner policies, explicit client links, scheduled work, recovery, and checked deliverables. The reversible migration is `pg_023_assignments`. See [measured acceptance](PHASE_5_ACCEPTANCE.md) for the 200-case laboratory, runtime trials, process termination drill and remaining release gates. Local implementation only. Production deployment and Phase 6 remain closed.

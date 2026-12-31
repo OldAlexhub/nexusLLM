@@ -30,6 +30,7 @@ import { SystemAssistant } from "./system-assistant";
 import { ReviewedExamples } from "./training-examples";
 import { ApiIntegrations, type ApiIntegration } from "./integrations";
 import { McpIntegrations, type McpServer } from "./mcp";
+import {TaskCenter,TaskCard,AssignmentMode,openAssignment} from "./task-center"
 import {MemoryCenter} from "./memory-center"
 import { SemanticMemory } from "./memory-semantic";
 import { AdapterReview } from "./adapter-review";
@@ -461,6 +462,7 @@ function Workspace({
   const adaptive=useResource("/routing")
   const [temporaryChat,setTemporaryChat]=useState(false)
  const [memoryNote,memoryFeedback]=useState("")
+ const [assignmentMode,setAssignmentMode]=useState("")
  const [routingMode,setRoutingMode]=useState("")
   const [modelId, setModel] = useState("");
   const [agentId, setAgent] = useState(project?.agent_id ?? "");
@@ -706,6 +708,46 @@ function Workspace({
         signal.throwIfAborted();
         current = c.id;
         setId(current);
+      }
+      if (
+        assignmentMode &&
+        !regenerate &&
+        !agentId &&
+        !temporaryChat &&
+        !project &&
+        !voice
+      ) {
+        const body = {
+          objective: prompt,
+          conversationId: current,
+          files: (attachments.data ?? []).map((f) => f.id),
+          priority:
+            assignmentMode === "now"
+              ? 2
+              : assignmentMode === "background"
+                ? 3
+                : 4,
+          level: assignmentMode === "night" ? 4 : 3,
+          overnight: assignmentMode === "night",
+        };
+        if (["schedule", "repeat"].includes(assignmentMode)) {
+          openAssignment("", { ...body, mode: assignmentMode });
+          navigate?.("Task Center");
+          return;
+        }
+        const task = await api("/assignments", "POST", body, signal);
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: prompt },
+          {
+            role: "assistant",
+            content: "Assignment saved in Task Center.",
+            meta: { taskId: task.id },
+          },
+        ]);
+        setText("");
+        setAssignmentMode("");
+        return;
       }
       if (!regenerate) {
         setMessages((prev) => [
@@ -957,6 +999,7 @@ function Workspace({
           </div>
         </div>
         <div className="chat-options">
+          {!project&&!agentId&&!temporaryChat&&<AssignmentMode value={assignmentMode} change={setAssignmentMode}/>}
  {(!id||temporaryChat)&&<button title="Keep chat history without saving or using long-term memory" disabled={!!id||locked} aria-pressed={temporaryChat} onClick={()=>setTemporaryChat(!temporaryChat)}>{temporaryChat?"Temporary · memory off":"Temporary"}</button>}
  {memoryNote&&<small role="status">{memoryNote}</small>}
           {(!agentId||project?.agent?.draft?.adaptiveModels?.length>0)&&adaptive.data?.settings.enabled&&<select aria-label="Routing mode" disabled={talking||!!modelId} value={modelId?"manual":routingMode} onChange={e=>setRoutingMode(e.target.value)}>
@@ -1207,6 +1250,8 @@ function Workspace({
                 <Markdown text={m.content} />
                 {m.meta?.memoryIds?.length>0&&<details><summary>Memories used</summary>{m.meta.memoryIds.map((mid:string)=><MemoryReference key={mid} mid={mid}/>)}</details>}
  {m.role==="user"&&m.id&&!agentId&&!temporaryChat&&<details><summary>Memory options</summary><Action run={async()=>{const r=await api("/memory/center","POST",{op:"review",message:m.id});memoryFeedback(r.pending?"Suggestion ready in Memory":"No new suggestion")}}>Suggest memory with local model</Action></details>}
+ {m.meta?.taskId&&<TaskCard id={m.meta.taskId} open={()=>{openAssignment(m.meta.taskId);navigate?.("Task Center")}}/>}
+ {m.meta?.seriesId&&<button onClick={()=>navigate?.("Task Center")}>View schedule</button>}
  <FileResults files={m.meta?.files} />
                 {m.role === "assistant" &&
                   m.meta?.skill === "desktop_review" &&
@@ -4779,6 +4824,7 @@ function App() {
     "Home",
     "AI Workspace",
     "My Projects",
+    ...(s.permissions.includes("agents.write")?["Task Center"]:[]),
     "Automations",
     "Skills & Integrations",
     "Downloads",
@@ -4990,6 +5036,8 @@ function App() {
               refreshSession={session.refresh}
               navigate={navigate}
             />
+          ) : page==="Task Center"&&s.permissions.includes("agents.write")?(
+            <TaskCenter/>
           ) : page === "Activity" ? (
             <Activity />
           ) : page === "Agents" || page === "Automations" ? (

@@ -46,7 +46,8 @@ try {
     ).sha256,
     row.metrics.datasetSha256,
   );
-  const src = fs.globSync(".nxllm-dev/phase8-lab/training/*/runs/" + row.id)[0];
+  const src = fs.globSync(".nxllm-dev/phase8-lab/training/*/runs/" + row.id).find(p=>fs.existsSync(join(p,"checkpoint.json")));
+  assert(src,"The original local training artifact is required");
   const folder = training.privatePath(t, "runs", row.id);
   fs.mkdirSync(folder, { recursive: true });
   const file = join(folder, "adapter.gguf");

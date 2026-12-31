@@ -107,7 +107,7 @@ if (process.argv[2] === "worker") {
     assert.deepEqual(applied, ["pg_023_assignments", "pg_024_learning", "pg_025_academy","pg_026_continuous","pg_027_evolution","pg_028_lifecycle"]);
     results.reapplied = applied;
     writeFileSync(
-      "benchmarks/results/tasks-crash.json",
+      process.argv.includes("--lifecycle")?"benchmarks/results/phase10-crash.json":"benchmarks/results/tasks-crash.json",
       JSON.stringify(results, null, 2),
     );
     console.log(results);

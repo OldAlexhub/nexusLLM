@@ -1,0 +1,116 @@
+{
+  "started": 1798730742645,
+  "conversation": "cnv_01mb6b9yv1e8rgchxkckm4",
+  "synthetic": true,
+  "checks": [
+    "Managed queue held until admission",
+    "Four independent assignment results without a connected client",
+    "Report reconciles against stored task states and artifact counts",
+    "Controlled worker restart recovered one eligible job and held the exhausted one for review"
+  ],
+  "operations": [
+    {
+      "id": "task_01mb6b9ywbw5dzxmfp2r5v",
+      "language": "English",
+      "objective": "Calculate 504 / 7",
+      "answer": "504 / 7 = 72",
+      "elapsed": 503,
+      "deliverables": 1
+    },
+    {
+      "id": "task_01mb6b9yx0yrybqtnspv67",
+      "language": "Arabic",
+      "objective": "احسب ٥٠٤ / ٧ من فضلك",
+      "answer": "504 / 7 = 72",
+      "elapsed": 2488,
+      "deliverables": 1
+    },
+    {
+      "id": "task_01mb6b9yx6y6kzfqwz2s0a",
+      "language": "Egyptian Arabic",
+      "objective": "عايزك تحسبلي ٥٠٤ / ٧ كده",
+      "answer": "504 / 7 = 72",
+      "elapsed": 2576,
+      "deliverables": 1
+    },
+    {
+      "id": "task_01mb6b9yxawek4m2nh0pzt",
+      "language": "Mixed",
+      "objective": "احسب the total 504 / 7 please",
+      "answer": "504 / 7 = 72",
+      "elapsed": 4590,
+      "deliverables": 1
+    }
+  ],
+  "review": {
+    "period": "daily",
+    "label": "2026-12-31-1798730747487",
+    "summary": {
+      "start": 1798644347487,
+      "end": 1798730747487,
+      "trend": [
+        {
+          "day": "2026-12-31",
+          "kind": "assignments",
+          "n": 4
+        }
+      ],
+      "tasks": [
+        {
+          "status": "completed",
+          "n": 4
+        }
+      ],
+      "deliveries": {
+        "total": 4
+      },
+      "studies": [],
+      "practice": [],
+      "experience": [],
+      "training": {
+        "runs": 0,
+        "failures": 0,
+        "updates": 0,
+        "last_artifact_update": null,
+        "steps": null,
+        "seconds": null,
+        "bytes": null
+      },
+      "competitions": [],
+      "events": [],
+      "resources": {
+        "samples": 1,
+        "peak_cpu": 36,
+        "minimum_free_mb": 1066,
+        "minimum_disk_mb": 231859
+      },
+      "causes": [],
+      "interpretation": "Observed records updated in this period. First challenger versus its own reference. Different panels and workloads are not directly comparable."
+    },
+    "work": [],
+    "review": [
+      {
+        "at": 1798730747486,
+        "activity": "maintenance",
+        "status": "completed",
+        "correlation": "decision_01mb6ba3ht9f9y2c3kncjr"
+      }
+    ]
+  },
+  "recovery": [
+    {
+      "status": "succeeded",
+      "attempts": 2
+    },
+    {
+      "status": "failed",
+      "attempts": 5
+    }
+  ],
+  "alerts": [
+    "Low free memory. Heavy activities will wait.",
+    "Review failed jobs before repeating work.",
+    "Select an enabled chat model in Model Manager."
+  ],
+  "elapsedMs": 5090
+}

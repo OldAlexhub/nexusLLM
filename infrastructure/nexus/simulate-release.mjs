@@ -1269,7 +1269,7 @@ try {
   await appDb?.end().catch(() => {});
   await admin.end().catch(() => {});
   writeFileSync(
-    join(root, "infrastructure/nexus/last-simulation.json"),
+    join(root, argv.includes("--phase10") ? "benchmarks/results/phase10-installation.json" : "infrastructure/nexus/last-simulation.json"),
     JSON.stringify(
       {
         at: new Date().toISOString(),

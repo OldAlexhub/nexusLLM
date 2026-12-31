@@ -1,0 +1,22 @@
+{
+  "exit": 71,
+  "timeThroughLeaseExpiryMs": 15042,
+  "receipts": 1,
+  "attempts": 2,
+  "operationTries": {
+    "memory": 1,
+    "calculate": 1,
+    "report": 1,
+    "export-md": 1,
+    "outbox": 2,
+    "qa": 1
+  },
+  "reapplied": [
+    "pg_023_assignments",
+    "pg_024_learning",
+    "pg_025_academy",
+    "pg_026_continuous",
+    "pg_027_evolution",
+    "pg_028_lifecycle"
+  ]
+}

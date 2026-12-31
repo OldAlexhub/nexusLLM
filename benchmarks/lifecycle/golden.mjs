@@ -205,6 +205,7 @@ try {
     assert(study, "Campaign not admitted");
     let x;
     for (let i = 0; i < 1500; i++) {
+      await step();
       await a.due();
       await wait(120);
       x = await a.get(s, study);
@@ -289,6 +290,7 @@ try {
     hash: run.hash,
     state: run.state,
     spec: run.plan.spec,
+    policy: run.plan.rules,
     report: run.report,
     rows: await ctx.evolution.samples(run.id),
   };

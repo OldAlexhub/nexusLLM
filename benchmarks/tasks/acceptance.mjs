@@ -66,7 +66,7 @@ async function test(id, name, fn) {
     process.exitCode = 1;
   }
   writeFileSync(
-    "benchmarks/results/tasks-acceptance.json",
+    process.argv.includes("--lifecycle")?"benchmarks/results/phase10-acceptance.json":"benchmarks/results/tasks-acceptance.json",
     JSON.stringify({ elapsed: Date.now() - start, rows }, null, 2),
   );
 }

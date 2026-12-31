@@ -2,6 +2,8 @@
 import { setup } from "../learning/fixture.mjs";
 import { setTimeout as wait } from "node:timers/promises";
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { complete } from "../../apps/server/src/modules/chat/inference.ts";
 import { createContext } from "../../apps/server/src/context.ts";
 import { silentLogger } from "../../apps/server/src/modules/shared/index.ts";
 import { until } from "../tasks/fixture.mjs";
@@ -16,6 +18,11 @@ const profiles = {
 };
 const profile = process.argv[2] || "hour";
 assert(Object.hasOwn(profiles, profile));
+const mixed = process.argv.includes("--mixed");
+if (mixed)
+  process.env.NXLLM_LLAMA_SERVER = resolve(
+    ".nxllm-dev/runtime/llama.cpp/b12774-cpu/llama-server.exe",
+  );
 const target = profiles[profile] * 1000;
 const start = performance.now(),
   wall = Date.now(),
@@ -35,8 +42,14 @@ const report = {
   assignments: [],
   restarts: 0,
   answers: 0,
+  mixed,
+  probes: [],
 };
-const path = "benchmarks/results/phase10-endurance-" + profile + ".json";
+const path =
+  "benchmarks/results/phase10-endurance-" +
+  profile +
+  (mixed ? "-mixed" : "") +
+  ".json";
 const save = () => {
   report.elapsedMs = Math.round(performance.now() - start);
   writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
@@ -62,6 +75,47 @@ try {
     content: "I prefer Tuesday for transit reviews.",
     source: "owner_entered",
   });
+  let kb;
+  if (mixed) {
+    const model = "qwen2.5-0.5b-instruct-q4_k_m.gguf";
+    const m = await ctx.models.importLocal(
+      resolve(".nxllm-dev/models", model),
+      "reference",
+      model,
+    );
+    report.model = { name: model, sha: m.sha256 };
+    await ctx.models.setDefault("chat", m.id);
+    await ctx.settings.set("resources", {
+      threads: 4,
+      chatSlots: 1,
+      maxContext: 2048,
+    });
+    kb = await ctx.knowledge.create(t, "Test schedules");
+    const start = performance.now();
+    const doc = await ctx.knowledge.addDocument(
+      t,
+      kb.id,
+      {
+        filename: "transit.txt",
+        mime: "text/plain",
+        data: Buffer.from(
+          "The Meridian commuter ticket lasts 17 calendar days.",
+        ),
+      },
+      { createdBy: u },
+    );
+    for (let i = 0; i < 300; i++) {
+      const r = await ctx.jobs.require(doc.jobId);
+      if (r.status === "succeeded") break;
+      assert.notEqual(r.status, "failed");
+      await wait(100);
+    }
+    assert.equal(
+      (await ctx.knowledge.documents(t, kb.id))[0].status,
+      "indexed",
+    );
+    report.indexMs = performance.now() - start;
+  }
   const interval = profile === "smoke" ? 10000 : 60000;
   while (performance.now() - start < target) {
     const i = report.iterations++,
@@ -118,6 +172,46 @@ try {
           status: done.status,
           ms: done.updated_at - done.created_at,
         });
+      }
+      if (mixed) {
+        const search = performance.now();
+        const hits = await ctx.knowledge.search(
+          t,
+          [kb.id],
+          "Meridian commuter ticket",
+        );
+        assert.match(hits[0].text, /17 calendar days/);
+        const began = performance.now();
+        const query = "Reply with just the number of days. " + hits[0].text;
+        const signal = AbortSignal.timeout(60000);
+        const req = await ctx.chat.prepare({
+          tenantId: t,
+          userId: u,
+          config: null,
+          query,
+          history: [{ role: "user", content: query }],
+          memoryAccess: null,
+          signal,
+          maxTokens: 24,
+          temperature: 0,
+        });
+        try {
+          const a = await complete(
+            req.lease,
+            { ...req.params, seed: 42 },
+            signal,
+          );
+          assert(a.content.trim());
+          report.probes.push({
+            i,
+            searchMs: began - search,
+            generationMs: performance.now() - began,
+            answer: a.content,
+            exact: a.content.trim() === "17",
+          });
+        } finally {
+          req.lease.release();
+        }
       }
       await ctx.lifecycle.step(t, u);
       await ctx.learning.tick(Date.now());

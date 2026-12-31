@@ -1,0 +1,18 @@
+at,id,reason,mode,group,diagnostic
+2026-12-31T18:06:09.624940+00:00,56bca002cc15a3ae57,worker exit 1,E,decompose,NVNM: policy
+2026-12-31T18:06:10.035781+00:00,5476bbfcd79e5a1974,heavy capacity admission refused,A,reproduce,
+2026-12-31T18:06:10.806695+00:00,4ebd6d26a6c2be1b5d,worker exit 1,E,decompose,NVNM: policy
+2026-12-31T18:06:13.088174+00:00,bae220098040b11480,heavy capacity admission refused,B,reproduce,
+2026-12-31T18:06:21.023917+00:00,045dbbb6c426c9a0b2,"physical reserve, available 5136 MiB, need 806 MiB plus reserve",E,decompose,
+2026-12-31T18:06:39.155141+00:00,b2fdbb9e134053624a,"physical reserve, available 5586 MiB, need 720 MiB plus reserve",A,reproduce,
+2026-12-31T18:07:14.029489+00:00,5476bbfcd79e5a1974,heavy capacity admission refused,A,reproduce,
+2026-12-31T18:07:16.934105+00:00,bae220098040b11480,heavy capacity admission refused,B,reproduce,
+2026-12-31T18:21:46.144646+00:00,c7016cd2ab001abe36,physical reserve,M,holdout,
+2026-12-31T18:23:45.714694+00:00,61a6a66f45d6f1d8dc,physical reserve,H,integrity,
+2026-12-31T18:27:48.635643+00:00,e3938277ba7deca0d6,physical reserve,M,length,
+2026-12-31T18:27:54.800971+00:00,445c5d1f3c325ee213,physical reserve,L,length,
+2026-12-31T18:29:49.574937+00:00,e5312cbc1997e52ad7,physical reserve,C,language,
+2026-12-31T18:31:33.181128+00:00,7978dee804f75e225d,physical reserve,M,budget,
+2026-12-31T18:34:21.346046+00:00,e700fa196365349f38,physical reserve,E,diagnostic,
+2026-12-31T18:35:40.964732+00:00,e3938277ba7deca0d6,physical reserve,M,length,
+2026-12-31T18:38:07.470039+00:00,e3938277ba7deca0d6,physical reserve,M,length,

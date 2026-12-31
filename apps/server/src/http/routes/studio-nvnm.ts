@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { hostname } from "node:os";
 import { existsSync } from "node:fs";
 import { readFile, writeFile, unlink } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
@@ -100,6 +101,27 @@ export function registerNvnm(app: FastifyInstance, ctx: AppContext) {
         busy = false;
       }
     }
+    const local15 = enabled
+      ? await json(
+          join(
+            root,
+            "phase15",
+            hostname().toUpperCase(),
+            "report",
+            "study.json",
+          ),
+        )
+      : null;
+    const archive15 = await json(
+      join(
+        base,
+        "benchmarks",
+        "results",
+        "nvnm-phase15",
+        "MOHAMEDGAD",
+        "study.json",
+      ),
+    );
     const local = enabled ? await json(join(root, "study.json")) : null;
     return {
       enabled,
@@ -109,6 +131,7 @@ export function registerNvnm(app: FastifyInstance, ctx: AppContext) {
       last: enabled ? last : null,
       live: enabled && child ? await json(join(root, "status.json")) : null,
       historical: !local,
+      phase15: { local: local15, archive: archive15 },
       study:
         local ??
         (await json(join(base, "benchmarks", "results", "nvnm", "study.json"))),

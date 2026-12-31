@@ -5,6 +5,20 @@
   line-height: 1.5;
   min-width: 0;
 }
+.nvnm .nvphase {
+  margin: 1rem 0;
+}
+.nvnm .nvphase button[aria-pressed="false"] {
+  background: transparent;
+  color: inherit;
+}
+.nvnm .nvphase button[aria-pressed="true"] {
+  background: #126e61;
+  color: white;
+}
+.nvnm .nvbar {
+  overflow-wrap: anywhere;
+}
 .nvnm h1 {
   margin: 0.3em 0;
   letter-spacing: -0.04em;

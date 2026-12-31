@@ -9,6 +9,12 @@ const study = JSON.parse(
     "utf8",
   ),
 );
+const archive = JSON.parse(
+  await readFile(
+    "benchmarks/results/nvnm-phase15/MOHAMEDGAD/study.json",
+    "utf8",
+  ),
+);
 const bundle = await build({
   stdin: {
     contents:
@@ -28,7 +34,14 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/*", (route) =>
     route.request().url().endsWith("/api/studio/nvnm")
-      ? route.fulfill({ json: { study, enabled: false, historical: true } })
+      ? route.fulfill({
+          json: {
+            study,
+            enabled: false,
+            historical: true,
+            phase15: { archive },
+          },
+        })
       : route.fulfill({
           contentType: "text/html",
           body: "<!doctype html><style>*{box-sizing:border-box}body{margin:0;font:15px sans-serif}</style><main></main>",
@@ -53,6 +66,22 @@ try {
   assert.deepEqual(
     JSON.parse(await readFile(await (await download).path(), "utf8")),
     study,
+  );
+  await page.getByText("Phase 1.5 · Archive").click();
+  await page.getByText("Independent prompt").click();
+  await page.getByText("M Direct pipeline", { exact: true }).first().click();
+  assert.equal(await page.locator("tbody tr").count(), archive.history.length);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= window.innerWidth),
+    );
+  }
+  const more = page.waitForEvent("download", { timeout: 5000 });
+  await page.getByText("Export JSON").click();
+  assert.deepEqual(
+    JSON.parse(await readFile(await (await more).path(), "utf8")),
+    archive,
   );
   assert.deepEqual(errors, []);
   console.log("NVNM archive, controls, mobile, desktop and download OK");

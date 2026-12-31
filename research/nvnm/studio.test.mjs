@@ -38,6 +38,8 @@ test("only an authenticated owner can read NVNM, no execution by default", async
     assert.equal(result.json().enabled, false);
     assert.equal(result.json().historical, true);
     assert.equal(result.json().active, false);
+    assert.equal(result.json().phase15.local, null);
+    assert.equal(result.json().phase15.archive.host, "MOHAMEDGAD");
     assert.match(result.headers["cache-control"], /no-store/);
   } finally {
     await app.close();

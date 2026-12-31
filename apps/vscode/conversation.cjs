@@ -40,7 +40,9 @@ async function readStream(body, emit, allowPartial = false) {
       if (frame.nexus) meta = frame.nexus;
     }
   }
-  throw Error("Stream ended before the reply was complete.");
+  const error = Error("Stream ended before the reply was complete.");
+  error.code = "NEXUS_STREAM_EOF";
+  throw error;
 }
 function recent(history) {
   const messages = [];

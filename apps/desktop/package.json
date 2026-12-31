@@ -1,7 +1,7 @@
 {
   "name": "nexus-ai-workspace",
   "productName": "Nexus AI Workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A folder-based desktop assistant for your self-hosted Nexus project",
   "author": "Old Alex Hub, LLC",
   "private": true,
@@ -22,6 +22,9 @@
     "appId": "com.oldalexhub.nexus.workspace",
     "files": [
       "main.cjs",
+      "files.cjs",
+      "updates.cjs",
+      "update-key.pem",
       "preload.cjs",
       "workspace.*",
       "index.html",

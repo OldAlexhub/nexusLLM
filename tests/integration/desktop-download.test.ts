@@ -1,17 +1,30 @@
 import { it, expect } from "vitest";
 import { testContext } from "../helpers";
 import { buildServer } from "../../apps/server/src/http/server";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID, generateKeyPairSync, sign } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import release from "../../apps/desktop/release.json";
 import { chromium } from "@playwright/test";
+import { Projects } from "../../apps/server/src/modules/projects";
+import { createRequire } from "node:module";
+import { stat, mkdir, writeFile } from "node:fs/promises";
+const updates = createRequire(import.meta.url)(
+  "../../apps/desktop/updates.cjs",
+);
 
 it("makes the verified release available to signed-in users and rejects a different installer", async () => {
   const env = await testContext();
   const { ctx } = env;
-  const app = await buildServer(ctx);
   const dir = ctx.config.desktopDir!;
+  const keys = generateKeyPairSync("ed25519");
+  await writeFile(
+    join(env.dir, "update-key.pem"),
+    keys.publicKey.export({ format: "pem", type: "spki" }),
+  );
+  ctx.config.desktopDir = join(env.dir, "dist");
+  const app = await buildServer(ctx);
+  ctx.config.desktopDir = dir;
   const route = "/api/studio/desktop";
   const download = route + "/windows";
   try {
@@ -31,6 +44,42 @@ it("makes the verified release available to signed-in users and rejects a differ
       cookie: "nxllm_session=" + session.token,
       "x-nexus-llm": "studio",
     };
+    const project = await new Projects(ctx).create(
+      tenant.id,
+      user.id,
+      {
+        name: "Update client",
+        description: "Test verified desktop updates",
+        templateId: "custom",
+      },
+      { tools: ["vscode"] },
+    );
+    const agent = project.agent!;
+    await ctx.agents.publish(tenant.id, agent.id, "v1", user.id);
+    const { key } = await ctx.apiKeys.create({
+      tenantId: tenant.id,
+      name: "Updates",
+      scopes: ["agents.invoke"],
+      agentIds: [agent.id],
+      createdBy: user.id,
+    });
+    const target = "/agents/" + agent.slug + "/v1";
+    const auth = { authorization: "Bearer " + key };
+    expect(
+      (await app.inject({ url: target + "/desktop/windows" })).statusCode,
+    ).toBe(401);
+    expect(
+      (await app.inject({ url: target + "/desktop", headers: auth })).json()
+        .version,
+    ).toBe(release.version);
+    expect(
+      (await app.inject({ url: download, headers: auth })).statusCode,
+    ).toBe(401);
+    expect(() =>
+      updates.verifyRelease({ ...release, version: "99.0.0" }),
+    ).toThrow("signature");
+    expect(updates.newer("0.10.0", "0.9.9")).toBe(true);
+    expect(updates.newer("0.1.0", "0.1.1")).toBe(false);
     expect((await app.inject({ url: download })).statusCode).toBe(401);
     ctx.config.desktopDir = env.dir;
     expect((await app.inject({ url: route, headers })).json()).toMatchObject({
@@ -52,9 +101,55 @@ it("makes the verified release available to signed-in users and rejects a differ
     expect((await app.inject({ url: route, headers })).json().available).toBe(
       false,
     );
+    const releases = join(ctx.config.runtimeDir, "desktop-releases");
+    await mkdir(releases, { recursive: true });
+    const testBytes = Buffer.from("test update");
+    const next = {
+      ...release,
+      version: "9.2.0",
+      bytes: testBytes.length,
+      sha256: createHash("sha256").update(testBytes).digest("hex"),
+    };
+    next.signature = sign(
+      null,
+      updates.message(next),
+      keys.privateKey,
+    ).toString("base64");
+    const latest = join(releases, "latest.json");
+    await writeFile(latest, JSON.stringify(next));
+    expect((await app.inject({ url: route, headers })).json().available).toBe(
+      false,
+    );
+    await writeFile(join(releases, next.sha256 + ".exe"), testBytes);
+    expect((await app.inject({ url: route, headers })).json().version).toBe(
+      next.version,
+    );
+    expect(
+      (await app.inject({ url: target + "/desktop/windows", headers: auth }))
+        .rawPayload,
+    ).toEqual(testBytes);
+    await writeFile(latest, JSON.stringify({ ...next, version: "9.3.0" }));
+    expect((await app.inject({ url: route, headers })).json().available).toBe(
+      false,
+    );
     ctx.config.desktopDir = dir;
     if (!existsSync(join(dir, release.name))) return;
     const url = await app.listen({ host: "127.0.0.1", port: 0 });
+    const signal = AbortSignal.timeout(20000);
+    const update = await updates.check(url + target, key, "0.1.0", signal);
+    expect(update.sha256).toBe(release.sha256);
+    expect(
+      await updates.check(url + target, key, release.version, signal),
+    ).toBeNull();
+    const verified = await updates.download(
+      url + target,
+      key,
+      update,
+      env.dir,
+      signal,
+      () => {},
+    );
+    expect((await stat(verified)).size).toBe(release.bytes);
     expect((await app.inject({ url: route, headers })).json()).toMatchObject({
       available: true,
       sha256: release.sha256,

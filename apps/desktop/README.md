@@ -17,6 +17,20 @@ Browser mode requires the Browser routines skill. It uses a separate Edge profil
 
 The PC runs the desktop interface, file operations, scripts and browser. The published model on the server plans and generates code. This sends prompts, recent conversation context, selected files, prior generated files and relevant page text to the project. Each plan covers up to ten files. If interrupted, use Resume build in the same session to reuse completed drafts. Closing the app clears unfinished drafts. Windows encrypts saved local chats and the project key.
 
+## Find and manage files
+
+Choose **Review**, **Workspace** or **Computer**. Select a folder or let Nexus ask on the first search. In Agent, try “Find all PDF files on my PC”, “Read notes.txt”, “Summarize it” or “Rename it to ideas.txt”. A follow-up using “it” requires a single file in the previous result. **Find files** also accepts part of a name, `*.pdf`, or `text:budget` to search inside UTF-8 text and source files. Choose **Explorer** to reveal a match without opening it.
+
+Search is limited to the selected folder, 20,000 entries, 50 results and 32 MiB of text. Text search and preview support files up to 256 KiB. Previews show the first 12,000 characters. Nexus skips symbolic links, hard links, dotfiles and protected names. A rename requires approval, the same extension and a free name in the same directory on a filesystem supporting hard links. Searches and previews are saved in encrypted local history and omitted from later chat prompts. Summaries ask before sharing up to 20,000 characters with the project model. Nexus has no live screen feed.
+
+## Updates
+
+Install 0.1.1 from Studio once if you have 0.1.0. Connected clients check at launch and every six hours, or choose **Check for updates**. The server requires a key for a published project with VS Code enabled. Nexus checks the release signature against its bundled public key and verifies the download size and SHA-256 before starting Windows setup with your approval. Save drafts first. Windows may show an unknown publisher because the EXE has no Authenticode signature.
+
 ## Build from source
 
 Run `npm ci` and `npm run package` in `apps/desktop` on Windows. The package includes shared tools from `apps/vscode`. Test the packaged app from the repository root using `$env:NEXUS_PACKAGED="1"` followed by `node benchmarks/reasoning/desktop-smoke.mjs`. The test uses a temporary profile and a local fixture gateway.
+
+For official releases, use the original Windows signing account. Its Ed25519 key is protected by Windows DPAPI at `%LOCALAPPDATA%\Nexus Release Signing\desktop-key.dpapi`. Preserve the Windows profile and key together. Do not commit or distribute the private key. An independent fork needs its own signing identity. In a separate checkout without the original public key and under a different Windows profile, run `node signing.mjs --init` in this directory before packaging. Existing clients will not trust a replacement key.
+
+Increment the desktop version for every release. Package and test once. After the first server deployment with update support, run `node apps/desktop/publish.mjs "<absolute server runtime directory>"` from the repository root. This checks the signed package, copies it into `desktop-releases`, verifies the copy and publishes `latest.json`. Newer valid releases become available to Studio and connected clients without restarting the server. The server falls back to the bundled version if the newer manifest or installer fails validation. Commit the matching `release.json` for future deployments.

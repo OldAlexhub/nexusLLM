@@ -108,7 +108,7 @@ function normalizeMessages(body: ChatBody): ChatMessage[] {
 
 const completionId = () => `chatcmpl-${randomBytes(12).toString("base64url")}`;
 
-export function registerGateway(app: FastifyInstance, ctx: AppContext) {
+export function registerGateway(app: FastifyInstance, ctx: AppContext, desktop: ReturnType<typeof import("./studio-desktop").registerDesktop>) {
   const inflight = new Map<string, number>();
 
   async function authenticate(req: FastifyRequest): Promise<KeyPrincipal> {
@@ -700,6 +700,17 @@ export function registerGateway(app: FastifyInstance, ctx: AppContext) {
   });
 
   // ------------------------------------------------------------------ agent-specific API: /agents/<slug>/v1
+
+  for (const suffix of ["", "/windows"]) {
+    app.get("/agents/:slug/v1/desktop" + suffix, async (req, reply) => {
+      const key = await authenticate(req);
+      const agent = await resolveAgent(key, (req.params as { slug: string }).slug);
+      const config = await ctx.agents.publishedConfig(agent);
+      if (!config?.tools.includes("vscode")) throw AppError.forbidden();
+      reply.header("Cache-Control", "private, no-store");
+      return suffix ? desktop.download(reply) : desktop.metadata();
+    });
+  }
 
   app.get("/agents/:slug/v1/models", async (req) => {
     const key = await authenticate(req);

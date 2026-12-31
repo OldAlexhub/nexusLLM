@@ -287,6 +287,24 @@ pre,
   margin: 5px 0 18px;
   line-height: 1.7;
 }
+.match {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.match span {
+  flex: 1 1 170px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.match button {
+  font-size: 12px;
+  color: var(--mint);
+  padding: 6px;
+}
 .file,
 .source {
   display: block;

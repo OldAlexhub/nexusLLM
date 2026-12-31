@@ -192,13 +192,13 @@ export async function buildServer(ctx: AppContext): Promise<FastifyInstance> {
   registerStudioAttachments(app, ctx);
   registerStudioCoding(app, ctx);
   registerStudioProjects(app, ctx);
-  registerDesktop(app, ctx);
+  const desktop = registerDesktop(app, ctx);
   registerStudioSkills(app, ctx);
   registerStudioKnowledge(app, ctx);
   registerStudioMemory(app, ctx);
   registerStudioAgents(app, ctx);
   registerStudioAdmin(app, ctx);
-  registerGateway(app, ctx);
+  registerGateway(app, ctx, desktop);
 
   const studioDir = ctx.config.studioDir;
   if (studioDir && existsSync(join(studioDir, "index.html"))) {

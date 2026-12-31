@@ -28,21 +28,31 @@ function lock(value, action) {
   ))
     target.disabled = value;
   $("notice").disabled = false;
-  $("send").disabled = value && !["send", "run"].includes(action);
+  $("send").disabled = value && !["send", "run", "update"].includes(action);
   $("send").textContent = value ? "Stop ■" : "Send ↑";
 }
 function mode() {
   const name = $("mode").value;
   $("start").hidden = name !== "Browser";
-  $("web").hidden = $("attach").hidden = ["Browser", "Task"].includes(name);
+  $("web").hidden = $("attach").hidden = ["Browser", "Task", "Files"].includes(
+    name,
+  );
   if ($("web").hidden) $("query").hidden = true;
   $("prompt").placeholder = {
     Agent: "Ask a question or describe a project…",
     Chat: "Ask Nexus…",
+    Files:
+      "Search names like invoice or *.pdf, or use text:budget to search inside text files…",
     Build: "Describe what to create or change…",
     Browser: "What should I find on the site?",
     Task: "Open Calculator then open Notepad",
   }[name];
+}
+function displayUpdate(next) {
+  $("update").textContent = next
+    ? "↑ Update to " + next
+    : "v" + state.version + " · Check for updates";
+  $("update").classList.toggle("primary", !!next);
 }
 function render(s) {
   state = s;
@@ -54,11 +64,13 @@ function render(s) {
     ),
   );
   if (!s.project) return;
+  displayUpdate(s.availableUpdate);
   $("project").textContent = s.project;
   $("access").value = s.access;
   $("scope").textContent = {
     "Read only": "Chat with attachments. No file changes or PC actions.",
-    Review: "Review all file changes before writing. PC actions are off.",
+    Review:
+      "Search and preview locally. Review every rename and code change before saving.",
     Workspace:
       "Save new code and update unchanged Nexus files in this folder. Review other edits.",
     Computer:
@@ -102,6 +114,59 @@ function render(s) {
         ),
       );
     messages.append(reply);
+    if (turn.preview !== undefined)
+      messages.append(el("pre", turn.preview || "(Empty file)"));
+    if (turn.mode === "Access" && !turn.failed)
+      messages.append(
+        button(
+          "Find files on this PC",
+          () => {
+            $("mode").value = "Files";
+            mode();
+            $("prompt").focus();
+          },
+          "source",
+        ),
+      );
+    turn.matches?.forEach((name, index) => {
+      const row = el("div", "", "match");
+      const label = el("span", name);
+      label.title = name;
+      row.append(label);
+      const compose = (verb) => {
+        const rename = verb === "Rename";
+        if (turn.folder !== state.root)
+          return error("Choose the original folder first.");
+        if ($("prompt").value.trim())
+          return error("Finish your current message first.");
+        if (state.attachments.length || $("query").value.trim())
+          return error("Remove attachments and clear Web first.");
+        $("mode").value = "Agent";
+        $("query").hidden = true;
+        mode();
+        const box = $("prompt");
+        const base = name.split(/[\\/]/).pop();
+        box.value = rename
+          ? 'Rename "' + name + '" to "' + base + '"'
+          : verb + ' "' + name + '"';
+        box.focus();
+        if (rename) {
+          const start = box.value.length - base.length - 1;
+          box.setSelectionRange(
+            start,
+            start +
+              (base.lastIndexOf(".") > 0 ? base.lastIndexOf(".") : base.length),
+          );
+        } else $("send").click();
+      };
+      row.append(
+        button("Preview", () => compose("Read")),
+        button("Summarize", () => compose("Summarize")),
+        button("Rename", () => compose("Rename")),
+        button("Explorer ↗", () => invoke("reveal", { turn: i, index })),
+      );
+      messages.append(row);
+    });
     turn.written?.files.forEach((f) =>
       messages.append(el("div", "✓  " + f.name, "file")),
     );
@@ -161,7 +226,7 @@ async function invoke(action, data) {
   if (action === "send") {
     $("welcome").hidden = true;
     $("live").textContent = data.prompt;
-    $("progress").textContent = "Connecting to project…";
+    $("progress").textContent = "Checking access…";
     bottom();
   } else if (action === "run")
     $("progress").textContent = "Running npm " + data + " on this PC…";
@@ -171,7 +236,8 @@ async function invoke(action, data) {
     else if (["send", "new", "thread", "logout"].includes(action)) {
       $("prompt").value = $("query").value = $("start").value = "";
       $("query").hidden = true;
-      if (action !== "send") $("mode").value = "Agent";
+      if (action !== "send" || $("mode").value === "Files")
+        $("mode").value = "Agent";
     }
     $("live").textContent = "";
     render(result.state);
@@ -183,6 +249,8 @@ async function invoke(action, data) {
   }
 }
 api.listen((value) => {
+  if (typeof value === "object" && "update" in value)
+    return displayUpdate(value.update);
   if (typeof value === "string") $("progress").textContent = value;
   else {
     $("live").textContent = value.text;
@@ -199,7 +267,7 @@ $("connect").onclick = () => {
 $("key").onkeydown = (e) => {
   if (e.key === "Enter") $("connect").click();
 };
-for (const name of ["folder", "new", "logout", "attach", "show"])
+for (const name of ["folder", "new", "logout", "attach", "show", "update"])
   $(name).onclick = () => invoke(name);
 for (const script of ["build", "test"])
   $(script).onclick = () => invoke("run", script);

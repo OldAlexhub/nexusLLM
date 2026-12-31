@@ -14,9 +14,13 @@ import assert from "node:assert/strict";
 const tmp = mkdtempSync(join(tmpdir(), "nexus-app-test-")),
   root = join(tmp, "demo");
 mkdirSync(root);
+writeFileSync(join(root, "april notes.txt"), "local-only sample 946");
+const modelRequests = [];
 const server = createServer(async (req, res) => {
   if (req.headers.authorization !== "Bearer fixture")
     return res.writeHead(401).end();
+  if (req.url.endsWith("/desktop"))
+    return res.end(readFileSync("apps/desktop/release.json"));
   if (req.url.endsWith("/info"))
     return res.end(
       JSON.stringify({
@@ -33,6 +37,7 @@ const server = createServer(async (req, res) => {
   let raw = "";
   for await (const data of req) raw += data;
   const body = JSON.parse(raw);
+  modelRequests.push(raw);
   const schema = body.response_format?.json_schema.schema;
   const content = schema
     ? JSON.stringify(
@@ -87,11 +92,58 @@ try {
   await page.waitForSelector("#show");
   await page.screenshot({ path: resolve(".nxllm-dev/workspace-preview.png") });
   assert.equal(await page.inputValue("#access"), "Review");
-  await page.selectOption("#access", "Read only");
   const ask = async (text) => {
     await page.fill("#prompt", text);
     await page.click("#send");
+    await page.waitForFunction(() =>
+      document.getElementById("send").textContent.includes("Send"),
+    );
   };
+  {
+    await page.waitForSelector('[data-mode="Files"]');
+    await ask("can you see my pc ?");
+    assert.match(await page.locator(".reply").last().innerText(), /live view/);
+    await ask("if i ask you to search something in my pc, can you do it ?");
+    assert.match(
+      await page.locator(".reply").last().innerText(),
+      /search a folder/,
+    );
+    await ask("search my pc for april");
+    await page.waitForSelector(".match");
+    await page.locator(".match button").first().click();
+    await page.waitForSelector("pre:has-text('local-only sample 946')");
+    await ask("rename it to may notes.txt");
+    assert.equal(
+      readFileSync(join(root, "may notes.txt"), "utf8"),
+      "local-only sample 946",
+    );
+    assert(!existsSync(join(root, "april notes.txt")));
+    assert.equal(modelRequests.length, 0);
+    await page.click('[data-mode="Files"]');
+    await ask("text:sample");
+    assert.match(await page.locator(".match").last().innerText(), /may notes/);
+    await ask("summarize it");
+    assert.equal(modelRequests.length, 1);
+    assert.match(modelRequests[0], /local-only sample 946/);
+    await page.screenshot({ path: resolve(".nxllm-dev/workspace-files.png") });
+    await page.selectOption("#mode", "Agent");
+    await ask("Say hello");
+    assert.equal(modelRequests.length, 2);
+    assert.doesNotMatch(
+      modelRequests[1],
+      /april notes|may notes|local-only sample|text:sample/i,
+    );
+    if (process.env.NEXUS_PACKAGED) {
+      await page.click("#update");
+      await page.waitForFunction(
+        () => !document.getElementById("update").disabled,
+      );
+      assert.equal(await page.locator("#notice").isVisible(), false);
+    }
+  }
+  await page.selectOption("#access", "Read only");
+  await ask("rename may notes.txt to march notes.txt");
+  assert(!existsSync(join(root, "march notes.txt")));
   await ask("Build a project");
   await page.waitForSelector("#notice");
   assert(!existsSync(join(root, "index.html")));

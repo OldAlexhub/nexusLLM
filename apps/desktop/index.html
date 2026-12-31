@@ -47,6 +47,7 @@
         <button class="outline" id="new">＋ &nbsp; New chat</button>
         <h4>WORKSPACE</h4>
         <button id="folder">▱ &nbsp; Choose folder</button>
+        <button data-mode="Files">⌕ &nbsp; Find files</button>
         <button id="show">Show in Explorer ↗</button>
         <div id="scripts">
           <button id="build">▷ &nbsp; Run build</button
@@ -54,6 +55,9 @@
         </div>
         <h4>RECENT</h4>
         <div id="history"></div>
+        <button id="update" title="Check for desktop updates">
+          Check for updates
+        </button>
         <div id="account">
           <span id="project"></span
           ><button id="logout" title="Disconnect project">Disconnect</button>
@@ -113,6 +117,7 @@
               <select id="mode" aria-label="Mode">
                 <option>Agent</option>
                 <option>Chat</option>
+                <option>Files</option>
                 <option>Build</option>
                 <option>Browser</option>
                 <option>Task</option>

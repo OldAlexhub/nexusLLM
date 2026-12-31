@@ -38,7 +38,14 @@ async function request(connection, path, body, signal) {
   });
   if (response.ok && body?.stream) return response;
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error?.message || "Nexus request failed.");
+  if (!response.ok) {
+    const error = Error(
+      data?.error?.message ||
+        "Nexus request failed (HTTP " + response.status + ").",
+    );
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 async function authorize(connection, skill, signal) {

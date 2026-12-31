@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { signRelease } from "./signing.mjs";
+import updates from "./updates.cjs";
 import {
   createReadStream,
   readFileSync,
@@ -18,6 +20,8 @@ const release = {
   bytes: statSync(path).size,
   sha256: hash.digest("hex"),
 };
+release.signature = signRelease(updates.message(release));
+updates.verifyRelease(release);
 writeFileSync(
   new URL("release.json", import.meta.url),
   JSON.stringify(release, null, 2) + "\n",

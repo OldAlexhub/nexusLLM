@@ -33,6 +33,10 @@ Auto looks through your ten most recent successful evaluations for a base-model 
 
 Open **Home → Download for Windows** in Studio. The [Windows client](../apps/desktop/README.md) connects to the published project with its own key. Your PC runs local builds and tests. The project server runs inference.
 
+Version 0.1.0 needs a one-time manual upgrade. Starting in 0.1.1, connected clients check for signed release information on startup and every six hours. You can also select **Check for updates**. A newer release prompts for approval before installation. See the [desktop release instructions](../apps/desktop/README.md#build-from-source) to publish future versions without restarting the server.
+
+In **Agent**, ask “Can you see my PC?” for the active access level. Choose **Find files** to search by name or type `text:budget` to search inside supported text files. Select a result to preview, summarize, rename or reveal it in Explorer. Previews stay local. Summaries and renames ask for approval.
+
 For a new server release, package the desktop client on Windows first. Include the generated `apps/desktop/release.json` with the server source. The installer itself is excluded from Git. On the private network, the platform owner can open **Downloads** and upload that release’s `Nexus-AI-Workspace-Setup.exe` once. Studio verifies its size and SHA-256, then stores the installer under the runtime directory and makes it available to signed-in users. If the matching installer is already in `apps/desktop/dist`, no upload is needed.
 
 ## Choose tools per project

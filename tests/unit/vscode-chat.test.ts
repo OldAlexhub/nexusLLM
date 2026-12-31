@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest";
 import { createRequire } from "node:module";
+import { createServer } from "node:http";
 import {
   mkdtemp,
   readFile,
@@ -18,6 +19,118 @@ const { readStream, recent } = load("./conversation.cjs");
 const { validateAttachment } = load("./panel.cjs");
 const { optionsFor } = load("./browser-agent.cjs");
 const { route, prepare, commit, canWrite } = load("./agent.cjs");
+it("recovers a dropped build stream without replaying previous files or accepting a partial response", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-dropped-stream-"));
+  const progress: string[] = [];
+  const requests: string[] = [];
+  const server = createServer(async (req, res) => {
+    if (req.url?.endsWith("/info")) {
+      res.end(
+        JSON.stringify({
+          version: 1,
+          capabilities: { desktopSkills: ["vscode"] },
+        }),
+      );
+      return;
+    }
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    requests.push(JSON.parse(raw).messages.at(-1).content);
+    const frame = (content: string) =>
+      "data: " +
+      JSON.stringify({
+        choices: [{ delta: { content }, finish_reason: "stop" }],
+      }) +
+      "\n\n";
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    if (requests.length === 3) {
+      // Even valid JSON must be discarded if the stream dies before [DONE].
+      res.write(frame(JSON.stringify({ content: "const incomplete = true;" })));
+      setTimeout(() => res.destroy(), 50);
+      return;
+    }
+    const result =
+      requests.length === 1
+        ? { paths: ["index.html", "app.js"] }
+        : {
+            content:
+              requests.length === 2
+                ? "<main>Earth</main>"
+                : "const complete = true;",
+          };
+    res.end(frame(JSON.stringify(result)) + "data: [DONE]\n\n");
+  });
+  try {
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw Error("missing test address");
+    const connection = {
+      url: "http://127.0.0.1:" + address.port + "/agents/dev/v1",
+      user: "u",
+      key: "fixture",
+    };
+    await writeFile(join(root, "index.html"), "old calculator");
+    const plan = await prepare(connection, {
+      root,
+      prompt: "Replace this project with a 3D Earth",
+      signal: AbortSignal.timeout(8000),
+      progress: (text: string) => progress.push(text),
+    });
+    expect(requests).toHaveLength(4);
+    expect(requests[2]).toEqual(requests[3]);
+    expect(progress.join(" ")).toContain("Retrying app.js");
+    expect(plan.changes[1].after).toBe("const complete = true;");
+    expect(plan.review).toBe(true);
+    expect(await snapshot(root, "index.html")).toBe("old calculator");
+    expect(await snapshot(root, "app.js")).toBeNull();
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+it("honors Stop during reconnection and never retries permission failures", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-stop-"));
+  const connection = {
+    url: "https://example.org/agents/dev/v1",
+    user: "u",
+    key: "fixture",
+  };
+  const ctl = new AbortController();
+  const mock = vi
+    .fn()
+    .mockResolvedValueOnce(new Response("unavailable", { status: 503 }))
+    .mockResolvedValueOnce(
+      Response.json({ error: { message: "Forbidden" } }, { status: 403 }),
+    );
+  vi.stubGlobal("fetch", mock);
+  try {
+    const opts = {
+      root,
+      prompt: "Build a site",
+      signal: ctl.signal,
+      progress: (message: string) => {
+        if (message.includes("Retrying")) ctl.abort();
+      },
+    };
+    await expect(prepare(connection, opts)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(mock).toHaveBeenCalledTimes(1);
+    await expect(
+      prepare(connection, { ...opts, signal: AbortSignal.timeout(5000) }),
+    ).rejects.toThrow("Forbidden");
+    expect(mock).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 it("recovers from empty length frames and resumes long single-line output across an interruption", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-continuation-"));
   const fixture = {

@@ -1,0 +1,17 @@
+﻿__pycache__/
+*.pyc
+*.zip
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.tmp
+*.partial
+*.nxlg
+*.kv
+*.exe
+*.dll
+*.obj
+*.log
+*.lock
+

@@ -1,0 +1,180 @@
+﻿[
+  {
+    "id": "2312.11514",
+    "title": "LLM in a flash: Efficient Large Language Model Inference with Limited Memory",
+    "date": "12 Dec 2023",
+    "key": "flash",
+    "url": "https://doi.org/10.18653/v1/2024.acl-long.678",
+    "venue": "ACL 2024",
+    "by": "Keivan Alizadeh and Iman Mirzadeh and Dmitry Belenko and Karen Khatamifard and Minsik Cho and Carlo C Del Mundo and Mohammad Rastegari and Mehrdad Farajtabar"
+  },
+  {
+    "id": "2601.17063",
+    "title": "FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement for Mixture-of-Experts Inference on Edge Devices",
+    "date": "22 Jan 2026",
+    "key": "flashmoe",
+    "url": "https://arxiv.org/abs/2601.17063",
+    "venue": "Preprint consulted",
+    "by": "Byeongju Kim and Jungwan Lee and Donghyeon Han and Hoi-Jun Yoo and Sangyeob Kim"
+  },
+  {
+    "id": "2401.14361",
+    "title": "MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache",
+    "date": "25 Jan 2024",
+    "key": "infinity",
+    "url": "https://arxiv.org/abs/2401.14361",
+    "venue": "Preprint consulted",
+    "by": "Leyang Xue and Yao Fu and Zhan Lu and Luo Mai and Mahesh Marina"
+  },
+  {
+    "id": "2402.07033",
+    "title": "Fiddler: CPU-GPU Orchestration for Fast Inference of Mixture-of-Experts Models",
+    "date": "10 Feb 2024",
+    "key": "fiddler",
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/8cd1ce03ea58b3d7dfd809e4d42f08ea-Abstract-Conference.html",
+    "venue": "ICLR 2025",
+    "by": "Keisuke Kamahori and Tian Tang and Yile Gu and Kan Zhu and Baris Kasikci"
+  },
+  {
+    "id": "2410.22134",
+    "title": "ProMoE: Fast MoE-based LLM Serving using Proactive Caching",
+    "date": "29 Oct 2024",
+    "key": "promoe",
+    "url": "https://arxiv.org/abs/2410.22134",
+    "venue": "Preprint consulted",
+    "by": "Xiaoniu Song and Zihang Zhong and Rong Chen and Haibo Chen"
+  },
+  {
+    "id": "2312.12456",
+    "title": "PowerInfer: Fast Large Language Model Serving with a Consumer-grade GPU",
+    "date": "16 Dec 2023",
+    "key": "power",
+    "url": "https://arxiv.org/abs/2312.12456",
+    "venue": "Preprint consulted",
+    "by": "Yixin Song and Zeyu Mi and Haotong Xie and Haibo Chen"
+  },
+  {
+    "id": "2611.03173",
+    "title": "PagedMoE: Cross-Precision Expert Caching for Token-Level Dynamic Precision in SSD-Resident MoE Inference",
+    "date": "2 Nov 2026",
+    "key": "paged",
+    "url": "https://arxiv.org/abs/2611.03173",
+    "venue": "Preprint consulted",
+    "by": "Yutong Lin and Yingdi Shan and Shaoyuan Chen and Yuanyong Chen and Yongwei Wu and Mingxing Zhang"
+  },
+  {
+    "id": "2612.16084",
+    "title": "APRO-MoE: Adaptive Precision Offloading for Efficient SSD-backed MoE Serving",
+    "date": "10 Dec 2026",
+    "key": "apro",
+    "url": "https://arxiv.org/abs/2612.16084",
+    "venue": "Preprint consulted",
+    "by": "Wei Xiong and Jie Zhang and Zitao Wang and Yang Tian and Weihang Ouyang"
+  },
+  {
+    "id": "2303.06865",
+    "title": "FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU",
+    "date": "13 Mar 2023",
+    "key": "flex",
+    "url": "https://proceedings.mlr.press/v202/sheng23a.html",
+    "venue": "ICML 2023",
+    "by": "Ying Sheng and Lianmin Zheng and Binhang Yuan and Zhuohan Li and Max Ryabinin and Daniel Y. Fu and Zhiqiang Xie and Beidi Chen and Clark Barrett and Joseph E. Gonzalez and Percy Liang and Christopher Ré and Ion Stoica and Ce Zhang"
+  },
+  {
+    "id": "2402.10517",
+    "title": "Any-Precision LLM: Low-Cost Deployment of Multiple, Different-Sized LLMs",
+    "date": "16 Feb 2024",
+    "key": "any",
+    "url": "https://proceedings.mlr.press/v235/park24e.html",
+    "venue": "ICML 2024",
+    "by": "Yeonhong Park and Jake Hyun and SangLyul Cho and Bonggeun Sim and Jae W. Lee"
+  },
+  {
+    "id": "2510.09665",
+    "title": "LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference",
+    "date": "8 Oct 2025",
+    "key": "lmcache",
+    "url": "https://arxiv.org/abs/2510.09665",
+    "venue": "Preprint consulted",
+    "by": "Yuhan Liu and Yihua Cheng and Jiayi Yao and Yuwei An and Xiaokun Chen and Shaoting Feng and Yuyang Huang and Samuel Shen and Rui Zhang and Kuntai Du and Junchen Jiang"
+  },
+  {
+    "id": "2605.03375",
+    "title": "Tutti: Making SSD-Backed KV Cache Practical for Long-Context LLM Serving",
+    "date": "5 May 2026",
+    "key": "tutti",
+    "url": "https://arxiv.org/abs/2605.03375",
+    "venue": "Preprint consulted",
+    "by": "Shi Qiu and Yifan Hu and Xintao Wang and Wenhao Zhu and Jianqin Yan and Hao Chen and Kaiqiang Xu and Kai Chen and Yiming Zhang"
+  },
+  {
+    "id": "2406.19707",
+    "title": "InfiniGen: Efficient Generative Inference of Large Language Models with Dynamic KV Cache Management",
+    "date": "28 Jun 2024",
+    "key": "infini",
+    "url": "https://www.usenix.org/conference/osdi24/presentation/lee",
+    "venue": "OSDI 2024",
+    "by": "Wonbeom Lee and Jungi Lee and Junghwan Seo and Jaewoong Sim"
+  },
+  {
+    "id": "2409.02060",
+    "title": "OLMoE: Open Mixture-of-Experts Language Models",
+    "date": "3 Sep 2024",
+    "key": "olmoe",
+    "url": "https://arxiv.org/abs/2409.02060",
+    "venue": "Preprint consulted",
+    "by": "Niklas Muennighoff and Luca Soldaini and Dirk Groeneveld and Kyle Lo and Jacob Morrison and Sewon Min and Weijia Shi and Pete Walsh and Oyvind Tafjord and Nathan Lambert and Yuling Gu and Shane Arora and Akshita Bhagia and Dustin Schwenk and David Wadden and Alexander Wettig and Binyuan Hui and Tim Dettmers and Douwe Kiela and Ali Farhadi and Noah A. Smith and Pang Wei Koh and Amanpreet Singh and Hannaneh Hajishirzi"
+  },
+  {
+    "id": "2505.09388",
+    "title": "Qwen3 Technical Report",
+    "date": "14 May 2025",
+    "key": "qwen3",
+    "url": "https://arxiv.org/abs/2505.09388",
+    "venue": "Preprint consulted",
+    "by": "An Yang and Anfeng Li and Baosong Yang and others"
+  },
+  {
+    "id": "2609.18063",
+    "title": "The Other Half of the Memory Wall: Serving 35B MoEs from SSD with Trained Routing Prediction",
+    "date": "16 Sep 2026",
+    "key": "edge",
+    "url": "https://arxiv.org/abs/2609.18063",
+    "venue": "Preprint consulted",
+    "by": "Yu Lin and Yiming Wang and Runyuan Cai and Hanze Liu and Xiaodong Zeng"
+  },
+  {
+    "id": "2312.07104",
+    "title": "SGLang: Efficient Execution of Structured Language Model Programs",
+    "date": "12 Dec 2023",
+    "key": "sglang",
+    "url": "https://arxiv.org/abs/2312.07104",
+    "venue": "Preprint consulted",
+    "by": "Lianmin Zheng and Liangsheng Yin and Zhiqiang Xie and Chuyue Sun and Jeff Huang and Cody Hao Yu and Shiyi Cao and Christos Kozyrakis and Ion Stoica and Joseph E. Gonzalez and Clark Barrett and Ying Sheng"
+  },
+  {
+    "id": "2412.15115",
+    "title": "Qwen2.5 Technical Report",
+    "date": "19 Dec 2024",
+    "key": "qwen2",
+    "url": "https://arxiv.org/abs/2412.15115",
+    "venue": "Preprint consulted",
+    "by": "Qwen and An Yang and Baosong Yang and others"
+  },
+  {
+    "title": "KTransformers: Unleashing the Full Potential of CPU/GPU Hybrid Inference for MoE Models",
+    "date": "October 2025",
+    "key": "ktrans",
+    "url": "https://doi.org/10.1145/3731569.3764843",
+    "venue": "SOSP 2025",
+    "by": "Hongtao Chen and Weiyu Xie and Boxin Zhang and Jingqi Tang and Jiahao Wang and Jianwei Dong and Shaoyuan Chen and Ziwei Yuan and Chen Lin and Chengyu Qiu and Yuening Zhu and Qingliang Ou and Jiaqi Liao and Xianglin Chen and Zhiyuan Ai and Yongwei Wu and Mingxing Zhang"
+  },
+  {
+    "title": "llama.cpp release b12774",
+    "date": "26 Nov 2026",
+    "key": "llama",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12774",
+    "venue": "Software",
+    "by": "{ggml-org contributors}"
+  }
+]

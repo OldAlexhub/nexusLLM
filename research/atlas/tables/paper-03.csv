@@ -1,0 +1,4 @@
+Rule,Issued,Useful,Precision,Recall,Waste MB
+Previous token,256,106,41.4%,10.4%,577.6
+Frequency,256,141,55.1%,13.8%,443.9
+Conditional,240,140,58.3%,13.7%,384.9

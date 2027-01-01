@@ -106,7 +106,7 @@ export function Nvnm() {
   const models = Array.from(
     new Map(history.map((r) => [r.model, r.weightBytes])).entries(),
   );
-  const selected = phase === "1" ? study : data?.phase15?.[phase];
+  const selected = phase === "1" ? study : phase === "atlas" ? data?.atlas : data?.phase15?.[phase];
   const exportStudy = () => {
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(selected, null, 2)], {
@@ -121,7 +121,7 @@ export function Nvnm() {
   };
   return (
     <section className="nvnm">
-      <small>RESEARCH / PHASE {phase === "1" ? "1" : "1.5"}</small>
+      <small>{phase === "atlas" ? "RESEARCH / ATLAS" : "RESEARCH / PHASE " + (phase === "1" ? "1" : "1.5")}</small>
       <h1>Nexus Virtual Neural Memory</h1>
       <p>
         Compare CPU inference using RAM, Windows memory management and bounded
@@ -133,15 +133,15 @@ export function Nvnm() {
         </p>
       )}
       <div className="nvbuttons nvphase">
-        {["1", "archive", "local"].map(
+        {["1", "archive", "local", "atlas"].map(
           (k) =>
-            (k === "1" || data?.phase15?.[k]) && (
+            (k === "1" || data?.phase15?.[k] || (k === "atlas" && data?.atlas)) && (
               <button
                 key={k}
                 aria-pressed={phase === k}
                 onClick={() => setPhase(k)}
               >
-                {k === "1"
+                {k === "atlas" ? "Project ATLAS" : k === "1"
                   ? "Phase 1"
                   : k === "local"
                     ? "Phase 1.5 · Local"
@@ -150,7 +150,9 @@ export function Nvnm() {
             ),
         )}
       </div>
-      {phase !== "1" ? (
+      {phase === "atlas" && selected ? (
+        <Atlas study={selected} download={exportStudy} />
+      ) : phase !== "1" ? (
         selected ? (
           <Phase15 key={phase} study={selected} download={exportStudy} />
         ) : (
@@ -672,4 +674,27 @@ function Phase15({ study: s, download }: { study: Row; download: () => void }) {
       </details>
     </>
   );
+}
+
+function Atlas({study,download}:{study:Row;download:()=>void}) {
+  const [host,choose]=useState(Object.keys(study)[0] ?? "");
+  const [section,select]=useState("Inference");
+  const record=study[host];
+  if (!record) return <p>No local measurements available.</p>;
+  const charts: {title:string; unit:string; rows:[string,number][]}[]=record.charts[section] ?? [];
+  return <>
+    <div className="nvbuttons">
+      <label>Measurement host <select value={host} onChange={e=>choose(e.target.value)}>
+        {Array.from(new Set([...Object.keys(study),"SERVER-OAH"])).map(k=><option key={k} disabled={!study[k]} value={k}>{k}{!study[k]?" (unavailable)":""}</option>)}
+      </select></label>
+      <label>Evidence <select value={section} onChange={e=>select(e.target.value)}>
+        {Object.keys(record.charts).map(k=><option key={k}>{k}</option>)}
+      </select></label>
+      <button onClick={download}>Export ATLAS JSON</button>
+    </div>
+    <p>{record.hardware}</p>
+    <p>{record.completed} archived worker records. {record.events} failure or refusal log entries. {record.notes[section]}</p>
+    {charts.map(c=><Bars key={c.title} {...c}/>)}
+    <p>Snapshot for research review. Device counters include other applications. An expert pool limits only managed weights.</p>
+  </>;
 }

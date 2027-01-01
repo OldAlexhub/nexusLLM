@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage[paperwidth=13.33in,paperheight=7.5in,margin=.72in,top=.56in,bottom=.46in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern,graphicx,xcolor}
+\definecolor{ink}{HTML}{153148}\definecolor{sea}{HTML}{006F65}
+\setlength{\parindent}{0pt}\pagestyle{empty}\begin{document}\sffamily\color{ink}\raggedright
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad RESEARCH BRIEFING\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries When recency fails in SSD-backed mixture-of-experts inference\par}\vspace{.25in}
+{\fontsize{19}{24}\selectfont Mohamed Gad, MSDS   /   Old Alex Hub, LLC\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Can a small weight pool expose a larger model and improve the answers a desktop can deliver in two minutes?\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Workstation study on a 32 GiB Windows PC with CPU inference and a single NVMe SSD.\par}\vspace{.22in}
+\vfill{\large\color{sea}1 January 2027    /    Draft for independent review\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad MECHANISM\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries A popular expert can still miss every time\par}\vspace{.25in}
+\begin{minipage}[c]{.60\textwidth}\includegraphics[width=\linewidth]{../figures/replay.pdf}\end{minipage}\hfill\begin{minipage}[c]{.36\textwidth}\raggedright 
+{\fontsize{19}{24}\selectfont OLMoE selects eight experts in each of 16 layers.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont The intervening 15 layers introduce at least 120 distinct keys.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont With 65 slots and global LRU, no expert survives until the next visit.\par}\vspace{.22in}
+\end{minipage}
+\vfill{\large\color{sea}Archived 128-token trace    /    16,384 decode lookups    /    Offline uses future information\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad CONTROLLED TEST\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries Retention reduced reads at a fixed budget\par}\vspace{.25in}
+\begin{minipage}[c]{.60\textwidth}\includegraphics[width=\linewidth]{../figures/paired.pdf}\end{minipage}\hfill\begin{minipage}[c]{.36\textwidth}\raggedright 
+{\fontsize{19}{24}\selectfont Decay cut aligned bytes per token by 18.5\% and 11.9\%.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Mean paired speed rose 21.3\% and 15.2\%.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Mapped views led the medians with Windows caching active.\par}\vspace{.22in}
+\end{minipage}
+\vfill{\large\color{sea}Five shuffled blocks per prompt    /    Eight generated tokens    /    All 30 endpoints matched\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad CAPACITY\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries Two architectures ran with a 256 MiB pool\par}\vspace{.25in}
+{\fontsize{19}{24}\selectfont Qwen3-30B-A3B contains 17.28 GiB of tensor data. The direct worker peaked at 1.15 GiB in the smallest test.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont The mapped and direct paths agreed on both sampled logit vectors, token IDs and routes. Both returned ``Hello!''\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont A small process working set leaves system file caching uncounted. The full payload fits installed RAM.\par}\vspace{.22in}
+\vfill{\large\color{sea}Single probes    /    Shared backend    /    No above-RAM or sustained-speed claim\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad REUSE\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries An identical prefix avoids repeated computation\par}\vspace{.25in}
+\begin{minipage}[c]{.60\textwidth}\includegraphics[width=\linewidth]{../figures/prefix.pdf}\end{minipage}\hfill\begin{minipage}[c]{.36\textwidth}\raggedright 
+{\fontsize{19}{24}\selectfont One worker saved sequence state. A fresh worker checked the file and restored every position.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont At 1,376 cached tokens, preparation saved 4.01 seconds at the median.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont The test restored full KV state. Context capacity did not increase.\par}\vspace{.22in}
+\end{minipage}
+\vfill{\large\color{sea}Dense Qwen2.5    /    Full-stream equality required    /    File cache uncontrolled\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad UTILITY\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries The best score came at a higher cost\par}\vspace{.25in}
+{\fontsize{19}{24}\selectfont Qwen2.5 0.5B     4/12 overall, 4 correct by 120 s, 5.47 s total.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont OLMoE     0/12 overall, 0 correct by 120 s, 43.24 s total.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Qwen3 30B     9/12 overall, 8 correct by 120 s, 120.61 s total.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont The final correct Qwen3 answer missed the cutoff by 0.609 s. The smaller dense model used fewer seconds per correct answer.\par}\vspace{.22in}
+\vfill{\large\color{sea}Fixed task order    /    Maximum 12 output tokens    /    Worker clock excludes admission and file checks\par}
+\clearpage
+{\color{sea}\large\bfseries PROJECT ATLAS \quad / \quad DECISION\hfill NEXUSLLM 4.0 \quad / \quad \thepage\par}\vspace{.36in}
+{\fontsize{31}{36}\selectfont\bfseries Keep the experimental path opt-in\par}\vspace{.25in}
+{\fontsize{19}{24}\selectfont Use the direct frequency rule where explicit expert residency matters. Keep ordinary inference as the default.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Reject the tested forecasts under the 5\% waste rule. Conditional guesses wasted 9.86\% on the supplier trace.\par}\vspace{.22in}
+{\fontsize{19}{24}\selectfont Next, verify a stock Qwen3 reference and a genuine above-RAM asset on separately measured hosts.\par}\vspace{.22in}
+\vfill{\large\color{sea}Evidence in the ATLAS manuscript, tables and acceptance report    /    No production deployment\par}
+\end{document}

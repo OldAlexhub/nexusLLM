@@ -124,6 +124,8 @@ interface Worker {
 }
 
 export interface WorkerLease {
+  /** One-shot, explicitly selected development worker. Never a remote URL. */
+  atlas?: { cap: number; policy: "decay" | "pipe" | "lru" };
   baseUrl: string;
   apiKey: string;
   workerId: string;
@@ -377,6 +379,26 @@ export class WorkerPool {
       spoken?: boolean;
     } = {},
   ): Promise<WorkerLease> {
+    if (
+      ["test", "development"].includes(process.env.NODE_ENV ?? "") &&
+      process.platform === "win32" && process.env.NXLLM_ATLAS_ENABLED === "1" &&
+      process.env.NXLLM_ATLAS_MODEL_ID === model.id && model.kind === "chat" &&
+      !model.adapterPath && !model.baseModelId && !opts.spoken &&
+      model.sha256 === "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f"
+    ) {
+      if (opts.signal?.aborted) throw AppError.invalid("Request cancelled.");
+      const budget = await this.loadBudget(false);
+      const mode = process.env.NXLLM_ATLAS_MODE ?? "decay";
+      const cap = Number(process.env.NXLLM_ATLAS_MIB ?? 256);
+      if (![256,512,1024].includes(cap) || !["pipe","lru","decay","auto"].includes(mode))
+        throw AppError.invalid("Invalid ATLAS settings.");
+      if (budget.ramBytes < (cap + 950) * MB || budget.maxContext < 2048 || budget.threads < 4)
+        throw AppError.unavailable("ATLAS requires four threads and more headroom.");
+      return {
+        atlas: { cap, policy: mode === "lru" ? "lru" : mode === "pipe" ? "pipe" : "decay" },
+        ctxPerSlot: 2048, workerId: "atlas-" + model.id, baseUrl: "", apiKey: "", release() {},
+      };
+    }
     const k = this.key(model.id, model.kind, model.sha256);
     // Wait outside the spawn lock only when transient host pressure is the
     // limiting factor. Already loaded workers and permanent limits stay fast.

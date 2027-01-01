@@ -1,0 +1,5 @@
+File family,Layers,Experts,Weights GiB,Routed GiB,Other GiB
+Qwen2.5 0.5B,24,dense,0.452,0.000,0.452
+OLMoE,16,64,3.922,3.633,0.290
+Qwen3 4B,36,dense,2.320,0.000,2.320
+Qwen3 30B,48,128,17.277,16.348,0.929

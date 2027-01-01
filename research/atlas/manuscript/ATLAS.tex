@@ -1,0 +1,204 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.95in,top=.91in,bottom=.88in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,xcolor,booktabs,hyperref}
+\definecolor{ink}{HTML}{153148}\definecolor{sea}{HTML}{006F65}\definecolor{muted}{HTML}{485E6C}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Mohamed Gad, MSDS}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\makeatletter
+\def\@oddhead{\sffamily\footnotesize\color{muted}NEXUSLLM\quad / \quad PROJECT ATLAS\hfill SYSTEMS RESEARCH\quad / \quad 01 JAN 2027}
+\def\@oddfoot{\sffamily\footnotesize\color{muted}MOHAMED GAD \quad / \quad OLD ALEX HUB, LLC\hfill REVIEW DRAFT\quad / \quad \thepage}
+\makeatother
+\raggedbottom\emergencystretch=2em
+\begin{document}\color{ink}
+{\fontsize{23}{27}\selectfont\sffamily\bfseries\raggedright When recency fails in SSD-backed mixture-of-experts inference\par}
+{\sffamily\bfseries\color{sea} Mohamed Gad, MSDS     /     Old Alex Hub, LLC\par}
+{\small\sffamily\color{muted}\raggedright Project ATLAS   •   Windows CPU inference, expert retention and persistent prefix reuse\par}
+{\large\sffamily\bfseries\color{sea} Abstract\par}
+{ A mixture-of-experts model may revisit the same experts on consecutive tokens and still miss every lookup in a small global cache. We study this failure on a 32 GiB Windows workstation. In an OLMoE trace, 120 distinct intervening experts separate successive visits to a layer, exceeding a 65-slot cache. Global least recently used replacement recorded zero hits on 16,384 decode lookups. We implemented a decaying frequency counter in a direct-read CPU backend and compared three execution paths in five shuffled blocks per prompt. Against direct recency replacement, the new policy reduced aligned decode bytes by 18.5\% and 11.9\% and increased mean paired throughput by 21.3\% and 15.2\%. Mapped views had the highest median rates under uncontrolled operating-system caching. A second architecture, Qwen3-30B-A3B, produced matching two-token outputs and logit streams through both paths with a 256 MiB expert budget. Separately, restoring identical Qwen2.5 prefixes cut median prompt CPU time by 76--98\% in the initial three configurations. These results support selective reads and exact reuse on this machine. In a sequential extension, Qwen3 solved eight of twelve tasks within 120 cumulative worker seconds versus four for the smaller dense control. No tested payload exceeded installed RAM.\par}
+{\large\sffamily\bfseries\color{sea} 1   Introduction\par}
+{ A desktop inference engine must decide what stays in memory when a token needs only a fraction of the weights. The natural unit in a routed feed-forward layer is an expert. The routing network identifies a small set, the executor applies their matrices and the model moves to the next layer. This order creates a problem for a global cache. An expert can be popular within its own layer and old relative to every intervening layer.\par}
+{ The first research question is whether replacement alone can reduce demand at fixed capacity, while preserving every sampled logit. The second asks whether the same loading mechanism can run a different sparse architecture. A third asks whether saving the results of past computation changes the cost of an identical prompt. We also measure how many constrained tasks the resulting systems complete correctly in the same time.\par}
+{ The unit of evidence matters. Logical bytes describe an algorithm, device counters describe a shared computer, and exact answers describe a task under a scoring rule. This study measures each separately. A smaller allocation for expert weights by itself answers none of the questions about system memory or useful capability.\par}
+{\small\sffamily\color{muted}\raggedright Keywords   •   sparse inference, Windows, direct I/O, expert caching, KV state, local language models\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 2   Prior systems and research questions\par}
+{\large\sffamily\bfseries\color{sea} 2.1   Storage, sparsity and placement\par}
+{ LLM in a flash exploits locality and groups small weight reads [1]. FlashMoE and MoE-Infinity study expert retention and activation history [2, 3]. Fiddler and KTransformers divide inference work between processors [4, 19]. PowerInfer uses activation locality [6], while FlexGen treats the storage hierarchy as part of a throughput scheduling problem [9]. Their hardware, batch sizes and objectives differ from a single CPU request. ATLAS therefore compares implementations on the same machine and uses these papers to motivate the controls.\par}
+{ ProMoE and work on trained routing prediction [5, 16] raise a specific question. Does an early guess move enough useful data to justify the extra traffic? Here a poor prediction can consume the same bandwidth needed for a mandatory read. We evaluate that tradeoff before issuing speculative requests.\par}
+{\large\sffamily\bfseries\color{sea} 2.2   State and precision\par}
+{ LMCache, Tutti, InfiniGen and SGLang approach reuse, storage or selection of attention state from different directions [11--13, 17]. Our narrower experiment serializes the state of one sequence at a fixed boundary. It measures how much CPU work a repeat request avoids while restoring every prior position.\par}
+{ Any-Precision LLM, PagedMoE and APRO-MoE explore precision as another way to manage movement [7, 8, 10]. They motivate a separate test of whether the discarded information in a quantized block can be recovered exactly. We measure the residual bytes and reconstruction error explicitly. The probe makes no prediction about language quality.\par}
+{\large\sffamily\bfseries\color{sea} 2.3   Decisions fixed before live comparisons\par}
+{ H1 required a 10\% reduction in aligned decode traffic and exact output for each prompt. H2 screened speculation at precision $\geq$50\% and wasted bytes $\leq$5\% of demand. H3 required lower preparation CPU time and recovery of serialization cost within five repeat uses. H4 required execution on a second architecture. A separate capacity claim required real unique weights above installed RAM.\par}
+{ H5 required at least one additional correct task within 120 cumulative worker seconds. H6 tested reversible refinement. H7 compared issuing the same read plan in the scheduler and in a separate thread. The study distinguishes a failure of a tested rule from evidence against all possible implementations.\par}
+{ The archived routes were available during development. The supplier question checks transfer to a different prompt under a frozen rule. It is neither a blind holdout nor a random sample of user traffic. The narrow contribution is a measured explanation for loss of locality and a reproducible way to test its repair on a Windows CPU.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 3   Architecture and performance model\par}
+{\large\sffamily\bfseries\color{sea} 3.1   From a tensor file to an active expert\par}
+{ The loader reads version 3 GGUF tensor descriptors, verifies the file digest and checks strides, shapes, byte counts and offsets. It counts tensor data once, excluding file padding. For eligible OLMoE and Qwen3 MoE layouts [14, 15], each layer exposes separate gate, up and down projections. A key consists of the layer number and local expert number. Nonexpert tensors stay on the ordinary loader path. Their payload need not equal their instantaneous physical residency.\par}
+{ The backend intercepts the selected expert indices before a routed multiplication. It forms a unique set for the current batch and pins all hits before choosing victims. The direct path issues sector-aligned reads into three lanes and waits for each required completion before binding its pointer. The mapped path opens aligned file views. A private CPU plugin resolves each active row through a checked table. Backend visit counts, read completions, pool bounds and restoration of bindings are checked after execution.\par}
+{\large\sffamily\bfseries\color{sea} 3.2   Why a useful expert can miss every time\par}
+{ Let L denote the number of routed layers, k the distinct experts per token per layer and C the number of slots. Between consecutive visits to any layer, the other L $-$ 1 layers touch at least (L $-$ 1)k different keys. For single-token decoding, global LRU cannot preserve a key when C $\leq$ (L $-$ 1)k and each miss enters the cache. This bound assumes layer-specific keys and a complete sweep. It does not depend on how often an expert is selected in its own layer.\par}
+{ For OLMoE, 15 $\times$ 8 = 120 exceeds C = 65. We age each integer counter f to floor(7f/8) at layer zero, then add 32 once per selected key in each group. Among unpinned slots, the smallest frequency loses first. The oldest access breaks ties. The counter persists across evictions within one request. No extra weight slots or guessed experts are needed.\par}
+{\large\sffamily\bfseries\color{sea} 3.3   Time and capacity accounting\par}
+{ For a token, B is the sum of sector-rounded projection lengths on misses, including offset prefixes. With sustained read rate S and compute time G, an optimistic service time is max(B/S, G) plus nonoverlapped work. Serialized execution tends toward B/S + G plus overhead. Queueing, mixed block sizes, contention and page faults can make either estimate optimistic. Nested timers cannot be added as independent costs.\par}
+{ The historical 4-deep random-read medians were 4.745 and 4.962 GB/s at two projection sizes. At 0.48778 GB per output, storage alone implies 9.73--10.17 tokens/s. Reaching 15 would require 7.32 GB/s at that traffic. The calculation excludes prompt processing. Mapped views can draw on cached pages, so the direct-read bound does not predict mapped throughput.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 4   Experimental design\par}
+{\large\sffamily\bfseries\color{sea} 4.1   Platform and models\par}
+{ All live evidence came from MOHAMEDGAD, an Alienware Aurora ACT1250 with a Core Ultra 9 285, 24 cores, AVX2 and AVX-VNNI. Windows 11 Home build 26300 reported 31.71 GiB visible from two installed 16 GiB modules at 5600 MT/s. Models ran on the C drive, a WD PC SN740 NVMe SSD with NTFS and 512-byte logical sectors. The USB hard drive held the checkout. No GPU ran inference. No observations came from SERVER-OAH.\par}
+{\small\sffamily\color{muted}\raggedright Table 1. Measured GGUF payloads. The Qwen3 4B file was inventoried only. All files use Q4\_K\_M mixes.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+File family & Layers & Experts & Weights GiB & Routed GiB & Other GiB\\\midrule
+Qwen2.5 0.5B & 24 & dense & 0.452 & 0.000 & 0.452\\
+OLMoE & 16 & 64 & 3.922 & 3.633 & 0.290\\
+Qwen3 4B & 36 & dense & 2.320 & 0.000 & 2.320\\
+Qwen3 30B & 48 & 128 & 17.277 & 16.348 & 0.929\\
+\bottomrule\end{tabular*}\par}
+{\large\sffamily\bfseries\color{sea} 4.2   Controls, workloads and counters\par}
+{ A private MSVC C++17 build of the pinned llama.cpp b12774 backend [20] used four threads, greedy sampling and one sequence. The primary design crossed two prompts with five blocks of three fresh workers each. Seeds 4100--4104 shuffled direct LRU, direct decay and mapped LRU within a block. Each generated eight tokens at context 512, batch and microbatch 32. The greeting used 16 input tokens and the supplier arithmetic question used 32. The slot caps were 256 MiB, allowing 65 direct or 62 mapped slots.\par}
+{ A binary stream stores a vocabulary width, generated IDs and the full single-precision score vector for every sampled position. We compare SHA-256 digests, prompts, outputs and available route arrays. The host monitor samples process and system counters around every 100 ms. Device reads span startup, prefill and generation for the entire drive. A worker clock excludes the parent's model hash, application setup and admission wait.\par}
+{\large\sffamily\bfseries\color{sea} 4.3   Estimation and safety\par}
+{ We compute differences within blocks, relative change as the mean of paired ratios minus one and descriptive 95\% Student intervals for the mean difference. Dropping one block at a time checks sensitivity. A pilot planning rule, ceiling of (2.80 s / delta) squared, gives two pairs for a 0.25 token/s effect at both observed standard deviations. Five pairs remain preliminary. A new workload should use at least ten pairs and its own pilot.\par}
+{ The supervisor reserves 6144 MiB, limits commit to 89\% at admission and keeps 32 GiB free. A 28 GiB storage allowance enabled the later Qwen3 copy. Workers stop on pressure, cancellation or timeout. No cache flush or system paging change was imposed. Background activity continued.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 5   Replacement at a fixed memory budget\par}
+\includegraphics[width=.99\linewidth]{../figures/paired.pdf}\par
+{\small\sffamily\color{muted}\raggedright Figure 1. Each line connects one shuffled block. Dark ticks mark medians. Left to right shows direct LRU, direct decayed frequency and mapped LRU. The low mapped result occurred in the first greeting block.\par}
+{\small\sffamily\color{muted}\raggedright Table 2. Median decode rates and paired decay minus direct LRU, in tokens/s. Five blocks per prompt.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Prompt & LRU & Decay & Mapped & Mean gain & SD & 95\% interval\\\midrule
+Greeting & 5.211 & 6.277 & 6.496 & 1.101 & 0.113 & 0.961 to 1.242\\
+Supplier & 5.143 & 5.935 & 6.456 & 0.781 & 0.096 & 0.661 to 0.900\\
+\bottomrule\end{tabular*}\par}
+{\large\sffamily\bfseries\color{sea} 5.1   What changed with retention\par}
+{ Direct LRU missed every decode request. Decay retained 191 of 1,024 greeting requests and 125 of 1,024 supplier requests. Aligned reads fell from 487.78 MB per token to 397.78 and 429.56 MB. All thirty workers matched their prompt-specific historical stream digest. Within blocks, route arrays and input and output IDs also agreed. Both prompts cleared the predeclared 10\% demand threshold.\par}
+{ Every direct comparison favored decay. Leave-one-out means ranged from 1.061 to 1.139 tokens/s for the greeting and 0.747 to 0.814 for the supplier. These intervals describe sensitivity to one run. They cannot measure sensitivity to an unseen prompt. The second workload gained less even though model, cache, thread count and decoding settings were identical.\par}
+{\large\sffamily\bfseries\color{sea} 5.2   Device traffic and elapsed time\par}
+{ Median paired reductions in whole-device reads were 12.02\% and 6.61\%. The same counters include prefill, logging and other applications. Median worker duration changed from 2.641 to 2.407 s and 3.171 to 2.922 s. For the greeting, median first-token latency shifted from 1,004 to 1,020 ms. Faster decoding did not consistently accelerate the first token.\par}
+{ Mapped views had the fastest medians. Their greeting reads ranged from a few cached accesses to a multi-gigabyte first block. The median peak working sets for direct decay and mapped views were 601 and 589 MiB on the greeting. Shared cached pages outside the worker can explain low device traffic. No system-wide memory saving can be inferred from this comparison.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 6   Locality, prediction and overlap\par}
+\includegraphics[width=.99\linewidth]{../figures/replay.pdf}\par
+{\small\sffamily\color{muted}\raggedright Figure 2. A 128-output OLMoE route trace replayed with three pool sizes. All methods see the same pinned request sets. Offline eviction sees future requests. These are simulations of lookup hits.\par}
+{\large\sffamily\bfseries\color{sea} 6.1   A bound on the value of changing policy\par}
+{ Across 12 traces, 11 policies and three budgets, the replay reproduced all measured 65-slot LRU hit counts. On the long trace, frequency decay yielded 2,727 hits and a score dividing frequency by one plus the layer occupancy yielded 3,083. An offline farthest-next-use comparator achieved 5,870. The latter optimizes misses for equal slots. Actual projections differ in bytes. None of these results establishes the latency of the layer-adjusted rule.\par}
+{ The layer-adjusted rule redistributes retention toward underrepresented layers. It improved simulated hits on both short prompts as well. Secondary policies saw the same traces used to choose them. A separate live test is needed before switching the default. The supplementary tables retain every candidate, including those tied at zero.\par}
+{\large\sffamily\bfseries\color{sea} 6.2   The cost of predicting too early\par}
+{\small\sffamily\color{muted}\raggedright Table 3. Supplier trace. At most two guesses per layer. Waste is predicted aligned bytes for unused experts.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Rule & Issued & Useful & Precision & Recall & Waste MB\\\midrule
+Previous token & 256 & 106 & 41.4\% & 10.4\% & 577.6\\
+Frequency & 256 & 141 & 55.1\% & 13.8\% & 443.9\\
+Conditional & 240 & 140 & 58.3\% & 13.7\% & 384.9\\
+\bottomrule\end{tabular*}\par}
+{ Conditional prediction used prior co-occurrences with the just-completed layer. It wasted 384.87 MB against 3,902.28 MB of demand, or 9.86\%. All three rules failed the waste gate. The worker continued demand loading. These data reject these configurations for live use under the declared rule. They do not estimate a prefetch speedup.\par}
+{ With the same 384 physical projection reads and sixteen synthetic 1 ms CPU windows, a separate issuer cut median elapsed time from 122.93 to 107.12 ms across five shuffled pairs. This replay supplies independent work by construction. Actual routing dependencies can prevent the same overlap during generation.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 7   Capacity across two architectures\par}
+{\large\sffamily\bfseries\color{sea} 7.1   The smallest tested pool\par}
+{ Qwen3-30B-A3B has 48 routed layers, 128 experts per layer and eight selections per token. Its stored tensors comprise 18,550,716,416 bytes, including 17,553,162,240 routed bytes. One decode sweep requests 384 experts before reuse. At batch eight a group can require 64 live experts. The smallest pool supplied 87 direct slots and 82 mapped slots, with a measured maximum of 45 live on this prompt.\par}
+{\small\sffamily\color{muted}\raggedright Table 4. Qwen3 MoE single probes. Peak denotes whole-worker peak working set. Read GB denotes drive-wide reads per request. TTFT measures time to the first token.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Pool MiB & Path & Slots & Peak MiB & TTFT s & Tok/s & Read GB\\\midrule
+1024 & Mapped & 329 & 1,888 & 5.87 & 2.25 & 3.655\\
+1024 & Direct & 349 & 1,949 & 3.98 & 2.31 & 8.924\\
+512 & Mapped & 164 & 1,405 & 2.79 & 2.65 & 0.181\\
+512 & Direct & 174 & 1,436 & 3.72 & 1.84 & 9.340\\
+256 & Mapped & 82 & 1,166 & 2.72 & 2.82 & 0.004\\
+256 & Direct & 87 & 1,181 & 3.70 & 1.87 & 9.389\\
+\bottomrule\end{tabular*}\par}
+{ The user text was ``Hi'' with a completed, empty thinking block in the chat template. Each run returned ``Hello!'' with token IDs 9707 and 0. All streams had the same digest across budgets. Both execution paths shared the CPU plugin and lazy loader. Their agreement checks data movement and policy changes, leaving common-mode implementation errors possible. The full Qwen3 model did not receive an independent upstream comparison.\par}
+{\large\sffamily\bfseries\color{sea} 7.2   What the capacity result means\par}
+{ The 256 MiB direct path peaked at 1.15 GiB in the worker. Its expert pool was 1.53\% of the routed payload. Dividing file size by pool size ignores shared weights, KV, temporary buffers and Windows file caching. Even the complete 17.28 GiB payload is below 32 GiB. Above-RAM execution and its performance cost remain unmeasured.\par}
+{ The historical OLMoE 128-output screen measured 5.29 tokens/s at 256 MiB and 9.56 at 1 GiB on the direct path, one run each. It provides longer-generation context. Two Qwen3 outputs cannot establish sustained 2 tokens/s, a bandwidth plateau or an optimal budget. The fixed order, earlier checksum reads and changing page residency particularly affect the mapped timings.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 8   Reusing exact computational state\par}
+\includegraphics[width=.99\linewidth]{../figures/prefix.pdf}\par
+{\small\sffamily\color{muted}\raggedright Figure 3. Each point is one matched prefix comparison. Lines span the observations, with ticks at medians. Preparation savings include validation. Prompt CPU savings cover work inside the worker.\par}
+{\small\sffamily\color{muted}\raggedright Table 5. Qwen2.5 0.5B medians from complete five-block configurations. Warm includes the external state check.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Context & Reused / input & State MiB & Save ms & Base ms & Warm ms & CPU saved\\\midrule
+512 & 160 / 185 & 1.88 & 3.05 & 464 & 116 & 76.07\%\\
+2048 & 672 / 697 & 7.88 & 8.57 & 1850 & 136 & 93.21\%\\
+4096 & 1376 / 1380 & 16.14 & 19.80 & 4109 & 102 & 97.97\%\\
+\bottomrule\end{tabular*}\par}
+{\large\sffamily\bfseries\color{sea} 8.1   A repeat request in a new worker\par}
+{ The dense control [18] received the word ``harbor'' repeated floor(context/3) times and a request to name it. Three new processes recomputed the prompt, created state and restored state. The save job preceded restore. Odd blocks placed the recomputation last. A trailing batch of one to 32 tokens was recomputed to preserve the same final arithmetic. Each job generated eight greedy tokens.\par}
+{ The sequence file was closed between workers. Its digest and a key covering the pinned model, runtime binaries, full formatted prompt, batch, context, threads and sequence were checked before use. A changed prompt and appended state byte were both rejected in a separate test. The files lived in temporary storage and were removed after each block. Windows could retain the pages.\par}
+{\large\sffamily\bfseries\color{sea} 8.2   When does a saved prefix pay for itself?\par}
+{ For write and sealing cost W and preparation savings D after validation, the first profitable reuse count is floor(W/D) + 1 for positive D. One reuse covered the measured serialization cost in the initial three configurations. At 1,376 reused tokens the median paired saving was 4.01 s. This result assumes the first request would have run anyway. Model verification, application startup and unrelated waiting are outside that calculation.\par}
+{ Every retained triplet matched the full logit stream. The 8,192-context block lacked an admitted restore and was excluded. The experiment restores full state and does not establish longer context capacity.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 9   Task accuracy under a time budget\par}
+{\large\sffamily\bfseries\color{sea} 9.1   Fixed questions and independent scoring\par}
+{ Twelve prompts covered arithmetic, logic, software debugging, Python, SQL, data analysis, document retrieval, English, Arabic, Egyptian Arabic, instruction following and business arithmetic. A fixed key graded trimmed responses after case folding and end-token removal. A correct answer embedded in an explanation failed. Each model had one opportunity per task, with at most 12 output tokens. Seed 4129 fixed the order.\par}
+{ The original Qwen2.5 and OLMoE pair alternated order by task. After the SSD copy passed verification, we added a sequential Qwen3 MoE extension using the same questions and answer key. Batch eight replaced 32 because the 87-slot pool can safely accommodate at most 64 distinct selections at batch eight. The two Qwen models also differ in prompt template, architecture and training. This is an exploratory comparison of complete configurations.\par}
+{\small\sffamily\color{muted}\raggedright Table 6. One pass through the panel. Time sums supervised worker durations. TTFT is the median. Drive reads include background activity.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+System & Pass & By 120 s & Total s & TTFT s & s / pass & GB read\\\midrule
+Qwen2.5 0.5B & 4/12 & 4 & 5.467 & 0.285 & 1.37 & 0.14\\
+OLMoE & 0/12 & 0 & 43.235 & 1.402 & n/a & 97.56\\
+Qwen3 30B & 9/12 & 8 & 120.609 & 8.974 & 13.40 & 240.36\\
+\bottomrule\end{tabular*}\par}
+{\large\sffamily\bfseries\color{sea} 9.2   Two different efficiency rankings\par}
+{ Qwen3 solved all four tasks passed by the smaller dense model, plus Python, Arabic arithmetic, logic, document retrieval and the median. The final correct answer arrived 0.609 s after the cutoff. Counting the full set, the gain was five answers. Counting only completions within budget, the gain was four. The added accuracy came with much longer preparation and a substantial increase in reads.\par}
+{ The small model had the lowest cost per correct response. Its observed rate scales to 2,634 correct tasks per worker hour versus 269 for Qwen3. These extrapolations assume a continuing stream of similar questions. The timed panel offers no additional work after task twelve. Neither rate predicts an hour of application service. The timer excludes admission delays and parent-side file verification.\par}
+{\large\sffamily\bfseries\color{sea} 9.3   What the errors show\par}
+{ OLMoE wrote ``19 times 6 is equal to 114.'' The arithmetic was right and the requested integer-only format was wrong. Qwen3 answered ``old'' on the regression question, explained SQL instead of returning a count and returned 2 for nine minus three in Egyptian Arabic. A single prompt per category cannot rank language competence. Model access improved this bounded score, but the design cannot isolate a causal effect of SSD management on answer quality.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 10   Controls, refinement and integration\par}
+{\large\sffamily\bfseries\color{sea} 10.1   Upstream and historical controls\par}
+{ A contemporary full OLMoE control required 4,850 MiB above the reserve and did not complete a matched block. Our mapped path uses the research loader. It cannot stand in for unmodified upstream inference. Consequently the comparison establishes no advantage over the strongest stock engine.\par}
+{ The earlier Phase 1.5 frozen comparison reported 4.65 tokens/s for the original asynchronous path, 5.38 for direct binding and 7.05 for mapped views. Copy and protection time fell from 1,531.76 to 115.22 ms per request. These are historical medians from a different build. No new policy contrast pools those timings. Historical validators retain 16 divergent early trials and 17 failures or refusals separately.\par}
+{\large\sffamily\bfseries\color{sea} 10.2   Retaining a residual on disk\par}
+{ We sampled 2,048 Q4\_K gate blocks from OLMoE layers 0, 4, 8 and 12. Removing the low bit from each quantized nibble produced a 65,536-byte residual for 294,912 source bytes. Reading those bits and merging them restored every byte. The low representation still occupied the full allocation in this prototype. Its 229,376-byte packed size is an estimate.\par}
+{\small\sffamily\color{muted}\raggedright Table 7. Mean dot-product RMSE across three held-out slices. The last four selectors restore about a quarter of the blocks. Inputs are seeded Gaussian probes.\par}
+{\small\sffamily\renewcommand{\arraystretch}{1.19}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Full & Truncated & Random & Activation & Sensitivity & Fitted\\\midrule
+0.00000 & 0.05547 & 0.04779 & 0.04812 & 0.04387 & 0.04375\\
+\bottomrule\end{tabular*}\par}
+{ A linear fit predicted error norm from the truncated blocks using the first half of the sample. It narrowly improved on ranking by block standard deviation. Synthetic inputs, contiguous samples and missing model activations preclude an inference-quality claim. We stopped before adding a precision policy to chat.\par}
+{\large\sffamily\bfseries\color{sea} 10.3   Ordinary application path\par}
+{ A disposable PostgreSQL fixture registered the pinned OLMoE file and used the Nexus chat preparation and worker lease. Complete and streaming calls returned identical text beginning with ``Paris'' followed by extra material. The streaming adapter delivered one completed text event. Non-greedy requests and an already-aborted request were rejected. A separate forced worker interruption was followed by a matching new run.\par}
+{ The application prompt contained 522 tokens and took 20.5 s to prepare. This cost limits interactive use. The development-only flag is off by default. No production service, browser session or public API load test is represented by this fixture.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright 11   Discussion and conclusion\par}
+{\large\sffamily\bfseries\color{sea} 11.1   Limits of the evidence\par}
+{ One workstation, two short primary prompts and five repetitions per comparison support a local engineering decision. Routing is deterministic here, so repeating a prompt adds timing observations without adding new information about its expert distribution. OS caching, order, antivirus activity and competing applications affect the mapped and drive-level results. Thermal telemetry was unavailable. The 15-minute profile ended after 489 s with five completed probes, 19 busy skips and a memory refusal.\par}
+{ An application can expose more model weights than it keeps in a worker's current set. On this host, that distinction enabled a genuine 30.5-billion-parameter model in a small explicit expert pool. The model could also fit in installed memory. No experiment shows that the storage mechanism was necessary for access or that a file larger than installed memory would behave similarly.\par}
+{ The panel distinguishes configurations on a narrowly defined goal. The 120-second ranking depends on task order, an output cap and whether more tasks remain after the short queue empties. A useful replication would choose a longer unseen queue, include natural explanations where appropriate and time from request submission through returned text.\par}
+{\large\sffamily\bfseries\color{sea} 11.2   Reproducibility and next experiments\par}
+{ The archive carries source adapters against base revision 36bb132b, hardware and model manifests, exact test inputs, completed worker receipts, failure events, route traces, Python reductions and independent R estimates. The Windows runner separates host identity and stages. Results from the two hardware targets must remain separate. The companion appendix lists exclusions and scripts for rebuilding each table. Model files require separate acquisition.\par}
+{ The most informative next test is independent stock agreement on the larger architecture, followed by a licensed artifact with more than 32 GiB of distinct tensor payload. The study should measure total host pressure, longer outputs, first-token delay and storage traffic with matched cold and warm regimes. A second experiment should compare layer-adjusted retention with decay on unseen traces and on the intended server.\par}
+{\large\sffamily\bfseries\color{sea} 11.3   Conclusion\par}
+{ Layer traversal explains why global LRU lost every small-pool decode lookup in our OLMoE workload. Preserving frequent experts changed the demand placed on the SSD and improved direct decoding while retaining the output stream. Exact prefix restoration avoided substantial repeated work. Qwen3 answered more of the fixed tasks within the worker budget, while the small dense model returned correct answers at lower cost. These findings justify further study of constrained inference. They do not establish capacity beyond physical RAM.\par}
+{\large\sffamily\bfseries\color{sea} Research disclosure\par}
+{ Mohamed Gad is the proposed investigator and author. OpenAI Codex assisted with implementation, experiment execution, literature review, analysis and drafting. Author review of the evidence, model terms and venue rules is pending. This local review draft has not been peer reviewed or submitted.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright References\par}
+{\small [1]  Keivan Alizadeh et al. LLM in a flash: Efficient Large Language Model Inference with Limited Memory. ACL 2024. \href{https://doi.org/10.18653/v1/2024.acl-long.678}{arXiv 2312.11514}.\par}
+{\small [2]  Byeongju Kim et al. FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement for Mixture-of-Experts Inference on Edge Devices. Preprint, 2026. \href{https://arxiv.org/abs/2601.17063}{arXiv 2601.17063}.\par}
+{\small [3]  Leyang Xue et al. MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache. Preprint, 2024. \href{https://arxiv.org/abs/2401.14361}{arXiv 2401.14361}.\par}
+{\small [4]  Keisuke Kamahori et al. Fiddler: CPU-GPU Orchestration for Fast Inference of Mixture-of-Experts Models. ICLR 2025. \href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/8cd1ce03ea58b3d7dfd809e4d42f08ea-Abstract-Conference.html}{arXiv 2402.07033}.\par}
+{\small [5]  Xiaoniu Song et al. ProMoE: Fast MoE-based LLM Serving using Proactive Caching. Preprint, 2024. \href{https://arxiv.org/abs/2410.22134}{arXiv 2410.22134}.\par}
+{\small [6]  Yixin Song et al. PowerInfer: Fast Large Language Model Serving with a Consumer-grade GPU. Preprint, 2023. \href{https://arxiv.org/abs/2312.12456}{arXiv 2312.12456}.\par}
+{\small [7]  Yutong Lin et al. PagedMoE: Cross-Precision Expert Caching for Token-Level Dynamic Precision in SSD-Resident MoE Inference. Preprint, 2026. \href{https://arxiv.org/abs/2611.03173}{arXiv 2611.03173}.\par}
+{\small [8]  Wei Xiong et al. APRO-MoE: Adaptive Precision Offloading for Efficient SSD-backed MoE Serving. Preprint, 2026. \href{https://arxiv.org/abs/2612.16084}{arXiv 2612.16084}.\par}
+{\small [9]  Ying Sheng et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU. ICML 2023. \href{https://proceedings.mlr.press/v202/sheng23a.html}{arXiv 2303.06865}.\par}
+{\small [10]  Yeonhong Park et al. Any-Precision LLM: Low-Cost Deployment of Multiple, Different-Sized LLMs. ICML 2024. \href{https://proceedings.mlr.press/v235/park24e.html}{arXiv 2402.10517}.\par}
+\clearpage
+{\LARGE\sffamily\bfseries\raggedright References continued\par}
+{\small [11]  Yuhan Liu et al. LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference. Preprint, 2025. \href{https://arxiv.org/abs/2510.09665}{arXiv 2510.09665}.\par}
+{\small [12]  Shi Qiu et al. Tutti: Making SSD-Backed KV Cache Practical for Long-Context LLM Serving. Preprint, 2026. \href{https://arxiv.org/abs/2605.03375}{arXiv 2605.03375}.\par}
+{\small [13]  Wonbeom Lee et al. InfiniGen: Efficient Generative Inference of Large Language Models with Dynamic KV Cache Management. OSDI 2024. \href{https://www.usenix.org/conference/osdi24/presentation/lee}{arXiv 2406.19707}.\par}
+{\small [14]  Niklas Muennighoff et al. OLMoE: Open Mixture-of-Experts Language Models. Preprint, 2024. \href{https://arxiv.org/abs/2409.02060}{arXiv 2409.02060}.\par}
+{\small [15]  An Yang et al. Qwen3 Technical Report. Preprint, 2025. \href{https://arxiv.org/abs/2505.09388}{arXiv 2505.09388}.\par}
+{\small [16]  Yu Lin et al. The Other Half of the Memory Wall: Serving 35B MoEs from SSD with Trained Routing Prediction. Preprint, 2026. \href{https://arxiv.org/abs/2609.18063}{arXiv 2609.18063}.\par}
+{\small [17]  Lianmin Zheng et al. SGLang: Efficient Execution of Structured Language Model Programs. Preprint, 2023. \href{https://arxiv.org/abs/2312.07104}{arXiv 2312.07104}.\par}
+{\small [18]  Qwen et al. Qwen2.5 Technical Report. Preprint, 2024. \href{https://arxiv.org/abs/2412.15115}{arXiv 2412.15115}.\par}
+{\small [19]  Hongtao Chen et al. KTransformers: Unleashing the Full Potential of CPU/GPU Hybrid Inference for MoE Models. SOSP 2025. \href{https://doi.org/10.1145/3731569.3764843}{DOI 10.1145/3731569.3764843}.\par}
+{\small [20]  ggml-org contributors. llama.cpp release b12774. Software. \href{https://github.com/ggml-org/llama.cpp/releases/tag/b12774}{Release 1715275}.\par}
+{\small\sffamily\color{muted}\raggedright The PDF links identify the versions consulted. The bibliography directory supplies the full BibTeX records, first posting dates and a comparison of the relevant implementations.\par}
+\end{document}

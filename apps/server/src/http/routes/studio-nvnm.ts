@@ -131,6 +131,7 @@ export function registerNvnm(app: FastifyInstance, ctx: AppContext) {
       last: enabled ? last : null,
       live: enabled && child ? await json(join(root, "status.json")) : null,
       historical: !local,
+      atlas: await json(join(base, "research", "atlas", "tables", "dashboard.json")),
       phase15: { local: local15, archive: archive15 },
       study:
         local ??

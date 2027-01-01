@@ -1,0 +1,3 @@
+Prompt,LRU,Decay,Mapped,Mean gain,SD,95% interval
+Greeting,5.211,6.277,6.496,1.101,0.113,0.961 to 1.242
+Supplier,5.143,5.935,6.456,0.781,0.096,0.661 to 0.900

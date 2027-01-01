@@ -1,0 +1,62 @@
+﻿[
+  [
+    "math",
+    "Give only the integer. What is 19 times 6?",
+    "114"
+  ],
+  [
+    "logic",
+    "Nora arrived before Will. Jon arrived after Will. Who arrived first? Give one name.",
+    "Nora"
+  ],
+  [
+    "software",
+    "A regression test passes before a change and fails after. Which revision do you inspect first, old or new? Reply old or new.",
+    "new"
+  ],
+  [
+    "python",
+    "Return only the integer printed by print(sum(range(2,9,2))).",
+    "20"
+  ],
+  [
+    "sql",
+    "Only the integer. SELECT COUNT(x) over a table with x values 3, NULL, 5 returns what?",
+    "2"
+  ],
+  [
+    "data",
+    "Reply with only the median of 1, 8, 12, 12, 55.",
+    "12"
+  ],
+  [
+    "document",
+    "Memo: Gate R closes Tuesday. Gate P closes Monday. Which gate closes Monday? One letter only.",
+    "P"
+  ],
+  [
+    "english",
+    "Return only the standard English plural of child.",
+    "children"
+  ],
+  [
+    "arabic",
+    "اكتب فقط ناتج جمع سبعة وثلاثة بالأرقام الإنجليزية.",
+    "10"
+  ],
+  [
+    "egyptian",
+    "معايا تسع جنيهات وصرفت تلاتة، فاضل كام؟ اكتب الرقم بس بالإنجليزي.",
+    "6"
+  ],
+  [
+    "instruction",
+    "Return the second item only. amber | blue | jade",
+    "blue"
+  ],
+  [
+    "business",
+    "Give only the integer. Revenue is 120, expenses are 75. What is profit?",
+    "45"
+  ]
+]

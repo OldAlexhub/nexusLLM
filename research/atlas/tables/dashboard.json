@@ -1,0 +1,875 @@
+{
+  "MOHAMEDGAD": {
+    "hardware": "Intel(R) Core(TM) Ultra 9 285 \u00b7 PC SN740 NVMe WD 1TB \u00b7 Microsoft Windows 11 Home",
+    "charts": {
+      "Inference": [
+        {
+          "title": "Greeting \u00b7 median decode",
+          "unit": " tok/s",
+          "rows": [
+            [
+              "Direct LRU",
+              5.211311176966161
+            ],
+            [
+              "Decayed frequency",
+              6.276653711914933
+            ],
+            [
+              "Mapped views",
+              6.495812717924367
+            ]
+          ]
+        },
+        {
+          "title": "Greeting \u00b7 Whole-device reads",
+          "unit": " MB",
+          "rows": [
+            [
+              "Direct LRU",
+              5952.674304
+            ],
+            [
+              "Decayed frequency",
+              5236.394496
+            ],
+            [
+              "Mapped views",
+              31.45984
+            ]
+          ]
+        },
+        {
+          "title": "Greeting \u00b7 Peak worker set",
+          "unit": " MiB",
+          "rows": [
+            [
+              "Direct LRU",
+              601.05078125
+            ],
+            [
+              "Decayed frequency",
+              601.21484375
+            ],
+            [
+              "Mapped views",
+              589.2421875
+            ]
+          ]
+        },
+        {
+          "title": "Greeting \u00b7 First token",
+          "unit": " ms",
+          "rows": [
+            [
+              "Direct LRU",
+              1004.0254
+            ],
+            [
+              "Decayed frequency",
+              1019.8021
+            ],
+            [
+              "Mapped views",
+              758.5423
+            ]
+          ]
+        },
+        {
+          "title": "Greeting \u00b7 Decode hits",
+          "unit": "",
+          "rows": [
+            [
+              "Direct LRU",
+              0.0
+            ],
+            [
+              "Decayed frequency",
+              191.0
+            ],
+            [
+              "Mapped views",
+              0.0
+            ]
+          ]
+        },
+        {
+          "title": "Supplier \u00b7 median decode",
+          "unit": " tok/s",
+          "rows": [
+            [
+              "Direct LRU",
+              5.142872865354189
+            ],
+            [
+              "Decayed frequency",
+              5.934732189275227
+            ],
+            [
+              "Mapped views",
+              6.455526305745185
+            ]
+          ]
+        },
+        {
+          "title": "Supplier \u00b7 Whole-device reads",
+          "unit": " MB",
+          "rows": [
+            [
+              "Direct LRU",
+              7026.4192
+            ],
+            [
+              "Decayed frequency",
+              6561.984512
+            ],
+            [
+              "Mapped views",
+              51.686912
+            ]
+          ]
+        },
+        {
+          "title": "Supplier \u00b7 Peak worker set",
+          "unit": " MiB",
+          "rows": [
+            [
+              "Direct LRU",
+              602.8515625
+            ],
+            [
+              "Decayed frequency",
+              602.84765625
+            ],
+            [
+              "Mapped views",
+              591.05078125
+            ]
+          ]
+        },
+        {
+          "title": "Supplier \u00b7 First token",
+          "unit": " ms",
+          "rows": [
+            [
+              "Direct LRU",
+              1507.2041
+            ],
+            [
+              "Decayed frequency",
+              1460.8107
+            ],
+            [
+              "Mapped views",
+              1131.89
+            ]
+          ]
+        },
+        {
+          "title": "Supplier \u00b7 Decode hits",
+          "unit": "",
+          "rows": [
+            [
+              "Direct LRU",
+              0.0
+            ],
+            [
+              "Decayed frequency",
+              125.0
+            ],
+            [
+              "Mapped views",
+              0.0
+            ]
+          ]
+        }
+      ],
+      "Capacity": [
+        {
+          "title": "Tensor payload and installed RAM",
+          "unit": " GiB",
+          "rows": [
+            [
+              "RAM",
+              32.0
+            ],
+            [
+              "Qwen2.5 0.5B",
+              0.45211267471313477
+            ],
+            [
+              "OLMoE",
+              3.9224796295166016
+            ],
+            [
+              "Qwen3 4B",
+              2.3202261924743652
+            ],
+            [
+              "Qwen3 30B",
+              17.276700973510742
+            ]
+          ]
+        },
+        {
+          "title": "Weights outside the expert pool",
+          "unit": " GiB",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              0.45211267471313477
+            ],
+            [
+              "OLMoE",
+              0.28966712951660156
+            ],
+            [
+              "Qwen3 4B",
+              2.3202261924743652
+            ],
+            [
+              "Qwen3 30B",
+              0.9290447235107422
+            ]
+          ]
+        },
+        {
+          "title": "Eligible expert bytes",
+          "unit": " GiB",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              0.0
+            ],
+            [
+              "OLMoE",
+              3.6328125
+            ],
+            [
+              "Qwen3 4B",
+              0.0
+            ],
+            [
+              "Qwen3 30B",
+              16.34765625
+            ]
+          ]
+        }
+      ],
+      "Reuse": [
+        {
+          "title": "Prompt CPU time saved",
+          "unit": "%",
+          "rows": [
+            [
+              "160 reused",
+              76.06837606837607
+            ],
+            [
+              "672 reused",
+              93.20594479830149
+            ],
+            [
+              "1376 reused",
+              97.97047970479706
+            ]
+          ]
+        },
+        {
+          "title": "Serialized state",
+          "unit": " MiB",
+          "rows": [
+            [
+              "160 reused",
+              1.877410888671875
+            ],
+            [
+              "672 reused",
+              7.883270263671875
+            ],
+            [
+              "1376 reused",
+              16.141326904296875
+            ]
+          ]
+        },
+        {
+          "title": "Prepare after restore",
+          "unit": " ms",
+          "rows": [
+            [
+              "160 reused",
+              116.05169999058377
+            ],
+            [
+              "672 reused",
+              136.01230000862517
+            ],
+            [
+              "1376 reused",
+              102.24009999724906
+            ]
+          ]
+        },
+        {
+          "title": "Prepare from scratch",
+          "unit": " ms",
+          "rows": [
+            [
+              "160 reused",
+              463.641
+            ],
+            [
+              "672 reused",
+              1850.2714
+            ],
+            [
+              "1376 reused",
+              4108.5594
+            ]
+          ]
+        }
+      ],
+      "Capability": [
+        {
+          "title": "Correct tasks",
+          "unit": "",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              4
+            ],
+            [
+              "Qwen3 30B",
+              9
+            ],
+            [
+              "OLMoE",
+              0
+            ]
+          ]
+        },
+        {
+          "title": "Correct within 120 worker seconds",
+          "unit": "",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              4
+            ],
+            [
+              "Qwen3 30B",
+              8
+            ],
+            [
+              "OLMoE",
+              0
+            ]
+          ]
+        },
+        {
+          "title": "Total worker time",
+          "unit": " s",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              5.466999999989639
+            ],
+            [
+              "Qwen3 30B",
+              120.60899999999674
+            ],
+            [
+              "OLMoE",
+              43.23500000000058
+            ]
+          ]
+        },
+        {
+          "title": "Median first token",
+          "unit": " ms",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              284.51779999999997
+            ],
+            [
+              "Qwen3 30B",
+              8973.7888
+            ],
+            [
+              "OLMoE",
+              1402.34805
+            ]
+          ]
+        },
+        {
+          "title": "Total device reads",
+          "unit": " GB",
+          "rows": [
+            [
+              "Qwen2.5 0.5B",
+              0.135385088
+            ],
+            [
+              "Qwen3 30B",
+              240.36062873600002
+            ],
+            [
+              "OLMoE",
+              97.555813888
+            ]
+          ]
+        }
+      ],
+      "Qwen3 probes": [
+        {
+          "title": "Decode",
+          "unit": " tok/s",
+          "rows": [
+            [
+              "256 MiB mapped",
+              2.8215848418819123
+            ],
+            [
+              "256 MiB direct",
+              1.874453421097742
+            ],
+            [
+              "512 MiB mapped",
+              2.6498096376756295
+            ],
+            [
+              "512 MiB direct",
+              1.8412976360960625
+            ],
+            [
+              "1024 MiB mapped",
+              2.248993491075488
+            ],
+            [
+              "1024 MiB direct",
+              2.3104890658415447
+            ]
+          ]
+        },
+        {
+          "title": "Peak worker set",
+          "unit": " MiB",
+          "rows": [
+            [
+              "256 MiB mapped",
+              1166.19921875
+            ],
+            [
+              "256 MiB direct",
+              1180.96875
+            ],
+            [
+              "512 MiB mapped",
+              1404.85546875
+            ],
+            [
+              "512 MiB direct",
+              1435.96875
+            ],
+            [
+              "1024 MiB mapped",
+              1888.1171875
+            ],
+            [
+              "1024 MiB direct",
+              1948.6171875
+            ]
+          ]
+        },
+        {
+          "title": "Peak private allocation",
+          "unit": " MiB",
+          "rows": [
+            [
+              "256 MiB mapped",
+              272.19921875
+            ],
+            [
+              "256 MiB direct",
+              527.06640625
+            ],
+            [
+              "512 MiB mapped",
+              272.5859375
+            ],
+            [
+              "512 MiB direct",
+              782.4609375
+            ],
+            [
+              "1024 MiB mapped",
+              273.48046875
+            ],
+            [
+              "1024 MiB direct",
+              1296.265625
+            ]
+          ]
+        },
+        {
+          "title": "Device reads",
+          "unit": " MB",
+          "rows": [
+            [
+              "256 MiB mapped",
+              3.989504
+            ],
+            [
+              "256 MiB direct",
+              9388.5184
+            ],
+            [
+              "512 MiB mapped",
+              181.174272
+            ],
+            [
+              "512 MiB direct",
+              9339.954688
+            ],
+            [
+              "1024 MiB mapped",
+              3654.944768
+            ],
+            [
+              "1024 MiB direct",
+              8924.151808
+            ]
+          ]
+        },
+        {
+          "title": "Minimum available RAM",
+          "unit": " GiB",
+          "rows": [
+            [
+              "256 MiB mapped",
+              10.740768432617188
+            ],
+            [
+              "256 MiB direct",
+              10.204368591308594
+            ],
+            [
+              "512 MiB mapped",
+              10.543575286865234
+            ],
+            [
+              "512 MiB direct",
+              10.46441650390625
+            ],
+            [
+              "1024 MiB mapped",
+              10.262859344482422
+            ],
+            [
+              "1024 MiB direct",
+              9.964393615722656
+            ]
+          ]
+        },
+        {
+          "title": "Slots",
+          "unit": "",
+          "rows": [
+            [
+              "256 MiB mapped",
+              82.0
+            ],
+            [
+              "256 MiB direct",
+              87.0
+            ],
+            [
+              "512 MiB mapped",
+              164.0
+            ],
+            [
+              "512 MiB direct",
+              174.0
+            ],
+            [
+              "1024 MiB mapped",
+              329.0
+            ],
+            [
+              "1024 MiB direct",
+              349.0
+            ]
+          ]
+        }
+      ],
+      "Resources": [
+        {
+          "title": "Minimum free RAM",
+          "unit": " GiB",
+          "rows": [
+            [
+              "Direct LRU",
+              8.66519546508789
+            ],
+            [
+              "Decay",
+              8.639019012451172
+            ],
+            [
+              "Mapped",
+              8.696578979492188
+            ]
+          ]
+        },
+        {
+          "title": "Peak system commit",
+          "unit": " GiB",
+          "rows": [
+            [
+              "Direct LRU",
+              40.6486873626709
+            ],
+            [
+              "Decay",
+              40.626325607299805
+            ],
+            [
+              "Mapped",
+              40.465227127075195
+            ]
+          ]
+        },
+        {
+          "title": "Peak private",
+          "unit": " MiB",
+          "rows": [
+            [
+              "Direct LRU",
+              398.63671875
+            ],
+            [
+              "Decay",
+              398.466796875
+            ],
+            [
+              "Mapped",
+              144.9765625
+            ]
+          ]
+        },
+        {
+          "title": "Maximum pinned group",
+          "unit": "",
+          "rows": [
+            [
+              "Direct LRU",
+              54.0
+            ],
+            [
+              "Decay",
+              54.0
+            ],
+            [
+              "Mapped",
+              54.0
+            ]
+          ]
+        },
+        {
+          "title": "Device writes",
+          "unit": " MB",
+          "rows": [
+            [
+              "Direct LRU",
+              2.14272
+            ],
+            [
+              "Decay",
+              1.864704
+            ],
+            [
+              "Mapped",
+              3.350272
+            ]
+          ]
+        },
+        {
+          "title": "Preparation",
+          "unit": " ms",
+          "rows": [
+            [
+              "Direct LRU",
+              1151.58795
+            ],
+            [
+              "Decay",
+              1108.71915
+            ],
+            [
+              "Mapped",
+              1016.27405
+            ]
+          ]
+        },
+        {
+          "title": "Peak sampled system CPU",
+          "unit": "%",
+          "rows": [
+            [
+              "pipe",
+              41.05
+            ],
+            [
+              "decay",
+              38.0
+            ],
+            [
+              "lru",
+              41.7
+            ]
+          ]
+        }
+      ],
+      "Trace replay": [
+        {
+          "title": "128 tokens \u00b7 65 slots \u00b7 hits",
+          "unit": "%",
+          "rows": [
+            [
+              "lru",
+              0.0
+            ],
+            [
+              "lfu",
+              13.287353515625
+            ],
+            [
+              "slru",
+              0.0
+            ],
+            [
+              "layer",
+              13.3544921875
+            ],
+            [
+              "adaptive",
+              18.817138671875
+            ],
+            [
+              "decay",
+              16.644287109375
+            ],
+            [
+              "bypass",
+              13.287353515625
+            ],
+            [
+              "reuse",
+              11.175537109375
+            ],
+            [
+              "cost",
+              16.44287109375
+            ],
+            [
+              "hybrid",
+              16.36962890625
+            ],
+            [
+              "offline",
+              35.82763671875
+            ]
+          ]
+        },
+        {
+          "title": "Prediction precision",
+          "unit": "%",
+          "rows": [
+            [
+              "last",
+              41.40625
+            ],
+            [
+              "frequency",
+              55.078125
+            ],
+            [
+              "conditional",
+              58.333333333333336
+            ]
+          ]
+        },
+        {
+          "title": "Prediction recall",
+          "unit": "%",
+          "rows": [
+            [
+              "last",
+              10.3515625
+            ],
+            [
+              "frequency",
+              13.76953125
+            ],
+            [
+              "conditional",
+              13.671875
+            ]
+          ]
+        }
+      ],
+      "History": [
+        {
+          "title": "Throughput by pool",
+          "unit": " tok/s",
+          "rows": [
+            [
+              "256 MiB",
+              5.382818299671318
+            ],
+            [
+              "512 MiB",
+              7.956637914692509
+            ],
+            [
+              "1024 MiB",
+              10.270298860561693
+            ]
+          ]
+        },
+        {
+          "title": "Device traffic per output",
+          "unit": " MiB",
+          "rows": [
+            [
+              "256 MiB",
+              709.2941284179688
+            ],
+            [
+              "512 MiB",
+              541.3900146484375
+            ],
+            [
+              "1024 MiB",
+              464.718994140625
+            ]
+          ]
+        }
+      ]
+    },
+    "notes": {
+      "Inference": "Measured. All compared endpoints in the retained blocks matched full-stream digests.",
+      "Capacity": "Measured file payload. Eligibility for streaming does not imply successful execution.",
+      "Reuse": "Measured CPU savings exclude external file validation. Windows file cache was uncontrolled.",
+      "Capability": "Measured. Strict 12-token responses and a 120-second cumulative worker budget.",
+      "Qwen3 probes": "Measured. One two-token request per path and budget. No evidence of sustained throughput. Shared lazy loader.",
+      "Resources": "Measured medians across benchmark requests. Windows caching, allocator fragmentation and temperature are unavailable separately.",
+      "Trace replay": "Simulation only. The offline reference uses future information. No speculative reads in the live worker.",
+      "History": "Historical Phase 1.5 data. Budgets differ. Device readings include prefill."
+    },
+    "completed": 117,
+    "events": 18
+  }
+}

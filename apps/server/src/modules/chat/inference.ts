@@ -1,6 +1,7 @@
 import { AppError } from "../shared";
 import type { WorkerLease } from "../engine";
 import { estimateTokens } from "../reasoning";
+import { atlasComplete } from "./atlas";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -93,6 +94,12 @@ export async function* streamCompletion(
   p: CompletionParams,
   signal: AbortSignal,
 ): AsyncGenerator<StreamEvent> {
+  if (lease.atlas) {
+    const {content, finishReason, usage, timings} = await atlasComplete(lease.atlas, p, signal);
+    if (content) yield {type:"delta",content};
+    yield {type:"done",finishReason,usage,timings};
+    return;
+  }
   const res = await fetch(`${lease.baseUrl}/v1/chat/completions`, {
     method: "POST",
     headers: {
@@ -168,6 +175,7 @@ export async function complete(
   p: CompletionParams,
   signal: AbortSignal,
 ) {
+  if (lease.atlas) return atlasComplete(lease.atlas, p, signal);
   const res = await fetch(`${lease.baseUrl}/v1/chat/completions`, {
     method: "POST",
     headers: {

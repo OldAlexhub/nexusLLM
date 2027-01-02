@@ -24,6 +24,8 @@ A build can propose up to 24 files at once. The clients check supported JavaScri
 
 In Studio, open **Workspace tools → Evaluation → Coding checks** with two enabled text models. Pick a baseline and candidate, then choose **Compare coding models**. This saves a reusable eight-question suite and runs both base models against the same answers. The checks cover state updates, imports, filtering, grouping, microtasks, binary search, data aggregation and eviction. Inspect failed answers and latency under **Saved evaluations** before choosing a model. No generated program is executed by these short checks. Test real builds separately. Comparing models leaves your published setup unchanged.
 
+To isolate reasoning effort, select the same model twice with different reasoning settings. Low disables extended thinking on supported models. Medium requests extra thinking time within the worker context and evaluation time limits. Compare completed runs and check the actual answers before changing the published project.
+
 ### Rank a local table
 
 Choose Review or Workspace. In VS Code, open a saved CSV or TSV in the selected folder and ask “Give me the top 10 videos by views.” You can also include its path in the question in either client. If the folder contains several tables, name one or use the active editor. Local analysis accepts files up to 64 MiB. The smaller attachment limits still apply to chat uploads.

@@ -18,7 +18,10 @@ export const evaluationTargetSchema = z
     agentId: z.string().optional(),
     modelId: z.string().optional(),
     adapterId: z.string().optional(),
+    effort: z.enum(["low", "medium"]).optional(),
   })
+  .refine((v) => !v.effort || (!v.agentId && !v.adapterId),
+    "Reasoning overrides require an unadapted base model.")
   .refine(
     (v) => !!v.agentId !== !!v.modelId,
     "Choose either a specialist or a model.",
@@ -29,6 +32,7 @@ export const evaluationTargetSchema = z
   );
 type Target = {
   label: string;
+  effort?: "low" | "medium";
   config: AgentConfig;
   agentId: string | null;
   version: number | null;
@@ -168,6 +172,7 @@ export class Evaluation {
         targets.push({
           label: target.label,
           agentId: null,
+          ...(target.effort ? { effort: target.effort } : {}),
           version: null,
           adapterSha256: adapter?.sha256,
           modelIdentity: await verifiedIdentity(
@@ -287,6 +292,7 @@ export class Evaluation {
       memoryAccess: null,
       maxTokens: 512,
       temperature: 0,
+      ...(target.effort ? { effort: target.effort } : {}),
       signal,
       adapterEvaluation: target.adapterSha256
         ? { userId: by, sha256: target.adapterSha256 }

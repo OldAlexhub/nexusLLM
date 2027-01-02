@@ -4630,8 +4630,12 @@ function Evaluations({ session, project }: { session: Row; project?: Row }) {
           <Form
             label="Compare coding models"
             submit={async (values) => {
-              if (values.base === values.candidate)
-                throw Error("Choose two different models.");
+              if (values.base === values.candidate && values.baseEffort === values.candidateEffort)
+                throw Error("Choose different models or reasoning settings.");
+              const codingTarget = (id: string, effort: string) => {
+                const model = target("model:" + id);
+                return effort ? { ...model, effort, label: model.label.slice(0, 68) + " · " + effort } : model;
+              };
               const saved = resource.data.suites.find(matchesCodingSuite);
               const chosen = saved ?? await api("/evaluation/suites", "POST", {
                 name: codingSuite,
@@ -4639,7 +4643,7 @@ function Evaluations({ session, project }: { session: Row; project?: Row }) {
               });
               const result = await api("/evaluation/runs", "POST", {
                 suiteId: chosen.id,
-                targets: [target("model:" + values.base), target("model:" + values.candidate)],
+                targets: [codingTarget(values.base, values.baseEffort), codingTarget(values.candidate, values.candidateEffort)],
               });
               setSelected(result.id);
               await resource.refresh();
@@ -4648,14 +4652,25 @@ function Evaluations({ session, project }: { session: Row; project?: Row }) {
           >
             <div className="grid two">
               {[["base", "Baseline", baseline.id], ["candidate", "Candidate", challenger.id]].map(([name, label, id]) => (
-                <label key={name}>
-                  {label}
-                  <select name={name} defaultValue={id}>
-                    {localModels.map((m) => <option value={m.id} key={m.id}>{m.name}</option>)}
-                  </select>
-                </label>
+                <div key={name}>
+                  <label>
+                    {label}
+                    <select name={name} defaultValue={id}>
+                      {localModels.map((m) => <option value={m.id} key={m.id}>{m.name}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    {label} reasoning
+                    <select name={name + "Effort"} defaultValue="">
+                      <option value="">Automatic</option>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                    </select>
+                  </label>
+                </div>
               ))}
             </div>
+            <p>Reasoning applies to supported models. Medium can take longer. Compare the same model twice to isolate the setting.</p>
           </Form>
         </section>
       )}

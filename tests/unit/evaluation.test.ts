@@ -1,6 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { testContext } from "../helpers";
-import { scoreAnswer } from "../../apps/server/src/modules/evaluation";
+import { evaluationTargetSchema, scoreAnswer } from "../../apps/server/src/modules/evaluation";
+it("restricts manual reasoning comparisons to base models", () => {
+  const target = { label: "Probe", modelId: "fixture", effort: "medium" };
+  expect(evaluationTargetSchema.parse(target)).toEqual(target);
+  expect(evaluationTargetSchema.safeParse({ ...target, effort: "maximum" }).success).toBe(false);
+  expect(evaluationTargetSchema.safeParse({ ...target, adapterId: "a" }).success).toBe(false);
+  expect(evaluationTargetSchema.safeParse({ label: "A", agentId: "a", effort: "low" }).success).toBe(false);
+});
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();

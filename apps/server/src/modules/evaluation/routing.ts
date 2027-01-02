@@ -147,6 +147,7 @@ type Evidence = {
 };
 type Target = {
   label: string;
+  effort?: string;
   agentId: string | null;
   config: { modelId: string | null; adapterId: string | null };
   modelIdentity?: ModelIdentity | null;
@@ -230,6 +231,7 @@ function evidence(row: Evidence) {
 }
 function base(target: Target) {
   return (
+    !target.effort &&
     !target.agentId &&
     !target.config.adapterId &&
     !!target.config.modelId &&

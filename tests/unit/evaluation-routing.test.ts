@@ -210,6 +210,8 @@ it("does not repurpose specialist, adapter, legacy, mismatched or zero-pass scor
   await expect(f.choose()).rejects.toThrow(/No evaluated/);
   await update(original.map((t) => ({ ...t, agentId: "specialist" })));
   await expect(f.choose()).rejects.toThrow(/No evaluated/);
+  await update(original.map((t) => ({ ...t, effort: "medium" })));
+  await expect(f.choose()).rejects.toThrow(/No evaluated/);
   await update(
     original.map((t) => ({
       ...t,

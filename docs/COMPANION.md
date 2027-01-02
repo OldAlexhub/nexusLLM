@@ -20,6 +20,8 @@ For an eligible new Vite app in **Workspace**, the **Save and run** prompt cover
 
 A build can propose up to 24 files at once. The clients check supported JavaScript and TypeScript syntax and static imports, then retry inconsistent drafts while retaining unaffected files. If the model rejects an oversized request, Nexus can omit surrounding context while keeping the target file and current task. A target that is still too large requires a smaller edit. For other npm projects, Agent offers to run the existing test script or an available build script when no tests are defined.
 
+Select **Deep** for an extra design check before building. The client requests medium reasoning for that check and for ordinary Deep chat on supported models. The design check uses a bounded excerpt of the request and selected project context. Only the final design note can inform the draft. Incomplete notes are discarded. Structured JSON generation and continuations use low effort to keep the response focused on the file.
+
 ### Compare coding models
 
 In Studio, open **Workspace tools → Evaluation → Coding checks** with two enabled text models. Pick a baseline and candidate, then choose **Compare coding models**. This saves a reusable eight-question suite and runs both base models against the same answers. The checks cover state updates, imports, filtering, grouping, microtasks, binary search, data aggregation and eviction. Inspect failed answers and latency under **Saved evaluations** before choosing a model. No generated program is executed by these short checks. Test real builds separately. Comparing models leaves your published setup unchanged.

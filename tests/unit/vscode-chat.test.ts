@@ -93,6 +93,50 @@ it("recovers a dropped build stream without replaying previous files or acceptin
   }
 });
 
+it("uses Deep for the design once and keeps file generation constrained", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-design-"));
+  const calls: any[] = [];
+  const server = createServer(async (req, res) => {
+    if (req.url?.endsWith("/info")) {
+      res.end(JSON.stringify({version: 1, capabilities: { desktopSkills: ["vscode"] }}));
+      return;
+    }
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    calls.push(JSON.parse(body));
+    const content = [
+      "Use a pure double function. Input 7 returns 14.",
+      JSON.stringify({ paths: ["double.js"], summary: "Double a number." }),
+      JSON.stringify({ content: "export const double = n => n * 2;" }),
+    ][calls.length - 1];
+    const frame = JSON.stringify({ choices: [{ delta: { content }, finish_reason: "stop" }] });
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    res.end("data: " + frame + "\n\ndata: [DONE]\n\n");
+  });
+  try {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") throw Error("No address");
+    const connection = {
+      url: "http://127.0.0.1:" + address.port + "/agents/dev/v1",
+      key: "fixture", user: "u", routingMode: "deep",
+    };
+    const plan = await prepare(connection, {
+      root, prompt: "Write a doubling function in double.js", signal: AbortSignal.timeout(8000),
+    });
+    expect(calls.map((r) => r.reasoning_effort)).toEqual(["medium", "low", "low"]);
+    expect(calls[0].response_format).toBeUndefined();
+    expect(calls[1].messages.at(-1).content).toContain("Input 7 returns 14");
+    expect(calls[2].response_format.type).toBe("json_schema");
+    expect(plan.changes[0].name).toBe("double.js");
+    expect(await snapshot(root, "double.js")).toBeNull();
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    await rm(root, {recursive: true, force: true});
+  }
+});
+
 it("honors Stop during reconnection and never retries permission failures", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-stop-"));
   const connection = {

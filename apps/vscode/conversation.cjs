@@ -179,7 +179,9 @@ async function complete(
       { role: "user", content: prompt },
     ],
     stream: true,
-    reasoning_effort: "low",
+    // Keep constrained JSON generation separate from free-form reasoning.
+    reasoning_effort:
+      connection.routingMode === "deep" && !schema ? "medium" : "low",
     stream_options: { include_usage: true },
     max_tokens: maxTokens,
     ...(schema
@@ -250,6 +252,7 @@ async function complete(
         {
           ...body,
           nexus_editor: "selection",
+          reasoning_effort: "low",
           messages: [
             ...body.messages,
             ...(prefix

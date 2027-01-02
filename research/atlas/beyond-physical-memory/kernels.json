@@ -1,0 +1,38 @@
+{
+ "plainON": {
+  "sources": {
+   "src/ggml-cpu/ggml-cpu.c": "7cfe6d29515a6c6f28a4776737de8f903725920415fc4c7efeedf13ea124a43f",
+   "src/ggml-cpu/tiled/tiled.cpp": "cbc60cbb8ead564641a3886b15b82b36ca9874bab803b4d0c06e38971ba56f76"
+  },
+  "dll": "972b0c70c4aac05893a6794cd5e684383524b10885c00983dd0951aa31c6d3b4",
+  "flags": "FLAGS = -O3 -DNDEBUG -std=gnu11 -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wunreachable-code-break -Wunreachable-code-return -Wdouble-promotion -msse4.2 -mf16c -mfma -mbmi2 -mavx -mavx2 -mavxvnni -fopenmp=libomp",
+  "definitions": "DEFINES = -DGGML_AVX -DGGML_AVX2 -DGGML_AVX_VNNI -DGGML_BACKEND_BUILD -DGGML_BACKEND_DL -DGGML_BACKEND_SHARED -DGGML_BMI2 -DGGML_F16C -DGGML_FMA -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_SSE42 -DGGML_USE_CPU_REPACK -DGGML_USE_LLAMAFILE -DGGML_USE_OPENMP -D_CRT_SECURE_NO_WARNINGS -D_XOPEN_SOURCE=600 -Dggml_cpu_alderlake_EXPORTS"
+ },
+ "plainOFF": {
+  "sources": {
+   "src/ggml-cpu/ggml-cpu.c": "7cfe6d29515a6c6f28a4776737de8f903725920415fc4c7efeedf13ea124a43f",
+   "src/ggml-cpu/tiled/tiled.cpp": "cbc60cbb8ead564641a3886b15b82b36ca9874bab803b4d0c06e38971ba56f76"
+  },
+  "dll": "649a7e7a39d04565f6ccb7b9a307e54889b6b86787665b0f8e7d21d7c9d24f02",
+  "flags": "FLAGS = -O3 -DNDEBUG -std=gnu11 -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wunreachable-code-break -Wunreachable-code-return -Wdouble-promotion -msse4.2 -mf16c -mfma -mbmi2 -mavx -mavx2 -mavxvnni -fopenmp=libomp",
+  "definitions": "DEFINES = -DGGML_AVX -DGGML_AVX2 -DGGML_AVX_VNNI -DGGML_BACKEND_BUILD -DGGML_BACKEND_DL -DGGML_BACKEND_SHARED -DGGML_BMI2 -DGGML_F16C -DGGML_FMA -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_SSE42 -DGGML_USE_CPU_REPACK -DGGML_USE_OPENMP -D_CRT_SECURE_NO_WARNINGS -D_XOPEN_SOURCE=600 -Dggml_cpu_alderlake_EXPORTS"
+ },
+ "hookON": {
+  "sources": {
+   "src/ggml-cpu/ggml-cpu.c": "5209be56f4e3fd6b891bd5d89265228b09a6beedc00f458129d470191abd8bc7",
+   "src/ggml-cpu/tiled/tiled.cpp": "f315c3358d2b47d20d732111a7a54185b36bc82143505613fd9a4c5e1487263b"
+  },
+  "dll": "8559f304c990047a112407cd670774e15c55b3b16eeb6c2c09bbee1e2470099e",
+  "flags": "FLAGS = -O3 -DNDEBUG -std=gnu11 -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wunreachable-code-break -Wunreachable-code-return -Wdouble-promotion -msse4.2 -mf16c -mfma -mbmi2 -mavx -mavx2 -mavxvnni -fopenmp=libomp",
+  "definitions": "DEFINES = -DGGML_AVX -DGGML_AVX2 -DGGML_AVX_VNNI -DGGML_BACKEND_BUILD -DGGML_BACKEND_DL -DGGML_BACKEND_SHARED -DGGML_BMI2 -DGGML_F16C -DGGML_FMA -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_SSE42 -DGGML_USE_CPU_REPACK -DGGML_USE_LLAMAFILE -DGGML_USE_OPENMP -D_CRT_SECURE_NO_WARNINGS -D_XOPEN_SOURCE=600 -Dggml_cpu_alderlake_EXPORTS"
+ },
+ "hookOFF": {
+  "sources": {
+   "src/ggml-cpu/ggml-cpu.c": "5209be56f4e3fd6b891bd5d89265228b09a6beedc00f458129d470191abd8bc7",
+   "src/ggml-cpu/tiled/tiled.cpp": "f315c3358d2b47d20d732111a7a54185b36bc82143505613fd9a4c5e1487263b"
+  },
+  "dll": "e50b3e353ffdfa3a6f935bbd6b03694e7a929d2a46d5845a495da887f49c915f",
+  "flags": "FLAGS = -O3 -DNDEBUG -std=gnu11 -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wunreachable-code-break -Wunreachable-code-return -Wdouble-promotion -msse4.2 -mf16c -mfma -mbmi2 -mavx -mavx2 -mavxvnni -fopenmp=libomp",
+  "definitions": "DEFINES = -DGGML_AVX -DGGML_AVX2 -DGGML_AVX_VNNI -DGGML_BACKEND_BUILD -DGGML_BACKEND_DL -DGGML_BACKEND_SHARED -DGGML_BMI2 -DGGML_F16C -DGGML_FMA -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_SSE42 -DGGML_USE_CPU_REPACK -DGGML_USE_OPENMP -D_CRT_SECURE_NO_WARNINGS -D_XOPEN_SOURCE=600 -Dggml_cpu_alderlake_EXPORTS"
+ }
+}

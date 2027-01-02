@@ -1,0 +1,5 @@
+﻿# Preserve the byte sequences in protocol and source hash manifests.
+* -text
+*.pdf binary
+*.docx binary
+*.png binary

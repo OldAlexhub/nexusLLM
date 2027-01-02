@@ -1,0 +1,12 @@
+﻿# Offline Studio review
+
+The only eligible integration is an evidence viewer. Studio inference stays unchanged. On SERVER-OAH, run the pinned Python with studio.py raw/pair0B.json --enable to print a JSON summary for a local Studio review tool. Without the flag, on another host, with unexpected inventory, or on an unlisted, failed, missing or altered record, the adapter returns unchanged inference with null evidence. Remove the flag or discard the folder for rollback. This adapter never invokes a model, changes a setting or sends data.
+
+The inventory describes the measurement machine. It does not authorize later workloads. The local digest list detects accidental edits and is not signed. Only use the reviewed archive. verify_results.py tests gating and prepares verified.json. Source receipts contain public task fixtures. The adapter omits text and token IDs.
+
+Viewer eligibility means a complete trace. It conveys no approval to replace the backend, use predicted routes, increase model size, reuse prompt state or bypass stock admission. Preserve stock behavior. Warm mapped execution deserves follow-up for repetitive local tasks. Whole-drive counters and interrupted comparisons do not establish gains for live Studio.
+## Review surface
+
+Open Studio-Review.html locally. It contains no script, remote resources, launch action or connection to the deployed service. Its generator review.py requires --enable and builds only from the gated adapter and the local digest list. Invoking studio.py raw/BF16-0L.json --enable returns experimental telemetry, including the ratio computed from module capacity, minimum sampled availability, measured process peak and whole-device reads. verify_results.py tests two oversized records and negative controls. The page and all machine-readable evidence explicitly exclude live eligibility.
+
+The observed OLMoE fidelity repair is build-specific. Preserve the stock matrix kernel flag when building the private adapter and fail closed on a plugin mismatch. Before any deployment decision, independently confirm the same prompt IDs, output IDs, routes and numerical tolerance on an unseen set, with stock settings and same CPU features. Require independent repeated end-to-end latency and SSD comparisons, safe long-duration memory under concurrent load, tested rollback and explicit production approval. The current live prefetch results disqualify that policy. Offline benchmarking is the only proposed use. Keep all inference features disabled.

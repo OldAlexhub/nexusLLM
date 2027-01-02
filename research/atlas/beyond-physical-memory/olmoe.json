@@ -1,0 +1,12 @@
+{
+  "general.name": "Olmoe Instruct Hf",
+  "general.architecture": "olmoe",
+  "general.file_type": 15,
+  "tokenizer.ggml.bos_token_id": 50279,
+  "tokenizer.ggml.eos_token_id": 50279,
+  "tokenizer.chat_template": "{{ bos_token }}{% for message in messages %}\n{% if message['role'] == 'system' %}\n{{ '<|system|>\n' + message['content'] }}\n{% elif message['role'] == 'user' %}\n{{ '<|user|>\n' + message['content'] }}\n{% elif message['role'] == 'assistant' %}\n{{ '<|assistant|>\n'  + message['content'] + eos_token }}\n{% endif %}\n{% if loop.last and add_generation_prompt %}\n{{ '<|assistant|>' }}\n{% endif %}\n{% endfor %}",
+  "olmoe.expert_count": 64,
+  "olmoe.expert_used_count": 8,
+  "matches": true,
+  "source": "https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct/blob/7f1c97f440f06ce36705e4f2b843edb5925f4498/tokenizer_config.json"
+}

@@ -1,0 +1,39 @@
+﻿{
+    "machine":  {
+                    "Model":  "OptiPlex 3000",
+                    "TotalPhysicalMemory":  34033348608
+                },
+    "disk":  {
+                 "Number":  0,
+                 "FriendlyName":  "Samsung SSD 860 QVO 1TB",
+                 "Size":  1000204886016,
+                 "HealthStatus":  "Healthy",
+                 "LogicalSectorSize":  512,
+                 "PhysicalSectorSize":  512
+             },
+    "cpu":  {
+                "Name":  "12th Gen Intel(R) Core(TM) i5-12500",
+                "NumberOfCores":  6,
+                "NumberOfLogicalProcessors":  12
+            },
+    "at":  "2027-01-01T23:00:16.7219435Z",
+    "os":  {
+               "Caption":  "Microsoft Windows 11 Pro",
+               "BuildNumber":  "26300",
+               "FreePhysicalMemory":  16671556
+           },
+    "memory":  {
+                   "AvailableBytes":  17061969920,
+                   "CacheBytes":  536633344,
+                   "CommitLimit":  36180832256,
+                   "CommittedBytes":  23421071360,
+                   "PagesInputPersec":  0
+               },
+    "host":  "SERVER-OAH",
+    "health":  "Healthy",
+    "bus":  "SATA",
+    "smart":  {
+
+              },
+    "media":  "SSD"
+}

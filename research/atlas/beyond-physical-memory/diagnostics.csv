@@ -1,0 +1,13 @@
+task,expected,marked,atCap,EOS,format,matched
+arabic-0,16,11,0,1,0,0
+business-0,220,220,0,1,1,1
+data-0,2,2,0,1,1,1
+document-0,20,,1,0,0,0
+egyptian-0,297,,1,0,0,0
+english-0,geese,Geese.,0,1,1,0
+instruction-0,SKY,RED,0,1,0,0
+logic-0,Dan,,0,1,0,0
+math-0,297,297,0,1,1,1
+multi-0,68,68,0,1,0,1
+programming-0,11,77,0,1,0,0
+sql-0,38,,1,0,0,0

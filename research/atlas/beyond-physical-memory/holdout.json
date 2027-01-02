@@ -1,0 +1,502 @@
+[
+ [
+  "document-6",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 13?",
+  "176"
+ ],
+ [
+  "english-5",
+  "Write just the ordinary plural of the noun \"foot\".",
+  "feet"
+ ],
+ [
+  "programming-0",
+  "Python output only: print(sum(x%5 for x in range(11,27,3)))",
+  "11"
+ ],
+ [
+  "programming-3",
+  "Python output only: print(sum(x%5 for x in range(14,36,3)))",
+  "16"
+ ],
+ [
+  "business-6",
+  "A store sold 17 units at 45 each. Each unit cost 7. Give gross profit as an integer only.",
+  "646"
+ ],
+ [
+  "programming-6",
+  "Python output only: print(sum(x%5 for x in range(17,45,3)))",
+  "20"
+ ],
+ [
+  "sql-9",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 20, 54, 20.",
+  "74"
+ ],
+ [
+  "document-8",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 17?",
+  "228"
+ ],
+ [
+  "arabic-0",
+  "في الصف 27 طالبًا، غاب منهم 11. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "16"
+ ],
+ [
+  "document-5",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 11?",
+  "150"
+ ],
+ [
+  "math-1",
+  "Compute 30 times 12 minus 1. Integer only.",
+  "359"
+ ],
+ [
+  "egyptian-7",
+  "اشتريت 18 كيس، كل كيس فيه 48 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "864"
+ ],
+ [
+  "egyptian-1",
+  "اشتريت 12 كيس، كل كيس فيه 30 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "360"
+ ],
+ [
+  "business-8",
+  "A store sold 19 units at 51 each. Each unit cost 7. Give gross profit as an integer only.",
+  "836"
+ ],
+ [
+  "english-1",
+  "Write just the ordinary plural of the noun \"leaf\".",
+  "leaves"
+ ],
+ [
+  "english-7",
+  "Write just the ordinary plural of the noun \"wolf\".",
+  "wolves"
+ ],
+ [
+  "data-0",
+  "How many values exceed 27 in [26, 11, 27, 31, 40, 27]? Integer only.",
+  "2"
+ ],
+ [
+  "math-4",
+  "Compute 39 times 15 minus 4. Integer only.",
+  "581"
+ ],
+ [
+  "arabic-3",
+  "في الصف 36 طالبًا، غاب منهم 14. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "22"
+ ],
+ [
+  "arabic-2",
+  "في الصف 33 طالبًا، غاب منهم 13. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "20"
+ ],
+ [
+  "arabic-9",
+  "في الصف 54 طالبًا، غاب منهم 20. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "34"
+ ],
+ [
+  "egyptian-5",
+  "اشتريت 16 كيس، كل كيس فيه 42 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "672"
+ ],
+ [
+  "document-3",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 7?",
+  "98"
+ ],
+ [
+  "programming-2",
+  "Python output only: print(sum(x%5 for x in range(13,33,3)))",
+  "14"
+ ],
+ [
+  "document-9",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 19?",
+  "254"
+ ],
+ [
+  "document-7",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 15?",
+  "202"
+ ],
+ [
+  "data-9",
+  "How many values exceed 54 in [53, 20, 54, 58, 49, 63]? Integer only.",
+  "2"
+ ],
+ [
+  "data-8",
+  "How many values exceed 51 in [50, 19, 51, 55, 48, 59]? Integer only.",
+  "2"
+ ],
+ [
+  "document-4",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 9?",
+  "124"
+ ],
+ [
+  "programming-4",
+  "Python output only: print(sum(x%5 for x in range(15,39,3)))",
+  "14"
+ ],
+ [
+  "logic-0",
+  "Bo is taller than Dan. Ava is taller than Bo. Name only the shortest.",
+  "Dan"
+ ],
+ [
+  "logic-3",
+  "Lee is taller than Rae. Kay is taller than Lee. Name only the tallest.",
+  "Kay"
+ ],
+ [
+  "sql-0",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 11, 27, 11.",
+  "38"
+ ],
+ [
+  "programming-7",
+  "Python output only: print(sum(x%5 for x in range(18,48,3)))",
+  "20"
+ ],
+ [
+  "math-2",
+  "Compute 33 times 13 minus 2. Integer only.",
+  "427"
+ ],
+ [
+  "logic-8",
+  "Yao is taller than Ava. Zed is taller than Yao. Name only the shortest.",
+  "Ava"
+ ],
+ [
+  "math-6",
+  "Compute 45 times 17 minus 6. Integer only.",
+  "759"
+ ],
+ [
+  "sql-4",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 15, 39, 15.",
+  "54"
+ ],
+ [
+  "sql-3",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 14, 36, 14.",
+  "50"
+ ],
+ [
+  "sql-5",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 16, 42, 16.",
+  "58"
+ ],
+ [
+  "logic-9",
+  "Ava is taller than Bo. Yao is taller than Ava. Name only the tallest.",
+  "Yao"
+ ],
+ [
+  "logic-4",
+  "Rae is taller than Sam. Lee is taller than Rae. Name only the shortest.",
+  "Sam"
+ ],
+ [
+  "document-0",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 1?",
+  "20"
+ ],
+ [
+  "business-5",
+  "A store sold 16 units at 42 each. Each unit cost 7. Give gross profit as an integer only.",
+  "560"
+ ],
+ [
+  "arabic-7",
+  "في الصف 48 طالبًا، غاب منهم 18. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "30"
+ ],
+ [
+  "data-6",
+  "How many values exceed 45 in [44, 17, 45, 49, 46, 51]? Integer only.",
+  "3"
+ ],
+ [
+  "egyptian-3",
+  "اشتريت 14 كيس، كل كيس فيه 36 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "504"
+ ],
+ [
+  "data-1",
+  "How many values exceed 30 in [29, 12, 30, 34, 41, 31]? Integer only.",
+  "3"
+ ],
+ [
+  "document-2",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 5?",
+  "72"
+ ],
+ [
+  "logic-1",
+  "Dan is taller than Kay. Bo is taller than Dan. Name only the tallest.",
+  "Bo"
+ ],
+ [
+  "sql-1",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 12, 30, 12.",
+  "42"
+ ],
+ [
+  "logic-7",
+  "Zed is taller than Yao. Jo is taller than Zed. Name only the tallest.",
+  "Jo"
+ ],
+ [
+  "egyptian-2",
+  "اشتريت 13 كيس، كل كيس فيه 33 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "429"
+ ],
+ [
+  "business-1",
+  "A store sold 12 units at 30 each. Each unit cost 7. Give gross profit as an integer only.",
+  "276"
+ ],
+ [
+  "egyptian-6",
+  "اشتريت 17 كيس، كل كيس فيه 45 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "765"
+ ],
+ [
+  "arabic-1",
+  "في الصف 30 طالبًا، غاب منهم 12. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "18"
+ ],
+ [
+  "business-2",
+  "A store sold 13 units at 33 each. Each unit cost 7. Give gross profit as an integer only.",
+  "338"
+ ],
+ [
+  "sql-7",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 18, 48, 18.",
+  "66"
+ ],
+ [
+  "english-8",
+  "Write just the ordinary plural of the noun \"knife\".",
+  "knives"
+ ],
+ [
+  "math-3",
+  "Compute 36 times 14 minus 3. Integer only.",
+  "501"
+ ],
+ [
+  "english-9",
+  "Write just the ordinary plural of the noun \"ox\".",
+  "oxen"
+ ],
+ [
+  "logic-6",
+  "Jo is taller than Zed. Sam is taller than Jo. Name only the shortest.",
+  "Zed"
+ ],
+ [
+  "arabic-5",
+  "في الصف 42 طالبًا، غاب منهم 16. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "26"
+ ],
+ [
+  "math-8",
+  "Compute 51 times 19 minus 8. Integer only.",
+  "961"
+ ],
+ [
+  "math-9",
+  "Compute 54 times 20 minus 9. Integer only.",
+  "1071"
+ ],
+ [
+  "programming-8",
+  "Python output only: print(sum(x%5 for x in range(19,51,3)))",
+  "24"
+ ],
+ [
+  "arabic-4",
+  "في الصف 39 طالبًا، غاب منهم 15. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "24"
+ ],
+ [
+  "data-3",
+  "How many values exceed 36 in [35, 14, 36, 40, 43, 39]? Integer only.",
+  "3"
+ ],
+ [
+  "data-4",
+  "How many values exceed 39 in [38, 15, 39, 43, 44, 43]? Integer only.",
+  "3"
+ ],
+ [
+  "programming-1",
+  "Python output only: print(sum(x%5 for x in range(12,30,3)))",
+  "12"
+ ],
+ [
+  "english-0",
+  "Write just the ordinary plural of the noun \"goose\".",
+  "geese"
+ ],
+ [
+  "programming-9",
+  "Python output only: print(sum(x%5 for x in range(20,54,3)))",
+  "23"
+ ],
+ [
+  "logic-5",
+  "Sam is taller than Jo. Rae is taller than Sam. Name only the tallest.",
+  "Rae"
+ ],
+ [
+  "data-2",
+  "How many values exceed 33 in [32, 13, 33, 37, 42, 35]? Integer only.",
+  "3"
+ ],
+ [
+  "arabic-8",
+  "في الصف 51 طالبًا، غاب منهم 19. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "32"
+ ],
+ [
+  "business-7",
+  "A store sold 18 units at 48 each. Each unit cost 7. Give gross profit as an integer only.",
+  "738"
+ ],
+ [
+  "business-9",
+  "A store sold 20 units at 54 each. Each unit cost 7. Give gross profit as an integer only.",
+  "940"
+ ],
+ [
+  "egyptian-4",
+  "اشتريت 15 كيس، كل كيس فيه 39 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "585"
+ ],
+ [
+  "math-5",
+  "Compute 42 times 16 minus 5. Integer only.",
+  "667"
+ ],
+ [
+  "business-4",
+  "A store sold 15 units at 39 each. Each unit cost 7. Give gross profit as an integer only.",
+  "480"
+ ],
+ [
+  "egyptian-9",
+  "اشتريت 20 كيس، كل كيس فيه 54 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "1080"
+ ],
+ [
+  "data-7",
+  "How many values exceed 48 in [47, 18, 48, 52, 47, 55]? Integer only.",
+  "2"
+ ],
+ [
+  "math-0",
+  "Compute 27 times 11 minus 0. Integer only.",
+  "297"
+ ],
+ [
+  "sql-6",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 17, 45, 17.",
+  "62"
+ ],
+ [
+  "math-7",
+  "Compute 48 times 18 minus 7. Integer only.",
+  "857"
+ ],
+ [
+  "document-1",
+  "Read this warehouse record. Return only the requested value. Racks 1 through 20 were inspected on Monday. Rack 1 held 20 units. Rack 2 held 33 units. Rack 3 held 46 units. Rack 4 held 59 units. Rack 5 held 72 units. Rack 6 held 85 units. Rack 7 held 98 units. Rack 8 held 111 units. Rack 9 held 124 units. Rack 10 held 137 units. Rack 11 held 150 units. Rack 12 held 163 units. Rack 13 held 176 units. Rack 14 held 189 units. Rack 15 held 202 units. Rack 16 held 215 units. Rack 17 held 228 units. Rack 18 held 241 units. Rack 19 held 254 units. Rack 20 held 267 units. How many units on rack 3?",
+  "46"
+ ],
+ [
+  "english-2",
+  "Write just the ordinary plural of the noun \"mouse\".",
+  "mice"
+ ],
+ [
+  "english-3",
+  "Write just the ordinary plural of the noun \"tooth\".",
+  "teeth"
+ ],
+ [
+  "english-4",
+  "Write just the ordinary plural of the noun \"woman\".",
+  "women"
+ ],
+ [
+  "english-6",
+  "Write just the ordinary plural of the noun \"man\".",
+  "men"
+ ],
+ [
+  "business-3",
+  "A store sold 14 units at 36 each. Each unit cost 7. Give gross profit as an integer only.",
+  "406"
+ ],
+ [
+  "sql-2",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 13, 33, 13.",
+  "46"
+ ],
+ [
+  "business-0",
+  "A store sold 11 units at 27 each. Each unit cost 7. Give gross profit as an integer only.",
+  "220"
+ ],
+ [
+  "egyptian-8",
+  "اشتريت 19 كيس، كل كيس فيه 51 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "969"
+ ],
+ [
+  "logic-2",
+  "Kay is taller than Lee. Dan is taller than Kay. Name only the shortest.",
+  "Lee"
+ ],
+ [
+  "data-5",
+  "How many values exceed 42 in [41, 16, 42, 46, 45, 47]? Integer only.",
+  "3"
+ ],
+ [
+  "arabic-6",
+  "في الصف 45 طالبًا، غاب منهم 17. كم حضر؟ أجب برقم فقط بالأرقام الإنجليزية.",
+  "28"
+ ],
+ [
+  "programming-5",
+  "Python output only: print(sum(x%5 for x in range(16,42,3)))",
+  "17"
+ ],
+ [
+  "egyptian-0",
+  "اشتريت 11 كيس، كل كيس فيه 27 لبانة. معايا كام لبانة؟ اكتب الرقم بس بالإنجليزي.",
+  "297"
+ ],
+ [
+  "sql-8",
+  "Give the integer result of SELECT SUM(DISTINCT n) FROM t where t(n) contains NULL, 19, 51, 19.",
+  "70"
+ ]
+]

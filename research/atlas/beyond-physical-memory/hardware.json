@@ -1,0 +1,26 @@
+﻿{
+    "at":  "2027-01-01T22:02:19.0883541-05:00",
+    "host":  "SERVER-OAH",
+    "manufacturer":  "Dell Inc.",
+    "hardware":  "OptiPlex 3000",
+    "cpu":  "12th Gen Intel(R) Core(TM) i5-12500",
+    "os":  "Microsoft Windows 11 Pro",
+    "version":  "10.0.26300",
+    "visible":  34033348608,
+    "modules":  [
+                    17179869184,
+                    17179869184
+                ],
+    "drive":  0,
+    "disk":  "Samsung SSD 860 QVO 1TB",
+    "health":  "Healthy",
+    "size":  1000204886016,
+    "free":  732299186176,
+    "running":  114,
+    "physicalRead":  2110707481088,
+    "physicalWrite":  1305013533184,
+    "liveWS":  [
+                   146247680,
+                   6846918656
+               ]
+}

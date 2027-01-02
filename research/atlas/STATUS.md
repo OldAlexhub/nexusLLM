@@ -1,6 +1,10 @@
 ﻿# Project ATLAS • Workstation closeout
 
-**Investigator** Mohamed Gad, MSDS · Old Alex Hub, LLC  
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 **Date** 1 January 2027  
 **Base** 36bb132b48e4ffd6c9fdfd2d4518a02c8b4afe17 · dev/nvnm-phase-15
 
@@ -24,3 +28,7 @@ The predictors failed the waste bound. The new full upstream OLMoE comparison co
 Run python -B research/atlas/analysis/audit_release.py at the repository root for offline verification. The next live control, when there is adequate headroom, is powershell.exe -NoProfile -File research/atlas/run-atlas.ps1 -Operation Optimize -ExpectedHost MOHAMEDGAD -StorageMiB 28672. The verified workstation SSD copy remains staged under the private lab. The 28 GiB allowance applied only to the local experiment. It was never set as a system default. Future live commands using that workspace need the explicit allowance while the copy remains.
 
 The server needs a separate actual execution context. Above-RAM acquisition would need owner authorization for new files and sufficient storage. No additional decision is required for offline review. The author should review supplementary/READINESS.md before any external use.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

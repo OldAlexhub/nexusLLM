@@ -1,5 +1,17 @@
 # Nexus LLM research papers
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
+## Current ATLAS sources
+
+- [Server report](../research/atlas/adaptive-residency/RESEARCH_REPORT.md) · [Citation](../research/atlas/adaptive-residency/CITATION.cff) · [BibTeX](../research/atlas/adaptive-residency/ATLAS.bib)
+- [Workstation manuscript](../research/atlas/manuscript/ATLAS.tex) · [Citation](../research/atlas/CITATION.cff) · [BibTeX](../research/atlas/ATLAS.bib)
+
+**Version note.** The ATLAS PDF, Word and ZIP downloads below predate this authorship revision. Use the linked sources for the current byline and disclosure.
+
 ## Project ATLAS on SERVER-OAH
 
 [Read the draft paper](ATLAS-SERVER-OAH.pdf) · [Download the evidence archive](ATLAS-SERVER-OAH.zip)
@@ -55,3 +67,7 @@ include other activity on the server.
 
 - [Nexus LLM research paper](NEXUS_LLM_Research_Paper.pdf) · [Editable document](NEXUS_LLM_Research_Paper.docx)
 - [ATLAS workstation study](ATLAS.pdf) · [Editable document](ATLAS.docx) · [Briefing](ATLAS_Briefing.pdf) · [Research package](ATLAS_Research_Package.zip)
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

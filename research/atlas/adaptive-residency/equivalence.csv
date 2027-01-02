@@ -1,0 +1,20 @@
+left,right,n,identicalTokens,identicalLogs,sameGrade
+adaptive0,decay0,12,12,12,12
+adaptive1,decay1,12,12,12,12
+adaptive2,decay2,12,12,12,12
+adaptive3,decay3,12,12,12,12
+adaptive4,decay4,12,12,12,12
+exactadaptive0,exactdecay0,12,12,12,12
+exactadaptive1,exactdecay1,12,12,12,12
+exactadaptive2,exactdecay2,12,12,12,12
+exactadaptive3,exactdecay3,12,12,12,12
+exactadaptive4,exactdecay4,12,12,12,12
+holdoutadaptive,holdoutdecay,100,100,100,100
+D,C,12,12,12,12
+map8,C,12,12,12,12
+adaptive0,C,12,9,0,11
+decay0,C,12,9,0,11
+hybridPilot,C,12,9,0,11
+exactadaptive0,C,12,12,12,12
+exactdecay0,C,12,12,12,12
+sustained,C repeated,164,164,164,164

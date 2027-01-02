@@ -1,5 +1,10 @@
 ﻿# Master plan and evidence ledger
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 The study proceeds from historical verification through physical inventory, trace screening, private native execution, cross-architecture transfer, reuse, scored tasks, isolated chat and publication. The work is closed at the evidence levels below. No target automatically authorizes a larger download or a fourth optimization pass.
 
 ## Prespecified boundaries
@@ -28,3 +33,7 @@ The [protocol](METHODOLOGY.md) preceded the primary trials. The [extension](expe
 Code in research/nvnm and research/nvnm/phase15 supplies the older worker, aligned reader, dynamic CPU patch baseline, preallocation and mapped-view machinery. ATLAS adds the versioned dynamic binding interface, shard index, frequency experiment, persistent sequence test, trace and precision analyses, opt-in chat path and reductions. These are engineering contributions in this repository. Caching, asynchronous I/O, prefix reuse, offloading and cross-precision retrieval all have published precedents. The testable observation here is where an ordinary replacement rule fails and how its repair behaves at a fixed capacity.
 
 Check [the prior-work comparison](bibliography/PRIOR_WORK.md) for related systems. The new layer-occupancy normalization remains a research candidate. Its comparison with offline replacement and simple LRU already limits the claim to particular slot counts.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

@@ -5,10 +5,10 @@ from verify_archive import verify
 a=Path(__file__).resolve().parents[1];repo=a.parents[1]
 if Path.cwd()!=repo:raise RuntimeError('run from repo root')
 out=repo/'researchPaperwork';out.mkdir(exist_ok=True)
-allowed={'.tex','.pdf','.docx','.md','.json','.csv','.jsonl','.gz','.bib','.txt','.py','.ps1','.mjs','.ts','.tsx','.r','.cpp','.hpp','.cmd','.png','.svg','.cmake'}
+allowed={'.cff','.tex','.pdf','.docx','.md','.json','.csv','.jsonl','.gz','.bib','.txt','.py','.ps1','.mjs','.ts','.tsx','.r','.cpp','.hpp','.cmd','.png','.svg','.cmake'}
 paths=[]
 for root in [a,repo/'research/nvnm',repo/'benchmarks/results/nvnm-phase15/MOHAMEDGAD',repo/'benchmarks/results/nvnm']:
-    paths.extend(p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in allowed and '__pycache__' not in p.parts)
+    paths.extend(p for p in root.rglob('*') if 'adaptive-residency' not in p.parts and p.is_file() and p.suffix.lower() in allowed and '__pycache__' not in p.parts)
 paths.extend((repo/'docs').glob('NVNM*.md'))
 paths.extend(repo/p for p in ['apps/server/src/http/routes/studio-nvnm.ts','apps/server/src/modules/chat/inference.ts','apps/server/src/modules/chat/atlas.ts','apps/server/src/modules/engine/workers.ts','apps/studio/src/nvnm.tsx','engine/lazy-experts.cmake','engine/tools/aligned-reader.cpp','engine/tools/expert-stream.cpp','scripts/engine/build-lazy-stream.cmd'])
 for p in repo.glob('LICENSE*'):

@@ -1,5 +1,10 @@
 ﻿# Technical appendix
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 ## A. Baselines and memory
 
 The Phase 1 validator checks 106 successful observations and 70 comparisons. The Phase 1.5 validator checks 154 completed requests, consisting of 15 references, 123 matching endpoints and 16 early divergent ones. Seventeen failed or refused records remain separate. See benchmarks/results/nvnm-phase15/MOHAMEDGAD in the overlay.
@@ -49,3 +54,7 @@ A previous-token forecast uses the first two sorted expert IDs in the preceding 
 Admission uses 6 GiB available RAM above the forecast, an 89% system commit ceiling and a 32 GiB free floor. The supervisor polls private and resident memory, swap where available, CPU, disk and worker exit. A threshold can be crossed briefly between samples. The native test closes the interrupted worker and compares a fresh digest. Windows removed disposable artifacts after exit. This does not constitute comprehensive handle-leak testing.
 
 The fixture created a real chat lease for a pinned local OLMoE. It produced a 522-token formatted prompt and matched the text of two 16-token responses. The worker communicated over standard streams and used isolated temporary files. The HTTP application was neither deployed nor tested at scale. Loading and streaming are not incremental in this adapter. The dashboard is an aggregate review view, not continuous telemetry. No private messages were exported.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

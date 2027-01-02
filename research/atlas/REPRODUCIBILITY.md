@@ -1,5 +1,10 @@
 ﻿# Reproducing the workstation study
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 ## Review without models
 
 Work from the root of the archive or checkout. The scripts use Python 3.12 and packages in research/atlas/requirements.txt. For offline review, no model or GPU is needed. R with base stats, pdfLaTeX with geometry, lmodern, booktabs, graphicx, hyperref and xcolor, and python-docx support the full publication build. Word is needed only for an optional independent layout check. Make a working copy before regenerating tables.
@@ -62,3 +67,7 @@ powershell.exe -NoProfile -File research/atlas/run-atlas.ps1 -Operation TestInte
 ## Archive integrity
 
 scripts/archive.py builds a local allowlisted ZIP from the complete working tree and writes SHA256SUMS inside it. It omits model binaries, tools, private receipts outside the study, secrets, user messages, scratch state, cache directories and the ZIP itself. Extract the ZIP into a new folder and run python -B research/atlas/scripts/verify_archive.py from the extracted root. The checksum list detects accidental changes. Independent authorship verification is outside its scope.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

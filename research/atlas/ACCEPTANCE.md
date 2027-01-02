@@ -1,5 +1,10 @@
 ﻿# Project ATLAS • Final acceptance report
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 **Scope.** Local review draft, 1 January 2027. The workstation evidence supports bounded expert execution on two sparse architectures, useful retention and exact reuse. Above-RAM execution and deployment readiness remain unverified. The [experiment registry](EXPERIMENT_REGISTRY.md) classifies each capability. Commands are in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 |#|Question|Evidence-based determination|
@@ -39,3 +44,7 @@
 ## Target accounting
 
 A and H were demonstrated within their endpoint checks. B reached 1,024, 512 and 256 MiB. C was blocked. D has a documented candidate only. E has historical OLMoE screens over 5 tokens/s at 128 outputs and a short 1 GiB result above 10. Sustained 10, 15 and 20 tokens/s are unverified. F was missed. G holds for retained internal exact pairs, with independent parity incomplete. I was supported only for an exploratory configuration comparison. J remains partial.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

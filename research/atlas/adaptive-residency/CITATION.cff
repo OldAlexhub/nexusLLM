@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite this Project ATLAS research draft."
+title: "Expert residency and file-cache effects in CPU mixture-of-experts inference"
+authors:
+  - family-names: "Gad"
+    given-names: "Mohamed"
+    affiliation: "Old Alex Hub, LLC"
+# Sole author and principal investigator | Mohamed Gad, MSDS | Old Alex Hub, LLC | Orlando, Florida, USA
+preferred-citation:
+  type: report
+  title: "Expert residency and file-cache effects in CPU mixture-of-experts inference"
+  authors:
+    - family-names: "Gad"
+      given-names: "Mohamed"
+      affiliation: "Old Alex Hub, LLC"
+  institution:
+    name: "Old Alex Hub, LLC"
+    city: Orlando
+    region: Florida
+    country: US
+  year: 2027
+  notes: "Sole author and principal investigator | Mohamed Gad, MSDS | Old Alex Hub, LLC | Orlando, Florida, USA. AI Assistance Disclosure — The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution."

@@ -10,6 +10,63 @@ The [end-to-end experiment](docs/PHASE_10_ACCEPTANCE.md) produced a real adapter
 
 ## Inference research
 
+### Project ATLAS on SERVER-OAH
+
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
+[Research report](research/atlas/adaptive-residency/RESEARCH_REPORT.md) · [Workstation study](research/atlas/README.md) · [Papers and evidence](researchPaperwork/README.md)
+
+The CPU-only experiment runs Qwen3-30B-A3B with a bounded pool of expert weights.
+The model router still chooses every expert. The retention policy decides which
+weights to keep between requests. This code runs in an isolated research checkout.
+
+```mermaid
+flowchart TD
+    A["Prompt tokens or next generated token"] --> B["CPU inference worker"]
+    B --> C["Router selects experts for the layer"]
+    C --> D{"Expert already in the pool?"}
+    D -->|Hit| E["Reuse the resident weights"]
+    D -->|Miss| F["Reserve a slot and protect active experts"]
+    C -.-> G["Update per-expert usage statistics"]
+    G -.->|Rank eviction candidates| F
+    H["RAM and commit limits"] -.->|Constrain pool size| F
+    F --> I{"Weight access mode"}
+    I -->|Explicit reads| J["Read aligned blocks from the SSD"]
+    I -->|Mapped views| K{"Pages already in Windows memory?"}
+    K -->|Yes| L["Use cached pages"]
+    K -->|No| M["Fault missing pages from storage"]
+    J --> N["Bind gate, up and down weights"]
+    L --> N
+    M --> N
+    E --> O["Run the selected experts on the CPU"]
+    N --> O
+    O -->|Next layer| C
+    O -->|Last layer| P["Compute logits and select a token"]
+    P -->|Continue| A
+    P -->|Stop| Q["Compare token sequences, logit hashes and grades"]
+```
+
+**How to read the results.** The pool and Windows file cache are separate.
+A pool miss can use a page already in RAM. The pool limits below exclude
+Windows file cache, model buffers and other process memory. Whole-drive counters
+include other activity on the server.
+
+| Comparison | Measured outcome | Interpretation |
+| --- | --- | --- |
+| Persistent explicit reads (D) and warm mapping (map8), 256 MiB pool | 240.41 to 2.10 GB of drive reads and 697.07 to 90.54 seconds on 12 prompts | All 12 token sequences matched. Available file cache matters. |
+| Adaptive retention and frequency decay at batch size 8, 512 MiB pool | 1,193 additional hits on average per 12-prompt run over five pairs | All 60 outputs matched. Median elapsed time fell by 0.004 seconds. Drive reads varied in both directions. |
+
+[Experiment design](research/atlas/adaptive-residency/EXPERIMENTAL_DESIGN.md) · [Reproduction instructions](research/atlas/adaptive-residency/REPRODUCIBILITY.md) · [Arm totals](research/atlas/adaptive-residency/summary.csv) · [Paired differences](research/atlas/adaptive-residency/paired.csv) · [Output comparisons](research/atlas/adaptive-residency/equivalence.csv) · [Memory over time](research/atlas/adaptive-residency/endurance.csv)
+
+#### AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.
+
+### Earlier inference experiments
+
 [Virtual Neural Memory Phase 1](docs/NVNM_PHASE_1_RESULTS.md) measures bounded SSD-backed inference on a Windows workstation. The experimental loader and Studio controls are opt-in. See [reproduction steps](docs/NVNM_REPRODUCIBILITY.md), [operating limits](docs/NVNM_SAFETY_LIMITS.md) and [acceptance evidence](docs/NVNM_PHASE_1_ACCEPTANCE.md).
 
 **Open-source research and infrastructure for running capable LLMs on ordinary consumer hardware — CPU-first,
@@ -115,7 +172,7 @@ scores. [Raw results and reproduction command](benchmarks/results/2026-11-30T04-
 Recorded **28-29 November 2026 (America/New_York)** on the development workstation: **Intel Core Ultra 9 285
 (24 cores), 32 GB RAM and Windows 11 Home 26300**. Inference measurements use CPU; the separately labeled training studies use an RTX 5080. Report filenames use UTC timestamps.
 These are upstream baselines and research measurements; **no Nexus engine speedup has been validated yet**. Actual NVMe streaming now preserves tokens/logits across short Q2/Q4 OLMoE runs. Q2 asynchronous reads reached **7.81 tokens/s** at a 512 MiB cache, versus **5.73** synchronously and **26.00** in that upstream observation. At 256 MiB, frequency-based caching reduced reads and improved on LRU, but remained slower than upstream. Lower process working set is not a total-RAM guarantee. [All trials, cache budgets, memory trade-offs and refusals](docs/BENCHMARKS.md#e4-4-actual-nvme-expert-inference-29-november-2026). The new Windows expert-streaming prototype preserves tokens/logits in a two-token OLMoE smoke, but is much slower (0.066 tok/s); its explicit cache bound is not a total-RAM bound. See [the measured result and limitations](docs/BENCHMARKS.md#e4-1-native-demand-streaming-correctness-smoke-29-november-2026).
-SERVER-OAH performance remains unmeasured.
+That smoke test covered the workstation only. The separate [ATLAS study](research/atlas/adaptive-residency/RESEARCH_REPORT.md) reports server measurements.
 
 CSV attachment follow-up: exact file summaries and clearer prompt placement improve grounding on a synthetic paired CPU trial, but the 0.5B model still invents details and the 4B model still makes an interpretive error. [Complete answers, corrected smoke-check interpretation and limitations](docs/BENCHMARK_REPORT.md#attachment-analysis-follow-up-29-november-2026-americanew_york).
 

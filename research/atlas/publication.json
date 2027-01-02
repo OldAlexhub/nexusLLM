@@ -1,0 +1,18 @@
+{
+  "title": "When recency fails in SSD-backed mixture-of-experts inference",
+  "year": 2027,
+  "authors": [
+    {
+      "given": "Mohamed",
+      "family": "Gad",
+      "credential": "MSDS",
+      "affiliation": "Old Alex Hub, LLC",
+      "location": "Orlando, Florida, USA",
+      "role": "Sole author and principal investigator"
+    }
+  ],
+  "principal_investigator": "Mohamed Gad, MSDS",
+  "status": "Research draft",
+  "disclosure_heading": "AI Assistance Disclosure",
+  "ai_assistance_disclosure": "The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution."
+}

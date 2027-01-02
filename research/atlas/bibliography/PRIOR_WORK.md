@@ -1,5 +1,10 @@
 ﻿# Prior work and implementation matrix
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 Checked 1 January 2027. Dates for arXiv records are first posting dates. “Preprint consulted” describes the version used. A later venue is not ruled out. Conference labels identify reviewed proceedings. The evidence for ATLAS comes from the local experiments. These papers do not supply performance baselines on this machine.
 
 |Source and date|Version|Approach|Relation to ATLAS|
@@ -32,3 +37,7 @@ The [pinned llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/ta
 The [MLX PagedMoE project](https://github.com/noahclark556/paged-moe) shares a name with the cross-precision paper. They are separate evidence. The FlashMoE reference concerns SSD caching by Kim et al. Similar names also occur in distributed kernels and diffusion routing. No code attribution was inferred solely from a project name. Original implementation provenance for the recent precision preprints and the SSD FlashMoE paper remains unverified. The review is targeted, not a systematic census.
 
 Prior results already cover offloading, retention, prediction, persistent KV and precision upgrades. The narrower contribution to assess is a reproducible account of a cyclic zero-hit workload and its repair on a version-pinned Windows CPU backend with full-stream comparisons. Whether the same effect survives a larger model, other token mixtures or a constrained system cache remains open.
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

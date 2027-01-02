@@ -1,5 +1,10 @@
 ﻿# Executive research summary
 
+**Sole author and principal investigator**  
+Mohamed Gad, MSDS  
+Old Alex Hub, LLC  
+Orlando, Florida, USA
+
 **Decision.** Keep standard inference as the default. For a model run with a small explicit direct-read pool, enable decaying frequency before considering speculative reads. Use saved prefix state for identical high-reuse inputs where the state can be validated and isolated. Treat the chat adapter as experimental.
 
 ## What changed
@@ -15,3 +20,7 @@
 The 50% traffic objective was missed. The predictors wasted too many bytes. A larger model produced more correct short answers on this panel, but there is no matched stock Qwen3 test, no sustained Qwen3 throughput result and no evidence of greater capacity than installed RAM. A 15-minute profile stopped early. The intended server was unavailable. These are material limits on deployment and scientific generalization.
 
 Traceable sources are [paired rows](tables/MOHAMEDGAD/paired.csv), [worker rows](tables/MOHAMEDGAD/trials.csv), [reuse](tables/MOHAMEDGAD/reuse.csv), [answers](tables/MOHAMEDGAD/quality.csv) and [integration](results/MOHAMEDGAD/integration.json).
+
+## AI Assistance Disclosure
+
+The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.

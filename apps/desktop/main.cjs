@@ -19,7 +19,8 @@ const core = (name) =>
 const agent = core("agent"),
   { makeConnection, authorize, projectUrl } = core("client");
 const { Work, pending, accept } = core("work");
-const { respond, describe, appendTurn, recordUsage } = core("conversation"),
+const { respond, describe, appendTurn, recordUsage, displayTurns } =
+    core("conversation"),
   { snapshot } = core("builder");
 const tasks = core("tasks"),
   { browse } = core("browser-agent");
@@ -209,9 +210,10 @@ function state() {
     active,
     selected,
     ...summarize(groups, threads),
-    turns: current()?.turns || [],
+    turns: displayTurns(current()?.turns || []),
     attachments: attached.map((a) => a.name),
     changes: plan?.changes.map((c) => ({
+      ...agent.lineCounts(c),
       name: c.name,
       before: c.before,
       after: c.after,
@@ -545,8 +547,8 @@ async function send(data, signal, previous) {
         if (mode === "Build") files.push(...gathered);
         else context.push(...gathered);
       }
-      let text = "";
       const input = await respond(routedConnection, {
+        measureReply: data.measureReply === true,
         turn,
         prompt,
         history,
@@ -564,10 +566,7 @@ async function send(data, signal, previous) {
             throw err;
           }
         },
-        emit: (token) => {
-          text += token;
-          progress({ text });
-        },
+        emit: (delta) => progress({ delta }),
       });
       if (mode === "Build") {
         const checkpoint = drafts.get(t) || {};

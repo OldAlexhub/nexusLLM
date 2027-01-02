@@ -107,7 +107,7 @@ it("organizes legacy desktop history and persists project and chat pins across s
       invoke(action, data),
     );
     await page.addInitScript(
-      "window.workspace={invoke:window.desktopIPC,listen(){}}",
+      "window.workspace={invoke:window.desktopIPC,listen(fn){window.progressEvent=fn}}",
     );
     await page.route("**/*", (route) => {
       const file = new URL(route.request().url()).pathname.slice(1);
@@ -126,6 +126,34 @@ it("organizes legacy desktop history and persists project and chat pins across s
       return route.fulfill({ path: resolve("apps", file) });
     });
     await page.goto("https://fixture.invalid/desktop/index.html");
+    const timing = page.locator("#timing");
+    expect(await timing.getAttribute("aria-pressed")).toBe("false");
+    await timing.click();
+    expect(await timing.getAttribute("aria-pressed")).toBe("true");
+    await timing.click();
+    await page.evaluate(() => {
+      const emit = (window as any).progressEvent;
+      emit({
+        work: {
+          id: "demo",
+          prompt: "",
+          steer: true,
+          files: [
+            { name: "src/main.jsx", stage: "Checked", added: 7, removed: 2 },
+            { name: "src/App.jsx", stage: "Writing" },
+          ],
+        },
+      });
+      for (const n of [120, 240, 360])
+        emit("Writing 2/2 · src/App.jsx · " + n + " characters");
+    });
+    expect(await page.locator("#drafts .nx-file").count()).toBe(2);
+    expect(await page.locator("#drafts summary .nx-counts").textContent()).toBe(
+      "+7-2",
+    );
+    expect(await page.locator("#progress details > div").count()).toBe(1);
+    await page.reload();
+    await page.waitForSelector("#timing");
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     const create = async (name: string) => {

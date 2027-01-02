@@ -11,6 +11,37 @@ const { Work, pending } = load("./work.cjs");
 const { memoryRequest } = load("./memory.cjs");
 const { publicQuery, identity, respond } = load("./conversation.cjs");
 const { prepare } = load("./agent.cjs");
+it("recognizes framework-first requests without taking action on questions or instructions to stay in chat", () => {
+  const route = (prompt: string, mode = "Agent") =>
+    resolveRequest({ prompt, mode }, false, false).mode;
+  const goal = "using reactjs with vite please build me a calculator";
+  expect(route(goal)).toBe("Build");
+  expect(route("With React and TypeScript, can you create a dashboard?")).toBe(
+    "Build",
+  );
+  expect(route(goal, "Chat")).toBe("Chat");
+  for (const prompt of [
+    "Using React how do I build a calculator?",
+    "With React, don't build a calculator",
+    goal + " in chat only",
+    "Using React explain how to build a calculator",
+    "In this example please build a website",
+  ])
+    expect(route(prompt)).toBe("Chat");
+});
+it("counts changes per saved file, including repeats, replacements and final newlines", () => {
+  const { lineCounts } = load("./agent.cjs");
+  const count = (before: string | null, after: string) =>
+    lineCounts({ before, after });
+  expect(count(null, "x\n\ny\n")).toEqual({ added: 3, removed: 0 });
+  expect(count("x\ny\nx\nz\n", "x\nx\nq\nz\n")).toEqual({
+    added: 1,
+    removed: 1,
+  });
+  expect(count("a\nb\nc\n", "b\nc\na\n")).toEqual({ added: 1, removed: 1 });
+  expect(count("a\n", "a")).toEqual({ added: 1, removed: 1 });
+  expect(count("a\nb\nc\n", "b\n")).toEqual({ added: 0, removed: 2 });
+});
 const { webCheck } = load("./checks.cjs");
 const connection = {
   url: "https://example.org/agents/dev/v1",
@@ -62,7 +93,8 @@ it("answers introductions in the desktop and editor chat without calling the mod
   const turn = { mode: "Chat" };
   const answer = await respond(connection, {
     turn,
-    prompt: "Hello, what is your name and what do you do best, and who developed you?",
+    prompt:
+      "Hello, what is your name and what do you do best, and who developed you?",
     context: [],
     history: [],
     signal: AbortSignal.timeout(1000),

@@ -13,6 +13,7 @@ import { marked } from "marked";
 import { api, stream, bytes } from "./api";
 import { KnowledgeUpload } from "./knowledge-upload";
 import "./style.css";
+import { useVelocity } from "./velocity-panel";
 import "./workspace.css";
 import "../../vscode/reply.css";
 import {
@@ -528,6 +529,10 @@ function Workspace({
   const autoInfo = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState("balanced");
   const [kbIds, setKbIds] = useState<string[]>([]);
+  const velocity = useVelocity(JSON.stringify([
+    activeProjectId, agentId, modelId, profile, routingMode, kbIds, temporaryChat,
+    attachmentRevision, assignmentMode, adaptive.data?.settings?.mode, adaptive.data?.settings?.enabled,
+  ]));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -598,6 +603,7 @@ function Workspace({
       if (window.innerWidth <= 950) setHistoryOpen(false);
       return;
     }
+    velocity.reset();
     setText("");
     setError("");
     setStatus("");
@@ -783,6 +789,7 @@ function Workspace({
     }
     followLatest.current = true;
     setShowLatest(false);
+    const turn = velocity.begin(!voice && !activeProjectId && !agentId && !assignmentMode);
     setBusy(true);
     setError("");
     activity.current=[];
@@ -891,6 +898,7 @@ function Workspace({
         },
         signal,
         (event, data) => {
+          turn?.event(event, data);
           if(event==="memory")memoryFeedback("Memory saved")
  if(event==="memory_suggestions")memoryFeedback("Memory awaiting review")
  if(event==="start"&&data.memories?.length)memoryFeedback("Used "+data.memories.length+" memories")
@@ -915,6 +923,7 @@ function Workspace({
         },
       );
       if (streamFailed || signal.aborted) return;
+      if (turn) velocity.finish(turn);
       if (voice?.session) return reply.trim();
       if (voice && reply.trim()) {
         setStatus("Creating local speech…");
@@ -929,6 +938,7 @@ function Workspace({
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError((e as Error).message);
     } finally {
+      if (turn) velocity.discard(turn);
       setBusy(false);
       setStatus("");
       await history.refresh();
@@ -1228,6 +1238,7 @@ function Workspace({
                 aria-label="Model and tools"
               >
                 <h2>Model &amp; tools</h2>
+                {!activeProjectId && velocity.controls}
                 {automatic.error && <Notice error>{automatic.error}</Notice>}
                 <strong>
                   {modelId
@@ -1521,6 +1532,7 @@ function Workspace({
               {activity.current.map((step,i)=><div key={i}>{step}</div>)}
             </details>
           )}
+          {velocity.panel}
           <div ref={bottom} />
         </div>
         <div className={talking ? "composer-area talking" : "composer-area"}>
@@ -5205,6 +5217,7 @@ function App() {
             <DesktopDownload />
           ) : page === "AI Workspace" ? (
             <Workspace
+              key={JSON.stringify([s.tenant.id, s.user.id])}
               navigate={navigate}
               canLoadModel={s.permissions.includes("models.manage")}
               canStudy={["agents.write", "chat.use", "memory.write"].every(k => s.permissions.includes(k))}

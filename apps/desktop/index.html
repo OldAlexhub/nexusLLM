@@ -65,6 +65,13 @@
           <button id="build">▷ &nbsp; Run build</button
           ><button id="test">✓ &nbsp; Run tests</button>
         </div>
+        <button
+          id="timing"
+          aria-pressed="false"
+          title="Show client timings under Activity for new chat replies"
+        >
+          Response timing · Off
+        </button>
         <button id="update" title="Check for desktop updates">
           Check for updates
         </button>
@@ -105,6 +112,7 @@
           <div id="messages"></div>
           <div id="review"></div>
           <div id="live"></div>
+          <div id="drafts" hidden></div>
         </main>
         <footer>
           <div id="progress" role="status"></div>

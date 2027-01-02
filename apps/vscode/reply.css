@@ -49,3 +49,85 @@
 .nexus-line + .nexus-line {
   margin-top: 4px;
 }
+.nx-files {
+  margin: 8px 0 14px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+  font-size: 0.93em;
+  overflow: hidden;
+  white-space: normal;
+}
+.nx-files > summary,
+.nx-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  line-height: 1.5;
+}
+.nx-files > summary {
+  cursor: pointer;
+  list-style: none;
+  flex-wrap: wrap;
+}
+.nx-files > summary::after {
+  content: "›";
+  transform: rotate(90deg);
+}
+.nx-files[open] > summary::after {
+  transform: rotate(-90deg);
+}
+.nx-files > summary:hover,
+.nx-file:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.nx-toggle,
+.nx-stage {
+  margin-left: auto;
+  opacity: 0.8;
+}
+.nx-file {
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+.nx-file .nx-path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.nx-files button {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 2px;
+  font: inherit;
+  cursor: pointer;
+}
+.nx-files button:hover {
+  text-decoration: underline;
+}
+.nx-files .nx-diff,
+.nx-dot {
+  color: var(--vscode-textLink-foreground, var(--accent, currentColor));
+}
+.nx-counts {
+  display: inline-flex;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nx-counts:empty {
+  display: none;
+}
+.nx-plus {
+  color: var(--vscode-gitDecoration-addedResourceForeground, #67c990);
+}
+.nx-minus {
+  color: var(--vscode-gitDecoration-deletedResourceForeground, #f18a84);
+}
+body.vscode-light .nx-plus {
+  color: var(--vscode-gitDecoration-addedResourceForeground, #13713b);
+}
+body.vscode-light .nx-minus {
+  color: var(--vscode-gitDecoration-deletedResourceForeground, #ae3131);
+}

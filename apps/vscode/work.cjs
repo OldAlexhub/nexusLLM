@@ -18,6 +18,7 @@ class Work {
       steer: this.steering,
       prompt: this.turn.prompt,
       queued: this.turn.queued || [],
+      files: this.files,
     };
   }
   publish() {
@@ -69,12 +70,28 @@ class Work {
       for (;;) {
         this.signal.throwIfAborted();
         const generation = (this.generation = new AbortController());
+        if (this.files) {
+          this.drafts = this.files = undefined;
+          this.publish();
+        }
         const prompt = this.turn.prompt;
         try {
           const plan = await prepare(connection, {
             ...options,
             prompt: options.prompt + prompt.slice(this.original.length),
             signal: AbortSignal.any([this.signal, generation.signal]),
+            onFiles: (drafts) => {
+              if (generation.signal.aborted || this.signal.aborted) return;
+              this.drafts = drafts.slice();
+              this.files = drafts.map((file) => ({
+                name: file.name,
+                stage: file.stage,
+                ...(file.stage === "Checked"
+                  ? require("./agent.cjs").lineCounts(file)
+                  : {}),
+              }));
+              this.publish();
+            },
           });
           this.signal.throwIfAborted();
           if (!generation.signal.aborted) return plan;

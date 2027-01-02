@@ -14,6 +14,17 @@ const replyCss = document.createElement("link");
 replyCss.rel = "stylesheet";
 replyCss.href = shared + "reply.css";
 document.head.append(replyCss);
+const liveReply = window.nexusReply.streamView((text) => {
+  window.nexusReply.render($("live"), text, true);
+  bottom();
+});
+let showTiming = false;
+$("timing").onclick = () => {
+  showTiming = !showTiming;
+  $("timing").setAttribute("aria-pressed", String(showTiming));
+  $("timing").textContent = "Response timing · " + (showTiming ? "On" : "Off");
+  render(state);
+};
 let work,
   state = {},
   busy = false;
@@ -130,7 +141,7 @@ function render(s, action, error) {
       user.append(el("div", turn.names.join(" · "), "small"));
     messages.append(user, el("strong", "Nexus  /  " + turn.mode, "tag"));
     const reply = el("div", "", turn.failed ? "reply failed" : "reply");
-    window.nexusReply.activity(messages, turn);
+    window.nexusReply.activity(messages, turn, showTiming);
     window.nexusReply.render(reply, turn.answer || "");
     messages.append(reply);
     if (turn.interruption)
@@ -189,9 +200,7 @@ function render(s, action, error) {
       );
       messages.append(row);
     });
-    turn.written?.files.forEach((f) =>
-      messages.append(el("div", "✓  " + f.name, "file")),
-    );
+    window.nexusReply.changes(messages, turn.written?.files);
     if (turn.routingNotice)
       messages.append(
         el(
@@ -259,12 +268,18 @@ function render(s, action, error) {
   const review = $("review");
   review.replaceChildren();
   if (s.changes) {
-    review.append(el("strong", "Proposed changes · " + s.root));
+    review.append(
+      el("strong", "Proposed changes · " + s.root + "  "),
+      window.nexusReply.totals(s.changes),
+    );
     for (const f of s.changes) {
       const detail = el("details");
-      detail.append(
-        el("summary", (f.before === null ? "Create " : "Edit ") + f.name),
+      const heading = el(
+        "summary",
+        (f.before === null ? "Create " : "Edit ") + f.name + "  ",
       );
+      heading.append(window.nexusReply.totals([f]));
+      detail.append(heading);
       if (f.before !== null)
         detail.append(
           el("div", "Before"),
@@ -287,6 +302,7 @@ async function invoke(action, data) {
   lock(true, action);
   error("");
   if (action === "send") {
+    liveReply.reset();
     $("welcome").hidden = true;
     $("live").textContent = data.prompt;
     window.nexusReply.status($("progress"), "Checking access…");
@@ -312,6 +328,8 @@ async function invoke(action, data) {
   } catch (e) {
     error(e.message);
   } finally {
+    liveReply.reset();
+    window.nexusReply.buildFiles($("drafts"));
     work = undefined;
     lock(false);
     window.nexusReply.status($("progress"), "");
@@ -319,6 +337,8 @@ async function invoke(action, data) {
 }
 api.listen((value) => {
   if (value?.snapshot) {
+    liveReply.reset();
+    $("live").textContent = "";
     render(value.snapshot);
     lock(true, "send");
     return;
@@ -331,16 +351,17 @@ api.listen((value) => {
     if (work?.prompt !== value.work.prompt)
       $("live").textContent = value.work.prompt;
     work = value.work;
+    window.nexusReply.buildFiles($("drafts"), work.files);
+    if (work.files) bottom();
     follow.render(work, true, true);
     return;
   }
   if (typeof value === "object" && "update" in value)
     return displayUpdate(value.update, value.staged);
   if (typeof value === "string") window.nexusReply.status($("progress"), value);
-  else {
-    window.nexusReply.render($("live"), value.text, true);
+  else if (busy && typeof value?.delta === "string") {
+    liveReply.append(value.delta);
     window.nexusReply.status($("progress"), "");
-    bottom();
   }
 });
 $("notice").onclick = () => error("");
@@ -381,6 +402,7 @@ $("send").onclick = () => {
   if (!$("query").hidden && !$("query").value.trim())
     return error("Enter a public query.");
   invoke("send", {
+    measureReply: showTiming,
     mode: $("mode").value,
     routingMode: $("routingMode").value,
     prompt: $("prompt").value,

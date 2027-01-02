@@ -4,6 +4,7 @@ const { randomBytes, randomUUID } = require("node:crypto");
 const { authorize } = require("./client.cjs");
 const {
   respond,
+  displayTurns,
   describe,
   appendTurn,
   recordUsage,
@@ -65,6 +66,31 @@ function register(context, vscode, { dispatch, taskCommand }) {
     attachments = [],
     locked = false;
   const previews = new Map();
+  // Keep before-images out of saved chats and the webview. Limit native
+  // after-save comparisons to the four most recent saves in this session.
+  const savedDiffs = new Map();
+  function rememberDiff(record, proposal) {
+    savedDiffs.set(record, proposal.changes);
+    if (savedDiffs.size > 4) savedDiffs.delete(savedDiffs.keys().next().value);
+  }
+  function compare(file, label) {
+    const side = (key, value) => {
+      const uri = vscode.Uri.from({
+        scheme: "nexus-diff",
+        path: "/" + randomUUID() + "/" + key + "/" + file.name,
+      });
+      previews.set(uri.toString(), value);
+      if (previews.size > 80) previews.delete(previews.keys().next().value);
+      return uri;
+    };
+    return vscode.commands.executeCommand(
+      "vscode.diff",
+      side("before", file.before ?? ""),
+      side("after", file.after),
+      file.name + " · Nexus " + label,
+      { preview: true },
+    );
+  }
   const busy = () => !!controller || locked;
   const post = (data) => web?.postMessage(data);
   const thread = () => threads.find((t) => t.id === active);
@@ -149,7 +175,9 @@ function register(context, vscode, { dispatch, taskCommand }) {
         id: t.id,
         title: t.turns[0]?.prompt.slice(0, 55),
       })),
-      turns: thread()?.turns || [],
+      turns: displayTurns(thread()?.turns || []).map((t) =>
+        savedDiffs.has(t.written) ? { ...t, hasDiff: true } : t,
+      ),
       status,
       busy: busy(),
       work: work?.state(),
@@ -157,6 +185,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       files: plan?.changes.map((f) => ({
         name: f.name,
         create: f.before === null,
+        ...agent.lineCounts(f),
       })),
       attachments: attachments.map((x) => ({
         name: x.name,
@@ -179,6 +208,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       plan = undefined;
       attachments = [];
       previews.clear();
+      savedDiffs.clear();
       post({ type: "reset" });
     }
     connection = next;
@@ -434,6 +464,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
           else contextItems.push(...gathered);
         }
         const request = await respond(routedConnection, {
+          measureReply: msg.measureReply === true,
           turn,
           prompt,
           history,
@@ -487,6 +518,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
                 progress,
               }),
             );
+            rememberDiff(turn.written, proposal);
             if (msg.mode === "Agent")
               await checkTurn(
                 turn,
@@ -656,6 +688,17 @@ function register(context, vscode, { dispatch, taskCommand }) {
   async function receive(m) {
     if (!ws.isTrusted) throw Error("Nexus requires a trusted workspace.");
     if (m.type === "ready") return sync();
+    if (m.type === "draftDiff") {
+      const file = work?.drafts?.[m.index];
+      if (
+        !work ||
+        work.id !== m.id ||
+        file?.stage !== "Checked" ||
+        file.name !== m.name
+      )
+        throw Error("The draft has changed. Open its current preview.");
+      return compare(file, "draft");
+    }
     if (m.type === "follow") {
       if (!work)
         throw Error("The request finished. Send your message when ready.");
@@ -694,6 +737,13 @@ function register(context, vscode, { dispatch, taskCommand }) {
     if (m.type === "folder") {
       if (plan) throw Error("Apply or discard the proposal first.");
       return chooseFolder();
+    }
+    if (m.type === "savedDiff") {
+      const record = thread()?.turns[m.turn]?.written;
+      const file = savedDiffs.get(record)?.[m.index];
+      if (!file || file.name !== m.name || record.root !== (await root()))
+        throw Error("This comparison is no longer available in this folder.");
+      return compare(file, "saved changes");
     }
     if (m.type === "openFile") {
       const record = thread()?.turns[m.turn]?.written;
@@ -751,6 +801,9 @@ function register(context, vscode, { dispatch, taskCommand }) {
           ))
         )
           return;
+        for (const turn of thread()?.turns || [])
+          savedDiffs.delete(turn.written);
+        previews.clear();
         threads = threads.filter((t) => t.id !== active);
         await save();
       }
@@ -764,21 +817,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     if (m.type === "preview" && plan) {
       const file = plan.changes[m.index];
       if (!file) return;
-      const side = (key, value) => {
-        const uri = vscode.Uri.from({
-          scheme: "nexus-diff",
-          path: "/" + randomUUID() + "/" + key + "/" + file.name,
-        });
-        previews.set(uri.toString(), value);
-        return uri;
-      };
-      return vscode.commands.executeCommand(
-        "vscode.diff",
-        side("before", file.before ?? ""),
-        side("after", file.after),
-        file.name + " · Nexus proposal",
-        { preview: true },
-      );
+      return compare(file, "proposal");
     }
     if (m.type === "discard" && plan) {
       plan = undefined;
@@ -805,7 +844,8 @@ function register(context, vscode, { dispatch, taskCommand }) {
           last,
           await agent.commit(connection, plan, { root: await root(), dirty }),
         );
-        last.answer = "Applied · " + names.join(", ") + "\n\n" + plan.summary;
+        rememberDiff(last.written, plan);
+        last.answer = "Applied changes\n\n" + plan.summary;
         const savedRoot = plan.root;
         plan = undefined;
         await save();

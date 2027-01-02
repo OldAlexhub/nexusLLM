@@ -1,6 +1,15 @@
 const { authorize, request } = require("./client.cjs");
 const { memoryRequest, relevantNotes } = require("./memory.cjs");
 
+// Client clocks never enter saved history, a completion payload or a tool request.
+const responseTimes = new WeakMap();
+function displayTurns(turns) {
+  return turns.map((turn) => {
+    const timing = responseTimes.get(turn);
+    return timing && !turn.failed ? { ...turn, timing } : turn;
+  });
+}
+
 // A single UTF-8 character or SSE record can span multiple network packets.
 async function readStream(
   body,
@@ -379,6 +388,7 @@ async function respond(
     emit,
     notes = [],
     saveNotes,
+    measureReply = false,
   },
 ) {
   const plain = !context.length && !turn.query;
@@ -474,12 +484,16 @@ async function respond(
       prompt,
     );
   let received = "";
+  const started = measureReply === true ? performance.now() : null;
+  let first;
   try {
     turn.answer = await complete(connection, {
       prompt: request,
       history,
       signal,
       emit: (token) => {
+        if (started !== null && first === undefined && token.trim())
+          first = performance.now();
         received += token;
         emit?.(token);
       },
@@ -487,6 +501,17 @@ async function respond(
       chatTurn: ask ? turn : undefined,
       replyTurn: { report: progress },
     });
+    if (
+      first !== undefined &&
+      !signal?.aborted &&
+      !turn.skill &&
+      !turn.failed
+    ) {
+      responseTimes.set(turn, {
+        firstMs: Math.round(first - started),
+        totalMs: Math.round(performance.now() - started),
+      });
+    }
   } catch (error) {
     if (!received.trim()) throw error;
     turn.failed = true;
@@ -520,6 +545,7 @@ async function describe(connection, attachment, question, signal) {
   return result;
 }
 module.exports = {
+  displayTurns,
   readStream,
   recordUsage,
   appendTurn,

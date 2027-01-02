@@ -35,7 +35,23 @@ function replacingProject(goal) {
 }
 function route(mode, prompt, continuing = false) {
   if (mode !== "Agent") return mode;
-  const goal = requestGoal(prompt);
+  let goal = requestGoal(prompt);
+  // Users often give the stack first. Only consume a technology list
+  // followed by a direct imperative, never a question or quoted example.
+  const stack = goal.match(
+    /^(?:using|with|in)\s+(.{1,120}?)\s+((?:(?:please|can you|could you|would you)\s+)*(?:build|create|scaffold|develop|make|implement|code|generate)\b.*)$/is,
+  );
+  if (
+    stack &&
+    /^[\w.+# ,/&-]+$/.test(stack[1]) &&
+    !/\b(?:not|don|never|without|explain|example|how|why|what|if|should|would|could|can|just|avoid|before|after|instead|only|when|then|prompt|say|says|to|or|no|chat|answer|response|plan|describe|suggest|review|show|help|teach|tutorial|instructions|run|npm)\b/i.test(
+      stack[1],
+    ) &&
+    !/\b(?:don't|don’t|do not|never|without (?:writing|editing|modifying|creating|changing|saving)|no files|no changes|only show|in chat|chat only|just show|just explain)\b/i.test(
+      prompt,
+    )
+  )
+    goal = requestGoal(stack[2]);
   if (
     /^(?:do not|don't|never|explain|what|why|how|show me how|plan|suggest|describe|review|compare|teach)\b/i.test(
       goal,
@@ -90,6 +106,49 @@ function route(mode, prompt, continuing = false) {
   return "Chat";
 }
 const digest = (text) => createHash("sha256").update(text).digest("hex");
+// Count a replacement as a removal and an addition. Preserve line endings
+// (including a missing final newline). The builder bounds both inputs at 128 KB.
+const counts = new WeakMap();
+function lineCounts(change) {
+  if (counts.has(change)) return counts.get(change);
+  const lines = (text) => text?.match(/[^\n]*\n|[^\n]+$/g) || [];
+  const a = lines(change.before),
+    b = lines(change.after);
+  let lo = 0,
+    endA = a.length,
+    endB = b.length;
+  while (lo < endA && lo < endB && a[lo] === b[lo]) lo++;
+  while (endA > lo && endB > lo && a[endA - 1] === b[endB - 1]) {
+    endA--;
+    endB--;
+  }
+  let common = 0;
+  if (endA > lo && endB > lo) {
+    // Bit-parallel longest common subsequence. Each set bit marks a column
+    // where the LCS length increases. No quadratic edit table or file I/O.
+    const left = a.slice(lo, endA),
+      right = b.slice(lo, endB);
+    const [cols, rows] =
+      left.length < right.length ? [left, right] : [right, left];
+    const masks = new Map();
+    let bit = 1n;
+    for (const line of cols) {
+      masks.set(line, (masks.get(line) || 0n) | bit);
+      bit <<= 1n;
+    }
+    let state = 0n;
+    for (const line of rows) {
+      const mask = masks.get(line);
+      if (!mask) continue;
+      const x = state | mask;
+      state = x & ~(x - ((state << 1n) | 1n));
+    }
+    common = state.toString(2).split("1").length - 1;
+  }
+  const result = { added: endB - lo - common, removed: endA - lo - common };
+  counts.set(change, result);
+  return result;
+}
 async function workspaceRoot(raw) {
   const root = await fs.realpath(raw);
   if (!(await fs.stat(root)).isDirectory() || path.parse(root).root === root)
@@ -99,7 +158,11 @@ async function workspaceRoot(raw) {
 function written(plan) {
   return {
     root: plan.root,
-    files: plan.changes.map((f) => ({ name: f.name, digest: digest(f.after) })),
+    files: plan.changes.map((f) => ({
+      name: f.name,
+      digest: digest(f.after),
+      ...lineCounts(f),
+    })),
   };
 }
 function priorFiles(history, root) {
@@ -218,6 +281,7 @@ async function commit(connection, plan, { root, signal, dirty, progress }) {
   };
 }
 module.exports = {
+  lineCounts,
   route,
   workspaceRoot,
   prepare,

@@ -1,5 +1,17 @@
 # Set up your Nexus companion
 
+## Follow a project build
+
+Open the intended folder and choose **Agent** in VS Code or Nexus AI Workspace. A request such as “Using ReactJS with Vite please build me a calculator” starts a build directly. Choose **Chat** for an explanation. **Read only** blocks builds. **Review** waits for approval. **Workspace** can save eligible new or previously written files automatically. Dependency manifests, configuration changes and other protected edits still require review.
+
+The file list updates as Nexus plans, writes and checks drafts. A checked draft has passed the builder's local source checks. It may still need review, dependencies or a successful build. In VS Code choose **Preview** on a checked draft to compare it with the original while other files are still being written.
+
+After a successful write, expand **View changes** to see files and line counts for that save. Replacing a line counts as one removal and one addition. Chat examples and unsaved drafts never count as saved edits. In VS Code, select a filename to open it or **Diff** to compare the saved version with its original. Native comparisons are kept in memory for the last four saves in the current session. Older chats keep file names and any recorded counts.
+
+## Measure a reply
+
+Turn on **Response timing** from **More actions** in the VS Code sidebar or the Windows app's sidebar. Expand **Activity** for a completed chat answer to see the first nonblank text and total time, including continuations. The clock starts when the client begins the completion request, after any earlier file or tool work. Timings stay in memory. The control starts off. For the separate Studio controls, see [Velocity in Studio](STUDIO_VELOCITY.md).
+
 ## Start a conversation
 
 1. On the server PC, choose an installed chat model as the default. The test machine used Qwen3 4B Instruct 2507 Q4_K_M with llama.cpp, four CPU threads and an 8 GiB engine budget.

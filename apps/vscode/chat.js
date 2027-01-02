@@ -45,7 +45,19 @@ function copy(text) {
   );
   return btn;
 }
-let streamed = "";
+const liveReply = window.nexusReply.streamView((text) => {
+  if (!lastReply) return;
+  const stick = main.scrollHeight - main.scrollTop - main.clientHeight < 55;
+  window.nexusReply.render(lastReply, text, true);
+  if (stick) main.scrollTop = main.scrollHeight;
+});
+let showTiming = false;
+$("timing").onclick = () => {
+  showTiming = !showTiming;
+  $("timing").setAttribute("aria-pressed", String(showTiming));
+  $("timing").textContent = "Response timing · " + (showTiming ? "On" : "Off");
+  render(state);
+};
 function controls() {
   const code = ["Agent", "Chat", "Build", "Plan"].includes(mode.value);
   $("auto").hidden =
@@ -69,7 +81,29 @@ function controls() {
     for (const id of ["mode", "add", "web"]) $(id).hidden = true;
   } else mode.hidden = false;
 }
+function showDrafts(work) {
+  const stick = main.scrollHeight - main.scrollTop - main.clientHeight < 55;
+  window.nexusReply.buildFiles($("drafts"), work?.files, (index) =>
+    send("draftDiff", { id: work.id, index, name: work.files[index].name }),
+  );
+  if (stick) main.scrollTop = main.scrollHeight;
+}
 function render(s) {
+  const same =
+    s.active &&
+    s.active === state.active &&
+    s.turns.length === state.turns?.length;
+  const top = main.scrollTop;
+  const stick = !same || main.scrollHeight - top - main.clientHeight < 55;
+  const expanded = new Set(
+    same
+      ? [...$("messages").querySelectorAll("details[open]")].map(
+          (d) => d.dataset.fold,
+        )
+      : [],
+  );
+  $("timing").disabled = !!s.busy;
+  lastReply = null;
   state = s;
   $("project").textContent = s.project || "Nexus";
   $("connect").title = "Nexus " + s.version + " · Change project";
@@ -109,11 +143,10 @@ function render(s) {
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
     window.nexusReply.render(lastReply, t.answer || "");
     $("messages").append(req, by);
-    window.nexusReply.activity($("messages"), t);
+    window.nexusReply.activity($("messages"), t, showTiming);
     $("messages").append(lastReply);
     if (t.interruption)
       $("messages").append(node("div", t.interruption, "failed"));
-    streamed = t.answer || "";
     if (
       t.requestedMode === "Plan" &&
       !t.failed &&
@@ -171,16 +204,27 @@ function render(s) {
           "primary",
         ),
       );
-    t.written?.files.forEach((file, index) => {
-      const link = button(
-        "✓ " + file.name + "  ↗",
-        () => send("openFile", { turn: i, index }),
-        "source",
-      );
-      link.title = "Open in editor";
-      $("messages").append(link);
-    });
-    if (t.mode === "Chat" && t.answer.includes("\x60\x60\x60") && !t.failed) {
+    window.nexusReply.changes(
+      $("messages"),
+      t.written?.files,
+      (index) => send("openFile", { turn: i, index }),
+      t.hasDiff &&
+        ((index) =>
+          send("savedDiff", {
+            turn: i,
+            index,
+            name: t.written.files[index].name,
+          })),
+    );
+    if (
+      t.mode === "Chat" &&
+      t.requestedMode !== "Plan" &&
+      i === s.turns.length - 1 &&
+      !s.busy &&
+      s.access !== "Read only" &&
+      t.answer.includes("\x60\x60\x60") &&
+      !t.failed
+    ) {
       $("messages").append(
         button(
           "Build this in my folder",
@@ -247,20 +291,38 @@ function render(s) {
       $("messages").append(link);
     });
   });
+  $("messages")
+    .querySelectorAll("details")
+    .forEach((d, i) => {
+      d.dataset.fold = d.className + "-" + i;
+      if (expanded.has(d.dataset.fold)) d.open = true;
+    });
+  showDrafts(s.work);
   const review = $("proposal");
   review.hidden = !s.files;
   review.replaceChildren();
   if (s.files) {
-    review.append(node("strong", "Review files · " + s.folder));
-    s.files.forEach((f, index) =>
-      review.append(
-        button(
-          (f.create ? "＋ " : "Δ ") + f.name + "  ↗",
-          () => send("preview", { index }),
-          "file",
-        ),
+    review.append(
+      node(
+        "strong",
+        "Review " +
+          s.files.length +
+          (s.files.length === 1 ? " file" : " files") +
+          " \u00b7 " +
+          s.folder +
+          "  ",
       ),
+      window.nexusReply.totals(s.files),
     );
+    s.files.forEach((f, index) => {
+      const link = button(
+        (f.create ? "+ " : "\u0394 ") + f.name + "  ",
+        () => send("preview", { index }),
+        "file",
+      );
+      link.append(window.nexusReply.totals([f]));
+      review.append(link);
+    });
     review.append(
       button("Apply files", () => send("apply"), "primary"),
       button("Discard", () => send("discard")),
@@ -288,14 +350,16 @@ function render(s) {
     "web",
   ])
     $(id).disabled = s.busy;
+  liveReply.reset(s.busy ? s.turns.at(-1)?.answer || "" : "");
   controls();
-  main.scrollTop = main.scrollHeight;
+  main.scrollTop = stick ? main.scrollHeight : top;
 }
 window.addEventListener("message", ({ data: m }) => {
   if (m.type === "state") render(m);
   if (m.type === "work") {
     if (state.work?.id === m.value.id) {
       state.work = m.value;
+      showDrafts(m.value);
       const request = $("messages")
         .querySelectorAll(".request")
         .item(state.turns.length - 1);
@@ -317,22 +381,9 @@ window.addEventListener("message", ({ data: m }) => {
   if (m.type === "progress") {
     window.nexusReply.status($("status"), m.text);
   }
-  if (m.type === "delta" && lastReply) {
-    const stick = main.scrollHeight - main.scrollTop - main.clientHeight < 55;
-    streamed += m.text;
+  if (m.type === "delta" && lastReply && state.busy) {
+    liveReply.append(m.text);
     window.nexusReply.status($("status"), "");
-    const target = lastReply;
-    if (!target.dataset.pending) {
-      target.dataset.pending = "1";
-      requestAnimationFrame(() => {
-        delete target.dataset.pending;
-        if (target === lastReply) {
-          window.nexusReply.render(target, streamed, true);
-          if (stick) main.scrollTop = main.scrollHeight;
-        }
-      });
-    }
-    if (stick) main.scrollTop = main.scrollHeight;
   }
 });
 $("connect").onclick = $("start").onclick = () => send("connect");
@@ -405,6 +456,7 @@ $("send").onclick = () => {
     return notice("Enter a public HTTPS starting page.");
   if (!promptBox.value.trim()) return promptBox.focus();
   send("send", {
+    measureReply: showTiming,
     mode: mode.value,
     web: $("auto").getAttribute("aria-pressed") === "true",
     routingMode: $("routingMode").value,

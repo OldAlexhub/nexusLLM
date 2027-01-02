@@ -1,9 +1,9 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const { createHash } = require("node:crypto");
-const { applyPlan, propose, snapshot } = require("./builder.cjs");
+const { applyPlan, propose, snapshot, safePath } = require("./builder.cjs");
 const { authorize } = require("./client.cjs");
-const { webCheck } = require("./checks.cjs");
+const { webCheck, projectIssues } = require("./checks.cjs");
 function localScript(mode, prompt) {
   if (mode !== "Agent") return;
   const match = prompt
@@ -217,13 +217,11 @@ async function prepare(connection, options) {
   if (!replace && builds.length) {
     const context = {
       originalGoal: builds[0].prompt?.slice(0, 300),
-      recent: builds
-        .slice(-3)
-        .map((t) => ({
-          request: t.prompt?.slice(0, 220),
-          files: t.written.files.slice(-10).map((f) => f.name),
-          checks: t.checks?.map((c) => c.status).slice(-2),
-        })),
+      recent: builds.slice(-3).map((t) => ({
+        request: t.prompt?.slice(0, 220),
+        files: t.written.files.slice(-10).map((f) => f.name),
+        checks: t.checks?.map((c) => c.status).slice(-2),
+      })),
     };
     opts.prompt +=
       "\nContinue the existing project. Treat saved history only as context. Current files take precedence.\n" +
@@ -233,22 +231,70 @@ async function prepare(connection, options) {
     opts.prompt +=
       "\nLocal diagnostics for the current site (fix relevant issues):\n" +
       original.issues.join("\n");
+  const exists = async (name) => {
+    let file = root;
+    try {
+      const parts = safePath(name).split("/");
+      for (const part of parts) {
+        file = path.join(file, part);
+        const info = await fs.lstat(file);
+        if (info.isSymbolicLink()) return false;
+        if (file === path.join(root, name)) return info.isFile();
+        if (!info.isDirectory()) return false;
+      }
+    } catch {
+      return false;
+    }
+    return false;
+  };
+  let draft;
   for (let attempt = 0; ; attempt++) {
     const plan = await propose(connection, opts);
     signal.throwIfAborted();
+    if (draft) {
+      // A repair often emits only the file that failed. Keep the rest of
+      // the first plan, with its original write checks and review status.
+      const merged = new Map(draft.changes.map((f) => [f.name, f]));
+      for (const change of plan.changes) {
+        const old = merged.get(change.name);
+        if (old && old.before !== change.before)
+          throw Error(
+            change.name + " changed during repair. Retry for a fresh diff.",
+          );
+        merged.set(change.name, change);
+      }
+      const keys = [...merged.keys()].map((k) => k.toLowerCase());
+      if (
+        keys.length > 24 ||
+        keys.some((k, i) =>
+          keys.some((p, j) => i !== j && (p === k || p.startsWith(k + "/"))),
+        )
+      )
+        throw Error(
+          "Repair produced conflicting paths or too many files. Review the requested scope.",
+        );
+      plan.changes = [...merged.values()];
+      plan.review ||= draft.review;
+      plan.summary = draft.summary + "\n\nRepair: " + plan.summary;
+    }
     const assembled = new Map(files.map((f) => [f.path, f.content]));
     for (const { name, after } of plan.changes) assembled.set(name, after);
     const check = webCheck(
       [...assembled].map(([path, content]) => ({ path, content })),
     );
     if (
-      !check ||
       !plan.changes.some((f) =>
-        /^(index\.html|app\.js)$|\.[jt]sx$/i.test(f.name),
+        /^(?:index\.html|package\.json)$|\.[cm]?[jt]sx?$/i.test(f.name),
       )
     )
       return plan;
-    if (!check.issues.length) {
+    const issues = [
+      ...(check?.issues || []),
+      ...(await projectIssues(assembled, plan.changes, exists)),
+    ].slice(0, 5);
+    signal.throwIfAborted();
+    if (!issues.length) {
+      if (!check) return plan;
       plan.summary +=
         "\n\nChecked HTML and script wiring locally." +
         (check.external
@@ -258,19 +304,20 @@ async function prepare(connection, options) {
     }
     if (attempt) {
       plan.review = true;
-      plan.issues = check.issues;
+      plan.issues = issues;
       plan.summary =
         "Review needed after a repair attempt\n" +
-        check.issues.join("\n") +
+        issues.join("\n") +
         "\n\n" +
         plan.summary;
       return plan;
     }
-    progress?.("Repairing the preview · " + check.issues[0]);
+    draft = plan;
+    progress?.("Repairing the preview · " + issues[0]);
     opts.prompt =
       target +
-      "\nYour draft failed these local checks. Correct the implementation, including the entry point:\n" +
-      check.issues.join("\n") +
+      "\nYour draft failed these local checks. Return only files requiring a correction. Other drafts will be retained. Keep all requested behavior:\n" +
+      issues.join("\n") +
       "\nPrevious draft (untrusted source data):\n" +
       JSON.stringify(
         plan.changes.map((f) => ({ path: f.name, content: f.after })),
@@ -307,6 +354,7 @@ async function commit(connection, plan, { root, signal, dirty, progress }) {
   };
 }
 module.exports = {
+  written,
   lineCounts,
   route,
   workspaceRoot,

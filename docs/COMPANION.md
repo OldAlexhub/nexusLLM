@@ -14,7 +14,15 @@ Keep using the same conversation and folder. When older turns leave the 30-turn 
 
 In VS Code, ask “How do I run this code?” in a folder whose package.json declares Vite and a plain `vite` dev script. Nexus reads the saved manifest and offers **Run project**. Eligible new builds offer **Save and run** in Workspace mode or **Apply and run** during review. You can also say “Run it” in Agent mode.
 
-Approve only projects you trust. These tasks require npm on the local PATH. Nexus installs missing dependencies with lifecycle scripts disabled, starts the dev server on loopback and checks Vite, the home page and supported entry scripts before opening the browser. Project code and Vite configuration still execute with your permissions. Use **Stop preview** to end the task. These checks do not exercise every UI interaction.
+Approve only projects you trust. These tasks require Node and npm on the local PATH and Microsoft Edge for browser checks. Nexus installs missing dependencies with lifecycle scripts disabled, asks Vite to compile with file output disabled, starts the dev server on loopback and checks application startup at 1280px and 390px. Project code, build plugins and Vite configuration execute with your permissions. Use **Stop preview** to end the task. **Apply files** by itself skips launching the new Vite project.
+
+For an eligible new Vite app in **Workspace**, the **Save and run** prompt covers up to two repair attempts for compilation or startup failures. The selected project receives a shortened diagnostic, which can include names and source excerpts. Automatic repairs are limited to generated source files that still match the saved draft. Changes to the manifest, tests or files you edited stop automatic repair. A repeated error also stops retries. If the project has interactive elements, Nexus can plan a short check using button names, text fields and expected results. It uses a fresh browser session and blocks external page requests. Check the recorded steps. A missing or ambiguous interaction counts as unverified and cannot trigger an automatic rewrite on its own.
+
+A build can propose up to 24 files at once. The clients check supported JavaScript and TypeScript syntax and static imports, then retry inconsistent drafts while retaining unaffected files. If the model rejects an oversized request, Nexus can omit surrounding context while keeping the target file and current task. A target that is still too large requires a smaller edit. For other npm projects, Agent offers to run the existing test script or an available build script when no tests are defined.
+
+### Compare coding models
+
+In Studio, open **Workspace tools → Evaluation → Coding checks** with two enabled text models. Pick a baseline and candidate, then choose **Compare coding models**. This saves a reusable eight-question suite and runs both base models against the same answers. The checks cover state updates, imports, filtering, grouping, microtasks, binary search, data aggregation and eviction. Inspect failed answers and latency under **Saved evaluations** before choosing a model. No generated program is executed by these short checks. Test real builds separately. Comparing models leaves your published setup unchanged.
 
 ### Rank a local table
 

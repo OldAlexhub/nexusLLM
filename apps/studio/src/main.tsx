@@ -1,4 +1,5 @@
 import {Execution,RoutingPanel,modes} from "./routing";
+import { codingCases, codingSuite, matchesCodingSuite } from "./coding-checks";
 import React, {
   useState,
   useEffect,
@@ -4589,6 +4590,16 @@ function Evaluations({ session, project }: { session: Row; project?: Row }) {
   };
   const run = resource.data?.runs.find((r: Row) => r.id === selected),
     suite = resource.data?.suites.find((s: Row) => s.id === run?.suite_id);
+  const localModels: Row[] = (models.data?.installed ?? []).filter(
+    (m: Row) => m.enabled && m.kind === "chat",
+  );
+  const baseline = localModels.find((m) => m.id === project?.agent?.draft?.modelId)
+    ?? localModels.find((m) => m.isDefault)
+    ?? localModels.find((m) => m.catalogId === "qwen3-4b-instruct-2507-q4km")
+    ?? localModels[0];
+  const challenger = localModels.find((m) => m.id !== baseline?.id && m.catalogId === "qwen3.5-9b-q4km")
+    ?? localModels.find((m) => m.id !== baseline?.id && m.capabilities?.includes("coding"))
+    ?? localModels.find((m) => m.id !== baseline?.id);
   return (
     <>
       <div className="page-heading">
@@ -4608,6 +4619,46 @@ function Evaluations({ session, project }: { session: Row; project?: Row }) {
       </div>
       {resource.error && <Notice error>{resource.error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
+      {baseline && challenger && session.permissions.includes("agents.write") && (
+        <section className="panel">
+          <h2>Coding checks</h2>
+          <p>
+            Compare two local base models on {codingCases.length} short tasks covering
+            debugging, program behavior and data processing. Inspect the answers and
+            latency below. These checks do not run generated code or change the project model.
+          </p>
+          <Form
+            label="Compare coding models"
+            submit={async (values) => {
+              if (values.base === values.candidate)
+                throw Error("Choose two different models.");
+              const saved = resource.data.suites.find(matchesCodingSuite);
+              const chosen = saved ?? await api("/evaluation/suites", "POST", {
+                name: codingSuite,
+                cases: codingCases,
+              });
+              const result = await api("/evaluation/runs", "POST", {
+                suiteId: chosen.id,
+                targets: [target("model:" + values.base), target("model:" + values.candidate)],
+              });
+              setSelected(result.id);
+              await resource.refresh();
+              setNotice("Coding comparison started. Follow its progress under Saved evaluations.");
+            }}
+          >
+            <div className="grid two">
+              {[["base", "Baseline", baseline.id], ["candidate", "Candidate", challenger.id]].map(([name, label, id]) => (
+                <label key={name}>
+                  {label}
+                  <select name={name} defaultValue={id}>
+                    {localModels.map((m) => <option value={m.id} key={m.id}>{m.name}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </Form>
+        </section>
+      )}
       <div className="grid two">
         <section className="panel">
           <h2>1. Define a test suite</h2>

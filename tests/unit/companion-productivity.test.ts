@@ -22,6 +22,145 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true, maxRetries: 3 });
 });
 const signal = new AbortController().signal;
+it("compacts on a context rejection without losing the edit target or replaying a write", async () => {
+  const target = "export const original = 123;";
+  await writeFile(join(root, "lib.ts"), target);
+  const prompts: string[] = [];
+  vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    prompts.push(JSON.parse(String(options.body)).messages.at(-1).content);
+    if (prompts.length === 2)
+      return Response.json(
+        {
+          error: {
+            message: "The conversation is too long for this model's context.",
+          },
+        },
+        { status: 400 },
+      );
+    const content = JSON.stringify(
+      prompts.length === 1
+        ? { paths: ["lib.ts"] }
+        : { content: "export const original = 456;" },
+    );
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content }, finish_reason: "stop" }],
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  const plan = await agent.prepare(
+    { url: "https://example.org/agents/test/v1", key: "test", user: "u" },
+    {
+      root,
+      history: [],
+      prompt: "Update the exported constant to 456",
+      signal,
+      files: [
+        { path: "lib.ts", content: target },
+        { path: "context.ts", content: "const contextOnly=0;" },
+      ],
+    },
+  );
+  expect(prompts).toHaveLength(3);
+  expect(prompts[1]).toContain("contextOnly");
+  expect(prompts[2]).not.toContain("contextOnly");
+  expect(prompts[2]).toContain(target);
+  expect(plan.changes[0].after).toContain("456");
+  expect(await readFile(join(root, "lib.ts"), "utf8")).toBe(target);
+});
+it("checks JS and TS module syntax and cross-file links without running drafts", async () => {
+  const { parseSource, projectIssues } = load("./checks.cjs");
+  expect(() => parseSource("main.mjs", "export const value = ;")).toThrow();
+  expect(() => parseSource("x.ts", "export const t: number = 2")).not.toThrow();
+  const entries = new Map([
+    [
+      "package.json",
+      JSON.stringify({ scripts: { dev: "vite" }, dependencies: { vite: "*" } }),
+    ],
+    ["index.html", '<script src="/src/main.jsx"></script>'],
+    [
+      "src/main.jsx",
+      "import React from 'react'; import Widget from './Widget'; import './theme.css';",
+    ],
+    ["src/Widget.jsx", "export const Widget=()=> <div/>;"],
+  ]);
+  const changes = [...entries.keys()].map((name) => ({ name, before: null }));
+  const issues = await projectIssues(entries, changes, async () => false);
+  expect(issues.join("\n")).toMatch(/as a module/);
+  expect(issues.join("\n")).toMatch(/imports default/);
+  expect(issues.join("\n")).toMatch(/theme.css/);
+  expect(issues.join("\n")).toMatch(/does not declare/);
+  entries.set(
+    "index.html",
+    '<script type="module" src="/src/main.jsx"></script>',
+  );
+  entries.set(
+    "src/main.jsx",
+    "import {Widget} from './Widget'; import './theme.css';",
+  );
+  expect(
+    await projectIssues(
+      entries,
+      changes,
+      async (p: string) => p === "src/theme.css",
+    ),
+  ).toEqual([]);
+});
+it("repairs an inconsistent export and keeps the rest of the draft for review", async () => {
+  const first = { paths: ["lib.ts", "entry.ts"], summary: "Wire the entry" };
+  const second = { paths: ["entry.ts"], summary: "Correct the import" };
+  const queue = [
+    first,
+    { content: "export const parse = (x:string)=>Number(x);" },
+    { content: "import parse from './lib'; export const x=parse('7');" },
+    second,
+    { content: "import {parse} from './lib'; export const x=parse('7');" },
+  ];
+  const requests: string[] = [];
+  vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    requests.push(JSON.parse(String(options.body)).messages.at(-1).content);
+    const content = JSON.stringify(queue.shift());
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content }, finish_reason: "stop" }],
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  const plan = await agent.prepare(
+    { url: "https://example.org/agents/test/v1", key: "test", user: "u" },
+    {
+      root,
+      history: [],
+      prompt: "Create a TypeScript library and entry point",
+      signal,
+      checkpoint: {},
+    },
+  );
+  expect(requests[3]).toContain("imports default");
+  expect(plan.changes.map((f: { name: string }) => f.name)).toEqual([
+    "lib.ts",
+    "entry.ts",
+  ]);
+  expect(plan.changes[1].after).toContain("import {parse}");
+  expect(plan.issues).toBeUndefined();
+  await expect(readFile(join(root, "lib.ts"))).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+});
 const csv =
   "\ufeffDate,Content,Video title,Video publish time,Duration,Views\n" +
   '2025-01-01,x,"Sample, A","Jan 7, 2025",30,800\n' +

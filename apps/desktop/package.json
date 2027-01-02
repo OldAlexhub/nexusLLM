@@ -1,7 +1,7 @@
 {
   "name": "nexus-ai-workspace",
   "productName": "Nexus AI Workspace",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "A folder-based desktop assistant for your self-hosted Nexus project",
   "author": "Old Alex Hub, LLC",
   "private": true,

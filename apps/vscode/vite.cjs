@@ -171,7 +171,11 @@ function createRunner(vscode, changed) {
       },
     };
   }
-  async function start(root, configuration, { progress, validate, signal }) {
+  async function start(
+    root,
+    configuration,
+    { progress, validate, signal, installOnly },
+  ) {
     const verify = async () => {
       signal.throwIfAborted();
       await validate();
@@ -215,6 +219,7 @@ function createRunner(vscode, changed) {
       }
       await verify();
     }
+    if (installOnly) return;
     const port = await loopbackPort();
     const url = "http://127.0.0.1:" + port + "/";
     progress("Starting Vite on this computer…");

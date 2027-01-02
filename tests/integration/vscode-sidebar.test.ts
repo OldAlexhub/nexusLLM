@@ -11,6 +11,8 @@ const { register } = load("./panel.cjs");
 const { navigate } = load("./browser-agent.cjs");
 it("runs a full sidebar request with a text attachment and applies reviewed files only", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-sidebar-"));
+  const viteEntry =
+    '<main id="root"></main><script type="module" src="/src/main.jsx"></script>';
   const browser = await chromium.launch({ headless: true, channel: "msedge" });
   const page = await browser.newPage({ viewport: { width: 330, height: 715 } });
   const errors: string[] = [];
@@ -142,17 +144,36 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
             ? {
                 summary: "Done",
                 paths: calculator
-                  ? ["index.html", "style.css"]
+                  ? ["index.html", "package.json", "src/main.jsx", "style.css"]
                   : ["index.html"],
               }
             : {
                 content: css
                   ? "body {\n color: red;\n}\n"
-                  : body.messages.at(-1).content.includes("add the sun")
-                    ? "<main>Earth and Sun</main>"
-                    : body.messages.at(-1).content.includes("3d earth")
-                      ? "<main>Earth</main>"
-                      : "<main>result</main>",
+                  : calculator &&
+                      body.messages
+                        .at(-1)
+                        .content.includes("Write only package.json")
+                    ? JSON.stringify({
+                        scripts: { dev: "vite", build: "vite build" },
+                        dependencies: {
+                          vite: "*",
+                          react: "*",
+                          "react-dom": "*",
+                        },
+                      })
+                    : calculator &&
+                        body.messages
+                          .at(-1)
+                          .content.includes("Write only src/main.jsx")
+                      ? "import React from 'react'; import {createRoot} from 'react-dom/client'; import '../style.css'; createRoot(document.getElementById('root')).render(<main>result</main>);"
+                      : calculator
+                        ? viteEntry
+                        : body.messages.at(-1).content.includes("add the sun")
+                          ? "<main>Earth and Sun</main>"
+                          : body.messages.at(-1).content.includes("3d earth")
+                            ? "<main>Earth</main>"
+                            : "<main>result</main>",
               },
         )
       : "Answer <img src=x> ✓";
@@ -211,34 +232,35 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     await page.waitForSelector(
       "#drafts .nx-file:has-text('Writing'):has-text('style.css')",
     );
-    expect(await page.locator("#drafts .nx-file").count()).toBe(2);
+    expect(await page.locator("#drafts .nx-file").count()).toBe(4);
     expect(await page.locator("#drafts").textContent()).toContain(
-      "1/2 checked",
+      "3/4 checked",
     );
     if (process.env.NXLLM_CAPTURE_CHAT)
       await page.screenshot({ path: ".nxllm-dev/sidebar-drafts.png" });
     await page.click("#drafts .nx-diff");
-    await vi.waitFor(() =>
-      expect(comparisons).toEqual([["", "<main>result</main>"]]),
-    );
+    await vi.waitFor(() => expect(comparisons).toEqual([["", viteEntry]]));
     expect(await page.locator(".nx-saved").count()).toBe(0);
     await expect(readFile(join(root, "index.html"))).rejects.toThrow();
     releaseCss!();
     await page.waitForSelector("#proposal .file");
     expect(await page.locator("#proposal > .nx-counts").textContent()).toBe(
-      "+4-0",
+      "+6-0",
     );
     expect(requests[1].messages[0].content).toBe("Explain the note");
     await expect(readFile(join(root, "index.html"))).rejects.toThrow();
-    await page.click("#proposal .primary");
+    expect(await page.locator("#proposal .primary").textContent()).toBe(
+      "Apply and run",
+    );
+    await page.click("#proposal button:has-text('Apply files')");
     await page.waitForSelector(".reply:has-text('Applied')");
     await page.waitForSelector(".nx-saved");
     expect(await page.locator(".nx-saved summary").textContent()).toContain(
-      "Changed 2 files",
+      "Changed 4 files",
     );
     expect(
       await page.locator(".nx-saved summary .nx-counts").textContent(),
-    ).toBe("+4-0");
+    ).toBe("+6-0");
     await page.click(".nx-saved summary");
     if (process.env.NXLLM_CAPTURE_CHAT)
       await page.screenshot({ path: ".nxllm-dev/sidebar-saved.png" });
@@ -248,9 +270,13 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     );
     expect(JSON.stringify([...memory.values()])).not.toContain("color: red");
     await rm(join(root, "style.css"));
-    expect(await readFile(join(root, "index.html"), "utf8")).toBe(
-      "<main>result</main>",
+    expect(await readFile(join(root, "index.html"), "utf8")).toBe(viteEntry);
+    expect(await readFile(join(root, "src/main.jsx"), "utf8")).toContain(
+      "createRoot",
     );
+    await rm(join(root, "src/main.jsx"));
+    await rm(join(root, "package.json"));
+    await writeFile(join(root, "index.html"), "<main>result</main>");
     await page.selectOption("#access", "Workspace");
     await page.click("#new");
     await page.waitForSelector("#build");

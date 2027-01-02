@@ -31,10 +31,14 @@ async function request(connection, path, body, signal) {
     },
     body: body ? JSON.stringify(body) : undefined,
     redirect: "error",
-    signal: AbortSignal.any([
-      AbortSignal.timeout(body ? 300000 : 10000),
-      ...(signal ? [signal] : []),
-    ]),
+    // Streaming callers supply a resettable idle deadline for slow local models.
+    signal:
+      body?.stream && signal
+        ? signal
+        : AbortSignal.any([
+            AbortSignal.timeout(body ? 300000 : 10000),
+            ...(signal ? [signal] : []),
+          ]),
   });
   if (response.ok && body?.stream) return response;
   const data = await response.json().catch(() => ({}));

@@ -5,6 +5,7 @@ import { createHash, randomUUID, generateKeyPairSync, sign } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import release from "../../apps/desktop/release.json";
+import companion from "../../apps/vscode/release.json";
 import { chromium } from "@playwright/test";
 import { Projects } from "../../apps/server/src/modules/projects";
 import { createRequire } from "node:module";
@@ -65,6 +66,49 @@ it("makes the verified release available to signed-in users and rejects a differ
     });
     const target = "/agents/" + agent.slug + "/v1";
     const auth = { authorization: "Bearer " + key };
+    const editor = createRequire(import.meta.url)(
+      "../../apps/vscode/client-release.cjs",
+    )(keys.publicKey, true);
+    const editorUrl = target + "/vscode";
+    expect((await app.inject({ url: editorUrl + "/vsix" })).statusCode).toBe(
+      401,
+    );
+    expect(
+      (await app.inject({ url: editorUrl, headers: auth })).json().version,
+    ).toBe(companion.version);
+    expect(
+      (await app.inject({ url: "/api/studio/vscode", headers })).json().version,
+    ).toBe(companion.version);
+    const vsDir = join(ctx.config.runtimeDir, "vscode-releases");
+    await mkdir(vsDir, { recursive: true });
+    const payload = Buffer.from("test VSIX");
+    const ext = {
+      ...companion,
+      version: "9.1.1",
+      bytes: payload.length,
+      sha256: createHash("sha256").update(payload).digest("hex"),
+    };
+    const vsMeta = join(vsDir, "latest.json");
+    await writeFile(join(vsDir, ext.sha256 + ".vsix"), payload);
+    ext.signature = sign(null, updates.message(ext), keys.privateKey).toString(
+      "base64",
+    );
+    await writeFile(vsMeta, JSON.stringify(ext));
+    expect(
+      (await app.inject({ url: editorUrl, headers: auth })).json().version,
+    ).toBe(companion.version);
+    ext.signature = sign(null, editor.message(ext), keys.privateKey).toString(
+      "base64",
+    );
+    await writeFile(vsMeta, JSON.stringify(ext));
+    expect(
+      (await app.inject({ url: editorUrl, headers: auth })).json().version,
+    ).toBe(ext.version);
+    expect(
+      (await app.inject({ url: editorUrl + "/vsix", headers: auth }))
+        .rawPayload,
+    ).toEqual(payload);
+    await writeFile(vsMeta, "{}");
     expect(
       (await app.inject({ url: target + "/desktop/windows" })).statusCode,
     ).toBe(401);

@@ -1,0 +1,51 @@
+.nexus-fold {
+  margin: 7px 0;
+  font-size: 0.94em;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.nexus-fold > summary {
+  cursor: pointer;
+  font-weight: 550;
+  line-height: 1.6;
+  user-select: none;
+}
+.nexus-fold > summary:focus-visible {
+  outline: 2px solid currentColor;
+}
+.nexus-activity {
+  opacity: 0.85;
+  font-size: 0.89em;
+}
+.nexus-activity > div {
+  border-left: 2px solid currentColor;
+  padding: 3px 10px;
+}
+.nexus-activity[open] {
+  max-height: 14rem;
+  overflow: auto;
+}
+.nexus-code,
+.nexus-setup {
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 8px;
+}
+.nexus-code > pre {
+  max-height: 28rem;
+  overflow: auto;
+  white-space: pre;
+  margin: 8px 0 0;
+}
+.nexus-code > .nexus-copy {
+  margin-top: 6px;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+.nexus-heading {
+  display: block;
+  margin: 12px 0 5px;
+}
+.nexus-line + .nexus-line {
+  margin-top: 4px;
+}

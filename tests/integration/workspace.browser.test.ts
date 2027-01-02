@@ -161,6 +161,25 @@ afterAll(async () => {
   await env?.cleanup();
 });
 
+it("introduces Nexus in chat without displaying a model or provider", async () => {
+  const chat = await browser.newPage({
+    storageState: await page.context().storageState(),
+  });
+  try {
+    await chat.goto(base + "/#AI%20Workspace");
+    await chat.getByLabel("Message", { exact: true }).fill(
+      "Hello, what is your name and what do you do best, and who developed you?",
+    );
+    await chat.getByRole("button", { name: "Send", exact: true }).click();
+    const reply = chat.locator(".message.assistant").last();
+    await reply.locator(".markdown").filter({ hasText: "Old Alex Hub, LLC" }).waitFor({ timeout: 10000 });
+    expect(await reply.locator(".message-label").innerText()).toBe("Nexus");
+    expect(await reply.innerText()).not.toMatch(/Qwen|Alibaba|Mohamed Gad|product information/i);
+  } finally {
+    await chat.close();
+  }
+});
+
 it("answers desktop capability questions and offers a local review without running actions", async () => {
   const { ctx } = env;
   const conversation = await ctx.chat.createConversation(tenantId, userId, {});

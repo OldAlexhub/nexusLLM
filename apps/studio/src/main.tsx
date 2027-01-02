@@ -14,6 +14,7 @@ import { api, stream, bytes } from "./api";
 import { KnowledgeUpload } from "./knowledge-upload";
 import "./style.css";
 import "./workspace.css";
+import "../../vscode/reply.css";
 import {
   ProjectList as ChatProjects, LibraryDialog, chatDragType, StudioIcon,
   type LibraryAction, type WorkspaceProject,
@@ -115,17 +116,47 @@ function Empty({ title, children }: { title: string; children?: ReactNode }) {
 function Badge({ children }: { children: ReactNode }) {
   return <span className="badge">{children}</span>;
 }
-function Markdown({ text }: { text: string }) {
-  return (
-    <div
-      className="markdown"
-      dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(
-          marked.parse(text, { async: false }) as string,
-        ),
-      }}
-    />
-  );
+function Markdown({ text, fold = false }: { text: string; fold?: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const opened = Array.from(node.querySelectorAll("details.nexus-fold"), d => d.hasAttribute("open"));
+    const html = DOMPurify.sanitize(marked.parse(text, {async:false}) as string, {RETURN_DOM_FRAGMENT:true});
+    if (fold) {
+      const section = (label:string,cls:string) => {
+        const d = document.createElement("details");
+        d.className = "nexus-fold "+cls;
+        const summary = document.createElement("summary");
+        summary.textContent=label;
+        d.append(summary);
+        return d;
+      };
+      for(const heading of html.querySelectorAll("h1,h2,h3,h4,h5,h6")){
+        const label = heading.textContent || "";
+        if (!/\b(?:steps to set up|setup steps|project setup|installation steps|getting started|prerequisites)\b/i.test(label)) continue;
+        const d = section(label, "nexus-setup");
+        heading.replaceWith(d);
+        while(d.nextElementSibling && !d.nextElementSibling.matches("h1,h2,h3,h4,h5,h6,hr")) d.append(d.nextElementSibling);
+      }
+      for(const pre of html.querySelectorAll("pre")){
+        const code = pre.querySelector("code");
+        if(!code)continue;
+        const source = code.textContent || "";
+        const lines = source.trimEnd().split("\n").length;
+        if(lines <=5)continue;
+        const d = section((code.className.match(/language-([\w.+#-]+)/)?.[1] || "Code")+" · "+lines+" lines","nexus-code");
+        const copy = document.createElement("button");
+        copy.type="button";copy.className="nexus-copy";copy.textContent="Copy code";
+        copy.onclick=async()=>{try{await navigator.clipboard.writeText(source);copy.textContent="Copied";}catch{copy.textContent="Select code to copy";}};
+        pre.replaceWith(d);
+        d.append(copy,pre);
+      }
+      html.querySelectorAll("details.nexus-fold").forEach((d,i)=>{if(opened[i])d.setAttribute("open","")});
+    }
+    node.replaceChildren(html);
+  },[text,fold]);
+  return <div className="markdown" ref={root}/>;
 }
 function Form({
   children,
@@ -500,6 +531,11 @@ function Workspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const activity = useRef<string[]>([]);
+  function reportProgress(text:string) {
+    if (text && activity.current.at(-1)!==text) activity.current=[...activity.current.slice(-17),text];
+    setStatus(text);
+  }
   const [voiceReply, setVoiceReply] = useState<string>("");
   const [talking, setTalking] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth > 950);
@@ -749,7 +785,8 @@ function Workspace({
     setShowLatest(false);
     setBusy(true);
     setError("");
-    setStatus("Preparing your response…");
+    activity.current=[];
+    reportProgress("Preparing your response…");
     const ctl = new AbortController();
     controller.current = ctl;
     const signal = voice?.session
@@ -759,7 +796,6 @@ function Workspace({
     let current = voice?.conversationId ?? id;
     const prompt = voice?.prompt ?? text;
     let reply = "";
-    let replyDetails: Row = {};
     try {
       if (!current) {
         const c = fixedProject
@@ -858,10 +894,6 @@ function Workspace({
           if(event==="memory")memoryFeedback("Memory saved")
  if(event==="memory_suggestions")memoryFeedback("Memory awaiting review")
  if(event==="start"&&data.memories?.length)memoryFeedback("Used "+data.memories.length+" memories")
-          if (event === "start")
-            replyDetails = {
-              model: data.model,
-            };
           if (event === "delta") {
             reply += data.text;
             setStatus("");
@@ -871,11 +903,11 @@ function Workspace({
                 role: "assistant",
                 content: reply,
                 temporary: true,
-                ...replyDetails,
               },
             ]);
           }
-          if (event === "status") setStatus(data.message);
+          if (event === "status") reportProgress(data.message);
+          if (event === "thinking") reportProgress("Thinking…");
           if (event === "error") {
             streamFailed = true;
             setError(data.message);
@@ -1372,16 +1404,13 @@ function Workspace({
               <div>
                 <div className="message-label">
                   {m.role === "user" ? "You" : "Nexus"}
-                  {m.role === "assistant" && m.model && (
-                    <small> · {m.model}</small>
-                  )}
                   {m.status && m.status !== "complete" && (
                     <Badge>
                       {m.status === "needs_review" ? "Check sources" : m.status}
                     </Badge>
                   )}
                 </div>
-                <Markdown text={m.content} />
+                <Markdown text={m.content} fold={m.role === "assistant"} />
                 {m.meta?.memoryIds?.length>0&&<details><summary>Memories used</summary>{m.meta.memoryIds.map((mid:string)=><MemoryReference key={mid} mid={mid}/>)}</details>}
  {m.role==="user"&&m.id&&!agentId&&!temporaryChat&&<details><summary>Memory options</summary><Action run={async()=>{const r=await api("/memory/center","POST",{op:"review",message:m.id});memoryFeedback(r.pending?"Suggestion ready in Memory":"No new suggestion")}}>Suggest memory with local model</Action></details>}
  {m.meta?.taskId&&<TaskCard id={m.meta.taskId} open={()=>{openAssignment(m.meta.taskId);navigate?.("Task Center")}}/>}
@@ -1420,19 +1449,18 @@ function Workspace({
                   </button>
                 )}
                 {m.meta?.execution && <Execution x={m.meta.execution}/>}
-                {m.meta?.routing && (
-                  <small className="citation">
-                    Measured selection: {m.meta.routing.modelName} ·{" "}
-                    {m.meta.routing.passed}/{m.meta.routing.total} checks in{" "}
-                    {m.meta.routing.suiteName} ·{" "}
-                    {m.meta.routing.eligibleCandidates} eligible candidate(s).
-                    New answers still need verification.
-                  </small>
-                )}
-                {m.meta?.automatic && !m.meta.routing && (
+                {(m.meta?.routing || m.meta?.automatic) && (
                   <details className="auto-reason">
                     <summary>Why this model?</summary>
-                    {m.meta.automatic}
+                    {m.meta.routing ? (
+                      <small className="citation">
+                        Measured selection: {m.meta.routing.modelName} ·{" "}
+                        {m.meta.routing.passed}/{m.meta.routing.total} checks in{" "}
+                        {m.meta.routing.suiteName} ·{" "}
+                        {m.meta.routing.eligibleCandidates} eligible candidate(s).
+                        New answers still need verification.
+                      </small>
+                    ) : m.meta.automatic}
                   </details>
                 )}
                 {m.meta?.citations?.map((c: Row, j: number) => (
@@ -1488,9 +1516,10 @@ function Workspace({
             </article>
           ))}
           {status && (
-            <p className="thinking" role="status">
-              {status}
-            </p>
+            <details className="nexus-fold nexus-activity">
+              <summary role="status">{status}</summary>
+              {activity.current.map((step,i)=><div key={i}>{step}</div>)}
+            </details>
           )}
           <div ref={bottom} />
         </div>

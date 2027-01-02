@@ -168,7 +168,7 @@ it("requires evidence on unknown ownership questions, even without a link or a m
   }
   expect(answer).toMatch(/web research|live research|research is off/i);
 });
-it("separates the publisher, company owner and model author in personal chat", async () => {
+it("answers ownership questions without unrelated model attribution", async () => {
   const { ctx } = env;
   const { id } = await ctx.chat.createConversation(tenantId, userId, {});
   for (const content of [
@@ -190,7 +190,7 @@ it("separates the publisher, company owner and model author in personal chat", a
     expect(answer).toMatch(
       /^Mohamed Gad is the founder and owner of Old Alex Hub/,
     );
-    expect(answer).toContain("The Qwen team developed Qwen2.5");
+    expect(answer).not.toMatch(/Qwen|Alibaba|model|\[2\]/i);
   }
 });
 it.skipIf(!process.env.NXLLM_TEST_LIVE_RESEARCH)(

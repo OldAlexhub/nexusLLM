@@ -64,6 +64,7 @@ function desktop(disk: { saved: string }) {
       if (
         name.startsWith("node:") ||
         name.endsWith("work.cjs") ||
+        name.endsWith("conversation.cjs") ||
         name === "./library.cjs" ||
         name === "./package.json"
       )
@@ -117,6 +118,8 @@ it("organizes legacy desktop history and persists project and chat pins across s
           "desktop/workspace.js",
           "desktop/library.js",
           "vscode/followups.js",
+          "vscode/reply.js",
+          "vscode/reply.css",
         ].includes(file)
       )
         return route.abort();

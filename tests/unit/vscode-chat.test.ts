@@ -131,6 +131,54 @@ it("honors Stop during reconnection and never retries permission failures", asyn
   }
 });
 
+it("assembles a 21-part source file before review without writing partial data", async () => {
+  const root = await mkdtemp(join(tmpdir(), "nexus-many-parts-"));
+  const lines = Array.from(
+    { length: 20 },
+    (_, i) => "const part" + i + " = " + i + ";\n",
+  );
+  const ending = "console.log(part19);";
+  const chunks = [
+    { content: '{"paths":["app.js"]}', finish_reason: "stop" },
+    ...lines.map((line) => ({
+      content: JSON.stringify({ content: line }).slice(0, -2),
+      finish_reason: "length",
+    })),
+    { content: JSON.stringify({ content: ending }), finish_reason: "stop" },
+  ];
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.endsWith("/info"))
+      return Response.json({
+        version: 1,
+        capabilities: { desktopSkills: ["vscode"] },
+      });
+    const { content, finish_reason } = chunks.shift()!;
+    return new Response(
+      "data: " +
+        JSON.stringify({ choices: [{ delta: { content }, finish_reason }] }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    const plan = await prepare(
+      { url: "https://example.org/agents/dev/v1", user: "u", key: "fixture" },
+      {
+        root,
+        history: [],
+        prompt: "Build a JavaScript project",
+        signal: AbortSignal.timeout(4000),
+        checkpoint: {},
+      },
+    );
+    expect(chunks).toHaveLength(0);
+    expect(plan.changes[0].after).toBe(lines.join("") + ending);
+    expect(await snapshot(root, "app.js")).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 it("recovers from empty length frames and resumes long single-line output across an interruption", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-continuation-"));
   const fixture = {

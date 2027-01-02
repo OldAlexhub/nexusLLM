@@ -45,10 +45,33 @@ it("uses the original message for tools and respects explicit modes", () => {
   expect(publicQuery("explain how to search the web")).toBeUndefined();
   expect(publicQuery("Search the web for cats\nprivate text")).toBeUndefined();
   expect(identity("Hello, who built you ?")).toContain("Old Alex Hub");
+  for (const question of [
+    "Who are you?",
+    "Hello, what is your name and what do you do best, and who developed you?",
+  ]) {
+    const answer = identity(question);
+    expect(answer).toMatch(/Nexus/i);
+    expect(answer).toContain("Old Alex Hub, LLC");
+    expect(answer).not.toMatch(/model|Qwen|Alibaba|Mohamed Gad/i);
+  }
   expect(identity("Who developed Nexus LLM?")).not.toContain("Mohamed Gad");
   expect(identity("Who made your model?")).toBeUndefined();
   expect(identity("who built YouTube?")).toBeUndefined();
 });
+it("answers introductions in the desktop and editor chat without calling the model", async () => {
+  const turn = { mode: "Chat" };
+  const answer = await respond(connection, {
+    turn,
+    prompt: "Hello, what is your name and what do you do best, and who developed you?",
+    context: [],
+    history: [],
+    signal: AbortSignal.timeout(1000),
+  });
+  expect(turn).toMatchObject({ skill: "attribution" });
+  expect(answer).toMatch(/Nexus.*Old Alex Hub, LLC.*code/);
+  expect(answer).not.toMatch(/model|Qwen|Alibaba|Mohamed Gad/i);
+});
+
 it("grounds project questions in approved saved code and excludes private, linked and dirty paths", async () => {
   const root = await mkdtemp(join(tmpdir(), "nexus-context-"));
   try {
@@ -231,6 +254,9 @@ it("only infers a search from a public request, including ownership questions", 
     "Mohamed Gad",
   );
   expect(organization("Who owns Old Alex Bakery?")).toBeUndefined();
+  const company = organization("Who owns Old Alex Hub?");
+  expect(company.sources).toHaveLength(1);
+  expect(JSON.stringify(company)).not.toMatch(/Qwen|huggingface|\[2\]/i);
   expect(publicQuery("Who owns Example Holdings?")).toEqual(
     "Example Holdings owner official",
   );

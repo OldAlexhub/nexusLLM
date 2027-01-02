@@ -510,6 +510,8 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       .getByRole("navigation")
       .getByRole("button", { name: "AI Workspace", exact: true })
       .click();
+    // Leave the hover-expanded navigation before clicking the history column.
+    await page.getByLabel("Message", { exact: true }).hover();
     await page
       .getByRole("button", { name: "New conversation", exact: true })
       .click();
@@ -547,7 +549,7 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
         .locator(".message.assistant .message-label")
         .last()
         .innerText(),
-    ).toContain("Qwen2.5 0.5B Instruct");
+    ).toBe("Nexus");
     expect(
       await page
         .locator(".citation")

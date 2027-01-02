@@ -99,6 +99,10 @@ it.skipIf(!existsSync(runtime) || !existsSync(model))(
       .getByPlaceholder("Ask, explore, or create something…")
       .fill(fixture.heldOut[0]!.prompt);
     await page.getByRole("button", { name: "Send", exact: true }).click();
+    const details = page.locator(".message.assistant .auto-reason");
+    await details.locator("summary").waitFor({ timeout: 60000 });
+    expect(await details.getByText(/Measured selection:/).isVisible()).toBe(false);
+    await details.locator("summary").click();
     await page
       .getByText(/Measured selection: Qwen routing model/)
       .waitFor({ timeout: 60000 });

@@ -592,7 +592,7 @@ export function registerGateway(
             chunk({ role: "assistant", content: "" }, null);
             let finish: string | null = null;
             for await (const ev of route && adaptive
-              ? route.events(adaptive)
+              ? route.events(adaptive, body.nexus_editor === "selection")
               : await streamCompletion(lease, params, ctl.signal)) {
               if (ev.type === "delta") {
                 ttft ??= Date.now() - started;
@@ -874,18 +874,23 @@ export function registerGateway(
 
   // ------------------------------------------------------------------ agent-specific API: /agents/<slug>/v1
 
-  for (const suffix of ["", "/windows"]) {
-    app.get("/agents/:slug/v1/desktop" + suffix, async (req, reply) => {
-      const key = await authenticate(req);
-      const agent = await resolveAgent(
-        key,
-        (req.params as { slug: string }).slug,
-      );
-      const config = await ctx.agents.publishedConfig(agent);
-      if (!config?.tools.includes("vscode")) throw AppError.forbidden();
-      reply.header("Cache-Control", "private, no-store");
-      return suffix ? desktop.download(reply) : desktop.metadata();
-    });
+  for (const [prefix, handler, extension] of [
+    ["desktop", desktop, "/windows"],
+    ["vscode", desktop.vscode, "/vsix"],
+  ] as const) {
+    for (const suffix of ["", extension]) {
+      app.get("/agents/:slug/v1/" + prefix + suffix, async (req, reply) => {
+        const key = await authenticate(req);
+        const agent = await resolveAgent(
+          key,
+          (req.params as { slug: string }).slug,
+        );
+        const config = await ctx.agents.publishedConfig(agent);
+        if (!config?.tools.includes("vscode")) throw AppError.forbidden();
+        reply.header("Cache-Control", "private, no-store");
+        return suffix ? handler.download(reply) : handler.metadata();
+      });
+    }
   }
 
   app.get("/agents/:slug/v1/models", async (req) => {

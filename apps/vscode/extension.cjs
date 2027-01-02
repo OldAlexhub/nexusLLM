@@ -280,6 +280,7 @@ exports.activate = (context) => {
     taskCommand,
   });
   let busy = false;
+  require("./auto-update.cjs").watch(context, vscode, secret, () => busy || panel.busy());
   async function dispatch({ id, task, url }) {
     if (id === "ask") return vscode.commands.executeCommand("nexus.home.focus");
     if (busy || panel.busy())

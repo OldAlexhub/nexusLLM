@@ -2,7 +2,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomBytes, randomUUID } = require("node:crypto");
 const { authorize } = require("./client.cjs");
-const { respond, describe } = require("./conversation.cjs");
+const {
+  respond,
+  describe,
+  appendTurn,
+  recordUsage,
+} = require("./conversation.cjs");
 const { Work, pending, accept } = require("./work.cjs");
 const { snapshot } = require("./builder.cjs");
 const agent = require("./agent.cjs");
@@ -14,8 +19,10 @@ function html() {
   const asset = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
   return asset("chat.html")
     .replaceAll("$nonce", randomBytes(16).toString("hex"))
-    .replace("$styles", () => asset("chat.css"))
-    .replace("$script", () => asset("followups.js") + "\n" + asset("chat.js"));
+    .replace("$styles", () => asset("chat.css") + "\n" + asset("reply.css"))
+    .replace("$script", () =>
+      [asset("followups.js"), asset("reply.js"), asset("chat.js")].join("\n"),
+    );
 }
 function validateAttachment(item) {
   if (
@@ -317,6 +324,8 @@ function register(context, vscode, { dispatch, taskCommand }) {
       ...connection,
       routingMode: turn.routingMode,
       onProgress: progress,
+      compact: t.compact,
+      onUsage: (usage) => recordUsage(turn, usage),
       onExecution: (x) => {
         turn.execution = x;
         turn.routingNotice = false;
@@ -326,7 +335,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       },
     };
     accept(turn, previous);
-    t.turns = [...history.slice(-29), turn];
+    appendTurn(t, turn);
     attachments = [];
     controller = new AbortController();
     const { signal } = controller;
@@ -632,7 +641,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       };
       active = t.id;
       threads = [t, ...threads.filter((o) => o !== t)].slice(0, 12);
-      t.turns = [...t.turns.slice(-29), turn];
+      appendTurn(t, turn);
       if (prompt) post({ type: "accepted", prompt });
       render();
       await checkTurn(turn, base, script, controller.signal, false);

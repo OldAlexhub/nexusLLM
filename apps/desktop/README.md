@@ -35,7 +35,7 @@ Search is limited to the selected folder, 20,000 entries, 50 results and 32 MiB 
 
 ## Updates
 
-Install the latest version from Studio once if you have 0.1.0. Connected clients check at launch and every six hours, or choose **Check for updates**. The server requires a key for a published project with VS Code enabled. Nexus checks the release signature against its bundled public key and verifies the download size and SHA-256 before starting Windows setup with your approval. Save drafts first. Windows may show an unknown publisher because the EXE has no Authenticode signature.
+From version 0.1.4, connected clients check for updates at launch and every 15 minutes. The server requires a key for a published project with VS Code enabled. Nexus verifies the release signature, size and SHA-256, then stages the installer for normal exit. You can also choose **Check for updates**. Windows may show an unknown publisher because the EXE has no Authenticode signature.
 
 ## Build from source
 
@@ -43,4 +43,4 @@ Run `npm ci` and `npm run package` in `apps/desktop` on Windows. The package inc
 
 For official releases, use the original Windows signing account. Its Ed25519 key is protected by Windows DPAPI at `%LOCALAPPDATA%\Nexus Release Signing\desktop-key.dpapi`. Preserve the Windows profile and key together. Do not commit or distribute the private key. An independent fork needs its own signing identity. In a separate checkout without the original public key and under a different Windows profile, run `node signing.mjs --init` in this directory before packaging. Existing clients will not trust a replacement key.
 
-Increment the desktop version for every release. Package and test once. After the first server deployment with update support, run `node apps/desktop/publish.mjs "<absolute server runtime directory>"` from the repository root. This checks the signed package, copies it into `desktop-releases`, verifies the copy and publishes `latest.json`. Newer valid releases become available to Studio and connected clients without restarting the server. The server falls back to the bundled version if the newer manifest or installer fails validation. Commit the matching `release.json` for future deployments.
+On the original Windows signing account, the root `npm run build` prepares changed Desktop and VS Code packages and signs their release metadata. Set `NXLLM_CLIENT_RELEASE_RUNTIME` to the absolute path of the deployment runtime to stage both feeds automatically after a successful build. For a separate deployment step, run `node apps/desktop/publish.mjs "<absolute server runtime directory>" --both`. The server falls back to bundled packages if a newer package fails validation.

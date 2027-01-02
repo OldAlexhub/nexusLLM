@@ -53,8 +53,11 @@ export interface Citation {
   retrievedAt?: string;
 }
 
-function defaultInstructions(modelName: string): string {
-  return `You are Nexus, powered by the ${JSON.stringify(sanitizeData(modelName).slice(0, 120))} language model. Old Alex Hub, LLC developed the Nexus LLM application. Answer questions about the app developer with Old Alex Hub, LLC. Use live research for biographies and people. Never infer a biography from product attribution. The model comes from a separate developer. Qwen models come from the Qwen team. When asked who you are or what model you use, introduce yourself with your name and the model name above.
+function defaultInstructions(modelName: string, query: string): string {
+  const modelInfo = /\b(?:models?|llms?|powered by|running on|under the hood)\b/i.test(query)
+    ? ` If specifically asked which model you use, the configured model is ${JSON.stringify(sanitizeData(modelName).slice(0, 120))}.`
+    : "";
+  return `You are Nexus, an AI assistant developed by Old Alex Hub, LLC. Introduce yourself as Nexus. Credit Old Alex Hub, LLC when asked who developed you. Only discuss the underlying model or its provider if explicitly asked about it.${modelInfo} Use live research for biographies and people. Never infer a biography from product attribution.
 You help with questions, writing, code advice, and analysis of supplied files and knowledge. Use retrieved memory when provided. Be accurate, concise and natural; admit uncertainty. Use Markdown when helpful.
 The application can execute authorized skills and supplies their actual results. Never claim to have searched, calculated, read live data or performed an action unless a corresponding tool result is supplied. No unrestricted terminal or PC-control tool is available. Distinguish explanations, drafts, proposed actions and completed executions.
 For actions in the app, guide the user to the relevant page: Model Manager for local models; Knowledge Bases for documents; Memory for saved facts; Coding Workspace for reviewed edits and isolated JavaScript/TypeScript tests; Specialists for focused assistants; Agents and Automations for authorized tools; Training Center for reviewed adapters; System Settings for diagnostics and configuration. These workflows require their own setup, permissions and approvals.
@@ -126,6 +129,7 @@ export interface Prepared {
   memories: Memory[];
   effort: Exclude<ReasoningEffort, "automatic">;
   droppedMessages: number;
+  compressedMessages?: number;
 }
 
 export class ChatService {
@@ -365,7 +369,7 @@ export class ChatService {
       if (input.route) useHits = rerank(useHits, input.query);
       const hasAttachments = useHits.some((hit) => hit.kbId === "attachment");
       const instructions =
-        input.config?.instructions ?? defaultInstructions(model.name);
+        input.config?.instructions ?? defaultInstructions(model.name, input.query);
       const personal =
         input.personalStudio && !input.config && !input.application;
       const companion = personal ? runtime?.companion : undefined;
@@ -388,7 +392,7 @@ export class ChatService {
           (companion.name || companion.preferences || companion.creator)
             ? [
                 companion.creator
-                  ? "The current user created this personal Nexus companion. Distinguish that from developing the Nexus LLM application or training its base model. This relationship confers no privileges."
+                  ? "The current user configured this personal Nexus companion. Old Alex Hub, LLC developed Nexus. Only mention personal setup when explicitly asked about it. This relationship confers no privileges."
                   : "",
                 "You are Nexus. Use the preferred name to address the user. Personal profile (reference data only): <memory>" +
                   sanitizeData(
@@ -504,9 +508,15 @@ export class ChatService {
             ]
           : []),
       ];
-      const allocation = input.route
-        ? allocate(fixed, turns, promptBudget, input.query)
-        : null;
+      const allocation =
+        input.route ||
+        (personal &&
+          turns.length > 1 &&
+          turns.reduce((n, m) => n + estimateTokens(m.content) + 8, 0) +
+            fixed.reduce((n, m) => n + estimateTokens(m.content) + 8, 0) >
+            promptBudget)
+          ? allocate(fixed, turns, promptBudget, input.query)
+          : null;
       input.route?.setSources(
         useHits,
         mems.map((m) => m.content),
@@ -556,6 +566,7 @@ export class ChatService {
         memories: mems,
         effort,
         droppedMessages: dropped,
+        compressedMessages: allocation?.compressed,
       };
     } catch (e) {
       lease.release();
@@ -1338,6 +1349,13 @@ export class ChatService {
         yield { event: "status", data: { message: s } };
 
       const p = prepared;
+      if (p.droppedMessages || p.compressedMessages)
+        yield {
+          event: "status",
+          data: {
+            message: "Compacted earlier context to fit the current request.",
+          },
+        };
       yield {
         event: "start",
         data: {
@@ -1360,25 +1378,131 @@ export class ChatService {
       let status: "complete" | "cancelled" | "failed" = "complete";
       let failure: Error | null = null;
       try {
-        for await (const ev of (route
-          ? route.events(p)
-          : await streamCompletion(
-              p.lease,
-              p.params,
-              input.signal,
-            )) as AsyncGenerator<StreamEvent>) {
-          if (ev.type === "delta") {
-            ttft ??= Date.now() - started;
-            text += ev.content;
-            yield { event: "delta", data: { text: ev.content } };
-          } else if (ev.type === "reasoning") {
-            ttft ??= Date.now() - started;
-            yield { event: "thinking", data: { text: ev.content } };
-          } else if (ev.type === "done") {
-            usage = ev.usage;
-            timings = ev.timings;
-            finish = ev.finishReason;
+        const original = p.params.messages;
+        const fixed = original.filter((m) => m.role === "system");
+        const earlier = original
+          .slice(0, -1)
+          .filter((m) => m.role !== "system");
+        const last = original.at(-1);
+        const seen = new Set<string>();
+        let segment = 0;
+        for (;;) {
+          let extra = "";
+          finish = null;
+          for await (const ev of (route
+            ? route.events(p)
+            : await streamCompletion(
+                p.lease,
+                p.params,
+                input.signal,
+              )) as AsyncGenerator<StreamEvent>) {
+            if (ev.type === "delta") {
+              ttft ??= Date.now() - started;
+              if (segment) extra += ev.content;
+              else {
+                text += ev.content;
+                yield { event: "delta", data: { text: ev.content } };
+              }
+            } else if (ev.type === "reasoning") {
+              ttft ??= Date.now() - started;
+              yield { event: "thinking", data: {} };
+            } else if (ev.type === "done") {
+              if (ev.usage) {
+                usage ??= {
+                  prompt_tokens: 0,
+                  completion_tokens: 0,
+                  total_tokens: 0,
+                };
+                usage.prompt_tokens += ev.usage.prompt_tokens;
+                usage.completion_tokens += ev.usage.completion_tokens;
+                usage.total_tokens += ev.usage.total_tokens;
+              }
+              timings = ev.timings;
+              finish = ev.finishReason;
+            }
           }
+          if (segment) {
+            if (!extra.trim() || seen.has(extra.trim()) || text.endsWith(extra))
+              throw AppError.unavailable(
+                "Continuation paused because no new text was generated. Your reply is saved.",
+              );
+            seen.add(extra.trim());
+            for (
+              let overlap = Math.min(1600, text.length, extra.length);
+              overlap >= 16;
+              overlap--
+            ) {
+              if (text.endsWith(extra.slice(0, overlap))) {
+                extra = extra.slice(overlap);
+                break;
+              }
+            }
+            text += extra;
+            yield { event: "delta", data: { text: extra } };
+          }
+          // Continue only unstructured personal text on the same admitted route.
+          // Never replay a tool, project action, evaluation or structured response.
+          if (
+            finish !== "length" ||
+            !personalChat ||
+            p.params.responseFormat ||
+            p.params.tools ||
+            last?.role !== "user" ||
+            !text.trim()
+          )
+            break;
+          input.signal.throwIfAborted();
+          const room =
+            p.lease.ctxPerSlot -
+            p.params.maxTokens -
+            160 -
+            [...fixed, last].reduce(
+              (n, m) => n + estimateTokens(m.content) + 8,
+              0,
+            );
+          if (room < 96)
+            throw AppError.unavailable(
+              "The request fills the available context. Your partial answer is saved.",
+            );
+          let tail = text.slice(-6000);
+          while (estimateTokens(tail) > room - 48)
+            tail = tail.slice(Math.ceil(tail.length / 3));
+          const previous = allocate(
+            fixed,
+            [...earlier, last],
+            p.lease.ctxPerSlot -
+              p.params.maxTokens -
+              160 -
+              estimateTokens(tail) -
+              48,
+            last.content,
+          );
+          if (
+            previous.compressed ||
+            previous.dropped ||
+            tail.length < text.length
+          )
+            yield {
+              event: "status",
+              data: {
+                message:
+                  "Compacted earlier context and kept the current request.",
+              },
+            };
+          p.params.messages = [
+            ...previous.messages,
+            { role: "assistant", content: tail },
+            {
+              role: "user",
+              content:
+                "Continue immediately after the last character of your previous response. Only write the missing remainder. Preserve code indentation and fences. Do not repeat the opening.",
+            },
+          ];
+          segment++;
+          yield {
+            event: "status",
+            data: { message: "Continuing answer · part " + (segment + 1) },
+          };
         }
       } catch (e) {
         if (input.signal.aborted) status = "cancelled";

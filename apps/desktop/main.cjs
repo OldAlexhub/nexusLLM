@@ -19,7 +19,7 @@ const core = (name) =>
 const agent = core("agent"),
   { makeConnection, authorize, projectUrl } = core("client");
 const { Work, pending, accept } = core("work");
-const { respond, describe } = core("conversation"),
+const { respond, describe, appendTurn, recordUsage } = core("conversation"),
   { snapshot } = core("builder");
 const tasks = core("tasks"),
   { browse } = core("browser-agent");
@@ -48,7 +48,38 @@ let win,
 const drafts = new WeakMap();
 const version = require("./package.json").version;
 app.setAppUserModelId("com.oldalexhub.nexus.workspace");
-let availableUpdate;
+let availableUpdate, staged, checking;
+function clearStaged() {
+  checking?.abort();
+  if (staged) fs.rmSync(staged.file, { force: true });
+  staged = undefined;
+}
+function installOnExit() {
+  if (!app.isPackaged || !staged || staged.account !== connection) return;
+  const { file, release } = staged;
+  updates.verifyRelease(release);
+  const stat = fs.lstatSync(file);
+  if (
+    !stat.isFile() ||
+    stat.size !== release.bytes ||
+    !updates.newer(release.version, version)
+  )
+    return;
+  if (
+    require("node:crypto")
+      .createHash("sha256")
+      .update(fs.readFileSync(file))
+      .digest("hex") !== release.sha256
+  )
+    return;
+  const installer = require("node:child_process").spawn(
+    file,
+    ["/S", "/currentuser", "--updated"],
+    { windowsHide: true, detached: true, stdio: "ignore" },
+  );
+  installer.on("error", () => {});
+  installer.unref();
+}
 async function checkUpdates(signal) {
   const account = connection;
   if (!account) return;
@@ -60,12 +91,42 @@ async function checkUpdates(signal) {
   );
   if (connection !== account || win.isDestroyed()) return;
   availableUpdate = release?.version;
-  win.webContents.send("progress", { update: availableUpdate || null });
+  win.webContents.send("progress", {
+    update: availableUpdate || null,
+    staged: !!release && staged?.release.sha256 === release.sha256,
+  });
   return release;
 }
-function autoCheck() {
-  if (!connection || job || win.isDestroyed()) return;
-  checkUpdates(new AbortController().signal).catch(() => {});
+async function autoCheck() {
+  if (!app.isPackaged || !connection || job || checking || win.isDestroyed())
+    return;
+  const account = connection,
+    ctrl = (checking = new AbortController());
+  try {
+    const release = await checkUpdates(ctrl.signal);
+    if (!release || staged?.release.sha256 === release.sha256) return;
+    const folder = path.join(app.getPath("userData"), "updates");
+    fs.mkdirSync(folder, { recursive: true });
+    const file = await updates.download(
+      projectUrl(account.url),
+      account.key,
+      release,
+      folder,
+      ctrl.signal,
+      () => {},
+    );
+    if (account !== connection || win.isDestroyed() || ctrl.signal.aborted) {
+      fs.rmSync(file, { force: true });
+      return;
+    }
+    if (staged) fs.rmSync(staged.file, { force: true });
+    staged = { file, release, account };
+    win.webContents.send("progress", { update: release.version, staged: true });
+  } catch {
+    /* Offline and older servers remain usable. Retry on the next check. */
+  } finally {
+    checking = undefined;
+  }
 }
 async function installUpdate(signal) {
   progress("Checking for updates…");
@@ -91,6 +152,7 @@ async function installUpdate(signal) {
     ))
   )
     return;
+  clearStaged();
   const file = await updates.download(
     projectUrl(connection.url),
     connection.key,
@@ -105,7 +167,13 @@ async function installUpdate(signal) {
     throw Error("Windows could not start the verified installer. " + result);
   app.quit();
 }
+let activityTurn;
 function progress(text) {
+  if (activityTurn && typeof text === "string") {
+    const step = text.replace(/ · \d+ characters$/, "").slice(0, 180);
+    if (step && activityTurn.steps?.at(-1) !== step)
+      activityTurn.steps = [...(activityTurn.steps || []).slice(-17), step];
+  }
   if (!win.isDestroyed()) win.webContents.send("progress", text);
 }
 function save(snapshot = { groups, threads }) {
@@ -133,6 +201,7 @@ function state() {
   return {
     version,
     availableUpdate,
+    updateReady: !!staged,
     access,
     root,
     project: connection ? new URL(connection.url).pathname.split("/")[2] : "",
@@ -180,6 +249,7 @@ async function connect(candidate) {
     groups = [];
     selected = null;
     notes = [];
+    clearStaged();
     connection = candidate;
     active = undefined;
     attached = [];
@@ -389,6 +459,8 @@ async function send(data, signal, previous) {
     ...connection,
     routingMode: turn.routingMode,
     onProgress: progress,
+    compact: t.compact,
+    onUsage: (usage) => recordUsage(turn, usage),
     onExecution: (x) => {
       turn.execution = x;
       turn.routingNotice = false;
@@ -398,7 +470,8 @@ async function send(data, signal, previous) {
     },
   };
   accept(turn, previous);
-  t.turns = [...history.slice(-29), turn];
+  appendTurn(t, turn);
+  activityTurn = turn;
   try {
     if (action) {
       if (action.type !== "help" && access !== "Read only" && !root)
@@ -550,6 +623,7 @@ async function send(data, signal, previous) {
     }
   } finally {
     work = undefined;
+    activityTurn = undefined;
   }
   save();
   return signal.aborted ? undefined : pending(turn);
@@ -638,6 +712,7 @@ async function handle(action, data, signal) {
       )
         return;
       fs.rmSync(storage, { force: true });
+      clearStaged();
       connection = root = active = undefined;
       availableUpdate = undefined;
       threads = [];
@@ -821,9 +896,15 @@ app.whenReady().then(() => {
   });
   win.loadURL(entry);
   win.webContents.once("did-finish-load", autoCheck);
-  setInterval(autoCheck, 6 * 60 * 60 * 1000).unref();
+  setInterval(autoCheck, 15 * 60 * 1000).unref();
 });
 app.on("window-all-closed", () => {
   job?.abort();
+  checking?.abort();
+  try {
+    installOnExit();
+  } catch {
+    /* Leave the current version intact. */
+  }
   app.quit();
 });

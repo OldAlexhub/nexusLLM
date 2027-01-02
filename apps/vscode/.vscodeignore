@@ -1,2 +1,4 @@
 **/*.log
 **/*.vsix
+dist/**
+release.json

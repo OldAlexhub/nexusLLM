@@ -45,22 +45,7 @@ function copy(text) {
   );
   return btn;
 }
-function format(container, text) {
-  text.split("\x60\x60\x60").forEach((part, i) => {
-    if (i % 2) {
-      const code = part.replace(/^[\w.+#-]*\r?\n/, "");
-      container.append(copy(code), node("pre", code));
-    } else {
-      for (const segment of part.split(/(\*\*[^*]+\*\*|\x60[^\x60]+\x60)/g)) {
-        if (segment.startsWith("**") && segment.endsWith("**"))
-          container.append(node("strong", segment.slice(2, -2)));
-        else if (segment.startsWith("\x60") && segment.endsWith("\x60"))
-          container.append(node("code", segment.slice(1, -1)));
-        else container.append(segment);
-      }
-    }
-  });
-}
+let streamed = "";
 function controls() {
   const code = ["Agent", "Chat", "Build", "Plan"].includes(mode.value);
   $("auto").hidden =
@@ -122,14 +107,13 @@ function render(s) {
     );
     if (t.answer) by.append(copy(t.answer));
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
-    format(lastReply, t.answer);
-    $("messages").append(req, by, lastReply);
-    if (t.steps?.length) {
-      const d = node("details", "", "steps");
-      d.append(node("summary", t.steps.length + " activity steps"));
-      for (const step of t.steps) d.append(node("div", step));
-      $("messages").append(d);
-    }
+    window.nexusReply.render(lastReply, t.answer || "");
+    $("messages").append(req, by);
+    window.nexusReply.activity($("messages"), t);
+    $("messages").append(lastReply);
+    if (t.interruption)
+      $("messages").append(node("div", t.interruption, "failed"));
+    streamed = t.answer || "";
     if (
       t.requestedMode === "Plan" &&
       !t.failed &&
@@ -291,8 +275,7 @@ function render(s) {
       ),
     ),
   );
-  $("status").textContent = s.status;
-  $("status").hidden = !s.status;
+  window.nexusReply.status($("status"), s.status);
   for (const id of [
     "new",
     "menu",
@@ -332,13 +315,23 @@ window.addEventListener("message", ({ data: m }) => {
     controls();
   }
   if (m.type === "progress") {
-    $("status").hidden = false;
-    $("status").textContent = m.text;
+    window.nexusReply.status($("status"), m.text);
   }
   if (m.type === "delta" && lastReply) {
     const stick = main.scrollHeight - main.scrollTop - main.clientHeight < 55;
-    lastReply.append(m.text);
-    $("status").hidden = true;
+    streamed += m.text;
+    window.nexusReply.status($("status"), "");
+    const target = lastReply;
+    if (!target.dataset.pending) {
+      target.dataset.pending = "1";
+      requestAnimationFrame(() => {
+        delete target.dataset.pending;
+        if (target === lastReply) {
+          window.nexusReply.render(target, streamed, true);
+          if (stick) main.scrollTop = main.scrollHeight;
+        }
+      });
+    }
     if (stick) main.scrollTop = main.scrollHeight;
   }
 });

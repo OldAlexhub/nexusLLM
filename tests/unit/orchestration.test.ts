@@ -106,7 +106,7 @@ async function fixture() {
       );
     }
   };
-  const stream = (...answers: string[]) => {
+  const stream = (...answers: (string | {partial:string})[]) => {
     const acquire = vi.spyOn(ctx.engine.pool, "acquire").mockImplementation(
       async (m) =>
         ({
@@ -120,19 +120,22 @@ async function fixture() {
     vi.stubGlobal(
       "fetch",
       vi.fn(
-        async () =>
-          new Response(
+        async () => {
+          const answer = answers.shift() ?? "ok";
+          return new Response(
             "data: " +
               JSON.stringify({
                 choices: [
                   {
-                    delta: { content: answers.shift() ?? "ok" },
-                    finish_reason: "stop",
+                    delta: { content: typeof answer==="string"?answer:answer.partial },
+                    finish_reason: typeof answer==="string"?"stop":"length",
                   },
                 ],
+                usage:{prompt_tokens:12,completion_tokens:4,total_tokens:16},
               }) +
               "\n\n",
-          ),
+          );
+        },
       ),
     );
     return acquire;
@@ -302,6 +305,17 @@ it("switches after admission failure, keeps pins and never retries an aborted re
     ),
   ).toHaveLength(1);
 });
+it("resumes personal Studio text and saves one reply with cumulative usage", async () => {
+  const {ctx,t,conv,models,stream,send}=await fixture();
+  await models();
+  stream({partial:"The first piece is "},{partial:"a second part "},"and the end.");
+  const done=await send("Explain how a file is stored.",{modelId:"small"});
+  expect(done.status, JSON.stringify(done)).toBe("complete");
+  expect(done.usage).toMatchObject({prompt_tokens:36,completion_tokens:12,total_tokens:48});
+  const messages=await ctx.chat.messages(t,conv.id);
+  expect(messages.filter(m=>m.role==="assistant").map(m=>m.content)).toEqual(["The first piece is a second part and the end."]);
+});
+
 it("keeps default API behavior until publication and scopes adaptive selection, validates JSON and preserves editor isolation", async () => {
   const { ctx, app, t, u, models, stream } = await fixture();
   await models();
@@ -339,7 +353,7 @@ it("keeps default API behavior until publication and scopes adaptive selection, 
   expect((await ask("13+8")).json().nexus.execution.verification).toBe(
     "calculated",
   );
-  const acquire = stream("{}", '{"files":[]}', "ok");
+  const acquire = stream("{}", '{"files":[]}', "ok",{partial:'{"content":"begin'});
   const response = await ask("13+8", {
     nexus_editor: "selection",
     response_format: {
@@ -352,6 +366,12 @@ it("keeps default API behavior until publication and scopes adaptive selection, 
   expect(response.json().nexus.execution.fallbacks).toHaveLength(1);
   expect(acquire.mock.calls[0]![0].id).toBe("large");
   expect((await ask("hello", { stream: true })).body).toContain('"execution"');
+  const piece=await ask("Generate the app file",{
+    stream:true,nexus_editor:"selection",
+    response_format:{type:"json_schema",json_schema:{name:"workspace",schema:{type:"object",required:["content"]}}}
+  });
+  expect(piece.body).toContain('"finish_reason":"length"');
+  expect(piece.body).toContain("begin");
   expect(
     (await ask("hello", { nexus_routing: "manual" })).json().nexus.execution
       .model,

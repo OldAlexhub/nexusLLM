@@ -253,14 +253,7 @@ const publicFounder = Object.freeze({
   company: "Old Alex Hub",
   url: "https://www.mohamedgad.com/oldalexhub",
 });
-function developer(raw) {
-  const text = raw
-    .trim()
-    .replace(
-      /^(?:(?:hi|hey|hello|ok|okay)(?: nexus)?[!,.\s]+|nexus[,\s]+|(?:can|could|would) you tell me (?:more )?(?:about )?|please |tell me (?:more )?(?:about )?|and )+/i,
-      "",
-    )
-    .replace(/[?.!\s]+$/, "");
+function asksDeveloper(text) {
   const product = text.replace(
     /(?:^| )(?:you|(?:the )?nexus(?: ai)?(?: workspace| ?llm)?(?: app| application)?|this (?:app|application|assistant))$/i,
     "",
@@ -273,7 +266,7 @@ function developer(raw) {
       /^(?:(?:who|what)(?: is| are|['’]s) )?(?:the )?(?:creators?|developers?|maker|company behind|team behind)(?: of)?$/i.test(
         product,
       ));
-  if (
+  return (
     built ||
     /^(?:(?:who|what)(?: is| are|['’]s) )?(?:your|the|nexus['’]s) (?:creator|developers?|maker|development team)$/i.test(
       text,
@@ -282,8 +275,52 @@ function developer(raw) {
       text,
     ) ||
     /^(?:(?:who|what)(?: is|['’]s) )?old alex hub(?:,? llc)?$/i.test(text)
-  )
-    return "Old Alex Hub, LLC developed the Nexus LLM application. Nexus includes chat, coding tools and web research. The underlying AI model depends on the server configuration.";
+  );
+}
+function developer(raw) {
+  if (raw.length > 500) return;
+  const text = raw
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(
+      /^(?:(?:hi|hey|hello|ok|okay)(?: nexus)?[!,. ]+|nexus[, ]+|(?:can|could|would) you tell me (?:more )?(?:about )?|please |tell me (?:more )?(?:about )?|and )+/i,
+      "",
+    )
+    .replace(/[?.! ]+$/, "");
+  const publisher = "Old Alex Hub, LLC developed the Nexus LLM application.";
+  if (asksDeveloper(text)) return publisher;
+
+  // Only short-circuit when every clause concerns Nexus itself. Leave mixed
+  // requests (including explicit model questions) to the normal chat route.
+  let name = false,
+    capabilities = false,
+    company = false;
+  const parts = text.split(/\s*(?:[?!.;,]+(?:\s+and\b)?|\band\b|&)\s*/i);
+  for (const part of parts) {
+    if (
+      /^(?:who are you|what(?: is|['’]s) your name|your name|introduce yourself|tell me about yourself|yourself)$/i.test(
+        part,
+      )
+    ) {
+      name = true;
+    } else if (
+      /^(?:what (?:do you do(?: best)?|can you (?:do|help (?:me )?with)|are you (?:best|good) at|are your (?:strengths|capabilities))|your (?:strengths|capabilities))$/i.test(
+        part,
+      )
+    ) {
+      capabilities = true;
+    } else if (asksDeveloper(part)) company = true;
+    else return;
+  }
+  const answer = [];
+  if (name)
+    answer.push("I’m Nexus, an AI assistant developed by Old Alex Hub, LLC.");
+  else if (company) answer.push(publisher);
+  if (capabilities)
+    answer.push(
+      "I’m best at explaining complex topics, writing and debugging code, and helping you make sense of documents and data.",
+    );
+  return answer.join(" ");
 }
 function organization(raw, previous) {
   const follow =
@@ -291,23 +328,18 @@ function organization(raw, previous) {
       raw.trim(),
     ) &&
     /\bold alex hub\b/i.test(previous || "") &&
-    /(?:Nexus LLM application|founder and owner of Old Alex Hub|built NEXUS at Old Alex Hub)/i.test(
+    /(?:Nexus LLM application|Nexus, an AI assistant developed by Old Alex Hub|founder and owner of Old Alex Hub|built NEXUS at Old Alex Hub)/i.test(
       previous,
     );
   const name = follow ? "Old Alex Hub" : ownership(raw);
   if (!name || !/^old\s*alex(?:\s*hub)?(?:,?\s*llc)?$/i.test(name)) return;
   return {
-    text: "Mohamed Gad is the founder and owner of Old Alex Hub, LLC [1]. Old Alex Hub developed the Nexus LLM application. The Qwen team developed Qwen2.5 [2].",
+    text: "Mohamed Gad is the founder and owner of Old Alex Hub, LLC [1]. Old Alex Hub developed the Nexus LLM application.",
     sources: [
       {
         title: publicFounder.name + " · " + publicFounder.company,
         url: publicFounder.url,
         excerpt: "Mohamed Gad, founder and owner of Old Alex Hub LLC.",
-      },
-      {
-        title: "Qwen2.5-0.5B-Instruct model card",
-        url: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
-        excerpt: "Qwen2.5-0.5B-Instruct is published by Qwen.",
       },
     ],
   };

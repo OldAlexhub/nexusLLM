@@ -87,6 +87,9 @@ it("puts attachments next to the current question, keeps citation numbering and 
       maxTokens: 600,
     });
   const prepared = await prepare();
+  expect(prepared.params.messages[0]?.content).toContain("Old Alex Hub, LLC");
+  expect(prepared.params.messages[0]?.content).not.toContain(model.name);
+  expect(prepared.params.messages[0]?.content).not.toContain("Qwen");
   expect(prepared.params.messages.at(-1)?.content).toContain("AVI-101");
   expect(prepared.params.messages.at(-1)?.content).toContain("2 data rows");
   expect(prepared.params.messages.at(-1)?.content).toMatch(

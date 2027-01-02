@@ -71,10 +71,13 @@ export function allocate(
       };
     })
     .sort(
-      (a, b) => Number(b.essential) - Number(a.essential) || b.score - a.score,
+      (a, b) =>
+        Number(b.i === turns.length - 1) - Number(a.i === turns.length - 1) ||
+        Number(b.essential) - Number(a.essential) ||
+        b.score - a.score,
     );
   let compressed = 0;
-  for (const { m, i, essential } of options) {
+  for (const { m, i } of options) {
     const key = m.role + m.content;
     if (seen.has(key) && i !== turns.length - 1) continue;
     seen.add(key);
@@ -83,18 +86,30 @@ export function allocate(
       left -= cost(m);
       continue;
     }
-    if (essential || left < 0)
+    if (i === turns.length - 1 || m.role === "system" || left < 0)
       throw AppError.invalid(
         "Essential instructions exceed the available context. Choose a larger context or split the request.",
       );
     const excerpts = m.content
       .split(/(?<=[.!?])\s+|\n+/)
-      .filter((s) => important.test(s) || relevance(q, s) > 0);
-    const brief = {
-      ...m,
-      content: "[Earlier excerpts]\n" + excerpts.join("\n"),
-    };
-    if (excerpts.length && cost(brief) <= left) {
+      .filter(
+        (s, index) =>
+          (i === 0 && index === 0 && m.role === "user") ||
+          important.test(s) ||
+          relevance(q, s) > 0,
+      );
+    const brief = { ...m, content: "[Earlier excerpts]" };
+    for (const line of excerpts) {
+      const candidate = brief.content + "\n" + line;
+      if (cost({ ...m, content: candidate }) <= left) brief.content = candidate;
+      else if (m.role === "user" && line.length > 240) {
+        const clip =
+          brief.content + "\n" + line.slice(0, 120) + " … " + line.slice(-100);
+        if (cost({ ...m, content: clip }) <= left) brief.content = clip;
+      }
+      if (left - cost(brief) < 4) break;
+    }
+    if (brief.content.includes("\n")) {
       keep.set(i, brief);
       left -= cost(brief);
       compressed++;

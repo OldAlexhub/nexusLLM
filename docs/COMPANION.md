@@ -33,11 +33,17 @@ Auto looks through your ten most recent successful evaluations for a base-model 
 
 Open **Home → Download for Windows** in Studio. The [Windows client](../apps/desktop/README.md) connects to the published project with its own key. Your PC runs local builds and tests. The project server runs inference.
 
-Version 0.1.0 needs a one-time manual upgrade. Starting in 0.1.1, connected clients check for signed release information on startup and every six hours. You can also select **Check for updates**. A newer release prompts for approval before installation. See the [desktop release instructions](../apps/desktop/README.md#build-from-source) to publish future versions without restarting the server.
+**Updates**. Studio Downloads offers both the Windows installer and the VSIX. Use the current packages once to enable automatic installation. Connected clients check on startup and every 15 minutes. Desktop stages a verified installer for normal exit. In trusted workspaces, VS Code installs a verified VSIX and lets you reload when convenient. You can disable the extension check with `nexus.automaticUpdates`. Both clients require a published project with VS Code enabled.
 
 In **Agent**, ask “Can you see my PC?” for the active access level. Choose **Find files** to search by name or type `text:budget` to search inside supported text files. Select a result to preview, summarize, rename or reveal it in Explorer. Previews stay local. Summaries and renames ask for approval.
 
-For a new server release, package the desktop client on Windows first. Include the generated `apps/desktop/release.json` with the server source. The installer itself is excluded from Git. On the private network, the platform owner can open **Downloads** and upload that release’s `Nexus-AI-Workspace-Setup.exe` once. Studio verifies its size and SHA-256, then stores the installer under the runtime directory and makes it available to signed-in users. If the matching installer is already in `apps/desktop/dist`, no upload is needed.
+The Windows signing account runs `npm run build` at the repository root. It packages changed clients, updates versions and signs both manifests. Studio can serve local packages from the client dist directories. For a separate server, set `NXLLM_CLIENT_RELEASE_RUNTIME` in the builder environment to the absolute path of the target runtime. A successful build then copies both verified releases to that runtime. See the [release instructions](../apps/desktop/README.md#updates). Keep signing credentials on the builder.
+
+## Long responses and context
+
+When a model signals an output limit, the editor requests the missing text and joins it to the answer. Build mode keeps completed files staged and continues the current file. Repetition, invalid output, user cancellation, loss of connection or a server restriction can still pause work. File permissions and review checks continue to apply.
+
+Expand **Activity** to review progress and reported input and output tokens. As a conversation grows, the editor carries forward excerpts of the original request and recent work alongside the latest turns. The local history window keeps up to 30 turns. Excerpts can omit details. Local actions and unsuccessful turns stay out of that digest. Studio displays a status when it compacts context. The current request must fit the selected model.
 
 ## Choose tools per project
 

@@ -15,6 +15,8 @@ import {
 } from "../../apps/vscode/research.cjs";
 
 const follow = "search the web about him give me more about him";
+const introduction =
+  "Hello, what is your name and what do you do best, and who developed you?";
 const turns = (...lines: string[]) =>
   lines.map((content, i) => ({ role: i % 2 ? "assistant" : "user", content }));
 const resolve = (...lines: string[]) =>
@@ -32,10 +34,15 @@ it("keeps app attribution separate from permissioned, name-specific web research
   ]) {
     expect(developer(question)).toMatch(/^Old Alex Hub, LLC developed/);
     expect(developer(question)).not.toContain(publicFounder.name);
+    expect(developer(question)).not.toMatch(/model|Qwen|Alibaba/i);
   }
   for (const question of [
     "Who developed PostgreSQL?",
     "Who made your model?",
+    "Who are you and which model do you use?",
+    "Who developed you and who developed PostgreSQL?",
+    "What is your name? Search for Mohamed Gad.",
+    "What can you do with my files?",
     "Who owns Old Alex Hub?",
     "Who is Mohamed Gad?",
   ])
@@ -233,6 +240,24 @@ function profile(name: string, company: string) {
     "</script></head><body>Welcome</body></html>"
   );
 }
+it("answers every part of an introduction locally without attributing Nexus to a model", async () => {
+  const ask = await conversation();
+  for (const question of [
+    introduction,
+    "Who developed you? What's your name, and what can you do?",
+    "Hi Nexus! Who are you and what are you best at?",
+  ]) {
+    const { answer, last } = await ask(question);
+    expect(last.meta.skill).toBe("attribution");
+    expect(answer).toContain("Nexus");
+    expect(answer).toContain("Old Alex Hub, LLC");
+    expect(answer).toMatch(/code|coding/i);
+    expect(answer).not.toMatch(/model|Qwen|Alibaba|Mohamed Gad/i);
+  }
+  expect((await ask("Who owns it?")).answer).toContain(publicFounder.name);
+  expect(queries).toEqual([]);
+});
+
 it("uses live page evidence for a named inquiry even with a creator profile set", async () => {
   const ask = await conversation();
   expect((await ask("Who created you?")).answer).toMatch(/^Old Alex Hub/);

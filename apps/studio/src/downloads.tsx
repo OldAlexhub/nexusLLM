@@ -12,11 +12,28 @@ type Release = {
   canPublish: boolean;
 };
 export function DesktopDownload({ compact = false }: { compact?: boolean }) {
-  const { data, error, refresh } = useResource<Release>("/desktop");
+  return (
+    <>
+      <ClientDownload compact={compact} editor={false} />
+      {!compact && <ClientDownload compact={false} editor />}
+    </>
+  );
+}
+function ClientDownload({
+  compact,
+  editor,
+}: {
+  compact: boolean;
+  editor: boolean;
+}) {
+  const { data, error, refresh } = useResource<Release>(
+    editor ? "/vscode" : "/desktop",
+  );
+  const endpoint = editor ? "/vscode/vsix" : "/desktop/windows";
   const [publishing, setPublishing] = useState(false);
   const [issue, setIssue] = useState("");
   useEffect(() => {
-    if (data?.available !== false || publishing) return;
+    if (publishing) return;
     const check = () => {
       if (!document.hidden) void refresh();
     };
@@ -37,7 +54,7 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
     try {
       const body = new FormData();
       body.append("installer", file);
-      await api("/desktop/windows", "POST", body, AbortSignal.timeout(300000));
+      await api(endpoint, "POST", body, AbortSignal.timeout(300000));
       await refresh();
     } catch (e) {
       setIssue(
@@ -51,7 +68,57 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
     }
   }
   if (error) return <Notice error>{error}</Notice>;
-  if (!data) return <Notice>Checking the Windows release…</Notice>;
+  if (!data)
+    return (
+      <Notice>Checking the {editor ? "VS Code" : "Windows"} release…</Notice>
+    );
+  if (editor)
+    return (
+      <section className="desktop-release compact">
+        <div>
+          <small>VS CODE · V{data.version}</small>
+          <h2>Nexus Companion</h2>
+          <p>
+            Use Install from VSIX in VS Code for the first installation. From
+            0.5.2, connected clients check every 15 minutes in trusted
+            workspaces. Reload when convenient to activate an update.
+          </p>
+          <details>
+            <summary>VSIX SHA-256</summary>
+            <code className="release-hash">{data.sha256}</code>
+          </details>
+        </div>
+        <div className="release-action">
+          {data.available ? (
+            <a
+              className="download-vsix"
+              href={"/api/studio" + endpoint}
+              download={data.name}
+            >
+              ↓ Download for VS Code
+            </a>
+          ) : data.canPublish ? (
+            <label>
+              Publish VSIX
+              <input
+                type="file"
+                accept=".vsix"
+                disabled={publishing}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (file) void upload(file);
+                }}
+              />
+            </label>
+          ) : (
+            <b>Extension pending</b>
+          )}
+          <span>{bytes(data.bytes)} · VSIX</span>
+          {issue && <Notice error>{issue}</Notice>}
+        </div>
+      </section>
+    );
   const Heading = compact ? "h2" : "h1";
   return (
     <>
@@ -72,6 +139,8 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
           <p>
             Build in local folders, review changes and run tests on your PC.
             Your model stays on your Nexus server.
+            {!compact &&
+              " From 0.1.4, connected clients check every 15 minutes and install verified updates when you close the app."}
           </p>
         </div>
         <div className="release-action">

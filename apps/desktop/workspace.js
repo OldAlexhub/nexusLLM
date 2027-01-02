@@ -8,6 +8,12 @@ await import(
     ? "./core/followups.js"
     : "../vscode/followups.js"
 );
+const shared = location.search === "?packaged" ? "./core/" : "../vscode/";
+await import(shared + "reply.js");
+const replyCss = document.createElement("link");
+replyCss.rel = "stylesheet";
+replyCss.href = shared + "reply.css";
+document.head.append(replyCss);
 let work,
   state = {},
   busy = false;
@@ -76,9 +82,9 @@ function mode() {
     Task: "Open Calculator then open Notepad",
   }[name];
 }
-function displayUpdate(next) {
+function displayUpdate(next, staged = false) {
   $("update").textContent = next
-    ? "↑ Update to " + next
+    ? (staged ? "On exit · v" : "↑ Update to ") + next
     : "v" + state.version + " · Check for updates";
   $("update").classList.toggle("primary", !!next);
 }
@@ -93,7 +99,7 @@ function render(s, action, error) {
     ),
   );
   if (!s.project) return;
-  displayUpdate(s.availableUpdate);
+  displayUpdate(s.availableUpdate, s.updateReady);
   $("project").textContent = s.project;
   $("access").value = s.access;
   $("scope").textContent = {
@@ -124,14 +130,11 @@ function render(s, action, error) {
       user.append(el("div", turn.names.join(" · "), "small"));
     messages.append(user, el("strong", "Nexus  /  " + turn.mode, "tag"));
     const reply = el("div", "", turn.failed ? "reply failed" : "reply");
-    turn.answer
-      .split("\x60\x60\x60")
-      .forEach((part, index) =>
-        reply.append(
-          index % 2 ? el("pre", part) : document.createTextNode(part),
-        ),
-      );
+    window.nexusReply.activity(messages, turn);
+    window.nexusReply.render(reply, turn.answer || "");
     messages.append(reply);
+    if (turn.interruption)
+      messages.append(el("div", turn.interruption, "failed"));
     follow.paused(turn, messages);
     if (turn.preview !== undefined)
       messages.append(el("pre", turn.preview || "(Empty file)"));
@@ -286,7 +289,7 @@ async function invoke(action, data) {
   if (action === "send") {
     $("welcome").hidden = true;
     $("live").textContent = data.prompt;
-    $("progress").textContent = "Checking access…";
+    window.nexusReply.status($("progress"), "Checking access…");
     bottom();
   } else if (action === "run")
     $("progress").textContent = "Running npm " + data + " on this PC…";
@@ -311,7 +314,7 @@ async function invoke(action, data) {
   } finally {
     work = undefined;
     lock(false);
-    $("progress").textContent = "";
+    window.nexusReply.status($("progress"), "");
   }
 }
 api.listen((value) => {
@@ -332,11 +335,11 @@ api.listen((value) => {
     return;
   }
   if (typeof value === "object" && "update" in value)
-    return displayUpdate(value.update);
-  if (typeof value === "string") $("progress").textContent = value;
+    return displayUpdate(value.update, value.staged);
+  if (typeof value === "string") window.nexusReply.status($("progress"), value);
   else {
-    $("live").textContent = value.text;
-    $("progress").textContent = "";
+    window.nexusReply.render($("live"), value.text, true);
+    window.nexusReply.status($("progress"), "");
     bottom();
   }
 });

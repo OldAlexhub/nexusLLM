@@ -3,8 +3,9 @@
   "displayName": "Nexus Companion",
   "icon": "icon.png",
   "description": "Chat with a self-hosted Nexus project, build files, research the web and guide Edge.",
-  "version": "0.5.0",
+  "version": "0.5.3",
   "activationEvents": [
+    "onStartupFinished",
     "onUri"
   ],
   "publisher": "old-alex-hub",
@@ -26,6 +27,17 @@
     }
   },
   "contributes": {
+    "configuration": {
+      "title": "Nexus Companion",
+      "properties": {
+        "nexus.automaticUpdates": {
+          "type": "boolean",
+          "scope": "application",
+          "default": true,
+          "description": "Install signed updates from the connected Nexus Studio. Open windows are never reloaded automatically."
+        }
+      }
+    },
     "commands": [
       {
         "command": "nexus.connect",

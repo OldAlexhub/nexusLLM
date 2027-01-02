@@ -866,7 +866,7 @@ export class Route {
     for (const token of text.match(/\d+(?:\.\d+)?/g) ?? [])
       this.checked.add(token);
   }
-  async *events(prepared: Prepared): AsyncGenerator<StreamEvent> {
+  async *events(prepared: Prepared, editorStream = false): AsyncGenerator<StreamEvent> {
     let exposed = false,
       corrected = false;
     for (;;) {
@@ -896,6 +896,23 @@ export class Route {
               yield ev;
             }
           }
+        }
+        // Only the streaming workspace builder understands incomplete source strings.
+        // Return length explicitly so it can resume before validating a complete file.
+        const schema = (params.responseFormat as {
+          json_schema?: { name?: string; schema?: { required?: string[] } };
+        } | undefined)?.json_schema;
+        if (
+          editorStream && this.r.selection && !this.partial && !inspect &&
+          schema?.name === "workspace" &&
+          schema.schema?.required?.length === 1 &&
+          schema.schema.required[0] === "content" &&
+          end?.finishReason === "length" && /^\s*\{\s*"content"\s*:\s*"/.test(text)
+        ) {
+          this.verification = "partial";
+          yield { type: "delta", content: text };
+          yield end;
+          return;
         }
         const verdict = inspect
           ? this.reasoning!.inspect(text, this.selected?.metric ?? null)

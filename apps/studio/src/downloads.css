@@ -56,7 +56,8 @@
   color: #d3e9e5;
   font-size: 0.82rem;
 }
-.release-action a.download-exe {
+.release-action a.download-exe,
+.release-action a.download-vsix {
   background: #93eed3;
   color: #10302e;
   padding: 12px 18px;
@@ -65,7 +66,8 @@
   text-decoration: none;
   border-radius: 10px;
 }
-.release-action a.download-exe:hover {
+.release-action a.download-exe:hover,
+.release-action a.download-vsix:hover {
   background: #bff9e8;
 }
 .release-steps {

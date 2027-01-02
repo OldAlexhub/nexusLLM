@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import { prepareClients, distributeClients } from "./build-clients.mjs";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -47,6 +48,7 @@ function run(script, args) {
   if (result.status !== 0)
     throw new Error(`${script} failed; no deployable release was produced.`);
 }
+await prepareClients();
 run("node_modules/typescript/bin/tsc", ["-p", "tsconfig.json", "--noEmit"]);
 await build({
   entryPoints: ["main", "migrate", "validate-config"].map((name) =>
@@ -151,6 +153,7 @@ writeFileSync(
     2,
   ),
 );
+distributeClients();
 console.log(
   "Complete release built: backend, Studio, PostgreSQL migrations, and configuration validator.",
 );

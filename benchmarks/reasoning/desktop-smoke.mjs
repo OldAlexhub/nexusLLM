@@ -119,11 +119,11 @@ try {
   await page.waitForSelector("#show");
   await page.screenshot({ path: resolve(".nxllm-dev/workspace-preview.png") });
   assert.equal(await page.inputValue("#access"), "Review");
-  const ask = async (text) => {
+  const ask = async (text, review = false) => {
     await page.fill("#prompt", text);
     await page.click("#send");
-    await page.waitForFunction(() =>
-      document.getElementById("send").textContent.includes("Send"),
+    await page.waitForSelector(
+      review ? "#review .primary:enabled" : "#send[aria-label='Send']:enabled",
     );
   };
   {
@@ -172,8 +172,16 @@ try {
   await ask("Hello, who built you ?");
   assert.match(
     await page.locator(".reply").last().innerText(),
-    /Mohamed Gad built NEXUS at Old Alex Hub/,
+    /Old Alex Hub, LLC developed the Nexus LLM application/,
   );
+  const beforeIntro = modelRequests.length;
+  await ask(
+    "Hello, what is your name and what do you do best, and who developed you?",
+  );
+  const intro = await page.locator(".reply").last().innerText();
+  assert.match(intro, /Nexus.*Old Alex Hub, LLC.*code/);
+  assert.doesNotMatch(intro, /Qwen|Alibaba|Mohamed Gad|base model/i);
+  assert.equal(modelRequests.length, beforeIntro);
   await ask("Remember that my project color is jade");
   await page.click("#new");
   await page.waitForSelector("#welcome");
@@ -232,7 +240,20 @@ try {
     await page.locator(".reply").last().innerText(),
     "Welcome to the workspace",
   );
-  await ask("Change the javascript project");
+  // Agent edits that include inspected workspace files need review even
+  // in Workspace mode. Check that nothing changes until the diff is applied.
+  await ask("Change the javascript project", true);
+  assert.equal(
+    readFileSync(join(root, "app.js"), "utf8"),
+    "console.log('sun');",
+  );
+  assert.match(await page.locator("#review").textContent(), /Edit app\.js/);
+  await page.click("#review .primary");
+  await page.waitForSelector("#send[aria-label='Send']:enabled");
+  assert.equal(
+    readFileSync(join(root, "app.js"), "utf8"),
+    "console.log('demo');",
+  );
   await page.selectOption("#access", "Review");
   await ask("Change the javascript project");
   await page.waitForSelector(".failed");

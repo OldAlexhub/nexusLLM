@@ -7,16 +7,35 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { AppContext } from "../../context";
 import { AppError } from "../../modules/shared";
 import { requireStudioHeader, requireUser } from "../helpers";
-import release from "../../../../desktop/release.json";
+import windows from "../../../../desktop/release.json";
+import companion from "../../../../vscode/release.json";
+type Release = Pick<
+  typeof windows,
+  "name" | "version" | "bytes" | "sha256" | "signature"
+>;
 
 export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
-  const dir = join(ctx.config.runtimeDir, "desktop-releases");
-  const stored = join(dir, release.sha256 + ".exe");
+  return {
+    ...registerFeed(app, ctx, false),
+    vscode: registerFeed(app, ctx, true),
+  };
+}
+
+function registerFeed(app: FastifyInstance, ctx: AppContext, editor: boolean) {
+  const release = editor ? companion : windows;
+  const path = editor ? "/api/studio/vscode" : "/api/studio/desktop";
+  const downloadPath = path + (editor ? "/vsix" : "/windows");
+  const suffix = editor ? ".vsix" : ".exe";
+  const dir = join(
+    ctx.config.runtimeDir,
+    editor ? "vscode-releases" : "desktop-releases",
+  );
+  const stored = join(dir, release.sha256 + suffix);
   const key =
     ctx.config.desktopDir &&
     join(ctx.config.desktopDir, "..", "update-key.pem");
   const verified = new Map<string, string>();
-  async function matches(file: string, expected = release) {
+  async function matches(file: string, expected: Release = release) {
     const stat = await lstat(file).catch(() => null);
     if (!stat?.isFile() || stat.size !== expected.bytes) return false;
     const id = [stat.ino, stat.mtimeMs, stat.ctimeMs, expected.sha256].join(
@@ -47,14 +66,20 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
         version.localeCompare(release.version, "en", { numeric: true }) <= 0 ||
         !Number.isSafeInteger(bytes) ||
         bytes < 1 ||
-        bytes > 512 * 1024 * 1024 ||
+        bytes > (editor ? 64 : 512) * 1024 * 1024 ||
         typeof sha256 !== "string" ||
         !/^[0-9a-f]{64}$/.test(sha256) ||
         typeof signature !== "string"
       )
         return;
       const signed = Buffer.from(
-        JSON.stringify(["nexus-win-x64", name, version, bytes, sha256]),
+        JSON.stringify([
+          editor ? "nexus-vscode" : "nexus-win-x64",
+          name,
+          version,
+          bytes,
+          sha256,
+        ]),
       );
       if (
         !verify(
@@ -66,7 +91,7 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
       )
         return;
       const info = { name, version, bytes, sha256, signature };
-      const file = join(dir, sha256 + ".exe");
+      const file = join(dir, sha256 + suffix);
       if (await matches(file, info)) return { file, info };
     } catch {
       // The manifest is optional, including on a server's first deployment.
@@ -77,7 +102,17 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
     if (next) return next;
     if (await matches(stored)) return { file: stored, info: release };
     const local =
-      ctx.config.desktopDir && join(ctx.config.desktopDir, release.name);
+      ctx.config.desktopDir &&
+      (editor
+        ? join(
+            ctx.config.desktopDir,
+            "..",
+            "..",
+            "vscode",
+            "dist",
+            release.name,
+          )
+        : join(ctx.config.desktopDir, release.name));
     if (local && (await matches(local))) return { file: local, info: release };
     return null;
   }
@@ -85,7 +120,7 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
     const result = await find();
     return { ...(result?.info ?? release), available: !!result };
   }
-  app.get("/api/studio/desktop", async (req) => {
+  app.get(path, async (req) => {
     const user = await requireUser(ctx, req);
     return {
       ...(await metadata()),
@@ -95,7 +130,11 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
   async function download(reply: FastifyReply) {
     const result = await find();
     if (!result)
-      throw AppError.notFound("The Windows installer for this release");
+      throw AppError.notFound(
+        editor
+          ? "The VS Code extension for this release"
+          : "The Windows installer for this release",
+      );
     const { file, info } = result;
     return reply
       .type("application/octet-stream")
@@ -106,11 +145,11 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
       .header("Content-Length", String(info.bytes))
       .send(createReadStream(file));
   }
-  app.get("/api/studio/desktop/windows", async (req, reply) => {
+  app.get(downloadPath, async (req, reply) => {
     await requireUser(ctx, req);
     return download(reply);
   });
-  app.post("/api/studio/desktop/windows", async (req) => {
+  app.post(downloadPath, async (req) => {
     requireStudioHeader(req);
     const user = await requireUser(ctx, req);
     if (user.platformRole !== "owner" || req.surface !== "private")
@@ -120,7 +159,10 @@ export function registerDesktop(app: FastifyInstance, ctx: AppContext) {
     const upload = await req.file({
       limits: { files: 1, fileSize: release.bytes + 1, fields: 0 },
     });
-    if (!upload) throw AppError.invalid("Select the Windows installer.");
+    if (!upload)
+      throw AppError.invalid(
+        editor ? "Select the VSIX package." : "Select the Windows installer.",
+      );
     await mkdir(dir, { recursive: true });
     const tmp = join(dir, randomUUID() + ".part");
     try {

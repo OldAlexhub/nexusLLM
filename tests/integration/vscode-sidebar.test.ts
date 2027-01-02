@@ -244,7 +244,20 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     await page.fill("#prompt", "Hello, who built you ?");
     await page.press("#prompt", "Enter");
     await page.waitForSelector(".reply:has-text('Old Alex Hub')");
-    expect(await page.locator(".reply").last().innerText()).not.toContain("Mohamed Gad");
+    expect(await page.locator(".reply").last().innerText()).not.toContain(
+      "Mohamed Gad",
+    );
+    const beforeIntro = requests.length;
+    await page.fill(
+      "#prompt",
+      "Hello, what is your name and what do you do best, and who developed you?",
+    );
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".reply:has-text('explaining complex topics')");
+    const intro = await page.locator(".reply").last().innerText();
+    expect(intro).toMatch(/Nexus.*Old Alex Hub, LLC.*code/);
+    expect(intro).not.toMatch(/Qwen|Alibaba|Mohamed Gad|base model/i);
+    expect(requests).toHaveLength(beforeIntro);
     await page.fill("#prompt", "Search the web who is Mohamed Gad");
     await page.press("#prompt", "Enter");
     await page.waitForSelector(".source:has-text('Documentation')");
@@ -342,6 +355,41 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     expect(await readFile(join(root, "index.html"), "utf8")).toContain(
       "result",
     );
+    await page.evaluate(() => {
+      const sample = document.createElement("div");
+      sample.id = "fold-test";
+      document.body.prepend(sample);
+      (window as any).nexusReply.render(
+        sample,
+        [
+          "---",
+          "### Steps to Set Up the Project",
+          "**Install Vite**",
+          "### src/App.jsx",
+          "\x60\x60\x60jsx",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "\x60\x60\x60",
+        ].join("\n"),
+      );
+      (window as any).nexusReply.activity(sample, {
+        steps: ["Compacted context"],
+        usage: { input: 41, output: 23 },
+      });
+    });
+    const sample = page.locator("#fold-test");
+    expect(await sample.locator("details:not([open])").count()).toBe(3);
+    for (const section of ["setup", "code", "activity"])
+      await sample
+        .locator(".nexus-" + section + " summary")
+        .evaluate((el: HTMLElement) => el.click());
+    expect(await sample.innerText()).toContain("Install Vite");
+    expect(await sample.innerText()).toContain("41 input tokens");
+    expect(await sample.locator("pre").textContent()).toContain("5\n6");
     expect(errors).toEqual([]);
   } finally {
     vi.unstubAllGlobals();

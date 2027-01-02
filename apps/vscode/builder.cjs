@@ -273,7 +273,6 @@ async function propose(
               }
             : manifestSchema,
           partial: true,
-          maxTokens: 440,
           prompt:
             spec +
             (attempt
@@ -350,8 +349,9 @@ async function propose(
       finished = false;
     const label =
       output.length + 1 + "/" + manifest.paths.length + " · " + file;
-    let failures = 0;
-    for (let i = 0; i < 16 && failures < 4; i++) {
+    let failures = 0,
+      rejected = 0;
+    while (failures < 4 && rejected < 4) {
       checkpoint.partial = { file, prefix, feedback };
       signal.throwIfAborted();
       let count = 0;
@@ -364,7 +364,6 @@ async function propose(
           signal,
           schema: fileSchema,
           partial: true,
-          maxTokens: 2400,
           emit: (token) => {
             count += token.length;
             if (count % 120 < token.length)
@@ -412,6 +411,7 @@ async function propose(
         const next = stitch(prefix, part);
         if (next.length > prefix.length) {
           prefix = next;
+          failures = 0;
           if (Buffer.byteLength(prefix) > 128000)
             throw Error("File exceeds the local source size limit: " + file);
           feedback = "";
@@ -427,7 +427,7 @@ async function propose(
       try {
         checkSource(file, content);
       } catch (e) {
-        failures++;
+        rejected++;
         prefix = "";
         feedback =
           "Your previous file failed a local check: " +
@@ -521,4 +521,4 @@ async function applyPlan(plan, dirty = () => false) {
     throw error;
   }
 }
-module.exports = { safePath, snapshot, propose, applyPlan };
+module.exports = { safePath, snapshot, propose, applyPlan, stitch };

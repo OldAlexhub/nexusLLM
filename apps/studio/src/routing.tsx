@@ -27,7 +27,10 @@ export function Execution({ x }: { x: Row }) {
       {x.reasoning && x.reasoning.strategy !== "direct" && (
         <section aria-label="Verification">
           <strong>
-            {x.reasoning.strategy} · {x.reasoning.confidence}
+            {x.reasoning.strategy === "verified"
+              ? "Evidence check"
+              : x.reasoning.strategy}{" "}
+            · {x.reasoning.confidence}
             {["low", "moderate", "high"].includes(x.reasoning.confidence)
               ? " confidence"
               : ""}

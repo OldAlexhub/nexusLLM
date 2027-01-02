@@ -1,5 +1,5 @@
 import {sourceQuery} from "../knowledge/references";
-import { organization } from "../../../../vscode/research.cjs";
+import { developer, organization, publicFollowup } from "../../../../vscode/research.cjs";
 import type { Route, Orchestrator } from "../orchestration";
 import type { Policy } from "../orchestration/policy";
 import { allocate, rerank } from "../orchestration/context";
@@ -54,7 +54,7 @@ export interface Citation {
 }
 
 function defaultInstructions(modelName: string): string {
-  return `You are Nexus, powered by the ${JSON.stringify(sanitizeData(modelName).slice(0, 120))} language model. Old Alex Hub, LLC developed the Nexus LLM application. Mohamed Gad founded and owns Old Alex Hub. The model comes from a separate developer. Qwen models come from the Qwen team. When asked who you are or what model you use, introduce yourself with your name and the model name above.
+  return `You are Nexus, powered by the ${JSON.stringify(sanitizeData(modelName).slice(0, 120))} language model. Old Alex Hub, LLC developed the Nexus LLM application. Answer questions about the app developer with Old Alex Hub, LLC. Use live research for biographies and people. Never infer a biography from product attribution. The model comes from a separate developer. Qwen models come from the Qwen team. When asked who you are or what model you use, introduce yourself with your name and the model name above.
 You help with questions, writing, code advice, and analysis of supplied files and knowledge. Use retrieved memory when provided. Be accurate, concise and natural; admit uncertainty. Use Markdown when helpful.
 The application can execute authorized skills and supplies their actual results. Never claim to have searched, calculated, read live data or performed an action unless a corresponding tool result is supplied. No unrestricted terminal or PC-control tool is available. Distinguish explanations, drafts, proposed actions and completed executions.
 For actions in the app, guide the user to the relevant page: Model Manager for local models; Knowledge Bases for documents; Memory for saved facts; Coding Workspace for reviewed edits and isolated JavaScript/TypeScript tests; Specialists for focused assistants; Agents and Automations for authorized tools; Training Center for reviewed adapters; System Settings for diagnostics and configuration. These workflows require their own setup, permissions and approvals.
@@ -892,6 +892,30 @@ export class ChatService {
       /^(?:(?:hey )?nexus[,!]?\s+)?(?:who (?:made|created|built) (?:you|(?:my|this) (?:personal )?(?:nexus )?(?:ai )?companion)|who(?: is|'s) your creator|am i your creator|did i (?:make|create|build) you)(?:,? and who (?:built|developed|created) (?:the )?nexus(?: llm)? (?:app|application))?[?.!]*$/i.test(
         userText,
       );
+    let routedQuestion = userText;
+    const previous = history.at(-2);
+    if (
+      personalChat &&
+      !input.routing &&
+      !input.kbIds?.length &&
+      input.allowResearch !== false &&
+      previous?.role === "assistant" &&
+      previous.status === "complete" &&
+      (previous.meta.skill === "research" ||
+        previous.meta.skill === "attribution")
+    ) {
+      const before = history.at(-3);
+      if (before?.role === "user") {
+        const follow = publicFollowup(userText, [
+          {
+            prompt: before.content,
+            answer: previous.content,
+            skill: previous.meta.skill,
+          },
+        ]);
+        if (follow) routedQuestion = "search online " + follow;
+      }
+    }
     const route =
       input.routing || (!input.agentConfig && (conv.agentId || conv.projectId))
         ? undefined
@@ -901,7 +925,7 @@ export class ChatService {
             conversationId: conv.id,
             agentId: conv.agentId,
             config: input.agentConfig,
-            query: userText,
+            query: routedQuestion,
             history,
             mode: input.routingMode,
             strategy: input.reasoningStrategy,
@@ -950,6 +974,10 @@ export class ChatService {
         yield { event: "memory_suggestions", data: { count: action.pending } };
       if (route?.reasoning?.update && !action.reply && !creatorQuestion)
         yield { event: "status", data: { message: route.reasoning.update } };
+      const publisher =
+        personalChat && !input.routing && !input.kbIds?.length
+          ? developer(userText)
+          : undefined;
       const company =
         personalChat && !input.routing
           ? organization(
@@ -964,6 +992,12 @@ export class ChatService {
           skill: "memory",
           text: action.reply,
           nextAction: { page: "Memory", label: "Review memory" },
+        };
+      else if (publisher)
+        direct = {
+          skill: "attribution",
+          model: "Nexus · product information",
+          text: publisher,
         };
       else if (company)
         direct = {
@@ -1021,7 +1055,7 @@ export class ChatService {
               : {}),
             signal: input.signal,
           },
-          userText,
+          routedQuestion,
           input.skill,
         );
       if (direct) {

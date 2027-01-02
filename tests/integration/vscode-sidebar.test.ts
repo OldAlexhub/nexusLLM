@@ -243,7 +243,8 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     );
     await page.fill("#prompt", "Hello, who built you ?");
     await page.press("#prompt", "Enter");
-    await page.waitForSelector(".reply:has-text('Mohamed Gad')");
+    await page.waitForSelector(".reply:has-text('Old Alex Hub')");
+    expect(await page.locator(".reply").last().innerText()).not.toContain("Mohamed Gad");
     await page.fill("#prompt", "Search the web who is Mohamed Gad");
     await page.press("#prompt", "Enter");
     await page.waitForSelector(".source:has-text('Documentation')");

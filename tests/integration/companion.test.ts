@@ -127,7 +127,7 @@ it("keeps profile fields private and clears them when removed", async () => {
   ).toBeUndefined();
   expect((await ctx.skills.runtime(tenantId)).companion).toBeUndefined();
   for (const question of [
-    "Who created you?",
+    "Who created this personal companion?",
     "Who created this personal companion, and who developed the Nexus LLM application?",
   ]) {
     const { id } = await ctx.chat.createConversation(tenantId, userId, {});

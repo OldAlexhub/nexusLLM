@@ -44,7 +44,8 @@ it("uses the original message for tools and respects explicit modes", () => {
   );
   expect(publicQuery("explain how to search the web")).toBeUndefined();
   expect(publicQuery("Search the web for cats\nprivate text")).toBeUndefined();
-  expect(identity("Hello, who built you ?")).toContain("Mohamed Gad");
+  expect(identity("Hello, who built you ?")).toContain("Old Alex Hub");
+  expect(identity("Who developed Nexus LLM?")).not.toContain("Mohamed Gad");
   expect(identity("Who made your model?")).toBeUndefined();
   expect(identity("who built YouTube?")).toBeUndefined();
 });

@@ -961,6 +961,11 @@ export function SkillsCenter({ integrations }: { integrations: ReactNode }) {
           />
           Allow web research for current-information questions
         </label>
+        <p>
+          Public name lookups can use an organization to distinguish people with
+          the same name. A follow-up search can reuse the public name or
+          organization from the recent discussion.
+        </p>
         <Action
           disabled={!provider || !!r.error || !zone.trim()}
           run={async () => {

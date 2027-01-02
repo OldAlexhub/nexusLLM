@@ -792,10 +792,22 @@ export class Controller {
         this.limitations.add("Conflicting provisions");
     }
     if (result.skill === "research" && result.runId) {
-      const sources = (result.data as { sources?: { kind: string }[] }).sources;
-      if (!sources?.some((x) => x.kind === "page_excerpt"))
+      const { sources, clarification } = (result.data ?? {}) as {
+        sources?: { kind: string; url: string }[];
+        clarification?: boolean;
+      };
+      if (clarification) this.limitations.add("Search subject unclear");
+      else if (!sources?.some((x) => x.kind === "page_excerpt"))
         this.limitations.add("No opened page evidence");
-      else this.methods.add("page excerpt review");
+      else {
+        this.methods.add("page excerpt review");
+        const hosts = new Set(
+          sources
+            .filter((x) => x.kind === "page_excerpt" && x.url)
+            .map((x) => new URL(x.url).hostname.replace(/^www\./, "")),
+        );
+        if (hosts.size === 1) this.limitations.add("One website only");
+      }
     }
     if (result.status === "needs_review")
       this.limitations.add("Review required");
@@ -805,7 +817,10 @@ export class Controller {
     this.assignment.state = outcome;
     const verified = this.claims.filter((c) => c.status === "verified").length;
     const confidence =
-      this.assignment.unknown.length || outcome === "failed"
+      this.limitations.has("No opened page evidence") ||
+      this.limitations.has("Search subject unclear") ||
+      this.assignment.unknown.length ||
+      outcome === "failed"
         ? "insufficient evidence"
         : this.limitations.size ||
             this.claims.some(

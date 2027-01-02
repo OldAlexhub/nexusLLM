@@ -38,13 +38,21 @@ Use **Test live search** to check the actual provider connection.
 
 In AI Workspace, ask a current-information question, such as “Find the latest
 Artemis mission news and compare sources” or “What is today's New York weather?”
-You can also supply public HTTPS pages to read or compare. Nexus sends the
-explicit query or URLs; it does not append private conversations, company
-documents or memory to search requests.
+You can also supply public HTTPS pages to read or compare. In personal chat,
+a follow-up such as “search the web about her” can reuse a public name from
+a recent request. Nexus asks for clarification when the reference is unclear.
+It sends the search terms or URLs without attaching messages, documents or
+saved memories.
 
-Answers link to retrieved sources and label full page excerpts separately from
-search snippets. A retrieval timestamp is not a publication date. Inaccessible
-pages remain labeled snippets; Nexus does not bypass access restrictions.
+Questions about who developed Nexus credit Old Alex Hub, LLC. Asking about
+Mohamed Gad by name requests live research with Old Alex Hub as the default
+affiliation. Specify a different organization if you mean someone else.
+An attribution or search snippet alone cannot support a biography. Nexus
+checks opened pages for the requested name and any supplied organization,
+including public profile information embedded in the page.
+
+Research answers cite relevant opened pages. A retrieval timestamp is different
+from a publication date. A search without page reading can show labeled snippets.
 If it cannot verify a generated summary against retrieved text, it shows the
 retrieved evidence instead. Failed or unconfigured providers cannot be replaced
 with invented search results. Project research has its own permission under

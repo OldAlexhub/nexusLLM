@@ -10,7 +10,7 @@ function webQuery(raw) {
   const text = raw
     .trim()
     .replace(
-      /^(?:(?:hi|hey|hello)(?: nexus)?[,\s]+|(?:can|could|would) you |please |nexus[,\s]+)+/i,
+      /^(?:(?:hi|hey|hello|ok|okay)(?: nexus)?[,\s]+|(?:can|could|would) you |please |nexus[,\s]+)+/i,
       "",
     );
   if (
@@ -20,6 +20,41 @@ function webQuery(raw) {
     !/^(?:search|browse) (?:the )?web\b/i.test(text)
   )
     return;
+  // Public, named biographical requests. Never forward surrounding instructions.
+  const bio = text
+    .replace(
+      /^(?:(?:who (?:is|was)|who['’]s|tell me (?:more )?about|(?:give|show) me (?:more )?(?:information|info|details) (?:on|about)|what (?:do you know|can you tell me) about|do you know|(?:a )?(?:bio|biography|background) of)\s+)/i,
+      "",
+    )
+    .replace(/[?!. ]+$/, "");
+  const [who, where, ...extra] = bio.split(/ (?:at|from|of) /i);
+  if (
+    who.toLowerCase() === publicFounder.name.toLowerCase() &&
+    where &&
+    !extra.length &&
+    !sensitive(where) &&
+    /^[\p{L}][\p{L}\p{N} &.'’-]{1,70}$/u.test(where) &&
+    !/\b(?:my|our|private|company directory|internal|local|client|customer|office|school|project|workspace|home|work)\b/i.test(
+      where,
+    )
+  )
+    return {
+      query: publicFounder.name + " at " + where,
+      explicit: false,
+      person: true,
+    };
+  const topic = bio.match(
+    /(?:['’]s| and (?:his|her|their)) (career|background|biography|projects|work|company|education)$/i,
+  );
+  if (
+    bio.slice(0, topic?.index).toLowerCase() ===
+    publicFounder.name.toLowerCase()
+  )
+    return {
+      query: [publicFounder.name, topic?.[1]].filter(Boolean).join(" "),
+      explicit: false,
+      person: true,
+    };
   const entity = ownership(text);
   if (entity)
     return {
@@ -213,6 +248,43 @@ function ownership(raw) {
     return;
   return match[1];
 }
+const publicFounder = Object.freeze({
+  name: "Mohamed Gad",
+  company: "Old Alex Hub",
+  url: "https://www.mohamedgad.com/oldalexhub",
+});
+function developer(raw) {
+  const text = raw
+    .trim()
+    .replace(
+      /^(?:(?:hi|hey|hello|ok|okay)(?: nexus)?[!,.\s]+|nexus[,\s]+|(?:can|could|would) you tell me (?:more )?(?:about )?|please |tell me (?:more )?(?:about )?|and )+/i,
+      "",
+    )
+    .replace(/[?.!\s]+$/, "");
+  const product = text.replace(
+    /(?:^| )(?:you|(?:the )?nexus(?: ai)?(?: workspace| ?llm)?(?: app| application)?|this (?:app|application|assistant))$/i,
+    "",
+  );
+  const built =
+    product !== text &&
+    (/^(?:who|(?:which|what) company) (?:made|built|created|developed|designed|programmed|coded)$|^who(?: is|['’]s) behind$/i.test(
+      product,
+    ) ||
+      /^(?:(?:who|what)(?: is| are|['’]s) )?(?:the )?(?:creators?|developers?|maker|company behind|team behind)(?: of)?$/i.test(
+        product,
+      ));
+  if (
+    built ||
+    /^(?:(?:who|what)(?: is| are|['’]s) )?(?:your|the|nexus['’]s) (?:creator|developers?|maker|development team)$/i.test(
+      text,
+    ) ||
+    /^who (?:were you|was nexus(?: llm)?) (?:built|developed|created) by$/i.test(
+      text,
+    ) ||
+    /^(?:(?:who|what)(?: is|['’]s) )?old alex hub(?:,? llc)?$/i.test(text)
+  )
+    return "Old Alex Hub, LLC developed the Nexus LLM application. Nexus includes chat, coding tools and web research. The underlying AI model depends on the server configuration.";
+}
 function organization(raw, previous) {
   const follow =
     /^(?:and )?who (?:owns|runs|founded|is behind) (?:it|that company|the company|them)\s*[?.!]*$/i.test(
@@ -228,8 +300,8 @@ function organization(raw, previous) {
     text: "Mohamed Gad is the founder and owner of Old Alex Hub, LLC [1]. Old Alex Hub developed the Nexus LLM application. The Qwen team developed Qwen2.5 [2].",
     sources: [
       {
-        title: "Mohamed Gad · Old Alex Hub",
-        url: "https://www.mohamedgad.com/oldalexhub",
+        title: publicFounder.name + " · " + publicFounder.company,
+        url: publicFounder.url,
         excerpt: "Mohamed Gad, founder and owner of Old Alex Hub LLC.",
       },
       {
@@ -240,4 +312,117 @@ function organization(raw, previous) {
     ],
   };
 }
-module.exports = { webQuery, organization, declinesWeb };
+
+// Resolve references only inside a plain public lookup. Prior answers may confirm
+// a public name, but cannot introduce arbitrary query terms, links or instructions.
+function reference(query) {
+  const text = query
+    .trim()
+    .replace(
+      /^(?:(?:about|for|on|more|information|info|details|find|tell|give|show|me|look|up|research|search|the|web|internet|online|background|biography|and|can|you|everything|know|what|do|who|is|does|where|did|has|all|work|profile|of|career|news|latest|life)[\s,:]+)+/i,
+      "",
+    );
+  if (
+    /^IT\s+(?:support|security|systems|infrastructure|department|services|jobs)\b/i.test(
+      text,
+    )
+  )
+    return;
+  return text.match(
+    /^(?:him|her|his|he|she|they|them|their|it|its|(?:this|that) (?:person|company|organization|business)|عنه|عنها|عنهم)(?=$|[\s,.?!])/i,
+  )?.[0];
+}
+function priorPublicSubject(query, turns) {
+  const ref = reference(query);
+  const company =
+    /^(?:it|its|(?:this|that) (?:company|organization|business))$/i.test(
+      ref || "",
+    );
+  for (const turn of turns.slice(-3).reverse()) {
+    const prompt = turn.prompt?.trim(),
+      reply = turn.answer?.slice(0, 550).replace(/[*_#]/g, "").trim();
+    if (
+      !prompt ||
+      !reply ||
+      prompt.length > 160 ||
+      sensitive(prompt) ||
+      declinesWeb(prompt) ||
+      /[\r\n]|\b(?:confidential|my|our|private|internal|client|patient|employee|customer|colleague|remember|memory|files?|document|project|team|contact|friend|coworker|family)\b/i.test(
+        prompt,
+      )
+    )
+      break;
+    if (developer(prompt) && reply.includes(publicFounder.company))
+      return company || /^(?:them|their|they)$/i.test(ref || "")
+        ? { name: publicFounder.company }
+        : undefined;
+    const intent = webQuery(prompt);
+    const prior = intent?.query || prompt;
+    const name = prior
+      .replace(/^(?:about|for|who is|who was|tell me (?:more )?about)\s+/i, "")
+      .replace(/[?.!\s]+$/, "");
+    const clean = name.replace(/ (?:owner|founder) official$/i, "");
+    if (
+      /^[\p{L}][\p{L}’'-]+(?: [\p{L}][\p{L}’'-]+){1,4}$/u.test(clean) &&
+      !/\b(?:and|or|the|my|for|with|your|our|their|this|that|about|new|search|tell|me|who|what|why|from|how|more|give|him|her|them|you|it)\b/i.test(
+        clean,
+      ) &&
+      (/^(?:who is |who was |tell me (?:more )?about )/i.test(prompt) || intent)
+    ) {
+      if (company && name !== clean) return { name: clean };
+      const parts = clean.split(/ (?:at|of|from) /i);
+      if (
+        name === clean &&
+        parts.every((part) => reply.toLowerCase().includes(part.toLowerCase()))
+      ) {
+        // Only reuse an affiliation the user included in a public request.
+        if (clean.toLowerCase() === publicFounder.name.toLowerCase())
+          return company ? { name: publicFounder.company } : publicFounder;
+        if (parts.length === 2)
+          return company
+            ? { name: parts[1] }
+            : { name: parts[0], company: parts[1] };
+        if (!company) return { name: clean };
+      }
+    }
+    if (
+      !reference(prior) &&
+      !organization(prompt) &&
+      !/^who (?:owns|runs|founded) it\??$/i.test(prompt)
+    )
+      break;
+    if (
+      reply.startsWith(publicFounder.name + " ") &&
+      reply.includes(publicFounder.company)
+    )
+      return company ? { name: publicFounder.company } : publicFounder;
+    if (!reference(prior)) break;
+  }
+}
+// Continue a public lookup only after a successful research or attribution turn.
+// Normal conversation, file context, and failed searches do not start a lookup.
+function publicFollowup(prompt, turns) {
+  if (
+    !/^(?:please )?(?:tell me more about|what else (?:do you know|can you tell me) about|more (?:info |information )?about) (?:him|her|them|that person|that company)\s*[?.!]*$/i.test(
+      prompt.trim(),
+    )
+  )
+    return;
+  const last = turns.at(-1);
+  if (!last || !["research", "attribution"].includes(last.skill)) return;
+  const subject = priorPublicSubject(prompt, turns);
+  if (!subject) return;
+  return (
+    "about " + subject.name + (subject.company ? " at " + subject.company : "")
+  );
+}
+module.exports = {
+  webQuery,
+  organization,
+  declinesWeb,
+  publicFounder,
+  developer,
+  reference,
+  priorPublicSubject,
+  publicFollowup,
+};

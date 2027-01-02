@@ -361,12 +361,19 @@ export function auditAnswer(answer: string, sources: string[]) {
   return claims;
 }
 export function reviewWeb(sources: WebSource[], q: string) {
-  const terms = q.toLowerCase().match(/[\p{L}]{4,}/gu) ?? [];
-  const pages = sources.filter(
-    (s) =>
-      s.kind === "page_excerpt" &&
-      (!terms.length || terms.some((t) => s.excerpt.toLowerCase().includes(t))),
+  const terms = (q.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []).filter(
+    (t) =>
+      !/^(?:the|from|that|this|with|for|and|about|him|her|them|his|their|these|more|search|web|online|please|tell|give|who|what|how|where|when|can|you|me|sources?|cite|compare|find|current|is|are|of|on|in|to|latest|show|information|details|official)$/.test(
+        t,
+      ),
   );
+  const pages = sources.filter((s) => {
+    if (s.kind !== "page_excerpt") return false;
+    const words = new Set(
+      s.excerpt.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [],
+    );
+    return terms.some((term) => words.has(term));
+  });
   const hosts = new Set(
     pages.map((x) => new URL(x.url).hostname.replace(/^www\./, "")),
   );
@@ -383,6 +390,7 @@ export function reviewWeb(sources: WebSource[], q: string) {
   );
   const dates = map.claims.filter((c) => c.effective || c.published);
   return {
+    pages,
     enough: hosts.size >= 2 && !map.conflict,
     summary: [
       pages.length +

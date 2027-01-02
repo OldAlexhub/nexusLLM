@@ -81,17 +81,16 @@ export async function researchAnswer(
         const verified = parsed.claims.filter(
           (c) =>
             norm(sources[c.source - 1]!.excerpt).includes(norm(c.quote)) &&
-            (!s.checks ||
-              (sources[c.source - 1]!.kind === "page_excerpt" &&
-                sourceContainsQuote(sources[c.source - 1]!.excerpt, c.quote) &&
-                (c.text.match(/-?\d+(?:\.\d+)?%?/g) ?? []).every((v) =>
-                  (
-                    c.quote.match(/-?\d+(?:\.\d+)?%?/g) ?? Array<string>()
-                  ).includes(v),
-                ) &&
-                [...c.text.matchAll(/["“]([^"”]+)["”]/g)].every((m) =>
-                  norm(c.quote).includes(norm(m[1]!)),
-                ))),
+            sources[c.source - 1]!.kind === "page_excerpt" &&
+            sourceContainsQuote(sources[c.source - 1]!.excerpt, c.quote) &&
+            (c.text.match(/-?\d+(?:\.\d+)?%?/g) ?? []).every((v) =>
+              (c.quote.match(/-?\d+(?:\.\d+)?%?/g) ?? Array<string>()).includes(
+                v,
+              ),
+            ) &&
+            [...c.text.matchAll(/["“]([^"”]+)["”]/g)].every((m) =>
+              norm(c.quote).includes(norm(m[1]!)),
+            ),
         );
         if (!verified.length) continue;
         return verified.map((c) => `${c.text} [${c.source}]`).join("\n\n");

@@ -148,7 +148,14 @@ function sources(meta) {
       excerpt: excerpt?.slice(0, 400),
     }));
 }
-const { webQuery, organization } = require("./research.cjs");
+const {
+  webQuery,
+  organization,
+  developer,
+  reference,
+  priorPublicSubject,
+  publicFollowup,
+} = require("./research.cjs");
 function publicQuery(prompt) {
   return webQuery(prompt)?.query;
 }
@@ -160,12 +167,12 @@ function identity(prompt) {
       "",
     )
     .replace(/[?.!\s]+$/, "");
-  if (
-    /^(?:who (?:made|built|created|developed|designed|programmed) (?:you|nexus(?: ai)?(?: workspace| llm)?|this (?:app|assistant))|who(?: is|'s|’s) your (?:creator|developer|maker)|who are you)$/i.test(
-      text,
-    )
-  )
-    return "I’m NEXUS. Mohamed Gad built NEXUS at Old Alex Hub, LLC. I use the AI model configured on your NEXUS server.";
+  return (
+    developer(prompt) ??
+    (/^who are you$/i.test(text)
+      ? "I’m NEXUS, an AI assistant from Old Alex Hub, LLC. I use the AI model configured on your NEXUS server."
+      : undefined)
+  );
 }
 async function research(connection, query, signal, direct) {
   if (!query.trim() || query.length > 500)
@@ -191,6 +198,18 @@ async function research(connection, query, signal, direct) {
   );
   if (data.nexus?.execution) connection.onExecution?.(data.nexus.execution);
   const citations = sources(data.nexus);
+  if (
+    direct &&
+    data.nexus?.skill === "research" &&
+    !citations?.length &&
+    data.nexus?.status === "needs_review"
+  ) {
+    direct.skill = "research";
+    direct.answer =
+      data.choices?.[0]?.message?.content ||
+      "I couldn't verify a matching web page.";
+    return [];
+  }
   if (data.nexus?.skill !== "research" || !citations?.length)
     throw Error(
       "No verified web sources. Check the project's Web research permission and SearXNG, or change the query.",
@@ -228,6 +247,7 @@ async function respond(
   if (plain && turn.mode === "Chat") {
     const company = organization(prompt, history?.at(-1)?.answer);
     if (company) {
+      turn.skill = "attribution";
       turn.sources = company.sources.map((source, i) => ({
         ...source,
         number: i + 1,
@@ -253,13 +273,35 @@ async function respond(
         : "Web research isn’t enabled in this published project. Check Web research and public queries in Studio.");
     }
   }
-  const search = turn.query || (turn.web !== false && publicQuery(prompt));
+  const intent = turn.web !== false && webQuery(prompt);
+  const turns = (history || [])
+    .slice(-3)
+    .map((t) => (t.mode && t.mode !== "Chat" ? {} : t));
+  const followup =
+    plain &&
+    turn.mode === "Chat" &&
+    turn.web !== false &&
+    publicFollowup(prompt, turns);
+  let search = turn.query || intent?.query || followup;
   if (search) {
-    progress("Searching the web for “" + search + "”…");
     const direct =
       plain &&
       turn.mode === "Chat" &&
-      (webQuery(prompt)?.explicit || /^who\b|^and who\b/i.test(prompt));
+      (followup ||
+        intent?.explicit ||
+        intent?.person ||
+        /^who\b|^and who\b/i.test(prompt));
+    if (reference(search)) {
+      const subject = direct && priorPublicSubject(search, turns);
+      if (!subject)
+        return (turn.answer =
+          "Who should I look up? Please give me a public name or organization.");
+      search =
+        "about " +
+        subject.name +
+        (subject.company ? " at " + subject.company : "");
+    }
+    progress("Searching the web for “" + search + "”…");
     turn.sources = await research(
       connection,
       search,

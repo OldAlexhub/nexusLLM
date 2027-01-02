@@ -41,6 +41,7 @@ import { scienceSkill } from "./science-skill";
 import { mediaInput, mediaSkill } from "./media";
 import { reviewWeb } from "../reasoning/evidence";
 import { researchAnswer } from "./research-answer";
+import { personLookup } from "./web-subject";
 import { desktopIntent } from "./desktop";
 import type { NamedSource } from "../knowledge";
 import {
@@ -265,13 +266,41 @@ export class Skills {
           throw AppError.forbidden(
             "External research is disabled for this conversation or project. Review its research permission first.",
           );
+        const lookup =
+          input.operation === "search" && input.query
+            ? personLookup(
+                input.query,
+                s.userId &&
+                  s.conversationId &&
+                  !s.config &&
+                  !s.apiKeyId &&
+                  !s.projectId &&
+                  !s.agentId &&
+                  !s.kbIds?.length
+                  ? s.policyHistory
+                  : [],
+              )
+            : undefined;
+        if (lookup === null)
+          return {
+            text: "Who should I look up? Please give me a public name or organization so I can search for the right match.",
+            status: "needs_review",
+            data: { sources: [], clarification: true },
+          };
+        if (lookup) input = { ...input, query: lookup.query, readPages: true };
         const provider = await this.provider();
         if (provider.managed) {
           provider.url = await this.ctx.managedSearch.ensure();
           provider.allowPrivateProvider = true;
         }
-        let result = await research(provider, input, s.signal);
+        const result = await research(
+          provider,
+          input,
+          s.signal,
+          lookup?.subject,
+        );
         if (
+          !lookup &&
           s.checks &&
           input.query &&
           input.operation === "search" &&
@@ -307,50 +336,102 @@ export class Skills {
                   (v, i) => combined.findIndex((x) => x.url === v.url) === i,
                 )
                 .slice(0, 6);
-              if (sources.length)
-                result = {
-                  ...result,
-                  sources,
-                  text: sources
-                    .map(
-                      (v, i) =>
-                        "[" +
-                        (i + 1) +
-                        "] " +
-                        v.title +
-                        "\n\n" +
-                        v.excerpt +
-                        "\n\n" +
-                        v.url +
-                        " · " +
-                        v.retrievedAt +
-                        " · " +
-                        v.kind,
-                    )
-                    .join("\n\n"),
-                };
+              if (sources.length) result.sources = sources;
             } catch {
               s.signal.throwIfAborted();
-              result.text += "\nAdditional source retrieval failed.";
             }
           }
-          result.text =
-            reviewWeb(result.sources, query).summary + "\n\n" + result.text;
         }
+        if (input.operation === "search" && input.query && input.readPages) {
+          const pages = reviewWeb(result.sources, input.query).pages;
+          if (!pages.length) {
+            const target = lookup
+              ? " for " +
+                lookup.subject.name +
+                (lookup.subject.company
+                  ? " (" + lookup.subject.company + ")"
+                  : "")
+              : "";
+            const text =
+              "I couldn't verify any relevant web pages" +
+              target +
+              ". I left out unrelated results and unopened snippets." +
+              (lookup
+                ? " Another public affiliation or a specific topic could narrow the search."
+                : "");
+            return {
+              text,
+              status: "needs_review",
+              data: { ...result, text, sources: [] },
+              citations: [],
+            };
+          }
+          if (
+            lookup &&
+            !lookup.subject.company &&
+            pages.length > 1 &&
+            new Set(
+              pages
+                .map((page) => page.affiliation?.toLowerCase())
+                .filter(Boolean),
+            ).size > 1
+          )
+            return {
+              text:
+                "I found different profiles for " +
+                lookup.subject.name +
+                ". Which organization or field do you mean?",
+              status: "needs_review",
+              data: { sources: [], clarification: true },
+              citations: [],
+            };
+          result.sources = pages;
+          result.text = pages
+            .map(
+              (v, i) =>
+                "[" +
+                (i + 1) +
+                "] " +
+                v.title.replace(/[\[\]<>]/g, "") +
+                "\n\n" +
+                v.excerpt.slice(0, 650) +
+                "\n\n" +
+                v.url,
+            )
+            .join("\n\n");
+        }
+        const hasPage = result.sources.some(
+          (source) => source.kind === "page_excerpt",
+        );
+        const profile = result.sources.findIndex(
+          (source) => source.profileSummary,
+        );
         const answer =
-          meter(s).remaining < 32
-            ? null
-            : await researchAnswer(
-                this.ctx,
-                result.sources,
-                input.query ??
-                  `Read and compare these sources: ${input.urls?.join(", ")}`,
-                s,
-              );
+          profile >= 0
+            ? result.sources[profile]!.profileSummary +
+              " [" +
+              (profile + 1) +
+              "]"
+            : !hasPage || meter(s).remaining < 32
+              ? null
+              : await researchAnswer(
+                  this.ctx,
+                  result.sources,
+                  input.query ??
+                    `Read and compare these sources: ${input.urls?.join(", ")}`,
+                  s,
+                );
         return {
-          text: answer
-            ? answer + "\n\nSources and retrieved evidence:\n\n" + result.text
-            : result.text,
+          status: hasPage ? "complete" : "needs_review",
+          text: lookup
+            ? (answer ??
+              "I found " +
+                lookup.subject.name +
+                " in these public sources.\n\n" +
+                result.text)
+            : answer
+              ? answer + "\n\nSources and retrieved evidence:\n\n" + result.text
+              : result.text,
           data: result,
           citations: result.sources.map((source, i) => ({
             index: i + 1,

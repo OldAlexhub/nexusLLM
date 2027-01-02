@@ -5,6 +5,12 @@ import { Worker } from "node:worker_threads";
 import { z } from "zod";
 import { endpoint, publicLookup } from "../integrations/transport";
 import { AppError } from "../shared";
+import { publicFounder } from "../../../../vscode/research.cjs";
+import {
+  matchesSubject,
+  subjectExcerpt,
+  type PublicSubject,
+} from "./web-subject";
 
 export const providerSchema = z.object({
   managed: z.boolean().default(false),
@@ -31,7 +37,48 @@ export type WebSource = {
   excerpt: string;
   retrievedAt: string;
   kind: "search_snippet" | "page_excerpt";
+  profileSummary?: string;
+  affiliation?: string;
 };
+type Page = {
+  title: string;
+  text: string;
+  profiles?: Array<{
+    name: string;
+    company: string;
+    founder: boolean;
+    roles: string[];
+    topics: string[];
+  }>;
+};
+
+function profileSummary(page: Page, subject: PublicSubject) {
+  const match = page.profiles?.find(
+    (p) =>
+      p.name.toLowerCase() === subject.name.toLowerCase() &&
+      matchesSubject(subject, p.name + " " + p.company),
+  );
+  if (!match) return;
+  const list = new Intl.ListFormat("en");
+  return {
+    affiliation: match.company,
+    summary: [
+      "The public profile lists " +
+        match.name +
+        (match.founder ? " as the founder of " : " as working for ") +
+        match.company +
+        ".",
+      match.roles.length
+        ? "The roles listed are " + list.format(match.roles) + "."
+        : "",
+      match.topics.length
+        ? "The profile mentions work in " + list.format(match.topics) + "."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
 
 export function providerUrl(config: ResearchProvider): URL {
   if (!config.url)
@@ -186,7 +233,7 @@ async function extractPage(
   html: string,
   url: string,
   signal: AbortSignal,
-): Promise<{ title: string; text: string }> {
+): Promise<Page> {
   if (parsing >= 2)
     throw AppError.unavailable(
       "Two webpages are being processed. Retry shortly.",
@@ -202,10 +249,7 @@ async function extractPage(
         },
       });
       let settled = false;
-      const done = (
-        error?: Error,
-        result?: { title: string; text: string },
-      ) => {
+      const done = (error?: Error, result?: Page) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
@@ -251,6 +295,7 @@ export async function research(
   config: ResearchProvider,
   input: z.infer<typeof researchInput>,
   signal: AbortSignal,
+  subject?: PublicSubject,
 ) {
   if (!config.enabled)
     throw AppError.unavailable(
@@ -297,9 +342,38 @@ export async function research(
       throw AppError.invalid(
         "The response does not match the SearXNG search API.",
       );
-    for (const result of parsed.data.results.slice(0, 12)) {
+    const candidates = parsed.data.results.slice(0, 12);
+    if (subject) {
+      const rank = (item: (typeof candidates)[number]) =>
+        Number(
+          matchesSubject(subject, item.title + " " + (item.content ?? "")),
+        ) *
+          2 +
+        Number(matchesSubject({ name: subject.name }, item.title));
+      candidates.sort((left, right) => rank(right) - rank(left));
+      // A known public product page is an additional candidate, never evidence
+      // on its own. Fetch and verify it exactly like any other search result.
+      if (
+        subject.name === publicFounder.name &&
+        subject.company === publicFounder.company
+      )
+        candidates.unshift({
+          title: subject.name + " · " + subject.company,
+          url: publicFounder.url,
+        });
+    }
+    for (const result of candidates) {
+      if (
+        subject &&
+        !matchesSubject(
+          { name: subject.name },
+          result.title + " " + (result.content ?? ""),
+        )
+      )
+        continue;
       try {
         const sourceUrl = endpoint(result.url);
+        if (sources.some((source) => source.url === sourceUrl.href)) continue;
         await publicLookup(sourceUrl.hostname, signal);
         sources.push({
           title: result.title.slice(0, 200),
@@ -311,26 +385,63 @@ export async function research(
           kind: "search_snippet",
         });
       } catch {
+        signal.throwIfAborted();
         continue;
       }
-      if (sources.length === 5) break;
+      if (sources.length === (subject ? 3 : 5)) break;
     }
     if (input.readPages)
-      for (const source of sources.slice(0, 2)) {
+      for (const source of sources.slice(0, subject ? 3 : 2)) {
         try {
           const page = await fetchWeb(new URL(source.url), signal);
-          const parsed =
+          const parsed: Page =
             page.type === "text/plain"
-              ? { text: page.text }
+              ? { title: source.title, text: page.text }
               : await extractPage(page.text, source.url, signal);
-          if (parsed.text.trim()) {
-            source.excerpt = parsed.text.slice(0, 8000);
+          if (subject) {
+            const profile = profileSummary(parsed, subject);
+            if (profile) {
+              source.affiliation = profile.affiliation;
+              source.profileSummary = profile.summary;
+              source.excerpt = profile.summary;
+              source.kind = "page_excerpt";
+              continue;
+            }
+          }
+          if (
+            subject &&
+            parsed.profiles?.some((p) =>
+              matchesSubject({ name: subject.name }, p.name),
+            )
+          )
+            continue;
+          const excerpt = subject
+            ? subjectExcerpt(subject, parsed.text)
+            : parsed.text.slice(0, 8000);
+          if (excerpt?.trim()) {
+            source.excerpt = excerpt;
             source.kind = "page_excerpt";
           }
         } catch {
           signal.throwIfAborted(); /* Restrictions and unavailable pages remain accurately labeled snippets. */
         }
       }
+    if (subject) {
+      // A search title (including a curated URL) cannot substantiate identity.
+      const pages = sources.filter(
+        (source, index) =>
+          source.kind === "page_excerpt" &&
+          !sources
+            .slice(0, index)
+            .some(
+              (other) =>
+                other.kind === "page_excerpt" &&
+                other.excerpt === source.excerpt &&
+                new URL(other.url).hostname === new URL(source.url).hostname,
+            ),
+      );
+      sources.splice(0, sources.length, ...pages);
+    }
   } else {
     if (!input.urls?.length)
       throw AppError.invalid("Choose public HTTPS webpages to read.");
@@ -364,7 +475,10 @@ export async function research(
           )
           .join("\n\n---\n\n")
       : "The configured provider returned no supported public results. No answer or citation has been invented.",
-    disclosure:
-      "Only the explicit query or URL is sent; conversation history, company documents and memory are not appended.",
+    disclosure: subject
+      ? "The public search used " +
+        input.query +
+        ". A public name or organization may come from the recent discussion. No messages, documents or saved memories were attached."
+      : "Only the explicit query or URL is sent; conversation history, company documents and memory are not appended.",
   };
 }

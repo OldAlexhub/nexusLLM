@@ -4,7 +4,7 @@ import type { Logger } from "../shared";
 import type { Settings } from "../tenancy";
 import { hardwareSnapshot } from "./hardware";
 import { EngineRuntime, type Accelerator } from "./runtime";
-import { WorkerPool, type ResourceBudget } from "./workers";
+import { hostReserveBytes, WorkerPool, type ResourceBudget } from "./workers";
 
 export * from "./gguf";
 export * from "./hardware";
@@ -32,12 +32,10 @@ export const DEFAULT_RESOURCE_SETTINGS: ResourceSettings = {
   accelerator: "cpu",
 };
 
-const GB = 1024 ** 3;
-
 /**
  * Nexus Engine facade: native runtime + worker pool + the resource budget that protects other Nexus applications.
  * The automatic RAM budget is at most half of physical memory and never more than what is currently available
- * (plus what Nexus LLM itself already holds) minus a 1.5 GB reserve.
+ * (plus resident workers) minus the shared host reserve.
  */
 export class Engine {
   readonly runtime: EngineRuntime;
@@ -72,8 +70,11 @@ export class Engine {
   async budget(): Promise<ResourceBudget & { capacityBytes: number }> {
     const s = await this.resourceSettings();
     const total = os.totalmem();
-    const held = this.pool ? this.pool.usedBytes() : 0;
-    const available = Math.max(0, os.freemem() + held - 1.5 * GB);
+    // A second request can arrive while the first model is still loading.
+    // Its plan already counts against usedBytes, but the RAM may still be free.
+    const held = this.pool ? this.pool.readyBytes() : 0;
+    const reserve = hostReserveBytes(total);
+    const available = Math.max(0, os.freemem() + held - reserve);
     const auto = Math.min(total * 0.5, available);
     const configured = s.ramBudgetMb ?? this.config.limits.ramBudgetMb;
     const capacityBytes = Math.floor(
@@ -91,10 +92,12 @@ export class Engine {
     );
     return {
       capacityBytes,
+      hostReserveBytes: reserve,
+      cpuOnly: s.accelerator === "cpu",
       ceilingBytes: Math.max(
         0,
         Math.min(
-          total - 1.5 * GB,
+          total - reserve,
           configured ? configured * 1024 * 1024 : total * 0.5,
         ) - this.externalReserved,
       ),
@@ -122,7 +125,7 @@ export class Engine {
         const budget = await this.budget();
         if (
           this.pool.usedBytes() + bytes <= budget.ramBytes &&
-          os.freemem() >= bytes + 1.5 * GB
+          os.freemem() >= bytes + hostReserveBytes()
         )
           break;
         await new Promise((resolve) => setTimeout(resolve, 250));
@@ -135,7 +138,7 @@ export class Engine {
         const budget = await this.budget();
         return (
           this.pool.usedBytes() + this.externalReserved <=
-            budget.capacityBytes && os.freemem() >= bytes + 1.5 * GB
+            budget.capacityBytes && os.freemem() >= bytes + hostReserveBytes()
         );
       });
       if (!fits)

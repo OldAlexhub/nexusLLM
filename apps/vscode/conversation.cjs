@@ -91,6 +91,7 @@ function excerpt(turn) {
 function appendTurn(thread, turn) {
   const previous = thread.turns;
   if (previous.length >= 30) {
+    for (const old of previous.slice(0, -29)) rememberBuild(thread, old);
     const old = [
       ...(thread.compact || []),
       ...previous.slice(0, -29).filter(eligible).map(excerpt),
@@ -544,7 +545,45 @@ async function describe(connection, attachment, question, signal) {
     throw Error("Project could not analyze this image.");
   return result;
 }
+// Pin a bounded file index when a completed build leaves the chat window.
+// No file bodies, process IDs, preview URLs or terminal output are archived.
+function rememberBuild(thread, turn) {
+  const record = turn.written;
+  if (!record?.root || !record.files?.length) return;
+  const prior =
+    thread.buildIndex?.root === record.root ? thread.buildIndex : null;
+  const files = new Map(prior?.files.map((f) => [f.name, f]));
+  for (const { name, digest } of record.files) {
+    files.delete(name);
+    files.set(name, { name, digest });
+  }
+  thread.buildIndex = {
+    root: record.root,
+    goal: prior?.goal || turn.prompt.slice(0, 300),
+    files: [...files.values()].slice(-100),
+  };
+}
+function buildHistory(thread, root) {
+  const history = thread.turns.slice();
+  const saved = thread.buildIndex;
+  if (root && saved?.root === root)
+    history.unshift({
+      local: true,
+      prompt: saved.goal,
+      written: { root, files: saved.files },
+    });
+  return history;
+}
+function continuingProject(thread, root) {
+  return (
+    !!root &&
+    (thread?.buildIndex?.root === root ||
+      !!thread?.turns.some((t) => t.written?.root === root))
+  );
+}
 module.exports = {
+  buildHistory,
+  continuingProject,
   displayTurns,
   readStream,
   recordUsage,

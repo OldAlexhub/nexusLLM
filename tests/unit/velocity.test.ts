@@ -107,7 +107,7 @@ async function prepare(
   label = "one",
   fileSize = 0,
 ) {
-  vi.stubEnv("NEXUS_VELOCITY_FRAGMENTS", flag);
+  vi.stubEnv("NXLLM_VELOCITY_FRAGMENTS", flag);
   let reads = 0,
     serializations = 0;
   const memory = {

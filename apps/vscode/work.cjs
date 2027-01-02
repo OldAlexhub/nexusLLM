@@ -111,7 +111,8 @@ class Work {
 // Leave pending messages in history after a failure, cancellation or review.
 // The next turn inherits remaining messages once it has actually been accepted.
 function pending(turn) {
-  if (turn?.failed || turn?.local || !turn?.queued?.length) return;
+  if (turn?.failed || (turn?.local && !turn.analysis) || !turn?.queued?.length)
+    return;
   return {
     mode: ["Chat", "Plan"].includes(turn.requestedMode)
       ? turn.requestedMode

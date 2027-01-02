@@ -8,6 +8,22 @@ The file list updates as Nexus plans, writes and checks drafts. A checked draft 
 
 After a successful write, expand **View changes** to see files and line counts for that save. Replacing a line counts as one removal and one addition. Chat examples and unsaved drafts never count as saved edits. In VS Code, select a filename to open it or **Diff** to compare the saved version with its original. Native comparisons are kept in memory for the last four saves in the current session. Older chats keep file names and any recorded counts.
 
+### Continue or preview a project
+
+Keep using the same conversation and folder. When older turns leave the 30-turn window, Nexus retains a short goal and up to 100 file names and content hashes from completed builds. It checks current files before reuse. Changed or unsaved files still need review. A new conversation starts with its own history.
+
+In VS Code, ask “How do I run this code?” in a folder whose package.json declares Vite and a plain `vite` dev script. Nexus reads the saved manifest and offers **Run project**. Eligible new builds offer **Save and run** in Workspace mode or **Apply and run** during review. You can also say “Run it” in Agent mode.
+
+Approve only projects you trust. These tasks require npm on the local PATH. Nexus installs missing dependencies with lifecycle scripts disabled, starts the dev server on loopback and checks Vite, the home page and supported entry scripts before opening the browser. Project code and Vite configuration still execute with your permissions. Use **Stop preview** to end the task. These checks do not exercise every UI interaction.
+
+### Rank a local table
+
+Choose Review or Workspace. In VS Code, open a saved CSV or TSV in the selected folder and ask “Give me the top 10 videos by views.” You can also include its path in the question in either client. If the folder contains several tables, name one or use the active editor. Local analysis accepts files up to 64 MiB. The smaller attachment limits still apply to chat uploads.
+
+For video exports Nexus sums views across rows by content ID, falling back to the title when an ID is missing. Ask for “top 10 rows by Views” to rank individual records. You can also specify another numeric column. Rankings support 1–1,000 items and show the first 25 in chat. Check the skipped row count for totals and invalid values.
+
+Follow with “Save that to a new Excel file.” The workbook includes the ranking and a summary. Nexus checks for changes to the source, creates a new name if necessary and offers **Show workbook**. Table processing stays local. The project connection authorizes the action without receiving the rows.
+
 ## Measure a reply
 
 Turn on **Response timing** from **More actions** in the VS Code sidebar or the Windows app's sidebar. Expand **Activity** for a completed chat answer to see the first nonblank text and total time, including continuations. The clock starts when the client begins the completion request, after any earlier file or tool work. Timings stay in memory. The control starts off. For the separate Studio controls, see [Velocity in Studio](STUDIO_VELOCITY.md).

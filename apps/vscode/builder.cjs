@@ -128,6 +128,7 @@ function checkSource(file, content) {
   )
     throw Error("Expected unfenced source for " + file);
   if (/\.json$/i.test(file)) JSON.parse(content);
+  if (/\.[jt]sx$/i.test(file)) require("./checks.cjs").checkJsx(file, content);
   const scripts = /\.(?:cjs|js)$/i.test(file)
     ? [content]
     : /\.html?$/i.test(file)
@@ -393,7 +394,7 @@ async function propose(
             "Handle normal and error cases. Never hardcode results. Preserve existing behavior outside the request.",
 
             manifest.paths.some((name) => /\.(?:jsx|tsx)$/i.test(name))
-              ? "Use the requested framework. Link only the module entry from HTML. Import components and styles through the module graph, using exact paths. Keep package scripts and dependencies consistent with the chosen build tool."
+              ? "Use the requested framework. Link only the module entry from HTML. For React import React from 'react' and {createRoot} from 'react-dom/client'. Call createRoot(document.getElementById('root')).render(...) in the entry module. Define all event handlers. Match import paths and dependencies. For Vite include scripts dev: vite and build: vite build."
               : /\.html?$/.test(file)
                 ? "For every CSS and JS file in the plan include a stylesheet link or script src tag using its exact path. No inline styles or scripts when separate files exist."
                 : manifest.paths.some((name) => /\.html?$/i.test(name)) &&

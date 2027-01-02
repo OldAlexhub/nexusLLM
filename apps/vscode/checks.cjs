@@ -1,3 +1,57 @@
+// Parse JSX as data before a draft reaches the filesystem. Never execute
+// model output to decide whether it is ready for review.
+function checkJsx(file, source) {
+  const tree = require("@babel/parser").parse(source, {
+    sourceType: "module",
+    plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["jsx"],
+  });
+  const bindings = new Set(),
+    handlers = new Set();
+  const stack = [tree.program];
+  while (stack.length) {
+    const n = stack.pop();
+    if (!n || typeof n !== "object") continue;
+    if (n.type === "Identifier") continue;
+    if (
+      n.type === "JSXAttribute" &&
+      /^on[A-Z]/.test(n.name.name) &&
+      n.value?.expression?.type === "Identifier"
+    )
+      handlers.add(n.value.expression.name);
+    if (n.id?.name) bindings.add(n.id.name);
+    if (n.local?.name) bindings.add(n.local.name);
+    if (n.type === "VariableDeclarator")
+      stack.push({ type: "Binding", pattern: n.id });
+    for (const param of n.params || [])
+      stack.push({ type: "Binding", pattern: param });
+    if (n.type === "Binding") {
+      const p = n.pattern;
+      if (p?.name) bindings.add(p.name);
+      if (p?.type === "ObjectPattern")
+        for (const prop of p.properties)
+          stack.push({ type: "Binding", pattern: prop.value || prop.argument });
+      if (p?.type === "ArrayPattern")
+        for (const el of p.elements)
+          stack.push({ type: "Binding", pattern: el });
+      if (p?.type === "AssignmentPattern")
+        stack.push({ type: "Binding", pattern: p.left });
+      continue;
+    }
+    for (const child of Object.values(n)) {
+      if (Array.isArray(child)) {
+        for (const item of child) if (item?.type) stack.push(item);
+      } else if (child?.type) stack.push(child);
+    }
+  }
+  for (const name of handlers)
+    if (!bindings.has(name))
+      throw Error(
+        file +
+          " uses undeclared event handler " +
+          name +
+          ". Define it or use an existing handler.",
+      );
+}
 // Check the assembled web entry point, including scripts that will actually
 // execute. Indexing a standalone app.js alone misses stale inline copies.
 function webCheck(files) {
@@ -22,6 +76,19 @@ function webCheck(files) {
   }
   const code = scripts.join("\n");
   const issues = [];
+  for (const name of linked) {
+    const entry = entries.get(name);
+    if (
+      entry &&
+      /\.[jt]sx$/i.test(name) &&
+      /from\s*["']react(?:\/|["'])/.test(entry) &&
+      !/\b(?:render|hydrateRoot|hydrate)\s*\(/.test(entry)
+    )
+      issues.push(
+        name +
+          " is the React entry point but never mounts the app. Render it into the HTML root with createRoot.",
+      );
+  }
   if (
     entries.has("app.js") &&
     !linked.has("app.js") &&
@@ -58,4 +125,4 @@ function webCheck(files) {
   }
   return { issues: [...new Set(issues)].slice(0, 4), external };
 }
-module.exports = { webCheck };
+module.exports = { webCheck, checkJsx };

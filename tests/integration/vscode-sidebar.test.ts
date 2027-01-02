@@ -425,6 +425,55 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     expect(await readFile(join(root, "index.html"), "utf8")).toContain(
       "result",
     );
+    // The active editor resolves an otherwise ambiguous pair of tables.
+    // Neither an analysis nor the export should start a model request.
+    const beforeLocal = requests.length;
+    const table = join(root, "Chart data.csv");
+    await writeFile(
+      table,
+      "Content,Video title,Views\nx,Example,21\ny,Other,29\nx,Example,18\n",
+    );
+    await writeFile(join(root, "Totals.csv"), "Title,Views\nWrong,120");
+    Object.assign(vscode.window, {
+      activeTextEditor: {
+        document: { uri: { scheme: "file", fsPath: table } },
+      },
+    });
+    await page.selectOption("#mode", "Agent");
+    await page.fill(
+      "#prompt",
+      "analyze this data please and give me the top 10 views videos",
+    );
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".ranking:has-text('Example [x] — 39')", {
+      timeout: 5000,
+    });
+    await page.fill("#prompt", "give me the analyzed data in a new excel file");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("button:has-text('Show workbook')", {
+      timeout: 5000,
+    });
+    expect(
+      (await readFile(join(root, "Chart data - Top 2.xlsx")))
+        .subarray(0, 2)
+        .toString(),
+    ).toBe("PK");
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({
+        scripts: { dev: "vite" },
+        devDependencies: { vite: "*" },
+      }),
+    );
+    await page.fill("#prompt", "how to run this code ?");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("#preview button:has-text('Run project')", {
+      timeout: 5000,
+    });
+    expect(await page.locator(".reply").last().innerText()).toContain(
+      "npm run dev",
+    );
+    expect(requests.length).toBe(beforeLocal);
     await page.evaluate(() => {
       const sample = document.createElement("div");
       sample.id = "fold-test";

@@ -141,10 +141,15 @@ function render(s) {
     );
     if (t.answer) by.append(copy(t.answer));
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
-    window.nexusReply.render(lastReply, t.answer || "");
+    if (t.analysis) lastReply.append(node("div", t.answer, "ranking"));
+    else window.nexusReply.render(lastReply, t.answer || "");
     $("messages").append(req, by);
     window.nexusReply.activity($("messages"), t, showTiming);
     $("messages").append(lastReply);
+    if (t.workbook)
+      $("messages").append(
+        button("Show workbook", () => send("workbook", { turn: i }), "primary"),
+      );
     if (t.interruption)
       $("messages").append(node("div", t.interruption, "failed"));
     if (
@@ -216,28 +221,6 @@ function render(s) {
             name: t.written.files[index].name,
           })),
     );
-    if (
-      t.mode === "Chat" &&
-      t.requestedMode !== "Plan" &&
-      i === s.turns.length - 1 &&
-      !s.busy &&
-      s.access !== "Read only" &&
-      t.answer.includes("\x60\x60\x60") &&
-      !t.failed
-    ) {
-      $("messages").append(
-        button(
-          "Build this in my folder",
-          () => {
-            mode.value = "Build";
-            controls();
-            promptBox.value = t.prompt;
-            promptBox.focus();
-          },
-          "primary",
-        ),
-      );
-    }
     if (t.mode === "Browser" && t.sources?.length)
       $("messages").append(node("div", "Pages visited", "small"));
     if (t.routingNotice)
@@ -323,11 +306,35 @@ function render(s) {
       link.append(window.nexusReply.totals([f]));
       review.append(link);
     });
+    if (s.canLaunch)
+      review.append(
+        button(
+          "Apply and run",
+          () => send("apply", { launch: true }),
+          "primary",
+        ),
+      );
     review.append(
-      button("Apply files", () => send("apply"), "primary"),
+      button("Apply files", () => send("apply"), s.canLaunch ? "" : "primary"),
       button("Discard", () => send("discard")),
     );
   }
+  const preview = $("preview");
+  preview.replaceChildren();
+  const runnable = s.turns.some(
+    (t) => t.vite && (t.folder || t.written?.root) === s.destination,
+  );
+  preview.hidden =
+    s.busy ||
+    !!s.files ||
+    (!s.previewUrl && (!runnable || s.access === "Read only"));
+  if (s.previewUrl)
+    preview.append(
+      button("Open preview", () => send("openVite"), "primary"),
+      button("Stop preview", () => send("stopVite")),
+    );
+  else if (runnable)
+    preview.append(button("Run project", () => send("launchVite"), "primary"));
   $("chips").replaceChildren(
     ...s.attachments.map((a, index) =>
       button(
@@ -469,6 +476,10 @@ async function files(list) {
   if (state.busy || !state.project || $("add").hidden) return;
   for (const file of Array.from(list).slice(0, 6)) {
     try {
+      if (file.size > 20000 && /\.(?:csv|tsv)$/i.test(file.name))
+        throw Error(
+          "Open this CSV or TSV in your project editor or paste its path in the chat. Nexus can rank up to 64 MiB locally without attaching it.",
+        );
       if (file.size > 2097152) throw Error("Choose a file up to 2 MiB.");
       const name = file.name || "clipboard.png";
       const format = /^image\/(png|jpeg|webp)$/.exec(file.type)?.[1];

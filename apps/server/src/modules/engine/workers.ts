@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import net from "node:net";
+import os from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { AppError, newId, type Logger } from "../shared";
@@ -53,6 +54,8 @@ export function evaluationWorker(
 export interface ResourceBudget {
   /** RAM Nexus LLM may use for all loaded models together. */
   ramBytes: number;
+  hostReserveBytes?: number;
+  cpuOnly?: boolean;
   /** Maximum capacity without temporary pressure from other processes. */
   ceilingBytes?: number;
   threads: number;
@@ -135,6 +138,28 @@ export interface WorkerLease {
 }
 
 const MB = 1024 * 1024;
+
+export function hostReserveBytes(total = os.totalmem()): number {
+  return Math.max(1536 * MB, Math.ceil(total * 0.15));
+}
+
+// Some CPU backends repack mapped weights into a second private buffer.
+// Don't assume that buffer fits just because the original model does.
+export function compactCpuLoad(
+  model: WorkerModel,
+  plan: WorkerPlan,
+  budget: ResourceBudget,
+  remaining: number,
+  spoken: boolean,
+): boolean {
+  return (
+    model.kind === "chat" &&
+    !model.deviceFit &&
+    (spoken ||
+      (budget.cpuOnly === true &&
+        plan.estimateBytes + plan.weightBytes > remaining))
+  );
+}
 
 /** Conservative RAM estimate for a model at a context size: weights (mmap'd) + KV cache + compute buffers. */
 export function planWorker(
@@ -297,7 +322,12 @@ export class WorkerPool {
 
   async start(): Promise<void> {
     await this.reapOrphans();
-    this.timer = setInterval(() => void this.unloadIdle(), 30_000);
+    this.timer = setInterval(() => {
+      if (this.workers.size)
+        void this.unloadIdle().catch(() =>
+          this.opts.log.warn("idle worker cleanup failed"),
+        );
+    }, 10_000);
     this.timer.unref();
   }
 
@@ -310,6 +340,13 @@ export class WorkerPool {
     for (const [k, w] of this.workers)
       if (k !== exceptKey && w.state !== "failed")
         total += w.plan.estimateBytes;
+    return total;
+  }
+
+  readyBytes(): number {
+    let total = 0;
+    for (const w of this.workers.values())
+      if (w.state === "ready") total += w.plan.estimateBytes;
     return total;
   }
 
@@ -549,7 +586,7 @@ export class WorkerPool {
         `The model file for ${model.name} is missing.`,
         "Reinstall the model in Model Manager.",
       );
-    const budget = await this.loadBudget(spoken);
+    let budget = await this.loadBudget(spoken);
     const k = this.key(model.id, model.kind, model.sha256);
 
     // Make room: evict idle workers (LRU) until the model fits.
@@ -575,6 +612,8 @@ export class WorkerPool {
         for: k,
       });
       await this.stopWorker(victimKey);
+      // Do not assume the victim actually returned its entire estimate.
+      budget = await this.loadBudget(spoken);
       plan = this.choosePlan(
         model,
         budget,
@@ -621,9 +660,13 @@ export class WorkerPool {
       String(plan.threads),
       "--no-webui",
       "--metrics",
-      // Interactive speech shares RAM with the audio workers. Avoid a
-      // second packed CPU weight buffer and bound prompt scratch space.
-      ...(spoken && model.kind === "chat" && !model.deviceFit
+      ...(compactCpuLoad(
+        model,
+        plan,
+        budget,
+        budget.ramBytes - this.usedBytes(k),
+        spoken,
+      )
         ? ["--no-repack", "-ub", "128"]
         : []),
       // Explicit, so behaviour doesn't change with upstream defaults: mmap'd weights, budgeted prompt cache.
@@ -804,25 +847,35 @@ export class WorkerPool {
 
   async unloadIdle(now = Date.now()): Promise<void> {
     const { idleUnloadMs } = await this.opts.budget();
-    for (const [k, w] of [...this.workers]) {
-      if (
-        w.state === "ready" &&
-        w.inflight === 0 &&
-        w.pending === 0 &&
-        w.queue.length === 0 &&
-        now - w.lastUsedAt > idleUnloadMs
-      ) {
+    // Enter pressure cleanup below 12.5% free and aim for 15%. Check actual
+    // available RAM after each exit. Give rapid follow-up calls a short grace.
+    const total = os.totalmem();
+    const pressure = os.freemem() < Math.max(1536 * MB, total / 8);
+    await this.trimIdleUntil(
+      async () => false,
+      (w) => {
+        const age = now - w.lastUsedAt;
+        const expired = age > idleUnloadMs;
+        if (
+          !expired &&
+          (!pressure || age < 10_000 || os.freemem() >= hostReserveBytes(total))
+        )
+          return false;
         this.opts.log.info("unloading idle model", {
           model: w.model.name,
-          idleMinutes: Math.round((now - w.lastUsedAt) / 60_000),
+          reason: expired ? "idle timeout" : "memory pressure",
+          idleSeconds: Math.round(age / 1000),
         });
-        await this.stopWorker(k);
-      }
-    }
+        return true;
+      },
+    );
   }
 
   /** Serialize with admission; reclaim only unused workers, never active/queued acquisitions. */
-  async trimIdleUntil(fits: () => Promise<boolean>): Promise<boolean> {
+  async trimIdleUntil(
+    fits: () => Promise<boolean>,
+    eligible: (worker: Worker) => boolean = () => true,
+  ): Promise<boolean> {
     let unlock!: () => void;
     const previous = this.loading;
     this.loading = new Promise<void>((resolve) => {
@@ -839,7 +892,8 @@ export class WorkerPool {
           worker.state !== "ready" ||
           worker.inflight ||
           worker.pending ||
-          worker.queue.length
+          worker.queue.length ||
+          !eligible(worker)
         )
           continue;
         await this.stopWorker(key);

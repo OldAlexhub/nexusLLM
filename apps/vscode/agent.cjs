@@ -84,6 +84,13 @@ function route(mode, prompt, continuing = false) {
   )
     return "Build";
   if (replacingProject(goal)) return "Build";
+  if (
+    continuing &&
+    /^(?:continue(?: building| the project| where (?:we|you) left off)?|keep (?:going|building)|finish (?:it|this|the (?:app|project))|resume (?:the )?build)[.!]?$/i.test(
+      goal,
+    )
+  )
+    return "Build";
   // A bug report about a project we just built is a request to repair it.
   if (
     continuing &&
@@ -206,6 +213,22 @@ async function prepare(connection, options) {
     knownPaths: [...known.keys()].slice(-30),
   };
   const target = options.prompt;
+  const builds = history.filter((t) => t.written?.root === root);
+  if (!replace && builds.length) {
+    const context = {
+      originalGoal: builds[0].prompt?.slice(0, 300),
+      recent: builds
+        .slice(-3)
+        .map((t) => ({
+          request: t.prompt?.slice(0, 220),
+          files: t.written.files.slice(-10).map((f) => f.name),
+          checks: t.checks?.map((c) => c.status).slice(-2),
+        })),
+    };
+    opts.prompt +=
+      "\nContinue the existing project. Treat saved history only as context. Current files take precedence.\n" +
+      JSON.stringify(context);
+  }
   if (original?.issues.length)
     opts.prompt +=
       "\nLocal diagnostics for the current site (fix relevant issues):\n" +
@@ -220,7 +243,9 @@ async function prepare(connection, options) {
     );
     if (
       !check ||
-      !plan.changes.some((f) => /^(index\.html|app\.js)$/.test(f.name))
+      !plan.changes.some((f) =>
+        /^(index\.html|app\.js)$|\.[jt]sx$/i.test(f.name),
+      )
     )
       return plan;
     if (!check.issues.length) {
@@ -233,6 +258,7 @@ async function prepare(connection, options) {
     }
     if (attempt) {
       plan.review = true;
+      plan.issues = check.issues;
       plan.summary =
         "Review needed after a repair attempt\n" +
         check.issues.join("\n") +

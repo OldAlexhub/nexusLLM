@@ -1,6 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import os from "node:os";
 import { testContext } from "../helpers";
+import {
+  compactCpuLoad,
+  hostReserveBytes,
+  planWorker,
+} from "../../apps/server/src/modules/engine";
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
@@ -59,6 +64,73 @@ async function fixture() {
   };
   return { ...env, pool, workers, add };
 }
+it("keeps a host reserve and never credits an unallocated starting worker as resident", async () => {
+  const gb = 1024 ** 3;
+  vi.spyOn(os, "totalmem").mockReturnValue(32 * gb);
+  vi.spyOn(os, "freemem").mockReturnValue(10 * gb);
+  const { ctx, add } = await fixture();
+  add("loading", { state: "starting", plan: { estimateBytes: 4 * gb } });
+  const b = await ctx.engine.budget();
+  expect(b.hostReserveBytes).toBe(Math.ceil(4.8 * gb));
+  expect(hostReserveBytes(8 * gb)).toBe(1.5 * gb);
+  expect(b.ramBytes).toBe(10 * gb - hostReserveBytes(32 * gb));
+  const model = add("normal").model;
+  const plan = planWorker(model, b, 2048, 1);
+  expect(compactCpuLoad(model, plan, b, plan.estimateBytes, false)).toBe(true);
+  expect(
+    compactCpuLoad(
+      model,
+      plan,
+      b,
+      plan.estimateBytes + plan.weightBytes,
+      false,
+    ),
+  ).toBe(false);
+  expect(
+    compactCpuLoad(
+      model,
+      plan,
+      { ...b, cpuOnly: false },
+      plan.estimateBytes,
+      false,
+    ),
+  ).toBe(false);
+});
+it("reclaims only the oldest idle worker needed under observed pressure", async () => {
+  const { pool, add, workers } = await fixture();
+  vi.spyOn(os, "totalmem").mockReturnValue(32 * 1024 ** 3);
+  vi.spyOn(os, "freemem").mockImplementation(
+    () => (workers.has("chat:old") ? 2 : 6) * 1024 ** 3,
+  );
+  add("warm", { lastUsedAt: 5000 });
+  add("old");
+  add("active", { inflight: 1 });
+  add("pending", { pending: 1 });
+  add("starting", { state: "starting" });
+  const queued = add("queued", { queue: [{}] });
+  await pool.unloadIdle(30000);
+  expect([...workers.keys()]).toEqual([
+    "chat:warm",
+    "chat:active",
+    "chat:pending",
+    "chat:starting",
+    "chat:queued",
+  ]);
+  queued.queue = [];
+});
+it("preserves quick follow-ups and still honors normal idle timeouts", async () => {
+  const { pool, add, workers } = await fixture();
+  vi.spyOn(os, "totalmem").mockReturnValue(32 * 1024 ** 3);
+  const free = vi.spyOn(os, "freemem").mockReturnValue(2 * 1024 ** 3);
+  add("fresh");
+  await pool.unloadIdle(7000);
+  expect(workers.size).toBe(1);
+  free.mockReturnValue(12 * 1024 ** 3);
+  await pool.unloadIdle(30000);
+  expect(workers.size).toBe(1);
+  await pool.unloadIdle(3600000);
+  expect(workers.size).toBe(0);
+});
 it("reclaims idle models for background work while preserving active, queued and pending workers", async () => {
   const { pool, workers, add } = await fixture();
   add("old");

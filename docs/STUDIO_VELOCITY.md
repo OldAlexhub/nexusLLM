@@ -15,7 +15,7 @@ Timing state stays in the mounted workspace. Only the current configuration and 
 
 ## Optional server preparation
 
-For an authorized server launch, set the process environment variable `NEXUS_VELOCITY_FRAGMENTS=1` to enable request-local fragment reuse in personal Studio chat. Unset it or use `0` and restart that process to roll back. All values except the literal `1` select the original renderers. The browser cannot enable this through the API.
+For an authorized server launch, set the process environment variable `NXLLM_VELOCITY_FRAGMENTS=1` to enable request-local fragment reuse in personal Studio chat. Unset it or use `0` and restart that process to roll back. All values except the literal `1` select the original renderers. The browser cannot enable this through the API.
 
 After memory revalidation, ChatService.prepare fits context synchronously. It reuses the last rendering of each unchanged attachment, knowledge and memory block within that pass. Trimming replaces the source list, which invalidates attachment and knowledge fragments including citation offsets. Memory removal changes the count. These keys are valid only while entries stay unchanged, the memory list only shrinks by popping and no asynchronous work intervenes. Revisit invalidation before changing these invariants. Authorization, retrieval, budgeting, oversized-file rejection and the stock engine remain in place. No fragment survives across requests. There is no shared KV, prefix or answer cache.
 

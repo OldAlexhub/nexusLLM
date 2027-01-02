@@ -405,7 +405,7 @@ export class ChatService {
         useHits.filter((hit) => hit.kbId === "attachment");
       // After revalidation there are no awaits or in-place edits to entries.
       // Each source trim replaces the list, and memories can only be popped.
-      const reuse = !!personal && process.env.NEXUS_VELOCITY_FRAGMENTS === "1";
+      const reuse = !!personal && process.env.NXLLM_VELOCITY_FRAGMENTS === "1";
       const memories = fragment(reuse, () => mems.length, () => memoryBlock(mems));
       const sources = fragment(reuse, () => useHits, () =>
         knowledgeBlock(

@@ -131,3 +131,9 @@ body.vscode-light .nx-plus {
 body.vscode-light .nx-minus {
   color: var(--vscode-gitDecoration-deletedResourceForeground, #ae3131);
 }
+.ranking {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}

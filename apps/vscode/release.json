@@ -1,8 +1,8 @@
 {
   "name": "Nexus-Companion.vsix",
-  "version": "0.5.5",
-  "bytes": 3406266,
-  "sha256": "5127e20d0eb91b136f715a7b3f079f47cacb3be863da163836f4187ec70b67fc",
-  "sourceSha256": "2a1698a5d05464e8131dc884d0fc3569707a3826d3a8860b605c8abae759fca9",
-  "signature": "lM+sdR1Zf/zh/Jm/FfwEFEQNcjAhMzjnMZCbLJBTu+LIw9GF1GgDdsgKXr2oOEuakUjsARgWdRYD/BJ8vH2zAw=="
+  "version": "0.5.6",
+  "bytes": 14732444,
+  "sha256": "16c2f2efa3bacdfe603cac03520bdbd01596c043b7f410f171eefe6a59e5edd7",
+  "sourceSha256": "7c61145865b1cc7a6d7edfc6d647964b705a5f83fc602796e0b7dc57f8adfabe",
+  "signature": "ZZgOs3RxEkpUFdaq6rw4VAJjIeZXhE8ftsrUMgXQ4YeGwC6YdT8C+s3DW+8QFJpIhpztHVHwd6xSHnZa1dH4Dw=="
 }

@@ -142,8 +142,15 @@ function render(s, action, error) {
     messages.append(user, el("strong", "Nexus  /  " + turn.mode, "tag"));
     const reply = el("div", "", turn.failed ? "reply failed" : "reply");
     window.nexusReply.activity(messages, turn, showTiming);
-    window.nexusReply.render(reply, turn.answer || "");
+    if (turn.analysis) reply.append(el("div", turn.answer, "ranking"));
+    else window.nexusReply.render(reply, turn.answer || "");
     messages.append(reply);
+    if (turn.workbook)
+      messages.append(
+        button("Show workbook", () =>
+          invoke("reveal", { turn: i, workbook: true }),
+        ),
+      );
     if (turn.interruption)
       messages.append(el("div", turn.interruption, "failed"));
     follow.paused(turn, messages);

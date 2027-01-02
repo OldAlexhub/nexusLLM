@@ -1,7 +1,7 @@
 {
   "name": "nexus-ai-workspace",
   "productName": "Nexus AI Workspace",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "A folder-based desktop assistant for your self-hosted Nexus project",
   "author": "Old Alex Hub, LLC",
   "private": true,
@@ -12,6 +12,9 @@
     "package": "electron-builder --win nsis --x64 && node release.mjs"
   },
   "dependencies": {
+    "@babel/parser": "7.28.5",
+    "csv-parse": "6.1.0",
+    "exceljs": "4.4.0",
     "playwright-core": "1.65.1"
   },
   "devDependencies": {
@@ -39,6 +42,7 @@
           "client-release.cjs",
           "context.cjs",
           "files.cjs",
+          "data.cjs",
           "work.cjs",
           "followups.js",
           "reply.js",
@@ -66,6 +70,11 @@
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
+    }
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
     }
   }
 }

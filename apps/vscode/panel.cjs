@@ -7,6 +7,8 @@ const {
   displayTurns,
   describe,
   appendTurn,
+  buildHistory,
+  continuingProject,
   recordUsage,
 } = require("./conversation.cjs");
 const { Work, pending, accept } = require("./work.cjs");
@@ -15,6 +17,7 @@ const agent = require("./agent.cjs");
 const localFiles = require("./files.cjs");
 const { inspect } = require("./context.cjs");
 const { browse } = require("./browser-agent.cjs");
+const vite = require("./vite.cjs");
 
 function html() {
   const asset = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
@@ -66,6 +69,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     attachments = [],
     locked = false;
   const previews = new Map();
+  const runner = vite.createRunner(vscode, render);
   // Keep before-images out of saved chats and the webview. Limit native
   // after-save comparisons to the four most recent saves in this session.
   const savedDiffs = new Map();
@@ -169,6 +173,9 @@ function register(context, vscode, { dispatch, taskCommand }) {
       project: connection ? new URL(connection.url).pathname.split("/")[2] : "",
       folder: folder()?.name,
       destination: folder()?.uri.fsPath,
+      previewUrl: runner.url(folder()?.uri.fsPath),
+      hasPreview: !!runner.url(folder()?.uri.fsPath),
+      canLaunch: vite.previewPlan(plan, thread()?.turns.at(-1)?.prompt),
       access,
       active,
       threads: threads.map((t) => ({
@@ -209,6 +216,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       attachments = [];
       previews.clear();
       savedDiffs.clear();
+      runner.stop();
       post({ type: "reset" });
     }
     connection = next;
@@ -254,8 +262,106 @@ function register(context, vscode, { dispatch, taskCommand }) {
     const content = await snapshot(base, relative);
     attach({ name: relative, path: relative, content });
   }
+  const runNotice =
+    "Install missing npm dependencies with install scripts disabled, then run the project's Vite server on loopback and open it in your browser. Project code and Vite configuration run with your user permissions. Only run projects you trust.";
+  async function startPreview(turn, base, signal, approvedSource) {
+    const validate = async () => {
+      if (
+        !ws.isTrusted ||
+        access === "Read only" ||
+        base !== (await root()) ||
+        dirty(path.join(base, "package.json"))
+      )
+        throw Error("Check folder, trust and unsaved package.json changes.");
+    };
+    try {
+      await validate();
+      const config = await vite.describe(base);
+      if (!config || (approvedSource && approvedSource !== config.source))
+        throw Error("Project scripts changed. Check the saved package.json.");
+      if (
+        !runner.url(base) &&
+        !approvedSource &&
+        !(await confirm(
+          "Run this Vite project?",
+          [base, runNotice, config.source].join("\n\n"),
+          "Run project",
+        ))
+      )
+        return;
+      await authorize(connection, "vscode", signal);
+      const url = await runner.start(base, config, {
+        progress,
+        signal,
+        validate,
+      });
+      turn.answer +=
+        "\n\nVite started. Preview controls are available while it runs.";
+      if (!(await vscode.env.openExternal(vscode.Uri.parse(url))))
+        turn.answer += "\nThe browser did not open automatically.";
+    } catch (e) {
+      (turn.checks ??= []).push({
+        failed: true,
+        status: "Preview did not start",
+        output: e.message,
+      });
+      turn.answer += "\n\n" + (signal.aborted ? "Preview stopped." : e.message);
+    }
+  }
+  async function localPreview(prompt, mode, explicit = false) {
+    const intent = explicit ? "run" : vite.runIntent(prompt);
+    if (!intent || plan || !folder() || mode === "Plan") return false;
+    const base = await root();
+    const config = await vite.describe(base);
+    if (!config) {
+      if (explicit)
+        throw Error(
+          "No plain Vite dev script was found in the selected project.",
+        );
+      return false;
+    }
+    const t = thread() || { id: randomUUID(), turns: [] };
+    active = t.id;
+    threads = [t, ...threads.filter((o) => o !== t)].slice(0, 12);
+    const turn = {
+      prompt,
+      local: true,
+      mode: "Project",
+      vite: true,
+      folder: base,
+      answer: runner.url(base)
+        ? "This project's Vite server is already running."
+        : "This folder already has a Vite project. " +
+          (config.install
+            ? "Install dependencies with npm install, then run npm run dev."
+            : "Run npm run dev from this folder."),
+    };
+    appendTurn(t, turn);
+    if (!explicit) post({ type: "accepted", prompt });
+    if (intent === "run" && mode !== "Chat" && access !== "Read only") {
+      controller = new AbortController();
+      render();
+      try {
+        await startPreview(turn, base, controller.signal);
+      } finally {
+        controller = undefined;
+        status = "";
+      }
+    }
+    await save();
+    return true;
+  }
   async function submit(msg, previous) {
     const prompt = msg.prompt?.trim();
+    if (
+      prompt &&
+      !previous &&
+      !attachments.length &&
+      !msg.query &&
+      ["Agent", "Build", "Chat"].includes(msg.mode) &&
+      (await localPreview(prompt, msg.mode))
+    )
+      return;
     if (/^\/assignment\b/i.test(prompt || "")) {
       if (previous || !ws.isTrusted || access === "Read only" || plan)
         throw Error("Use a trusted workspace in Review mode.");
@@ -301,8 +407,16 @@ function register(context, vscode, { dispatch, taskCommand }) {
         ? { mode: "Chat" }
         : localFiles.resolveRequest(
             msg,
-            thread()?.turns.some((t) => t.written),
+            continuingProject(thread(), folder()?.uri.fsPath),
             attachments.length,
+            {
+              attachments,
+              activeFile:
+                ui.activeTextEditor?.document?.uri?.scheme === "file"
+                  ? ui.activeTextEditor.document.uri.fsPath
+                  : undefined,
+              prior: thread()?.turns.at(-1),
+            },
           );
     if (
       !prompt ||
@@ -336,7 +450,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     if (!t) t = { id: randomUUID(), turns: [] };
     active = t.id;
     threads = [t, ...threads.filter((o) => o !== t)].slice(0, 12);
-    const history = t.turns.slice();
+    const history = buildHistory(t, base);
     const input = attachments;
     const turn = {
       prompt,
@@ -371,7 +485,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
     const { signal } = controller;
     status = "Connecting to project…";
     if (!previous) post({ type: "accepted", prompt });
-    if (mode === "Build" || mode === "Chat")
+    if (mode === "Build" || mode === "Chat" || action?.type === "data")
       work = new Work(turn, signal, (value) => post({ type: "work", value }));
     render();
     try {
@@ -385,6 +499,14 @@ function register(context, vscode, { dispatch, taskCommand }) {
           progress,
           prior: history.at(-1),
           dirty,
+          validate: async () => {
+            if (
+              !ws.isTrusted ||
+              access === "Read only" ||
+              base !== (await root())
+            )
+              throw Error("Check project folder, trust and access.");
+          },
           client: "NEXUS in VS Code",
         });
       } else if (mode === "Task") {
@@ -508,7 +630,42 @@ function register(context, vscode, { dispatch, taskCommand }) {
             dirty,
           });
           signal.throwIfAborted();
-          if (!gathered.length && agent.canWrite(proposal, access, history)) {
+          const canPreview = vite.previewPlan(proposal, prompt);
+          const fresh =
+            canPreview &&
+            access === "Workspace" &&
+            !previous &&
+            !gathered.length &&
+            !proposal.review &&
+            proposal.changes.every(
+              (f) =>
+                f.before === null &&
+                /^(?:package\.json|index\.html|(?:src\/)?[\w-]+\.(?:[jt]sx?|css))$/.test(
+                  f.name,
+                ),
+            ) &&
+            !runner.url(base);
+          const manifest = proposal.changes.find(
+            (f) => f.name === "package.json",
+          )?.after;
+          const launch =
+            fresh &&
+            (await confirm(
+              "Save and run this Vite project?",
+              [
+                base,
+                ...proposal.changes.map((f) => f.name),
+                runNotice,
+                manifest,
+              ].join("\n"),
+              "Save and run",
+            ));
+          if (
+            launch ||
+            (!gathered.length && agent.canWrite(proposal, access, history))
+          ) {
+            if (!ws.isTrusted || access === "Read only" || signal.aborted)
+              throw Error("Build cancelled.");
             Object.assign(
               turn,
               await agent.commit(connection, proposal, {
@@ -519,7 +676,11 @@ function register(context, vscode, { dispatch, taskCommand }) {
               }),
             );
             rememberDiff(turn.written, proposal);
-            if (msg.mode === "Agent")
+            if (launch) {
+              turn.vite = true;
+              await save();
+              await startPreview(turn, base, signal, manifest);
+            } else if (msg.mode === "Agent")
               await checkTurn(
                 turn,
                 base,
@@ -611,7 +772,7 @@ function register(context, vscode, { dispatch, taskCommand }) {
       await validate();
       signal.throwIfAborted();
       progress("Preparing a repair…");
-      const history = thread().turns;
+      const history = buildHistory(thread(), base);
       const files = turn.written
         ? []
         : await inspect(connection, {
@@ -720,6 +881,41 @@ function register(context, vscode, { dispatch, taskCommand }) {
     if (busy()) return;
     if (m.type === "connect") return dispatch({ id: "connect" });
     if (!connection) return;
+    if (m.type === "workbook") {
+      const t = thread()?.turns[m.turn];
+      if (
+        !ws.isTrusted ||
+        access === "Read only" ||
+        !t?.workbook ||
+        t.folder !== (await root())
+      )
+        throw Error("Select the original folder with Review access or higher.");
+      const { file } = await localFiles.inspect(t.folder, t.workbook);
+      return vscode.commands.executeCommand(
+        "revealFileInOS",
+        vscode.Uri.file(file),
+      );
+    }
+    if (m.type === "launchVite") {
+      if (access === "Read only" || plan)
+        throw Error("Finish review and enable workspace actions first.");
+      locked = true;
+      try {
+        await localPreview("Run project", "Agent", true);
+      } finally {
+        locked = false;
+        await sync();
+      }
+      return;
+    }
+    if (m.type === "openVite" || m.type === "stopVite") {
+      const url = runner.url(await root());
+      if (!url) throw Error("No active preview in this folder.");
+      if (m.type === "stopVite") runner.stop();
+      else await vscode.env.openExternal(vscode.Uri.parse(url));
+      render();
+      return;
+    }
     if (
       m.type === "command" &&
       ["saved", "teach", "replay", "disconnect", "forget", "remove"].includes(
@@ -829,15 +1025,31 @@ function register(context, vscode, { dispatch, taskCommand }) {
       render();
       try {
         const names = plan.changes.map((f) => f.name);
+        const launch =
+          m.launch === true &&
+          vite.previewPlan(plan, thread().turns.at(-1)?.prompt);
+        const manifest = plan.changes.find(
+          (f) => f.name === "package.json",
+        )?.after;
         if (
           !(await confirm(
-            "Write " + names.length + " files?",
-            [plan.root, ...names].join("\n"),
-            "Apply files",
+            launch
+              ? "Apply and run this Vite project?"
+              : "Write " + names.length + " files?",
+            [
+              plan.root,
+              ...names,
+              ...(launch ? [runNotice, manifest] : []),
+            ].join("\n"),
+            launch ? "Apply and run" : "Apply files",
           ))
         )
           return;
-        if (plan.root !== (await root()))
+        if (
+          !ws.isTrusted ||
+          access === "Read only" ||
+          plan.root !== (await root())
+        )
           throw Error("Project folder changed.");
         const last = thread().turns.at(-1);
         Object.assign(
@@ -845,21 +1057,25 @@ function register(context, vscode, { dispatch, taskCommand }) {
           await agent.commit(connection, plan, { root: await root(), dirty }),
         );
         rememberDiff(last.written, plan);
+        last.vite = !!vite.vitePackage(manifest);
         last.answer = "Applied changes\n\n" + plan.summary;
         const savedRoot = plan.root;
         plan = undefined;
         await save();
-        if (last.requestedMode === "Agent" || last.repair) {
+        if (launch || last.requestedMode === "Agent" || last.repair) {
           controller = new AbortController();
           render();
           try {
-            await checkTurn(
-              last,
-              savedRoot,
-              last.repair || preferredCheck(last.prompt),
-              controller.signal,
-              true,
-            );
+            if (launch)
+              await startPreview(last, savedRoot, controller.signal, manifest);
+            else
+              await checkTurn(
+                last,
+                savedRoot,
+                last.repair || preferredCheck(last.prompt),
+                controller.signal,
+                true,
+              );
             await save();
           } finally {
             controller = undefined;
@@ -899,7 +1115,12 @@ function register(context, vscode, { dispatch, taskCommand }) {
       },
       { webviewOptions: { retainContextWhenHidden: true } },
     ),
-    { dispose: () => controller?.abort() },
+    {
+      dispose: () => {
+        controller?.abort();
+        runner.stop();
+      },
+    },
   );
   if (context.secrets.onDidChange)
     context.subscriptions.push(

@@ -19,8 +19,15 @@ const core = (name) =>
 const agent = core("agent"),
   { makeConnection, authorize, projectUrl } = core("client");
 const { Work, pending, accept } = core("work");
-const { respond, describe, appendTurn, recordUsage, displayTurns } =
-    core("conversation"),
+const {
+    respond,
+    describe,
+    appendTurn,
+    recordUsage,
+    displayTurns,
+    buildHistory,
+    continuingProject,
+  } = core("conversation"),
   { snapshot } = core("builder");
 const tasks = core("tasks"),
   { browse } = core("browser-agent");
@@ -305,6 +312,19 @@ async function attach() {
     )
       throw Error("Choose up to six non-sensitive files.");
     const stat = await fs.promises.lstat(filename);
+    if (
+      root &&
+      stat.isFile() &&
+      stat.size > 20000 &&
+      /\.(csv|tsv)$/i.test(name)
+    ) {
+      if (stat.size > 64 * 1024 * 1024)
+        throw Error("Choose a CSV or TSV up to 64 MiB.");
+      const localCsv = path.relative(root, filename);
+      await localFiles.inspect(root, localCsv);
+      attached.push({ name, localCsv });
+      continue;
+    }
     if (!stat.isFile() || stat.size > 2097152)
       throw Error("Choose files under 2 MiB.");
     const bytes = await fs.promises.readFile(filename);
@@ -421,10 +441,15 @@ async function send(data, signal, previous) {
     throw Error("Enter a request up to 12,000 characters.");
   const { mode, action, goal, start } = localFiles.resolveRequest(
     data,
-    current()?.turns.some((t) => t.written),
+    continuingProject(current(), root),
     attached.length,
+    { attachments: attached, prior: current()?.turns.at(-1) },
   );
-  if (action && (attached.length || data.query))
+  if (action?.type !== "data" && attached.some((a) => a.localCsv))
+    throw Error(
+      "Use a local ranking request for a large table, or detach it before using the model.",
+    );
+  if (action && action.type !== "data" && (attached.length || data.query))
     throw Error("Remove attachments and turn off Web for local file actions.");
   const script = !previous && agent.localScript(data.mode, prompt);
   if (script && !attached.length && !data.query)
@@ -446,7 +471,7 @@ async function send(data, signal, previous) {
   const t = current() || { id: randomUUID(), groupId: selected, turns: [] };
   active = t.id;
   threads = [t, ...threads.filter((x) => x !== t)];
-  const history = t.turns.slice();
+  const history = buildHistory(t, root);
   const turn = {
     prompt,
     mode,
@@ -476,6 +501,8 @@ async function send(data, signal, previous) {
   activityTurn = turn;
   try {
     if (action) {
+      if (action.type === "data")
+        work = new Work(turn, signal, (value) => progress({ work: value }));
       if (action.type !== "help" && access !== "Read only" && !root)
         await selectFolder(true);
       await localFiles.localAction(action, turn, {
@@ -803,7 +830,8 @@ async function handle(action, data, signal) {
       return shell.showItemInFolder(root);
     case "reveal": {
       const turn = current()?.turns[data.turn];
-      const name = turn?.matches?.[data.index];
+      const name =
+        data.workbook === true ? turn?.workbook : turn?.matches?.[data.index];
       if (!root || !name || turn.folder !== root || access === "Read only")
         throw Error("Select the original folder with Review access or higher.");
       const { file } = await localFiles.inspect(root, name);

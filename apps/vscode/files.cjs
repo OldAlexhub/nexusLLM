@@ -126,6 +126,10 @@ function describe(access, root, capabilities, client) {
           ? "You review each build before I write files."
           : "I can save new code and update unchanged files I created in this chat."),
     );
+  if (access !== "Read only")
+    answer.push(
+      "I can rank a saved CSV or TSV locally and export the results to a new Excel workbook. Try “Top 10 videos by views in Chart data.csv”.",
+    );
   if (capabilities.editorResearch)
     answer.push(
       "I can search the web and cite public sources. Ask me to search the web for a topic.",
@@ -310,7 +314,10 @@ function resolveRequest(
   { mode, prompt, start, query },
   continuing,
   hasAttachments,
+  context = {},
 ) {
+  const data = require("./data.cjs").request({ mode, prompt, query }, context);
+  if (data) return { mode: "Files", action: data };
   const goal = prompt
     .trim()
     .replace(/^(?:(?:can|could|would) you |please |nexus[,\s]+)+/i, "");
@@ -349,7 +356,18 @@ function resolveRequest(
 async function localAction(
   action,
   turn,
-  { connection, signal, root, access, confirm, progress, prior, dirty, client },
+  {
+    connection,
+    signal,
+    root,
+    access,
+    confirm,
+    progress,
+    prior,
+    dirty,
+    client,
+    validate,
+  },
 ) {
   const { capabilities } = await authorize(connection, "vscode", signal);
   if (action.type === "help") {
@@ -368,6 +386,20 @@ async function localAction(
     action.name = prior.matches[0];
   }
   turn.folder = root;
+  if (action.type === "data") {
+    await validate?.();
+    return require("./data.cjs").run(action, turn, {
+      root,
+      prior,
+      signal,
+      progress,
+      confirm,
+      dirty,
+      access,
+      inspect,
+      validate,
+    });
+  }
   if (action.type === "search") {
     progress("Searching this PC…");
     const { matches, limited, skipped } = await localFiles.search(

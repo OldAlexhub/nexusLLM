@@ -220,6 +220,55 @@ export const CATALOG: CatalogEntry[] = [
     verifiedOnEngine: false,
   },
   {
+    id: "qwen3.5-9b-q4km",
+    name: "Qwen3.5 9B",
+    family: "Qwen3.5",
+    kind: "chat",
+    description:
+      "Local text generation for coding, tool use and reasoning. Supports non-thinking mode for structured file edits.",
+    capabilities: [
+      "chat",
+      "coding",
+      "tools",
+      "reasoning",
+      "thinking",
+      "multilingual",
+    ],
+    parameters: "9B",
+    architecture: "dense",
+    quantization: "Q4_K_M",
+    contextLength: 262144,
+    license: {
+      id: "Apache-2.0",
+      url: APACHE,
+      commercialUse: true,
+      verifiedOn: "2027-01-02",
+      note: "Unsloth GGUF conversion of Qwen/Qwen3.5-9B. No vision projector is included.",
+    },
+    source: {
+      repo: "unsloth/Qwen3.5-9B-GGUF",
+      revision: "3885219b6810b007914f3a7950a8d1b469d598a5",
+      publisher: "community",
+    },
+    files: [
+      {
+        name: "Qwen3.5-9B-Q4_K_M.gguf",
+        url: hf(
+          "unsloth/Qwen3.5-9B-GGUF",
+          "3885219b6810b007914f3a7950a8d1b469d598a5",
+          "Qwen3.5-9B-Q4_K_M.gguf",
+        ),
+        sha256:
+          "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+        size: 5680522464,
+      },
+    ],
+    tier: "medium",
+    notes:
+      "Use a recent llama.cpp build with Qwen3.5 support. Start with a short context and test the project on your CPU. Published full-precision scores do not establish local quantized performance.",
+    verifiedOnEngine: false,
+  },
+  {
     id: "qwen2.5-coder-7b-instruct-q4km",
     name: "Qwen2.5 Coder 7B Instruct",
     family: "Qwen2.5-Coder",

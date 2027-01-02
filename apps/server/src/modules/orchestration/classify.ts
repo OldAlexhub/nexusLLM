@@ -1,3 +1,4 @@
+import { webQuery } from "../../../../vscode/research.cjs";
 import { localIntent } from "../skills/local";
 import { estimateTokens } from "../reasoning";
 
@@ -84,6 +85,7 @@ export function classify(
   hint?: Intent,
 ) {
   const explicit = intents.filter((i) => patterns[i].test(text));
+  if (webQuery(text) && !explicit.includes("research")) explicit.push("research");
   const follow =
     /\b(same|that|them|it|those|last year|other assumption|second issue|continue|again|previous|earlier)\b|قارنهم|اللي فاتت|نفس|تاني/i.test(
       text,

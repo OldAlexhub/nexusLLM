@@ -142,3 +142,11 @@ storage must have room for the originals and search index.
 Uploading documents adds searchable, citable knowledge to the project. Model
 weight training remains a separate workflow under **Model & Training**, using
 reviewed training examples. Uploading a source does not claim a training run.
+
+## Asking about uploaded documents
+
+Nexus saves searchable passages and page text in PostgreSQL when the upload is indexed. Asking a question retrieves the relevant saved text. Naming a document uses its saved passages without reopening the PDF or running OCR. The model still reads the selected evidence when it answers. Replacing a document indexes the new version. Existing indexed uploads receive a one-time background update after the database upgrade. Keep their original files available for that job.
+
+A message like “I have a question about Division 6” starts the conversation. Ask for the specific term, amount or condition you need. Include the schedule name and year if more than one applies. A follow-up can use the previous question’s division or schedule. Nexus checks project boundaries before sharing private evidence.
+
+Use **•••** beside **Copy** and **Branch here** to export an assistant reply. Files generated as part of a task remain visible with the answer.

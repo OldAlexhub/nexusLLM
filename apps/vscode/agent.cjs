@@ -9,7 +9,7 @@ function localScript(mode, prompt) {
   const match = prompt
     .trim()
     .match(
-      /^(?:please )?(?:npm (?:run )?|run (?:the )?(?:npm (?:run )?)?)(build|tests?)[.!]?$/i,
+      /^(?:please )?(?:npm (?:run )?|run (?:the )?(?:npm (?:run )?)?)(build|tests?)(?: and fix (?:any |the )?(?:failures|errors|issues))?[.!]?$/i,
     );
   if (match) return match[1].toLowerCase() === "build" ? "build" : "test";
 }
@@ -45,6 +45,28 @@ function route(mode, prompt, continuing = false) {
     )
   )
     return "Chat";
+  if (
+    /\b(?:do not|don't|never|without) (?:edit|write|modify|touch|change|make changes|making changes|editing)\b/i.test(
+      goal,
+    )
+  )
+    return "Chat";
+  if (
+    /^(?:fix|repair|refactor|patch|optimize|debug and fix|implement|improve|migrate|upgrade|add support for)\b/i.test(
+      goal,
+    ) &&
+    !/^(?:fix|improve) (?:my |the |this )?(?:grammar|writing|sentence|wording|spelling|essay|text|translation)\b/i.test(
+      goal,
+    )
+  )
+    return "Build";
+  if (
+    continuing &&
+    /^(?:it|that|this|the (?:test|build)s?) (?:still )?(?:fails?|failed|crashes|breaks|doesn't work)\b/i.test(
+      goal,
+    )
+  )
+    return "Build";
   if (replacingProject(goal)) return "Build";
   // A bug report about a project we just built is a request to repair it.
   if (

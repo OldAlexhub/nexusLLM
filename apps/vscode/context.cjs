@@ -63,22 +63,54 @@ async function gather(
       candidates.push({ name, rank });
     }
   }
-  const files = [];
-  let budget = 20000;
-  for (const { name } of candidates
+  // Search saved source locally before asking which files may leave the editor.
+  const ranked = [];
+  const terms = [...tokens]
+    .filter(
+      (w) =>
+        w.length >= 3 &&
+        !/^(?:the|with|and|this|that|how|what|why|where|fix|additions|from|for|file|project|function|plan|code|review|explain|does|are|our|app|src|you|please|can|test|tests)$/.test(
+          w,
+        ),
+    )
+    .slice(0, 16);
+  let scannedChars = 0;
+  for (const { name, rank } of candidates
     .sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name))
-    .slice(0, 32)) {
+    .slice(0, 180)) {
     signal.throwIfAborted();
     if (dirty(path.join(root, name))) continue;
     try {
       const content = await snapshot(root, name);
-      if (!content || content.length > budget) continue;
-      files.push({ path: name, content });
-      budget -= content.length;
-      if (files.length >= 6) break;
+      if (!content) continue;
+      scannedChars += content.length;
+      if (scannedChars > 2500000) break;
+      if (content.length > 20000) continue;
+      const words = new Set(content.toLowerCase().split(/[^a-z0-9]+/));
+      const score = terms.reduce(
+        (n, t) =>
+          n +
+          (words.has(t)
+            ? /\b(?:function|class|const|let|def|fn|func|interface|type)\s+$/i.test(
+                content.slice(0, content.toLowerCase().indexOf(t)),
+              )
+              ? 16
+              : 7
+            : 0),
+        0,
+      );
+      ranked.push({ name, rank: rank + score, content });
     } catch {
       /* Unsupported paths are never included. */
     }
+  }
+  const files = [];
+  let budget = 20000;
+  for (const { name, content } of ranked.sort((a, b) => b.rank - a.rank)) {
+    if (content.length > budget) continue;
+    files.push({ path: name, content });
+    budget -= content.length;
+    if (files.length === 6) break;
   }
   if (!files.length) return [];
   if (!(await confirm(files.map((f) => f.path))))
@@ -93,16 +125,22 @@ async function inspect(
 ) {
   if (
     !root ||
-    !/^(?:(?:please|can you|could you|would you)\s+)*(?:explain|review|audit|inspect|analyze|debug|plan|fix|refactor|edit|update|patch|improve|change)\b/i.test(
+    !/^(?:(?:please|can you|could you|would you)\s+)*(?:explain|review|audit|inspect|analyze|debug|plan|where|which|what|how|why|trace|find|fix|refactor|edit|update|patch|improve|change|repair|upgrade|optimize|migrate|implement|add|use)\b/i.test(
       prompt,
     )
   )
     return [];
-  if (mode === "Build" && history.some((t) => t.written?.root === root))
+  if (
+    mode === "Build" &&
+    history.some((t) => t.written?.root === root) &&
+    !/\b(?:repo|project|codebase|function|class|module|tests?)\b|\.\w{1,5}\b/i.test(
+      prompt,
+    )
+  )
     return [];
   if (
     mode === "Chat" &&
-    !/\b(?:repo|repository|project|folder|workspace|codebase|this app|this code)\b|\.\w{1,5}\b/i.test(
+    !/\b(?:repo|repository|project|folder|workspace|codebase|this app|this code|implemented|defined|function|method|module|tests?|imported)\b|\.\w{1,5}\b/i.test(
       prompt,
     )
   )

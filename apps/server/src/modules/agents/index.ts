@@ -9,6 +9,9 @@ import { boundariesSchema } from "./boundaries";
 export * from "./templates";
 export * from "./docs";
 
+export const defaultEscalation =
+  "I don't have that information. I can pass your question to a member of our team.";
+
 export const agentConfigSchema = z.object({
   adaptiveModels: z.array(z.string().min(1).max(160)).max(32).optional(),
   modelId: z.string().nullable().default(null),
@@ -22,12 +25,7 @@ export const agentConfigSchema = z.object({
   temperature: z.number().min(0).max(2).default(0.4),
   maxOutputTokens: z.number().int().min(16).max(8192).nullable().default(null),
   greeting: z.string().max(1000).default(""),
-  escalationMessage: z
-    .string()
-    .max(1000)
-    .default(
-      "I don't have that information. I can pass your question to a member of our team.",
-    ),
+  escalationMessage: z.string().max(1000).default(defaultEscalation),
   citeSources: z.boolean().default(true),
   /** Level 0 advisory … Level 4 recurring autonomous (Phase 4 enforces actions; today agents only answer). */
   autonomyLevel: z.number().int().min(0).max(4).default(0),

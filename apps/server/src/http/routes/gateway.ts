@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { AppContext } from "../../context";
 import {
+  defaultEscalation,
   agentDocsMarkdown,
   agentOpenApi,
   type Agent,
@@ -468,7 +469,12 @@ export function registerGateway(
             .catch(() => undefined);
         const plan: PrepareInput = {
           tenantId: key.tenantId,
-          config,
+          // Suppress only the built-in support handoff on editor requests.
+          // Keep custom specialist instructions, escalation text and boundaries.
+          config:
+            body.nexus_editor && config.escalationMessage === defaultEscalation
+              ? { ...config, escalationMessage: "" }
+              : config,
           history: messages.filter((m) => m.role !== "tool"),
           query: lastUser,
           ...(body.reasoning_effort ? { effort: body.reasoning_effort } : {}),

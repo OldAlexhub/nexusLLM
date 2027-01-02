@@ -807,6 +807,31 @@ it("imports source, reviews manual and real-model patches, and exports a Git pat
       passed: false,
       assertions: 1,
     });
+    await page.getByRole("button", { name: "＋ New chat" }).click();
+    await page.getByLabel("Coding mode", { exact: true }).selectOption("plan");
+    await page
+      .getByLabel("Requested code change")
+      .fill("Plan one more test for add with negative inputs.");
+    await page.getByLabel("Requested code change").press("Enter");
+    await page
+      .getByRole("button", { name: "Implement plan", exact: true })
+      .waitFor({ timeout: 90000 });
+    const planText = await page.locator(".cc-answer").innerText();
+    expect(planText).not.toMatch(/pass your question|member of our team/i);
+    expect(planText).toMatch(/negative|-[0-9]/i);
+    expect(planText).toMatch(/add|math\.ts/);
+    await page
+      .getByRole("button", { name: "Implement plan", exact: true })
+      .click();
+    expect(
+      await page.getByLabel("Coding mode", { exact: true }).inputValue(),
+    ).toBe("agent");
+    expect(await page.getByLabel("Requested code change").inputValue()).toBe(
+      "Implement that plan",
+    );
+    expect((await env.ctx.coding.list(tenant.id, user.id))[0]!.revision).toBe(
+      3,
+    );
   }
   const download = page.waitForEvent("download");
   await page

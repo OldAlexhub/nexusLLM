@@ -1,3 +1,4 @@
+import { declinesWeb, webQuery } from "../../../../vscode/research.cjs";
 import { Controller } from "../reasoning/controller";
 import { reconcile } from "./reconcile";
 import { boundaryRefusal } from "../agents/boundaries";
@@ -387,10 +388,7 @@ export class Route {
       return review(
         "Review your desktop and browser permissions before starting this action.",
       );
-    const noWeb =
-      /don't search|do not search|without (?:the )?(?:web|internet)|offline|no web/i.test(
-        query,
-      );
+    const noWeb = declinesWeb(query);
     if (noWeb || this.p.blocked.includes("research"))
       scope.allowResearch = false;
     if (this.p.mode === "manual") scope.manualOnly = true;
@@ -573,9 +571,11 @@ export class Route {
           return await call({
             id: first,
             input: {
-              query: query
-                .replace(/^search (?:the )?web( for)?\s*/i, "")
-                .slice(0, 1000),
+              query:
+                webQuery(query)?.query ??
+                query
+                  .replace(/^search (?:the )?web( for)?\s*/i, "")
+                  .slice(0, 1000),
               readPages: true,
             },
           });

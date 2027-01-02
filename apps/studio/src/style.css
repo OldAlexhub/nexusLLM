@@ -1369,10 +1369,29 @@ blockquote {
   gap: 10px;
   margin: 12px 0;
 }
-.message-export {
-  margin-top: 10px;
-  font-size: 13px;
+.message-actions {
+  flex-wrap: wrap;
+  align-items: baseline;
 }
+.message .message-actions details.message-export {
+  padding: 0;
+  margin: 0;
+  border: none;
+  font-size: 13px;
+  min-width: 0;
+}
+.message-actions .message-export > summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 3px 4px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.message-export > summary::-webkit-details-marker { display: none; }
+.message-export[open] > summary { color: var(--green); }
+.message-export[open] label { display: block; margin: 6px 0; }
+.message .message-export[open] button { color: var(--green); font-size: 13px; }
 .panel label {
   margin-bottom: 14px;
 }
@@ -1410,4 +1429,138 @@ a:focus-visible {
   .code-tree {
     max-height: 200px;
   }
+}
+
+.code-chat {
+  margin: 18px 0;
+  padding: clamp(14px, 2.4vw, 28px);
+  min-width: 0;
+}
+.cc-head,
+.cc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cc-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.cc-head h2 {
+  margin: 0 auto 0 0;
+}
+.cc-head select,
+.cc-actions select {
+  width: auto;
+  max-width: min(100%, 240px);
+  margin: 0;
+}
+.cc-messages {
+  max-height: 52vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px;
+}
+.cc-messages article,
+.cc-start,
+.cc-composer {
+  max-width: 900px;
+  margin: 20px auto;
+  overflow-wrap: anywhere;
+}
+.cc-start {
+  padding: 25px 0;
+  text-align: center;
+}
+.cc-start h3 {
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.03em;
+}
+.cc-start button {
+  margin: 4px;
+  white-space: normal;
+}
+.cc-user,
+.cc-answer {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.cc-user {
+  width: fit-content;
+  max-width: 85%;
+  margin: 22px 0 20px auto;
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+  padding: 12px 18px;
+  border-radius: 18px 18px 4px;
+}
+.cc-answer {
+  margin: 12px 0;
+}
+.cc-actions {
+  margin: 8px 0;
+}
+.cc-actions button,
+.cc-actions select {
+  font-size: 13px;
+  padding: 7px 10px;
+  min-height: 34px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cc-actions select {
+  max-width: min(100%, 200px);
+}
+.cc-actions button[aria-pressed="true"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.cc-messages summary {
+  cursor: pointer;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.cc-composer {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 20px #122f3010;
+  margin: 10px auto;
+}
+.cc-composer:focus-within {
+  border-color: var(--green);
+}
+.cc-composer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 72px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  line-height: 1.6;
+}
+.cc-actions .cc-send {
+  margin-left: auto;
+  background: var(--green);
+  color: white;
+  padding: 9px 16px;
+}
+.code-chat > small {
+  display: block;
+  text-align: center;
+}
+#code-review {
+  scroll-margin-top: 60px;
+}
+
+.coding-import > details > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.code-diff .diff-add {
+  background: #36b68830;
+}
+.code-diff .diff-remove {
+  background: #ee615d30;
 }

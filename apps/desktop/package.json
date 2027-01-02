@@ -42,6 +42,7 @@
           "followups.js",
           "builder.cjs",
           "conversation.cjs",
+          "research.cjs",
           "browser-agent.cjs",
           "routines.cjs",
           "tasks.cjs",

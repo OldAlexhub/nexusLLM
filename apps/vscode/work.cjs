@@ -96,7 +96,11 @@ class Work {
 function pending(turn) {
   if (turn?.failed || turn?.local || !turn?.queued?.length) return;
   return {
-    mode: turn.requestedMode === "Chat" ? "Chat" : "Agent",
+    mode: ["Chat", "Plan"].includes(turn.requestedMode)
+      ? turn.requestedMode
+      : "Agent",
+    web: turn.web,
+    routingMode: turn.routingMode,
     prompt: turn.queued[0].text,
     previous: turn,
   };

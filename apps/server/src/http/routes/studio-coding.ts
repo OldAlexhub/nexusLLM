@@ -210,6 +210,14 @@ export function registerStudioCoding(app: FastifyInstance, ctx: AppContext) {
       { id, changeId } = req.params as { id: string; changeId: string };
     return ctx.coding.removeChange(p.tenantId, p.userId, id, changeId);
   });
+  app.get("/api/studio/coding/:id/conversation", async (req) => {
+    const p = await requireUser(ctx, req);
+    return ctx.coding.conversation(
+      p.tenantId,
+      p.userId,
+      (req.params as { id: string }).id,
+    );
+  });
   app.post("/api/studio/coding/:id/ask", async (req) => {
     requireStudioHeader(req);
     const p = await requireUser(ctx, req);

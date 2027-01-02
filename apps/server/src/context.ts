@@ -1,4 +1,4 @@
-import { Orchestrator } from "./modules/orchestration";
+import { Orchestrator, policy } from "./modules/orchestration";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { AppConfig } from "./config";
@@ -33,7 +33,7 @@ import {
   RateLimiter,
   SecretBox,
 } from "./modules/security";
-import type { Logger } from "./modules/shared";
+import { AppError, type Logger } from "./modules/shared";
 import { Settings, Tenants } from "./modules/tenancy";
 import { VerificationClock } from "./modules/security/verification-clock";
 import { Skills } from "./modules/skills";
@@ -376,6 +376,31 @@ export async function createContext(
     mcp,
   });
   chat.orchestrator = orchestrator;
+  coding.connectResearch(async (tenantId, userId, query, signal) => {
+    const { settings } = await policy(orchestrator.ctx, tenantId, userId);
+    if (
+      settings.mode === "manual" ||
+      settings.blocked.includes("research") ||
+      !(await skills.preferences(tenantId, userId)).researchEnabled ||
+      !(await skills.provider()).enabled
+    )
+      throw AppError.unavailable(
+        "Automatic research is off. Check Routing and Web research in Skills & Integrations, or select Web off to work locally.",
+      );
+    const result = await skills.execute(
+      "research",
+      { operation: "search", query, readPages: true },
+      { tenantId, userId, signal, allowResearch: true, tokenBudget: 0 },
+    );
+    return (result.citations ?? [])
+      .filter((c) => /^https:\/\//i.test(c.url ?? ""))
+      .slice(0, 4)
+      .map((c) => ({
+        title: c.title.slice(0, 140),
+        url: c.url!,
+        excerpt: c.excerpt.slice(0, 280),
+      }));
+  });
   const assignments = new Assignments({
     db,
     jobs,

@@ -1,3 +1,5 @@
+import {sourceQuery} from "../knowledge/references";
+import { organization } from "../../../../vscode/research.cjs";
 import type { Route, Orchestrator } from "../orchestration";
 import type { Policy } from "../orchestration/policy";
 import { allocate, rerank } from "../orchestration/context";
@@ -52,7 +54,7 @@ export interface Citation {
 }
 
 function defaultInstructions(modelName: string): string {
-  return `You are Nexus, powered by the ${JSON.stringify(sanitizeData(modelName).slice(0, 120))} language model. Nexus LLM is the application developed by Old Alex Hub, LLC; the application developer is distinct from the underlying model's creator. When asked who you are or what model you use, introduce yourself with your name and the model name above.
+  return `You are Nexus, powered by the ${JSON.stringify(sanitizeData(modelName).slice(0, 120))} language model. Old Alex Hub, LLC developed the Nexus LLM application. Mohamed Gad founded and owns Old Alex Hub. The model comes from a separate developer. Qwen models come from the Qwen team. When asked who you are or what model you use, introduce yourself with your name and the model name above.
 You help with questions, writing, code advice, and analysis of supplied files and knowledge. Use retrieved memory when provided. Be accurate, concise and natural; admit uncertainty. Use Markdown when helpful.
 The application can execute authorized skills and supplies their actual results. Never claim to have searched, calculated, read live data or performed an action unless a corresponding tool result is supplied. No unrestricted terminal or PC-control tool is available. Distinguish explanations, drafts, proposed actions and completed executions.
 For actions in the app, guide the user to the relevant page: Model Manager for local models; Knowledge Bases for documents; Memory for saved facts; Coding Workspace for reviewed edits and isolated JavaScript/TypeScript tests; Specialists for focused assistants; Agents and Automations for authorized tools; Training Center for reviewed adapters; System Settings for diagnostics and configuration. These workflows require their own setup, permissions and approvals.
@@ -259,7 +261,7 @@ export class ChatService {
             .search(
               input.tenantId,
               kbIds,
-              input.query,
+              sourceQuery(input.query,input.history),
               prof.knowledgeChunks,
               input.signal,
             )
@@ -948,11 +950,33 @@ export class ChatService {
         yield { event: "memory_suggestions", data: { count: action.pending } };
       if (route?.reasoning?.update && !action.reply && !creatorQuestion)
         yield { event: "status", data: { message: route.reasoning.update } };
+      const company =
+        personalChat && !input.routing
+          ? organization(
+              userText,
+              history.at(-2)?.role === "assistant"
+                ? history.at(-2)?.content
+                : undefined,
+            )
+          : undefined;
       if (action.reply)
         direct = {
           skill: "memory",
           text: action.reply,
           nextAction: { page: "Memory", label: "Review memory" },
+        };
+      else if (company)
+        direct = {
+          skill: "attribution",
+          model: "Nexus · product information",
+          text: company.text,
+          citations: company.sources.map((source, index) => ({
+            ...source,
+            index: index + 1,
+            documentId: "product:" + index,
+            section: "Product information",
+            version: 1,
+          })),
         };
       else if (
         creatorQuestion &&

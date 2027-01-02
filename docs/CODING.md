@@ -4,6 +4,22 @@ Studio's Coding Workspace stores a private source snapshot for each project. Upl
 
 Applying a patch updates the private database snapshot. Download the Git patch, run `git apply --check nexus-changes.patch` in the matching local checkout, then `git apply nexus-changes.patch`. Connected GitHub repositories can also publish a reviewed commit from Studio, as described below. Isolated tests execute supported source inside WebAssembly. Nexus does not install repository dependencies, run Git hooks or change host source files.
 
+## Working in a conversation
+
+Open a snapshot and type in **Nexus / Code**. Press Enter to send or Shift+Enter for a new line. Select a saved file to focus the request, or leave file selection automatic. **Find related source** previews the files, selection reasons and omissions before sending.
+
+- **Ask** explains the saved source. Try “Where does the app decide which model to use?”
+- **Plan** proposes steps without writing files. **Implement plan** starts an editable Agent request in the same conversation.
+- **Agent** proposes a patch. Pick a test under **Verify proposed patch** to run it against the proposal and protect the test file from edits. Use **Review diff** before applying changes.
+
+The selector shows conversations from your latest 60 requests for this snapshot. Follow-ups use up to three successful turns in the same thread. **New chat** starts a separate thread. Review the revision number when returning to an older answer.
+
+## Looking up public information
+
+**Web auto** recognizes requests such as “Use the latest React hooks documentation.” Automatic coding searches use public terms from the current request. Keep explicit search queries free of confidential details. Code files, prior messages and test logs are excluded from automatic search queries. Use **Web off** to work locally.
+
+In **Skills & Integrations**, configure and enable SearXNG and select **Allow web research for current-information questions**. Check that Routing allows automatic research. The [VS Code companion](../apps/vscode/README.md) also needs a published project with web research and external research enabled. The search provider receives the query and may contact third-party search engines.
+
 ## Remote GitHub repositories
 
 Choose a project, expand **Import from GitHub**, and enter the owner, repository and existing branch (default `main`). Public repositories need no credential. Private repositories need a repository-scoped GitHub token with Contents read permission. Import resolves the branch to an immutable commit, checks the recursive Git tree and verifies every imported file against its Git blob hash. Archives with checkout-attribute conversions, such as CRLF PowerShell files, are repaired from verified immutable blobs (at most ten such files per import).

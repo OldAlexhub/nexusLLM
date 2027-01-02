@@ -1,3 +1,5 @@
+import {divisionOpener,sourceQuery,divisions} from "../knowledge/references";
+import { declinesWeb, webQuery } from "../../../../vscode/research.cjs";
 import { runSandbox } from "../coding/sandbox";
 import { requestsR } from "./science-intent";
 import { z } from "zod";
@@ -186,6 +188,8 @@ const CORE = [
 
 /** Registered application code only. No uploaded JavaScript, shell, arbitrary SQL or executable plugins. */
 export function legacyResearchIntent(query: string) {
+  if (declinesWeb(query)) return false;
+  if (webQuery(query)) return true;
   return /\b(search (?:the )?(?:web|internet)|web search|look (?:it |this )?up|find (?:current|recent|sources|information)|browse (?:the )?(?:web|internet)|(?:latest|current|today'?s|recent) (?:news|events|weather|headlines|price|exchange rate)|weather|forecast|what(?:'s| is) happening|read (?:this |the )?(?:page|website|article)|compare (?:these |the )?(?:sources|pages|articles))\b|https:\/\/|(?:ابحث|الطقس|أخبار اليوم|آخر الأخبار)/i.test(
     query,
   );
@@ -333,13 +337,16 @@ export class Skills {
           result.text =
             reviewWeb(result.sources, query).summary + "\n\n" + result.text;
         }
-        const answer = await researchAnswer(
-          this.ctx,
-          result.sources,
-          input.query ??
-            `Read and compare these sources: ${input.urls?.join(", ")}`,
-          s,
-        );
+        const answer =
+          meter(s).remaining < 32
+            ? null
+            : await researchAnswer(
+                this.ctx,
+                result.sources,
+                input.query ??
+                  `Read and compare these sources: ${input.urls?.join(", ")}`,
+                s,
+              );
         return {
           text: answer
             ? answer + "\n\nSources and retrieved evidence:\n\n" + result.text
@@ -1201,6 +1208,12 @@ export class Skills {
     const refusal = boundaryRefusal(s.config?.boundaries, query);
     if (refusal) return { text: refusal, skill: "project_boundaries" };
     if (!manual) {
+      const topic = s.config?.knowledgeBaseIds.length && divisionOpener(query);
+      if (topic)
+        return {
+          skill: "clarification",
+          text: "What would you like to know about " + topic + "?",
+        };
       const overview = await this.semantic.projectOverview(s, query);
       if (overview) return overview;
     }
@@ -1456,12 +1469,14 @@ export class Skills {
           ? { operation: urls.length > 1 ? "compare" : "open", urls }
           : {
               readPages: true,
-              query: query
-                .replace(
-                  /^.*?\b(?:search (?:the )?(?:web|internet)|web search)\s*(?:for)?[:\s]*/i,
-                  "",
-                )
-                .slice(0, 1000),
+              query:
+                webQuery(query)?.query ??
+                query
+                  .replace(
+                    /^.*?\b(?:search (?:the )?(?:web|internet)|web search)\s*(?:for)?[:\s]*/i,
+                    "",
+                  )
+                  .slice(0, 1000),
             },
         { ...s, allowResearch: true },
       );
@@ -1501,15 +1516,17 @@ export class Skills {
       }
     }
     const sourceIds = s.config?.knowledgeBaseIds ?? s.kbIds ?? [];
+    const searchText = sourceQuery(query, s.policyHistory);
     let namedSource: NamedSource | null = null;
     if (sourceIds.length) {
       try {
         const source = await this.ctx.knowledge.readNamedSource(
           s.tenantId,
           sourceIds,
-          query,
+          searchText,
           s.signal,
         );
+        if (source && searchText !== query) source.referenceOnly = false;
         namedSource = source;
         if (
           source &&
@@ -1550,12 +1567,19 @@ export class Skills {
             error instanceof AppError &&
             ["conflict", "unavailable"].includes(error.code)
               ? error.message
-              : "I could not read the named document's stored original. Check its status under Knowledge and retry.",
+              : "I could not retrieve the saved text for that document. Check its indexing status under Knowledge.",
           skill: "document_source",
           status: "needs_review",
         };
       }
     }
+    if (
+      s.config?.boundaries?.semanticValidation &&
+      sourceIds.length &&
+      divisions(searchText).length &&
+      !namedSource
+    )
+      return this.semantic.answer(s, query, decision);
     if (s.config?.boundaries?.mode === "strict") {
       if (s.config.boundaries.semanticValidation)
         return this.semantic.answer(s, query, decision);
@@ -1566,7 +1590,7 @@ export class Skills {
           await this.ctx.knowledge.search(
             s.tenantId,
             s.config.knowledgeBaseIds,
-            query,
+            searchText,
             5,
             s.signal,
           )

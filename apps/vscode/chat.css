@@ -402,3 +402,38 @@ input {
   font-size: 0.91em;
   margin: 2px;
 }
+
+.steps {
+  margin: 6px 0 12px;
+  padding: 6px 9px;
+  border-left: 2px solid var(--line);
+  font-size: 0.91em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.steps summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.steps div {
+  margin: 5px 0;
+}
+.steps pre {
+  max-height: 190px;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+#auto[aria-pressed="true"] {
+  color: var(--accent);
+}
+#context {
+  flex-wrap: wrap;
+}
+#ideas button:hover {
+  color: var(--accent);
+}
+@media (max-height: 740px) {
+  #welcome {
+    margin-top: 16px;
+  }
+}

@@ -33,6 +33,7 @@
     <h1>What are we building?</h1>
     <button id="build"><i>◇</i> Build a project <b>↗</b></button>
     <button id="explain"><i>&lt;/&gt;</i> Explain selection <b>↗</b></button>
+    <button id="plan"><i>≡</i> Plan a change <b>↗</b></button>
     <button id="browse"><i>◎</i> Explore a website <b>↗</b></button>
   </div>
 </section>
@@ -51,12 +52,12 @@
       <button class="icon" id="add" title="Attach files or an image" aria-label="Attach files">＋</button>
       <input id="picker" type="file" multiple hidden>
       <select id="routingMode" title="Model routing for enabled projects" aria-label="Model routing"><option value="">Project</option><option value="auto">Auto</option><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="deep">Deep</option><option value="manual">Manual</option></select>
-      <select id="mode" aria-label="Mode"><option>Agent</option><option>Chat</option><option>Build</option><option>Browser</option><option>Task</option></select>
-      <button id="web" title="Search the web with a separate query" aria-pressed="false">◎ Web</button>
+      <select id="mode" aria-label="Mode"><option>Agent</option><option>Chat</option><option>Plan</option><option>Build</option><option>Browser</option><option>Task</option></select>
+      <button id="web" title="Search the web with a separate query" aria-pressed="false">◎ Query</button>
       <button id="send" class="primary" title="Send (Enter)" aria-label="Send">↑</button>
     </div>
   </div>
-  <div id="context"><button id="editor" title="Attach saved file for editing">＋ File</button><button id="selection">＋ Selection</button><button id="folder" title="Open folder"></button></div>
+  <div id="context"><button id="auto" title="Automatically look up public facts and documentation when allowed" aria-pressed="true">Web auto</button><button id="editor" title="Attach saved file for editing">＋ File</button><button id="selection">＋ Selection</button><button id="folder" title="Open folder"></button></div>
   <div id="permissions"><select id="access" aria-label="File access"><option>Read only</option><option>Review</option><option selected>Workspace</option></select><span id="scope"></span></div>
 </footer>
 <script nonce="$nonce">$script</script>

@@ -217,3 +217,38 @@ it("detects stale inline scenes and repairs a dark material before writing", asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it("only infers a search from a public request, including ownership questions", () => {
+  const { organization } = load("./research.cjs");
+  expect(publicQuery("Who is Ada Lovelace?")).toBe("Who is Ada Lovelace?");
+  expect(publicQuery("Who is my colleague?")).toBeUndefined();
+  expect(publicQuery("Who is the current CEO of Microsoft?")).toContain(
+    "Microsoft",
+  );
+  expect(publicQuery("Search for index.ts")).toBeUndefined();
+  expect(organization("and who's behind Old Alex Hub, LLC ?").text).toContain(
+    "Mohamed Gad",
+  );
+  expect(organization("Who owns Old Alex Bakery?")).toBeUndefined();
+  expect(publicQuery("Who owns Example Holdings?")).toEqual(
+    "Example Holdings owner official",
+  );
+  expect(
+    publicQuery("Use latest React hooks docs for my PrivateWidget"),
+  ).toEqual("React hooks latest official documentation");
+  for (const phrase of [
+    "Who owns my account?",
+    "Who owns ticket 999?",
+    "Who owns our workspace?",
+    "Who owns it?",
+    "Who owns test@example.com?",
+    "Use the latest React docs offline",
+    "Don't search for today's weather",
+    "Who owns this repo?",
+  ])
+    expect(publicQuery(phrase)).toBeUndefined();
+  const { summarize } = load("./verify.cjs");
+  expect(
+    summarize("Failure line 1\nAPI_KEY=secret\npassword: abc", "D:/repo"),
+  ).toBe("Failure line 1\n[redacted]\n[redacted]");
+});

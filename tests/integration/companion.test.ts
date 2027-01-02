@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { testContext } from "../helpers";
 import { buildServer } from "../../apps/server/src/http/server";
+import { ManagedSearch } from "../../apps/server/src/modules/skills/managed-search";
+import { StudioRuntimes } from "../../apps/server/src/modules/skills/studio-runtime";
 import { Projects } from "../../apps/server/src/modules/projects";
 
 let env: Awaited<ReturnType<typeof testContext>>,
@@ -150,6 +152,95 @@ it("keeps profile fields private and clears them when removed", async () => {
     (await ctx.skills.runtime(tenantId, userId)).companion,
   ).toBeUndefined();
 });
+it("requires evidence on unknown ownership questions, even without a link or a model", async () => {
+  const { ctx } = env;
+  const { id } = await ctx.chat.createConversation(tenantId, userId, {});
+  let answer = "";
+  for await (const event of ctx.chat.studioSend({
+    tenantId,
+    userId,
+    conversationId: id,
+    content: "Who owns Example Holdings?",
+    agentConfig: null,
+    signal: AbortSignal.timeout(5000),
+  })) {
+    if (event.event === "delta") answer += (event.data as any).text;
+  }
+  expect(answer).toMatch(/web research|live research|research is off/i);
+});
+it("separates the publisher, company owner and model author in personal chat", async () => {
+  const { ctx } = env;
+  const { id } = await ctx.chat.createConversation(tenantId, userId, {});
+  for (const content of [
+    "and who is behind old alex ?",
+    "who owns old alex ?",
+    "and who owns it?",
+  ]) {
+    let answer = "";
+    for await (const event of ctx.chat.studioSend({
+      tenantId,
+      userId,
+      conversationId: id,
+      content,
+      agentConfig: null,
+      signal: AbortSignal.timeout(5000),
+    })) {
+      if (event.event === "delta") answer += (event.data as any).text;
+    }
+    expect(answer).toMatch(
+      /^Mohamed Gad is the founder and owner of Old Alex Hub/,
+    );
+    expect(answer).toContain("The Qwen team developed Qwen2.5");
+  }
+});
+it.skipIf(!process.env.NXLLM_TEST_LIVE_RESEARCH)(
+  "searches for a public company without a link on the installed search runtime",
+  async () => {
+    const { ctx } = env;
+    const service = new ManagedSearch(
+      new StudioRuntimes(resolve(".nxllm-dev/runtime")),
+    );
+    const prefs = await ctx.skills.preferences(tenantId, userId);
+    const provider = await ctx.skills.provider();
+    try {
+      const url = await service.ensure();
+      await ctx.skills.configureProvider({
+        enabled: true,
+        url,
+        allowPrivateProvider: true,
+      });
+      await ctx.skills.savePreferences(tenantId, userId, {
+        ...prefs,
+        researchEnabled: true,
+      });
+      const { id } = await ctx.chat.createConversation(tenantId, userId, {});
+      for await (const _ of ctx.chat.studioSend({
+        tenantId,
+        userId,
+        conversationId: id,
+        content: "Who owns GitHub?",
+        agentConfig: null,
+        signal: AbortSignal.timeout(60000),
+      })) {
+      }
+      const row = await ctx.db.get<{ meta: string; content: string }>(
+        "SELECT meta,content FROM messages WHERE conversation_id=? AND role='assistant'",
+        [id],
+      );
+      const meta = JSON.parse(row!.meta);
+      console.log(
+        "Retrieved sources",
+        meta.citations.map((c: { url: string }) => c.url),
+      );
+      expect(meta.skill, row!.content.slice(0, 300)).toBe("research");
+      expect(meta.citations.length).toBeGreaterThan(0);
+    } finally {
+      service.close();
+      await ctx.skills.savePreferences(tenantId, userId, prefs);
+      await ctx.skills.configureProvider(provider);
+    }
+  },
+);
 it("requires Studio access and project speech permissions and publishes desktop skills explicitly", async () => {
   const { ctx } = env;
   const p = await new Projects(ctx).create(

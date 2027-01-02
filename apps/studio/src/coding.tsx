@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { CodingConversation } from "./coding-conversation";
+import { useState } from "react";
 import { api } from "./api";
 import { Action, Notice, useResource } from "./ui";
 import { GitHubImport, GitHubRemote } from "./coding-remote";
@@ -34,20 +35,6 @@ type Patch = {
   edits: { path: string; content: string | null; analyzed: Source | null }[];
 };
 type Draft = { content: string; beforeSha: string; revision: number };
-type ContextSelection = {
-  revision: number;
-  modelId: string;
-  scannedFiles: number;
-  sourceCharacters: number;
-  maxSourceCharacters: number;
-  selected: { path: string; reasons: string[]; test: boolean }[];
-  omitted: { path: string; reason: string }[];
-  affectedDependents: { path: string; test: boolean }[];
-  unresolvedImports: { path: string; specifier: string }[];
-  instruction: string;
-  anchor: string;
-  modelChoice: string;
-};
 
 export function CodingWorkspace({
   initialProjectId = "",
@@ -71,110 +58,114 @@ export function CodingWorkspace({
         </div>
       </div>
       <section className="panel coding-import">
-        <h2>Source snapshots</h2>
-        <p>
-          Import a ZIP of your repository contents. Folder names are preserved.
-          Your snapshot is private to you; applying a patch updates this copy.
-          Uploads are limited to 10 MB, 1,000 source files and 20 MB of expanded
-          text.
-        </p>
-        {projects.error && <Notice error>{projects.error}</Notice>}
-        {repositories.error && <Notice error>{repositories.error}</Notice>}
-        <div className="coding-controls">
-          <label>
-            Project
-            <select
-              aria-label="Project"
-              value={projectId}
-              onChange={(e) => setProjectId(e.target.value)}
-            >
-              <option value="">Choose a project</option>
-              {projects.data
-                ?.filter((p) => !initialProjectId || p.id === initialProjectId)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Repository ZIP
-            <input
-              type="file"
-              accept=".zip,application/zip"
-              onChange={(e) => setUpload(e.target.files?.[0] ?? null)}
-            />
-          </label>
-          <Action
-            disabled={!projectId || !upload}
-            run={async () => {
-              if (!upload || !projectId) return;
-              if (
-                repositories.data?.some((r) => r.project_id === projectId) &&
-                !window.confirm(
-                  "Replace this project's source snapshot? Existing patches will retain their original revision and cannot be applied to the replacement.",
-                )
-              )
-                return;
-              const body = new FormData();
-              body.append("file", upload);
-              const result = await api(
-                `/projects/${projectId}/repository`,
-                "POST",
-                body,
-              );
-              setImported(
-                `Imported ${result.files} source files; skipped ${result.skipped} excluded entries.`,
-              );
-              setRepositoryId("");
-              await repositories.refresh();
-              setRepositoryId(result.id);
-            }}
-          >
-            Import source
-          </Action>
-        </div>
-        <GitHubImport
-          projectId={projectId}
-          revision={
-            repositories.data?.find((r) => r.project_id === projectId)
-              ?.revision ?? 0
-          }
-          imported={async (id, files, skipped) => {
-            setRepositoryId("");
-            await repositories.refresh();
-            setRepositoryId(id);
-            setImported(
-              `Imported ${files} source files from the selected GitHub commit; skipped ${skipped} excluded entries. Review its files below.`,
-            );
-          }}
-        />
-        <details>
-          <summary>Create a project here</summary>
+        <details open={!repositoryId}>
+          <summary>Import source or create a project</summary>
+          <p>
+            Import a ZIP of your repository contents. Folder names are
+            preserved. Your snapshot is private to you; applying a patch updates
+            this copy. Uploads are limited to 10 MB, 1,000 source files and 20
+            MB of expanded text.
+          </p>
+          {projects.error && <Notice error>{projects.error}</Notice>}
+          {repositories.error && <Notice error>{repositories.error}</Notice>}
           <div className="coding-controls">
             <label>
-              New project name
+              Project
+              <select
+                aria-label="Project"
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+              >
+                <option value="">Choose a project</option>
+                {projects.data
+                  ?.filter(
+                    (p) => !initialProjectId || p.id === initialProjectId,
+                  )
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              Repository ZIP
               <input
-                value={projectName}
-                maxLength={120}
-                onChange={(e) => setProjectName(e.target.value)}
+                type="file"
+                accept=".zip,application/zip"
+                onChange={(e) => setUpload(e.target.files?.[0] ?? null)}
               />
             </label>
             <Action
-              disabled={!projectName.trim()}
+              disabled={!projectId || !upload}
               run={async () => {
-                const project = await api("/projects", "POST", {
-                  name: projectName,
-                });
-                await projects.refresh();
-                setProjectId(project.id);
-                setProjectName("");
+                if (!upload || !projectId) return;
+                if (
+                  repositories.data?.some((r) => r.project_id === projectId) &&
+                  !window.confirm(
+                    "Replace this project's source snapshot? Existing patches will retain their original revision and cannot be applied to the replacement.",
+                  )
+                )
+                  return;
+                const body = new FormData();
+                body.append("file", upload);
+                const result = await api(
+                  `/projects/${projectId}/repository`,
+                  "POST",
+                  body,
+                );
+                setImported(
+                  `Imported ${result.files} source files; skipped ${result.skipped} excluded entries.`,
+                );
+                setRepositoryId("");
+                await repositories.refresh();
+                setRepositoryId(result.id);
               }}
             >
-              Create coding project
+              Import source
             </Action>
           </div>
+          <GitHubImport
+            projectId={projectId}
+            revision={
+              repositories.data?.find((r) => r.project_id === projectId)
+                ?.revision ?? 0
+            }
+            imported={async (id, files, skipped) => {
+              setRepositoryId("");
+              await repositories.refresh();
+              setRepositoryId(id);
+              setImported(
+                `Imported ${files} source files from the selected GitHub commit; skipped ${skipped} excluded entries. Review its files below.`,
+              );
+            }}
+          />
+          <details>
+            <summary>Create a project here</summary>
+            <div className="coding-controls">
+              <label>
+                New project name
+                <input
+                  value={projectName}
+                  maxLength={120}
+                  onChange={(e) => setProjectName(e.target.value)}
+                />
+              </label>
+              <Action
+                disabled={!projectName.trim()}
+                run={async () => {
+                  const project = await api("/projects", "POST", {
+                    name: projectName,
+                  });
+                  await projects.refresh();
+                  setProjectId(project.id);
+                  setProjectName("");
+                }}
+              >
+                Create coding project
+              </Action>
+            </div>
+          </details>
         </details>
         {imported && <Notice>{imported}</Notice>}
         <label>
@@ -227,8 +218,6 @@ function RepositoryEditor({
   const changes = useResource<
     { id: string; instruction: string; status: string; files: number }[]
   >(`${base}/changes`);
-  const jobs = useResource<any[]>("/jobs", 2000);
-  const models = useResource<any>("/models");
   const [path, setPath] = useState("");
   const source = useResource<Source>(
     path ? `${base}/file?path=${encodeURIComponent(path)}` : null,
@@ -242,37 +231,10 @@ function RepositoryEditor({
   const [hits, setHits] = useState<
     { path: string; line: number; text: string }[] | null
   >(null);
-  const [instruction, setInstruction] = useState("");
-  const [modelId, setModelId] = useState("");
-  const [testEntry, setTestEntry] = useState("");
-  const [contextSelection, setContextSelection] =
-    useState<ContextSelection | null>(null);
-  const [jobId, setJobId] = useState("");
-  const completed = useRef("");
-  const job = jobs.data?.find((j) => j.id === jobId);
-  useEffect(() => {
-    if (
-      !job ||
-      !["succeeded", "failed", "cancelled"].includes(job.status) ||
-      completed.current === job.id
-    )
-      return;
-    completed.current = job.id;
-    void changes.refresh();
-    if (job.result?.changeId) setSelectedPatch(job.result.changeId);
-  }, [job, changes.refresh]);
   const file = source.data?.path === path ? source.data : null;
   const meta = snapshot.data?.files.find((f) => f.path === path);
   const draft = drafts[path];
   const revision = snapshot.data?.repository.revision;
-  const currentContext =
-    contextSelection &&
-    contextSelection.revision === revision &&
-    contextSelection.instruction === instruction &&
-    contextSelection.anchor === path &&
-    contextSelection.modelChoice === modelId
-      ? contextSelection
-      : null;
   const stale =
     !!draft &&
     (draft.beforeSha !== file?.sha256 || draft.revision !== revision);
@@ -280,7 +242,6 @@ function RepositoryEditor({
     patch.data?.edits.flatMap((e) =>
       (e.analyzed?.diagnostics ?? []).map((d) => ({ ...d, path: e.path })),
     ) ?? [];
-  const working = job && ["queued", "running"].includes(job.status);
   async function refreshSource() {
     await Promise.all([
       snapshot.refresh(),
@@ -291,13 +252,28 @@ function RepositoryEditor({
   }
   return (
     <>
-      {[snapshot.error, source.error, changes.error, patch.error, jobs.error]
+      {[snapshot.error, source.error, changes.error, patch.error]
         .filter(Boolean)
         .map((error, i) => (
           <Notice key={i} error>
             {error}
           </Notice>
         ))}
+      {snapshot.data && (
+        <CodingConversation
+          key={id}
+          base={base}
+          revision={snapshot.data.repository.revision}
+          files={snapshot.data.files}
+          path={path}
+          draft={!!draft}
+          clearPath={() => setPath("")}
+          onPatch={(patchId) => {
+            setSelectedPatch(patchId);
+            void changes.refresh();
+          }}
+        />
+      )}
       <GitHubRemote id={id} revision={revision} />
       <CodingTests
         key={id}
@@ -490,199 +466,11 @@ function RepositoryEditor({
                   </div>
                 ))}
               </details>
-              <h3>Ask for a patch</h3>
-              <p>
-                The model reads saved source. Find related files to include
-                dependencies and affected tests, then review the selection.
-                Manual edits must be applied first. AI proposals require your
-                approval.
-              </p>
-              <label>
-                Coding model
-                <select
-                  aria-label="Coding model"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                >
-                  <option value="">Default local model</option>
-                  {models.data?.installed
-                    ?.filter((m: any) => m.enabled && m.kind === "chat")
-                    .map((m: any) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label>
-                Requested code change
-                <textarea
-                  aria-label="Requested code change"
-                  value={instruction}
-                  maxLength={3000}
-                  onChange={(e) => setInstruction(e.target.value)}
-                  placeholder="Describe the bug, expected behavior, and constraints."
-                />
-              </label>
-              <Action
-                disabled={instruction.trim().length < 4 || !!working}
-                run={async () => {
-                  const selection = await api(`${base}/context`, "POST", {
-                    instruction,
-                    paths: [path],
-                    modelId: modelId || null,
-                  });
-                  setContextSelection({
-                    ...selection,
-                    instruction,
-                    anchor: path,
-                    modelChoice: modelId,
-                  });
-                }}
-              >
-                Find related source
-              </Action>
-              {currentContext && (
-                <Notice>
-                  <p>
-                    Scanned {currentContext.scannedFiles} files; selected{" "}
-                    {currentContext.selected.length} complete files (
-                    {currentContext.sourceCharacters}/
-                    {currentContext.maxSourceCharacters} estimated source
-                    characters).
-                  </p>
-                  <ul>
-                    {currentContext.selected.map((file) => (
-                      <li key={file.path}>
-                        <code>{file.path}</code>
-                        {file.test ? " (test)" : ""} — {file.reasons.join("; ")}
-                      </li>
-                    ))}
-                  </ul>
-                  {!!currentContext.affectedDependents.length && (
-                    <p>
-                      Other affected dependents:{" "}
-                      {currentContext.affectedDependents
-                        .map((file) => file.path)
-                        .join(", ")}
-                    </p>
-                  )}
-                  {!!currentContext.omitted.length && (
-                    <details>
-                      <summary>Files outside this request</summary>
-                      {currentContext.omitted.map((file) => (
-                        <p key={file.path}>
-                          {file.path}: {file.reason}
-                        </p>
-                      ))}
-                    </details>
-                  )}
-                  {!!currentContext.unresolvedImports.length && (
-                    <p>Some imports could not be resolved from the snapshot.</p>
-                  )}
-                </Notice>
-              )}
-              <Action
-                disabled={!!working || !!draft || instruction.trim().length < 4}
-                run={async () => {
-                  const next = await api(`${base}/ask`, "POST", {
-                    instruction,
-                    paths: (
-                      currentContext?.selected.map((file) => file.path) ?? [
-                        path,
-                      ]
-                    ).filter((p) => p !== testEntry),
-                    modelId: currentContext?.modelId ?? (modelId || null),
-                    revision,
-                    testEntries: testEntry ? [testEntry] : [],
-                  });
-                  setJobId(next.id);
-                  await jobs.refresh();
-                }}
-              >
-                Propose AI patch
-              </Action>
-              <label>
-                Verify proposed patch
-                <select
-                  aria-label="Verify proposed patch"
-                  value={testEntry}
-                  onChange={(e) => setTestEntry(e.target.value)}
-                >
-                  <option value="">Syntax checks only</option>
-                  {snapshot.data?.files
-                    .filter(
-                      (f) =>
-                        f.path !== path && /\.(?:[cm]?js|ts)$/.test(f.path),
-                    )
-                    .map((f) => (
-                      <option key={f.path} value={f.path}>
-                        {f.path}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              {testEntry && (
-                <small>
-                  The chosen test file stays unchanged. A failing draft gets one
-                  correction attempt before the task stops. Review the final
-                  patch before applying it.
-                </small>
-              )}
-              {job && (
-                <Notice>
-                  {job.title}: {job.status}
-                  {job.result?.verification && (
-                    <p>
-                      Candidate verification:{" "}
-                      {job.result.verification.tests.length} isolated tests
-                      passed on the proposed source. Saved source changes only
-                      after approval.
-                    </p>
-                  )}
-                  {job.status === "failed" && job.progress?.verification && (
-                    <details>
-                      <summary>Failed verification</summary>
-                      {job.progress.verification.error && (
-                        <p>{job.progress.verification.error}</p>
-                      )}
-                      <ul>
-                        {job.progress.verification.tests.map(
-                          (test: any, i: number) => (
-                            <li key={i}>
-                              {test.name}: {test.error ?? "passed"}
-                            </li>
-                          ),
-                        )}
-                      </ul>
-                    </details>
-                  )}
-                  {job.status === "failed" && job.progress?.draftPreview && (
-                    <details>
-                      <summary>Last unapproved draft</summary>
-                      <pre>{job.progress.draftPreview}</pre>
-                    </details>
-                  )}
-                  {job.error
-                    ? ` — ${typeof job.error === "string" ? job.error : JSON.stringify(job.error)}`
-                    : ""}
-                  {working && (
-                    <Action
-                      run={async () => {
-                        await api(`/jobs/${job.id}/cancel`, "POST");
-                        await jobs.refresh();
-                      }}
-                    >
-                      Cancel coding task
-                    </Action>
-                  )}
-                </Notice>
-              )}
             </>
           )}
         </section>
       </div>
-      <section className="panel coding-review">
+      <section id="code-review" className="panel coding-review">
         <h2>Patch review</h2>
         <label>
           Saved patches
@@ -706,7 +494,20 @@ function RepositoryEditor({
               {patch.data.base_revision}
             </p>
             <pre className="code-diff" tabIndex={0}>
-              {patch.data.diff}
+              {patch.data.diff.split(/(?<=\n)/).map((line, index) => (
+                <span
+                  key={index}
+                  className={
+                    line.startsWith("+")
+                      ? "diff-add"
+                      : line.startsWith("-")
+                        ? "diff-remove"
+                        : undefined
+                  }
+                >
+                  {line}
+                </span>
+              ))}
             </pre>
             {!!diagnostics.length && (
               <Notice error>

@@ -391,7 +391,11 @@ it("answers time and arithmetic without inference, analyzes actual CSV cells, re
     .getByAltText("Frequency chart computed from the uploaded table")
     .waitFor();
   const last = page.locator(".message.assistant").last();
-  await last.getByText("Download as a file", { exact: true }).click();
+  expect(
+    await last.getByText("Download as a file", { exact: true }).count(),
+  ).toBe(0);
+  expect(await last.getByText("Create download").isVisible()).toBe(false);
+  await last.locator(".message-actions").getByLabel("Export reply").click();
   await last.getByRole("button", { name: "Create download" }).click();
   const file = last.getByRole("link", { name: /nexus-report.pdf/ });
   await file.waitFor();

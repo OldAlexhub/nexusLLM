@@ -593,3 +593,88 @@ it("does not run expired coding tasks or exceed the two-attempt recovery budget"
   );
   expect(prepare).not.toHaveBeenCalled();
 });
+
+it("keeps read-only coding conversations on their owner and thread, without creating edits", async () => {
+  const { ctx, tenant, user, other, repository } = await fixture();
+  vi.spyOn(ctx.chat, "chooseModel").mockResolvedValue({ id: "model" } as any);
+  const prepare = vi
+    .spyOn(ctx.chat, "prepare")
+    .mockImplementation(
+      async (input) =>
+        ({
+          lease: { release() {} },
+          model: { name: "test" },
+          params: { messages: input.history },
+          droppedMessages: 0,
+        }) as any,
+    );
+  const answer = vi
+    .spyOn(inference, "complete")
+    .mockResolvedValue({
+      content: "Inspect the subtract operator in math.ts.",
+      usage: { prompt_tokens: 10, completion_tokens: 9, total_tokens: 19 },
+    } as any);
+  ctx.jobs.start(25);
+  const base = {
+    threadId: "math-thread",
+    paths: ["src/math.ts"],
+    instruction: "Explain what add does",
+    mode: "ask",
+  };
+  const submit = async (fields: object) => {
+    const job = await ctx.coding.request(tenant.id, user.id, repository.id, {
+      ...base,
+      ...fields,
+    });
+    await vi.waitFor(
+      async () =>
+        expect((await ctx.jobs.require(job.id)).status).toBe("succeeded"),
+      { timeout: 5000 },
+    );
+  };
+  await submit({});
+  expect(answer.mock.calls[0]?.[1].responseFormat).toBeUndefined();
+  await submit({ mode: "plan", instruction: "Plan a repair for that" });
+  expect(prepare.mock.calls[1]?.[0].query).toContain("Inspect the subtract");
+  await submit({ threadId: "other-thread" });
+  expect(prepare.mock.calls[2]?.[0].query).not.toContain(
+    "Inspect the subtract",
+  );
+  const research = vi.fn(async () => [
+    { title: "React", url: "https://react.dev/", excerpt: "Example excerpt" },
+  ]);
+  ctx.coding.connectResearch(research);
+  await submit({
+    web: true,
+    instruction: "Use the latest React docs for our private WidgetAlpha",
+  });
+  expect(research).toHaveBeenCalledWith(
+    tenant.id,
+    user.id,
+    "React latest official documentation",
+    expect.any(AbortSignal),
+  );
+  expect(prepare.mock.calls[3]?.[0].query).toContain("Example excerpt");
+  await submit({ web: false, instruction: "Check latest React docs offline" });
+  expect(research).toHaveBeenCalledTimes(1);
+  const rows = await ctx.coding.conversation(tenant.id, user.id, repository.id);
+  expect(rows).toHaveLength(5);
+  expect(rows[0]).toMatchObject({
+    paths: ["src/math.ts"],
+    result: { answer: "Inspect the subtract operator in math.ts." },
+  });
+  expect(JSON.stringify(rows)).not.toContain("return a - b");
+  await expect(
+    ctx.coding.conversation(tenant.id, other.id, repository.id),
+  ).rejects.toThrow();
+  await expect(
+    ctx.coding.request(tenant.id, user.id, repository.id, {
+      ...base,
+      testEntries: ["test.ts"],
+    }),
+  ).rejects.toThrow("read-only");
+  expect(
+    (await ctx.coding.file(tenant.id, user.id, repository.id, "src/math.ts"))
+      .content,
+  ).toContain("a - b");
+});

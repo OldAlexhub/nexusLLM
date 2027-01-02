@@ -1,3 +1,4 @@
+import { divisions, documentMatch } from "./references";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, rmSync } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
@@ -72,6 +73,7 @@ export interface NamedSource {
   title: string;
   complete: boolean;
   referenceOnly?: boolean;
+  correction?: boolean;
   hits: SearchHit[];
 }
 
@@ -173,7 +175,13 @@ export class KnowledgeService {
   /** Per-KB vector cache, invalidated whenever a KB's documents change. */
   private readonly vectors = new Map<
     string,
-    { version: number; modelId: string; ids: string[]; vecs: Float32Array[] }
+    {
+      version: number;
+      modelId: string;
+      ids: string[];
+      documents: string[];
+      vecs: Float32Array[];
+    }
   >();
   private readonly versions = new Map<string, number>();
 
@@ -187,7 +195,12 @@ export class KnowledgeService {
   ) {
     jobs.register(
       "knowledge.ingest",
-      async (ctx) => await this.ingest(String(ctx.job.payload.documentId), ctx),
+      async (ctx) =>
+        await this.ingest(
+          String(ctx.job.payload.documentId),
+          ctx,
+          ctx.job.payload.passagesOnly === true,
+        ),
       { concurrency: 1, resumable: true },
     );
     jobs.register(
@@ -201,7 +214,7 @@ export class KnowledgeService {
     return knowledgeUploadSettings(this.settings);
   }
 
-  /** An explicit filename selects one current, authorized original, not similarly named schedules. */
+  /** Match an explicit filename to current, authorized passages saved at ingestion. */
   async readNamedSource(
     tenantId: string,
     kbIds: string[],
@@ -215,47 +228,28 @@ export class KnowledgeService {
       throw AppError.forbidden(
         "A knowledge base in the request belongs to another workspace.",
       );
-    const normalize = (value: string) =>
-      value
-        .normalize("NFKC")
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, " ")
-        .trim();
-    const forms = (value: string) => [
-      normalize(value),
-      normalize(value.replace(/([a-z])([A-Z])/g, "$1 $2")),
-    ];
-    const requests = forms(query).map((value) => ` ${value} `);
-    const rows = await this.db.all<DocRow>(
-      `SELECT * FROM documents WHERE tenant_id=? AND kb_id IN (${ids.map(() => "?").join(",")}) AND status<>'superseded'`,
+    const match = documentMatch(query);
+    const rows = await this.db.all<
+      Pick<
+        DocRow,
+        | "id"
+        | "title"
+        | "filename"
+        | "kb_id"
+        | "status"
+        | "expires_at"
+        | "version"
+        | "sha256"
+      >
+    >(
+      `SELECT id,title,filename,kb_id,status,expires_at,version,sha256 FROM documents WHERE tenant_id=? AND kb_id IN (${ids.map(() => "?").join(",")}) AND status<>'superseded'`,
       [tenantId, ...ids],
     );
     const matches = rows
-      .map((doc) => {
-        const names = [doc.title, doc.filename]
-          .flatMap((name) => [
-            name,
-            name.replace(
-              /(?:\.(?:pdf|docx?|xlsx?|pptx?|txt|md|csv|tsv))+$/i,
-              "",
-            ),
-          ])
-          .flatMap(forms);
-        const matching = names
-          .filter(
-            (name) =>
-              name.length >= 12 &&
-              name.split(" ").length >= 2 &&
-              requests.some((request) => request.includes(` ${name} `)),
-          )
-          .sort((a, b) => b.length - a.length);
-        return {
-          doc,
-          score: matching[0]?.length ?? 0,
-          alias: matching[0] ?? "",
-        };
+      .flatMap((doc) => {
+        const found = match(doc);
+        return found ? [{ doc, ...found }] : [];
       })
-      .filter((row) => row.score > 0)
       .sort((a, b) => b.score - a.score);
     if (!matches.length) return null;
     const selected = matches[0]!;
@@ -272,27 +266,21 @@ export class KnowledgeService {
       throw AppError.unavailable(
         "That document is still indexing or needs attention. Check its status under Knowledge before retrying.",
       );
-    const originalHash = createHash("sha256");
-    for await (const chunk of createReadStream(
-      join(this.dataDir, doc.storage_path),
-      { signal },
-    ))
-      originalHash.update(chunk);
-    if (originalHash.digest("hex") !== doc.sha256)
-      throw AppError.conflict(
-        "The stored document differs from the indexed original. Check the source version.",
-      );
-    const parsed = await this.extract(
-      doc.filename,
-      join(this.dataDir, doc.storage_path),
-      signal,
+    signal.throwIfAborted();
+    // Fetch at most one extra row to detect partial coverage. Never access the
+    // uploaded file or invoke extraction/OCR on the question path.
+    const chunks = await this.db.all<{
+      ord: number;
+      heading: string;
+      text: string;
+    }>(
+      "SELECT p.ord,p.heading,p.body AS text FROM document_passages p JOIN documents d ON d.id=p.document_id AND d.version=p.version AND d.sha256=p.source_sha256 WHERE d.id=? AND d.tenant_id=? AND d.kb_id=? AND d.status='indexed' AND (d.expires_at IS NULL OR d.expires_at>?) ORDER BY p.ord LIMIT 7",
+      [doc.id, tenantId, doc.kb_id, nowIso()],
     );
-    const chunks = chunkText(parsed.text, {
-      target: 4200,
-      max: 5000,
-      overlap: 0,
-      format: parsed.format,
-    });
+    if (!chunks.length)
+      throw AppError.unavailable(
+        "The saved document text is not ready. Check the indexing job under Knowledge.",
+      );
     const hits: SearchHit[] = [];
     let characters = 0;
     for (const chunk of chunks) {
@@ -313,59 +301,44 @@ export class KnowledgeService {
       });
     }
     const current = await this.db.get(
-      "SELECT id FROM documents WHERE id=? AND tenant_id=? AND version=? AND status='indexed' AND (expires_at IS NULL OR expires_at>?)",
-      [doc.id, tenantId, doc.version, nowIso()],
+      "SELECT id FROM documents WHERE id=? AND tenant_id=? AND version=? AND sha256=? AND status='indexed' AND (expires_at IS NULL OR expires_at>?)",
+      [doc.id, tenantId, doc.version, doc.sha256, nowIso()],
     );
     if (!current)
       throw AppError.conflict(
         "The document changed while it was being read. Retry with its current version.",
       );
-    const remainder = requests
-      .find((request) => request.includes(` ${selected.alias} `))!
-      .replace(` ${selected.alias} `, " ")
-      .trim();
-    const referenceOnly = remainder
-      .split(/\s+/)
-      .every(
-        (word) =>
-          !word ||
-          [
-            "it",
-            "its",
-            "s",
-            "is",
-            "here",
-            "hhere",
-            "this",
-            "that",
-            "the",
-            "file",
-            "document",
-            "one",
-            "please",
-            "in",
-          ].includes(word),
-      );
     return {
       title: doc.title,
       complete: hits.length === chunks.length,
-      referenceOnly,
+      referenceOnly: selected.referenceOnly,
+      correction: selected.correction,
       hits,
     };
   }
 
-  /** One-time durable repair for previously lossy long-paragraph chunking. Original files are reused. */
+  /** Upgrade legacy chunks (format 0) or add saved source passages to existing indexes (format 1). */
   async repairLegacyIndex() {
     return this.db.transaction(async () => {
       await this.db.get("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", [
         "knowledge.indexFormat",
       ]);
-      if ((await this.settings.get("knowledge.indexFormat", 0)) >= 1) return 0;
+      const format = await this.settings.get<number>(
+        "knowledge.indexFormat",
+        0,
+      );
+      if (format >= 2) return 0;
+      const passagesOnly = format === 1;
       const docs = await this.db.all<{
         id: string;
         tenant_id: string;
         title: string;
-      }>("SELECT id, tenant_id, title FROM documents WHERE status='indexed'");
+      }>(
+        "SELECT id, tenant_id, title FROM documents d WHERE status='indexed'" +
+          (passagesOnly
+            ? " AND NOT EXISTS (SELECT 1 FROM document_passages p WHERE p.document_id=d.id AND p.version=d.version AND p.source_sha256=d.sha256)"
+            : ""),
+      );
       for (const doc of docs) {
         const existing = await this.db.get(
           "SELECT id FROM jobs WHERE type='knowledge.ingest' AND status IN ('queued','running') AND payload::jsonb->>'documentId'=?",
@@ -375,16 +348,17 @@ export class KnowledgeService {
           await this.jobs.enqueue(
             "knowledge.ingest",
             `Refresh indexing: ${doc.title}`,
-            { documentId: doc.id },
+            { documentId: doc.id, passagesOnly },
             { tenantId: doc.tenant_id },
           );
+        if (passagesOnly) continue; // Prior search indexes stay online during backfill.
         // Do not serve incomplete old passages while the repair waits for processing.
         await this.db.run(
           "UPDATE documents SET status='pending', error=NULL, updated_at=? WHERE id=?",
           [nowIso(), doc.id],
         );
       }
-      await this.settings.set("knowledge.indexFormat", 1);
+      await this.settings.set("knowledge.indexFormat", 2);
       if (docs.length)
         this.log.info("queued document index repair", {
           documents: docs.length,
@@ -681,6 +655,7 @@ export class KnowledgeService {
       signal: AbortSignal;
       progress: (p: Record<string, unknown>) => void;
     },
+    passagesOnly = false,
   ): Promise<unknown> {
     const d = await this.db.get<DocRow>(
       "SELECT * FROM documents WHERE id = ?",
@@ -691,17 +666,62 @@ export class KnowledgeService {
     if (d.status === "superseded") return { skipped: "document superseded" };
     try {
       ctx.progress({ phase: "reading" });
+      // Verify the original once during indexing, including upgrades from format 1.
+      const hash = createHash("sha256");
+      for await (const bytes of createReadStream(
+        join(this.dataDir, d.storage_path),
+        { signal: ctx.signal },
+      ))
+        hash.update(bytes);
+      if (hash.digest("hex") !== d.sha256)
+        throw AppError.conflict(
+          "The stored document differs from the uploaded version.",
+        );
       const parsed = await this.extract(
         d.filename,
         join(this.dataDir, d.storage_path),
         ctx.signal,
       );
-      const chunks = chunkText(parsed.text, { format: parsed.format });
-      if (!chunks.length)
+      const pages = chunkText(parsed.text, {
+        target: 4200,
+        max: 5000,
+        overlap: 0,
+        format: parsed.format,
+      });
+      const chunks = passagesOnly
+        ? []
+        : chunkText(parsed.text, { format: parsed.format });
+      if (!pages.length || (!passagesOnly && !chunks.length))
         throw AppError.invalid("No readable text was found in this document.");
       ctx.progress({ phase: "indexing", chunks: chunks.length });
       const ids = chunks.map(() => newId("chk"));
-      await this.db.transaction(async () => {
+      const stored = await this.db.transaction(async () => {
+        const current = await this.db.get<{ status: string }>(
+          "SELECT status FROM documents WHERE id=? AND tenant_id=? AND version=? AND sha256=? FOR UPDATE",
+          [d.id, d.tenant_id, d.version, d.sha256],
+        );
+        if (
+          !current ||
+          current.status === "superseded" ||
+          (passagesOnly && current.status !== "indexed")
+        )
+          return false;
+        await this.db.run("DELETE FROM document_passages WHERE document_id=?", [
+          documentId,
+        ]);
+        for (let offset = 0; offset < pages.length; offset += 64) {
+          ctx.signal.throwIfAborted();
+          await this.db.run(
+            "INSERT INTO document_passages(document_id,version,source_sha256,ord,heading,body) SELECT ?,?::integer,?,ord,heading,text FROM jsonb_to_recordset(?::jsonb) AS parts(ord integer,heading text,text text)",
+            [
+              d.id,
+              d.version,
+              d.sha256,
+              JSON.stringify(pages.slice(offset, offset + 64)),
+            ],
+          );
+        }
+        if (passagesOnly) return true;
         await this.db.run("DELETE FROM chunks WHERE document_id = ?", [
           documentId,
         ]);
@@ -730,7 +750,10 @@ export class KnowledgeService {
           "UPDATE documents SET chunk_count = ?, updated_at = ? WHERE id = ?",
           [chunks.length, nowIso(), documentId],
         );
+        return true;
       });
+      if (!stored) return { skipped: "source changed" };
+      if (passagesOnly) return { passages: pages.length };
       let embedded = false;
       try {
         ctx.progress({ phase: "embedding", chunks: chunks.length });
@@ -788,6 +811,10 @@ export class KnowledgeService {
         for (const o of older) {
           await this.db.run("DELETE FROM chunks WHERE document_id = ?", [o.id]);
           await this.db.run(
+            "DELETE FROM document_passages WHERE document_id = ?",
+            [o.id],
+          );
+          await this.db.run(
             "UPDATE documents SET status = 'superseded', updated_at = ? WHERE id = ?",
             [nowIso(), o.id],
           );
@@ -796,7 +823,7 @@ export class KnowledgeService {
       await this.bump(d.kb_id);
       return { chunks: chunks.length, embedded };
     } catch (e) {
-      if (ctx.signal.aborted) throw e;
+      if (ctx.signal.aborted || passagesOnly) throw e;
       await this.db.run(
         "UPDATE documents SET status = 'failed', error = ?, updated_at = ? WHERE id = ?",
         [(e as Error).message.slice(0, 500), nowIso(), documentId],
@@ -913,8 +940,12 @@ export class KnowledgeService {
     const cached = this.vectors.get(kbId);
     if (cached && cached.version === version && cached.modelId === modelId)
       return cached;
-    const rows = await this.db.all<{ id: string; embedding: Uint8Array }>(
-      `SELECT c.id, c.embedding FROM chunks c JOIN documents d ON d.id = c.document_id
+    const rows = await this.db.all<{
+      id: string;
+      document_id: string;
+      embedding: Uint8Array;
+    }>(
+      `SELECT c.id,c.document_id, c.embedding FROM chunks c JOIN documents d ON d.id = c.document_id
        WHERE c.kb_id = ? AND c.embedding_model_id = ? AND c.embedding IS NOT NULL AND d.status = 'indexed'`,
       [kbId, modelId],
     );
@@ -922,6 +953,7 @@ export class KnowledgeService {
       version,
       modelId,
       ids: rows.map((r) => r.id),
+      documents: rows.map((r) => r.document_id),
       vecs: rows.map((r) => blobToVector(r.embedding)),
     };
     this.vectors.set(kbId, entry);
@@ -946,8 +978,62 @@ export class KnowledgeService {
     const now = nowIso();
     const placeholders = ids.map(() => "?").join(",");
 
+    // Apply explicit division constraints before either top-30 cutoff. Otherwise
+    // generic body matches and highly similar neighbouring schedules crowd out the target.
+    const requested = divisions(query);
+    let eligible: Set<string> | undefined;
+    let includeMetadata = false;
+    if (requested.length) {
+      const docs = await this.db.all<{
+        id: string;
+        title: string;
+        filename: string;
+      }>(
+        "SELECT id,title,filename FROM documents WHERE tenant_id=? AND kb_id IN (" +
+          placeholders +
+          ") AND status='indexed' AND (expires_at IS NULL OR expires_at>?)",
+        [tenantId, ...ids, now],
+      );
+      const match = documentMatch(query);
+      const years: string[] = query.match(/\b(?:19|20)\d{2}\b/g) ?? [];
+      const labelled = docs.map((doc) => ({
+        doc,
+        numbers: divisions(doc.title + " " + doc.filename),
+        score: match(doc)?.score ?? 0,
+      }));
+      const exact = labelled.filter(
+        (x) => x.score && x.numbers.some((n) => requested.includes(n)),
+      );
+      const best = exact.reduce((n, x) => Math.max(n, x.score), 0);
+      const related =
+        best && requested.length === 1
+          ? exact.filter((x) => x.score === best)
+          : labelled.filter((x) =>
+              x.numbers.some((n) => requested.includes(n)),
+            );
+      const candidates = related.length
+        ? related
+        : labelled.filter((x) => !x.numbers.length);
+      eligible = new Set(
+        candidates
+          .filter(({ doc }) => {
+            const dated = (doc.title + " " + doc.filename).match(
+              /\b(?:19|20)\d{2}\b/g,
+            );
+            return (
+              !years.length || !dated || dated.some((y) => years.includes(y))
+            );
+          })
+          .map((x) => x.doc.id),
+      );
+      if (!eligible.size) return [];
+      includeMetadata = related.length > 0;
+    }
+    const documentFilter = eligible
+      ? " AND d.id IN (SELECT jsonb_array_elements_text(?::jsonb))"
+      : "";
     const lexical: string[] = [];
-    const fq = ftsQuery(query);
+    const fq = ftsQuery([...requested.map((n) => "div" + n), query].join(" "));
     if (fq) {
       // Filenames often carry the acronym/division absent from the extracted PDF text.
       // Rank metadata alongside body matches, even when generic body terms already fill the result set.
@@ -962,6 +1048,11 @@ export class KnowledgeService {
       const acronymRank = acronyms.length
         ? `CASE WHEN ${acronyms.map(() => `(${metadata} @@ to_tsquery('simple', ?) AND c.search_vector @@ to_tsquery('simple', ?))`).join(" OR ")} THEN 1 ELSE 0 END`
         : "0";
+      // An explicit metadata match already selected the documents. Rank their
+      // passages by body and metadata even if the identifier is absent from the text.
+      const keywordFilter = includeMetadata
+        ? ""
+        : `(c.search_vector @@ to_tsquery('simple', ?) OR ${metadata} @@ to_tsquery('simple', ?)) AND `;
       const rows = await this.db.all<{ id: string }>(
         `WITH ranked AS (
          SELECT c.id, d.id AS document_id, c.ord,
@@ -969,8 +1060,7 @@ export class KnowledgeService {
            ts_rank_cd(c.search_vector, to_tsquery('simple', ?), 32) AS body_rank,
            ${acronymRank} AS acronym_rank
          FROM chunks c JOIN documents d ON d.id = c.document_id AND d.tenant_id=c.tenant_id AND d.kb_id=c.kb_id
-         WHERE (c.search_vector @@ to_tsquery('simple', ?) OR ${metadata} @@ to_tsquery('simple', ?))
-         AND c.tenant_id = ? AND c.kb_id IN (${placeholders}) AND d.status = 'indexed' AND (d.expires_at IS NULL OR d.expires_at > ?))
+         WHERE ${keywordFilter}c.tenant_id = ? AND c.kb_id IN (${placeholders}) AND d.status = 'indexed' AND (d.expires_at IS NULL OR d.expires_at > ?)${documentFilter})
          SELECT id FROM ranked ORDER BY
            (4 * metadata_rank + body_rank + CASE WHEN metadata_rank=MAX(metadata_rank) OVER () THEN acronym_rank ELSE 0 END) DESC,
            document_id, ord LIMIT 30`,
@@ -981,11 +1071,11 @@ export class KnowledgeService {
             term,
             [...term].map((letter) => `${letter}:*`).join(" <-> "),
           ]),
-          fq,
-          fq,
+          ...(includeMetadata ? [] : [fq, fq]),
           tenantId,
           ...ids,
           now,
+          ...(eligible ? [JSON.stringify([...eligible])] : []),
         ],
       );
       lexical.push(...rows.map((r) => r.id));
@@ -998,9 +1088,10 @@ export class KnowledgeService {
         const scored: { id: string; s: number }[] = [];
         for (const kbId of ids) {
           const v = await this.kbVectors(kbId, q.modelId);
-          v.ids.forEach((id, i) =>
-            scored.push({ id, s: dot(q.vectors[0]!, v.vecs[i]!) }),
-          );
+          v.ids.forEach((id, i) => {
+            if (!eligible || eligible.has(v.documents[i]!))
+              scored.push({ id, s: dot(q.vectors[0]!, v.vecs[i]!) });
+          });
         }
         scored.sort((a, b) => b.s - a.s);
         semantic.push(

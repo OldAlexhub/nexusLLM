@@ -297,6 +297,50 @@ it("runs a full sidebar request with a text attachment and applies reviewed file
     await page.click("#new");
     await page.waitForSelector("#build");
     expect(await page.locator("#history option").count()).toBe(4);
+    await page.fill("#prompt", "who owns old alex ?");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".reply:has-text('Mohamed Gad')");
+    await page.fill("#prompt", "Who owns Example Holdings?");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector(".source:has-text('Documentation')");
+    expect(requests.at(-1).nexus_skill.input.query).toBe(
+      "Example Holdings owner official",
+    );
+    await page.selectOption("#mode", "Plan");
+    await page.fill("#prompt", "Improve the page structure");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("button:has-text('Implement plan')");
+    expect(requests.at(-1).messages.at(-1).content).toContain("Plan only.");
+    await page.click("#new");
+    await page.waitForSelector("#build");
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({ scripts: { test: "node check.cjs" } }),
+    );
+    await writeFile(
+      join(root, "check.cjs"),
+      "if(!require('node:fs').readFileSync('index.html','utf8').includes('result')) {console.error('Missing result');process.exitCode=1;}",
+    );
+    await page.fill("#prompt", "Run tests and fix failures");
+    await page.press("#prompt", "Enter");
+    await page.waitForSelector("#proposal .file", { timeout: 15000 });
+    expect(await readFile(join(root, "index.html"), "utf8")).toContain(
+      "Earth and Sun",
+    );
+    expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        detail: expect.stringContaining("Missing result"),
+      }),
+      "Share and repair",
+    );
+    await page.click("#proposal .primary");
+    await page.waitForSelector("summary:has-text('npm run test · passed')", {
+      timeout: 15000,
+    });
+    expect(await readFile(join(root, "index.html"), "utf8")).toContain(
+      "result",
+    );
     expect(errors).toEqual([]);
   } finally {
     vi.unstubAllGlobals();

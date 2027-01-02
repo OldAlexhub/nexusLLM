@@ -3,7 +3,7 @@
   "displayName": "Nexus Companion",
   "icon": "icon.png",
   "description": "Chat with a self-hosted Nexus project, build files, research the web and guide Edge.",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "activationEvents": [
     "onUri"
   ],

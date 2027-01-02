@@ -1419,13 +1419,6 @@ function Workspace({
                     {m.meta.nextAction.label}
                   </button>
                 )}
-                {m.role === "assistant" && m.content && !m.temporary && (
-                  <ExportMessage
-                    text={m.content}
-                    conversationId={id}
-                    projectId={project?.id}
-                  />
-                )}
                 {m.meta?.execution && <Execution x={m.meta.execution}/>}
                 {m.meta?.routing && (
                   <small className="citation">
@@ -1481,6 +1474,13 @@ function Workspace({
                       >
                         Branch here
                       </Action>
+                    )}
+                    {m.role === "assistant" && !m.temporary && (
+                      <ExportMessage
+                        text={m.content}
+                        conversationId={id}
+                        projectId={project?.id}
+                      />
                     )}
                   </div>
                 )}

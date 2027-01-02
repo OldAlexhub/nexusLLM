@@ -62,8 +62,9 @@ function format(container, text) {
   });
 }
 function controls() {
-  const code = ["Agent", "Chat", "Build"].includes(mode.value);
-  $("web").hidden =
+  const code = ["Agent", "Chat", "Build", "Plan"].includes(mode.value);
+  $("auto").hidden =
+    $("web").hidden =
     $("add").hidden =
     $("selection").hidden =
     $("editor").hidden =
@@ -73,6 +74,7 @@ function controls() {
   promptBox.placeholder = {
     Agent: "Ask a question or build a project…",
     Chat: "Ask Nexus anything…",
+    Plan: "Outline a change without writing files…",
     Build: "Describe the project or change…",
     Browser: "What should I find on this site?",
     Task: "Open Calculator then open Notepad",
@@ -111,11 +113,42 @@ function render(s) {
     if (t.query || t.start)
       req.append(node("div", t.query || t.start, "small"));
     const by = node("div", "Nexus", "byline");
-    by.append(node("span", " / " + t.mode, "small"));
+    by.append(
+      node(
+        "span",
+        " / " + (t.requestedMode === "Plan" ? "Plan" : t.mode),
+        "small",
+      ),
+    );
     if (t.answer) by.append(copy(t.answer));
     lastReply = node("div", "", t.failed ? "reply failed" : "reply");
     format(lastReply, t.answer);
     $("messages").append(req, by, lastReply);
+    if (t.steps?.length) {
+      const d = node("details", "", "steps");
+      d.append(node("summary", t.steps.length + " activity steps"));
+      for (const step of t.steps) d.append(node("div", step));
+      $("messages").append(d);
+    }
+    if (
+      t.requestedMode === "Plan" &&
+      !t.failed &&
+      t.answer &&
+      i === s.turns.length - 1
+    )
+      $("messages").append(
+        button("Implement plan", () => {
+          mode.value = "Agent";
+          controls();
+          promptBox.value = "Implement the plan above";
+          promptBox.focus();
+        }),
+      );
+    for (const check of t.checks || []) {
+      const d = node("details", "", "steps");
+      d.append(node("summary", check.status), node("pre", check.output));
+      $("messages").append(d);
+    }
     if (t.preview !== undefined)
       $("messages").append(node("pre", t.preview || "(Empty file)"));
     for (const name of t.matches || []) {
@@ -267,6 +300,7 @@ function render(s) {
     "selection",
     "folder",
     "mode",
+    "auto",
     "add",
     "web",
   ])
@@ -350,6 +384,16 @@ $("explain").onclick = () => {
   promptBox.value = "Explain this selection and suggest improvements.";
   promptBox.focus();
 };
+$("plan").onclick = () => {
+  mode.value = "Plan";
+  controls();
+  promptBox.focus();
+};
+$("auto").onclick = () => {
+  const on = $("auto").getAttribute("aria-pressed") !== "true";
+  $("auto").setAttribute("aria-pressed", String(on));
+  $("auto").textContent = on ? "Web auto" : "Web off";
+};
 mode.onchange = controls;
 $("access").onchange = () => send("access", { value: $("access").value });
 $("web").onclick = () => {
@@ -369,6 +413,7 @@ $("send").onclick = () => {
   if (!promptBox.value.trim()) return promptBox.focus();
   send("send", {
     mode: mode.value,
+    web: $("auto").getAttribute("aria-pressed") === "true",
     routingMode: $("routingMode").value,
     prompt: promptBox.value,
     query: query.hidden ? "" : query.value.trim(),

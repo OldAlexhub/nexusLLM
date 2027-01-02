@@ -29,7 +29,9 @@ export function ExportMessage({
     [files, setFiles] = useState<Row[]>([]);
   return (
     <details className="message-export">
-      <summary>Download as a file</summary>
+      <summary aria-label="Export reply" title="Export reply">
+        •••
+      </summary>
       <label>
         File format
         <select value={format} onChange={(e) => setFormat(e.target.value)}>
@@ -57,6 +59,7 @@ export function ExportMessage({
   );
 }
 export function FileResults({ files = [] }: { files?: Row[] }) {
+  if (!files.length) return null;
   return (
     <div className="generated-files">
       {files.map((f) => (

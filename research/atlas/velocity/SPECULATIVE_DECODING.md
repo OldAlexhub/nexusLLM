@@ -1,0 +1,7 @@
+# Target-verified suffix lookup
+
+The deterministic pilot uses a two- to six-token suffix match in the public prompt and current output, up to three proposed continuations and a single greedy target. It requests every verification logit and accepts a proposal only if it equals the corresponding target argmax. A mismatch removes all unaccepted KV positions. No stochastic decoding, unverified draft, self-speculative layer omission or shared private history was used.
+
+On the fitting OLMoE copy exercise the target accepted eight of 18 proposals in six verification batches. Ten proposed positions were unused. The mean acceptance was 1.33 tokens per verification. The target's saved logit stream and final tokens matched. The raw route traces differ because verification visits extra positions. Off took 3.418 s versus 3.599 s on. Whole-drive reads were 57.99 and 4.13 MB respectively, in fixed order on a resident workload. Device differences are confounded by warmth. The list prompt had no eligible proposals and took 3.326 s enabled versus 3.445 s off. No verification saving can be claimed for that case. The first-content phase precedes speculation.
+
+speculation.csv provides proposal-construction times for nonempty drafts, verification times, peak working sets and first sampling. lookup.inc implements the acceptance and rollback rule. The matched slowdown and absent proposals did not qualify this arm for a costly oversized trial. These observations leave the benefit of a compatible external draft on BF16 unresolved.

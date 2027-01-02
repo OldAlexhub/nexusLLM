@@ -1,0 +1,122 @@
+[
+ {
+  "file": "Q4_K_M/gpt-oss-120b-Q4_K_M-00001-of-00002.gguf",
+  "arch": "gpt-oss",
+  "shared": 1676257280,
+  "total": 49617889280,
+  "experts": 128,
+  "active": 4,
+  "layers": 36,
+  "n": 548,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "Q4_K_M/gpt-oss-120b-Q4_K_M-00002-of-00002.gguf",
+  "arch": "gpt-oss",
+  "shared": 165369088,
+  "total": 13137810688,
+  "experts": null,
+  "active": null,
+  "layers": null,
+  "n": 139,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00001-of-00003.gguf",
+  "arch": "qwen3moe",
+  "shared": 2262086656,
+  "total": 49938740224,
+  "experts": 128,
+  "active": 8,
+  "layers": 94,
+  "n": 395,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00002-of-00003.gguf",
+  "arch": "qwen3moe",
+  "shared": 1442072576,
+  "total": 49930323968,
+  "experts": null,
+  "active": null,
+  "layers": null,
+  "n": 408,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00003-of-00003.gguf",
+  "arch": "qwen3moe",
+  "shared": 1151757312,
+  "total": 42279005184,
+  "experts": null,
+  "active": null,
+  "layers": null,
+  "n": 328,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "UD-Q2_K_XL/Qwen3-235B-A22B-UD-Q2_K_XL-00001-of-00002.gguf",
+  "arch": "qwen3moe",
+  "shared": 3165587456,
+  "total": 49835608064,
+  "experts": 128,
+  "active": 8,
+  "layers": 94,
+  "n": 646,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "UD-Q2_K_XL/Qwen3-235B-A22B-UD-Q2_K_XL-00002-of-00002.gguf",
+  "arch": "qwen3moe",
+  "shared": 1783422976,
+  "total": 38173204480,
+  "experts": null,
+  "active": null,
+  "layers": null,
+  "n": 485,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ },
+ {
+  "file": "Qwen3-Next-80B-A3B-Instruct-Q4_K_M.gguf",
+  "arch": "qwen3next",
+  "shared": 1691681792,
+  "total": 48500114432,
+  "experts": 512,
+  "active": 10,
+  "layers": 48,
+  "n": 843,
+  "projections": [
+   "ffn_down_exps",
+   "ffn_gate_exps",
+   "ffn_up_exps"
+  ]
+ }
+]

@@ -1,0 +1,5 @@
+# Remaining limitations
+
+One machine, an evolving file cache, other services, no randomized BF16 replications, two historical questions, one repeated list and one public prefix restrict external validity. The first natural screen was scheduled close to a native compilation. Device deltas can include background work. Working sets exclude portions of the standby cache. The PDH and process samplers do not expose thermal history, all copy paths, precise idle time or exclusive disk stall time. The two-lane order and single-lane policy differ at decode as well as prefill.
+
+The instrument records engine timing and validation output. It does not measure actual network arrival, browser rendering or production concurrency. Native matrices share client descriptors with the scalar sample. Numeric router weights were not exposed. No complete independent BF16 output, repeatable quality parity, unconstrained generation, long-document evaluation, 30- or 60-minute saturation claim or larger-model comparison is available. The first interrupted session's incomplete fourth frame is excluded from throughput. No uninterrupted performance metric combines separate workers.

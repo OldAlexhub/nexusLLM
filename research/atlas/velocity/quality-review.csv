@@ -1,0 +1,29 @@
+tag,task,n,words,status,passExact,seconds,stop,review
+grade-qmoe-0,math,2,1,exact,True,76.366671100026,True,exact
+grade-qmoe-1,logic,8,4,other failure,False,28.61015469999984,True,format
+grade-qmoe-10,egyptian,1,1,exact,True,6.749643000017386,True,exact
+grade-qmoe-11,instruction,3,1,exact,True,5.519420800032094,True,exact
+grade-qmoe-12,document,48,26,limit,False,22.819149099988863,False,unfinished
+grade-qmoe-13,long,108,92,manual,False,45.80964240001049,True,manual essay
+grade-qmoe-2,multi,48,24,limit,False,37.77600299997721,False,unfinished
+grade-qmoe-3,program,1,1,other failure,False,12.554768300033174,True,incorrect
+grade-qmoe-4,sql,48,29,limit,False,28.972588200005703,False,unfinished
+grade-qmoe-5,debug,15,8,other failure,False,12.068903899984434,True,format
+grade-qmoe-6,data,2,1,exact,True,5.550906399963424,True,exact
+grade-qmoe-7,business,2,1,exact,True,6.704922099946998,True,exact
+grade-qmoe-8,english,1,1,exact,True,4.94742739998037,True,exact
+grade-qmoe-9,arabic,2,1,exact,True,6.858501599985175,True,exact
+grade-sparse-0,math,17,15,other failure,False,3.3821271000197157,True,format
+grade-sparse-1,logic,48,39,limit,False,8.619121799943969,False,unfinished
+grade-sparse-10,egyptian,48,10,limit,False,5.981177299981937,False,unfinished
+grade-sparse-11,instruction,38,25,other failure,False,7.265949300024658,True,incorrect
+grade-sparse-12,document,48,36,limit,False,7.394450699968729,False,unfinished
+grade-sparse-13,long,192,171,manual,False,26.861740200023632,False,manual essay
+grade-sparse-2,multi,48,42,limit,False,7.079396999964956,False,unfinished
+grade-sparse-3,program,48,14,limit,False,7.436171400011517,False,unfinished
+grade-sparse-4,sql,48,28,limit,False,6.250042400031816,False,unfinished
+grade-sparse-5,debug,48,32,limit,False,6.402249100035988,False,unfinished
+grade-sparse-6,data,48,34,limit,False,7.486362200055737,False,unfinished
+grade-sparse-7,business,48,34,limit,False,6.829009499982931,False,unfinished
+grade-sparse-8,english,24,17,other failure,False,5.788656999997329,True,format
+grade-sparse-9,arabic,19,4,other failure,False,3.621411399974022,True,incorrect

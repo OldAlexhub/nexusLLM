@@ -1,0 +1,88 @@
+{
+  "timeLimitHours": 6,
+  "GiB": [
+    1020,
+    156
+  ],
+  "reserve": "max(6 GiB,20% OS-visible), inherited commit and load admission, 30s stable, pagefile delta <=256 MiB, disk 400 MB/s rolling 30s, floor 96 GiB, live watchdog",
+  "tracks": {
+    "A": "Qwen3 BF16 same 48 layers, tokens, routes and logit bytes vs wide controls. Expect demand paging to dominate and public prefix to lower second latency. Probe FP32 vs scalar BF16 dot tolerance 2e-5*sumabs+1e-5. No end-token credit. Reject exact claim on mismatch.",
+    "B": "Fitting Q4 and mixed storage separate. Zero lost correct answers, identical gold grading on held-out tasks and no invalid outputs for quality qualification. Prefix and lookup require identical greedy tokens. Reject slower speculation.",
+    "C": "More parameters and verified payload >32 GiB required. No acquisition until verified loader, bandwidth and space."
+  },
+  "screen": "Stage by observed I/O, 780s/request BF16, 180s fitting. Project next stage before admission. Progressive 8/16/32/64/128/256 natural caps and nested continuous 5/15/30/60 minute checkpoints if justified. No unpaced direct. Cap four inference threads per prior safety envelope. Balance 10 randomized pairs where feasible, secondary screens descriptive. Shared caches retained. Fixed archive references first. Primary outcomes process wall and post-first non-stop intervals. Other outcomes first content, errors, reads, work per byte and CPU. Min meaningful effect 10%, two-sided 95%, do not promote exploratory wins.",
+  "public": "This is a public arithmetic exercise. Answer with just the final integer and do not add other words, explanations, punctuation, or units. Please calculate the following sum now.\n",
+  "natural": "List the first twenty positive even numbers, separated by commas. Do not add commentary.",
+  "tasks": [
+    [
+      "math",
+      "What is 13 times 7? Return only the integer.",
+      "91"
+    ],
+    [
+      "logic",
+      "Dan is taller than Jo. Jo is taller than Mia. Only name the shortest.",
+      "Mia"
+    ],
+    [
+      "multi",
+      "Five boxes hold six pens each. Give away eight pens. Return just the remaining count.",
+      "22"
+    ],
+    [
+      "program",
+      "Return only the result of Python len(set([4,4,7,7,7])).",
+      "2"
+    ],
+    [
+      "sql",
+      "Table t(x) has rows 1, NULL, 3. Return only the value of SELECT COUNT(x) FROM t.",
+      "2"
+    ],
+    [
+      "debug",
+      "Python range(7) ends at which integer? Only the integer.",
+      "6"
+    ],
+    [
+      "data",
+      "Values 5,8,11,19,23. Report only the median.",
+      "11"
+    ],
+    [
+      "business",
+      "Revenue 240 and expenses 178. Output only profit as an integer.",
+      "62"
+    ],
+    [
+      "english",
+      "Output just the past tense of go.",
+      "went"
+    ],
+    [
+      "arabic",
+      "ما عاصمة الأردن؟ اكتب اسم المدينة فقط.",
+      "عمان"
+    ],
+    [
+      "egyptian",
+      "معايا عشرة جنيه وصرفت تلاتة. فاضل كام؟ اكتب رقم إنجليزي بس.",
+      "7"
+    ],
+    [
+      "instruction",
+      "Write exactly the lowercase letters of BLUE in reverse. Nothing else.",
+      "eulb"
+    ],
+    [
+      "document",
+      "Notice: Red ships Tuesday. Green ships Friday. Blue ships Monday. Which day does Green ship? Only the English weekday.",
+      "Friday"
+    ],
+    [
+      "long",
+      "Write 70 to 100 words explaining why ice floats on water and how that protects aquatic life in winter.",
+      "REVIEW"
+    ]
+  ]
+}

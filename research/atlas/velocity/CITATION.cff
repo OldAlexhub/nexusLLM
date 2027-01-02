@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the ATLAS Velocity research draft."
+title: "Demand scheduling for CPU inference beyond physical memory"
+authors:
+  - family-names: "Gad"
+    given-names: "Mohamed"
+    affiliation: "Old Alex Hub, LLC"
+preferred-citation:
+  type: report
+  title: "Demand scheduling for CPU inference beyond physical memory"
+  authors:
+    - family-names: "Gad"
+      given-names: "Mohamed"
+      affiliation: "Old Alex Hub, LLC"
+  institution:
+    name: "Old Alex Hub, LLC"
+    city: Orlando
+    region: Florida
+    country: US
+  year: 2027
+  notes: "Sole author and principal investigator | Mohamed Gad, MSDS | Orlando, Florida, USA. The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution."

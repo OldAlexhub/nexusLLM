@@ -1,0 +1,17 @@
+{
+  "title": "Demand scheduling for CPU inference beyond physical memory",
+  "authors": [
+    {
+      "name": "Mohamed Gad",
+      "credential": "MSDS",
+      "affiliation": "Old Alex Hub, LLC",
+      "location": "Orlando, Florida, USA",
+      "role": "Sole author and principal investigator"
+    }
+  ],
+  "principal_investigator": "Mohamed Gad, MSDS",
+  "status": "Research draft",
+  "date": "2027-01-02",
+  "disclosure": "The author conceived, developed, and directed this research. OpenAI Codex was used as a supplementary tool to accelerate experimental implementation and execution.",
+  "base": "ff6d4722a2ada301ff7b745b093bcd7df621a897"
+}

@@ -1,0 +1,19 @@
+{
+  "architecture": "qwen3next",
+  "revision": "6688872b7a4e5eb8a121ceea08009530a024ba1d",
+  "parameters": 79674391296,
+  "repo": "unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF",
+  "files": [
+    {
+      "rfilename": "Qwen3-Next-80B-A3B-Instruct-Q4_K_M.gguf",
+      "blobId": "93bd3d9b58e3ebcda9b16fcb2a1af09e846af10f",
+      "size": 48506100512,
+      "lfs": {
+        "sha256": "f73551b55e3796526c37772c96227151fa11af328802b8f9865d635104e280fd",
+        "size": 48506100512,
+        "pointerSize": 136
+      }
+    }
+  ],
+  "license": "apache-2.0"
+}

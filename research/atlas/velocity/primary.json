@@ -1,0 +1,92 @@
+[
+  {
+    "id": "2312.11514",
+    "title": "[2312.11514] LLM in a flash: Efficient Large Language Model Inference with Limited Memory",
+    "first": "Alizadeh, Keivan",
+    "url": "https://arxiv.org/abs/2312.11514"
+  },
+  {
+    "id": "2401.14361",
+    "title": "[2401.14361] MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache",
+    "first": "Xue, Leyang",
+    "url": "https://arxiv.org/abs/2401.14361"
+  },
+  {
+    "id": "2601.17063",
+    "title": "[2601.17063] FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement for Mixture-of-Experts Inference on Edge Devices",
+    "first": "Kim, Byeongju",
+    "url": "https://arxiv.org/abs/2601.17063"
+  },
+  {
+    "id": "2211.17192",
+    "title": "[2211.17192] Fast Inference from Transformers via Speculative Decoding",
+    "first": "Leviathan, Yaniv",
+    "url": "https://arxiv.org/abs/2211.17192"
+  },
+  {
+    "id": "2308.14352",
+    "title": "[2308.14352] EdgeMoE: Empowering Sparse Large Language Models on Mobile Devices",
+    "first": "Yi, Rongjie",
+    "url": "https://arxiv.org/abs/2308.14352"
+  },
+  {
+    "id": "2303.06865",
+    "title": "[2303.06865] FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU",
+    "first": "Sheng, Ying",
+    "url": "https://arxiv.org/abs/2303.06865"
+  },
+  {
+    "id": "2309.06180",
+    "title": "[2309.06180] Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "first": "Kwon, Woosuk",
+    "url": "https://arxiv.org/abs/2309.06180"
+  },
+  {
+    "id": "2101.03961",
+    "title": "[2101.03961] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+    "first": "Fedus, William",
+    "url": "https://arxiv.org/abs/2101.03961"
+  },
+  {
+    "id": "2210.17323",
+    "title": "[2210.17323] GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+    "first": "Frantar, Elias",
+    "url": "https://arxiv.org/abs/2210.17323"
+  },
+  {
+    "id": "2305.14314",
+    "title": "[2305.14314] QLoRA: Efficient Finetuning of Quantized LLMs",
+    "first": "Dettmers, Tim",
+    "url": "https://arxiv.org/abs/2305.14314"
+  },
+  {
+    "id": "0905.2485",
+    "title": "[0905.2485] Minimizing Communication in Linear Algebra",
+    "first": "Ballard, Grey",
+    "url": "https://arxiv.org/abs/0905.2485"
+  },
+  {
+    "id": "1703.09039",
+    "title": "[1703.09039] Efficient Processing of Deep Neural Networks: A Tutorial and Survey",
+    "first": "Sze, Vivienne",
+    "url": "https://arxiv.org/abs/1703.09039"
+  },
+  {
+    "id": "2407.00088",
+    "title": "[2407.00088] T-MAC: CPU Renaissance via Table Lookup for Low-Bit LLM Deployment on Edge",
+    "first": "Wei, Jianyu",
+    "url": "https://arxiv.org/abs/2407.00088"
+  },
+  {
+    "id": "1102.2670",
+    "title": "[1102.2670] Online Least Squares Estimation with Self-Normalized Processes: An Application to Bandit Problems",
+    "first": "Abbasi-Yadkori, Yasin",
+    "url": "https://arxiv.org/abs/1102.2670"
+  },
+  {
+    "id": "2405.14366",
+    "title": "[2405.14366] MiniCache: KV Cache Compression in Depth Dimension for Large Language Models",
+    "first": "Liu, Akide",
+    "url": "https://arxiv.org/abs/2405.14366"
+  }
+]

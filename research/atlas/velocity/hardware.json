@@ -1,0 +1,23 @@
+{
+  "time": "2027-01-02T02:57:19.8155743-05:00",
+  "host": "SERVER-OAH",
+  "machine": "OptiPlex 3000",
+  "make": "Dell Inc.",
+  "visible": 34033348608,
+  "modules": [
+    17179869184,
+    17179869184
+  ],
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12500",
+  "physicalCores": 6,
+  "logical": 12,
+  "os": "Microsoft Windows 11 Pro",
+  "version": "10.0.26300",
+  "ssd": "Samsung SSD 860 QVO 1TB",
+  "size": 1000204886016,
+  "health": "Healthy",
+  "free": 682435063808,
+  "services": 114,
+  "git": "ff6d4722a2ada301ff7b745b093bcd7df621a897",
+  "python": "Python 3.12.10"
+}

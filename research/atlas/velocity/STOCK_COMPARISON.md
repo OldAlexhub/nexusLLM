@@ -1,0 +1,5 @@
+# Matched conventional baseline
+
+Each pair used identical prompt IDs, batch and microbatch 8, 12-token maximum, four CPU threads, one sequence, 512-token context and greedy decoding. Arm A used the ordinary direct-from-map stock library with routing observation. Arm L used 256 MiB of bound slots and matching matrix-kernel support. The same five public OLMoE fixtures were repeated twice. Within-block order came from seed 912. In all ten comparisons the input IDs, complete route trace, output token IDs and saved logits agreed. Stock won all ten on elapsed time. These warm measurements use a shared driver with custom instrumentation, without a GPU or default CLI warmup.
+
+Mean worker wall time was 1.740 s for stock and 3.873 s for bound execution. The observed penalty was 2.133 s. Pair-level observations, treatment order, variability and inference details are in pairs.csv, paired.json and STATISTICAL_ANALYSIS.md. Stock Qwen3 BF16 cannot clear the conservative footprint admission. A numerical comparison against an unexecuted oversized stock baseline would be invalid.

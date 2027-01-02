@@ -1,0 +1,29 @@
+{
+  "architecture": "gpt-oss",
+  "revision": "ff1a82da6ad466e32284fa3d2b86694db3204789",
+  "parameters": 116829156672,
+  "repo": "unsloth/gpt-oss-120b-GGUF",
+  "files": [
+    {
+      "rfilename": "Q4_K_M/gpt-oss-120b-Q4_K_M-00001-of-00002.gguf",
+      "blobId": "0912e9229177178a13358cb4922ee3071b4b957f",
+      "size": 49630904192,
+      "lfs": {
+        "sha256": "b1d7474caa92717b8a7f75e3c1d1006eb40f3bd3591522e5a2b095f36b12757d",
+        "size": 49630904192,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "Q4_K_M/gpt-oss-120b-Q4_K_M-00002-of-00002.gguf",
+      "blobId": "6b91189cc0989186c116f8e36297187f383f748b",
+      "size": 13137819360,
+      "lfs": {
+        "sha256": "b7cc4f7dd8dfd252900d79ab462abc0ad4bf06e4bcf0e59e491b6625bfee36e6",
+        "size": 13137819360,
+        "pointerSize": 136
+      }
+    }
+  ],
+  "license": "apache-2.0"
+}

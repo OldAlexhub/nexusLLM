@@ -1,0 +1,59 @@
+{
+  "revision": "09e11417ffdc30c1c63d0296a40fd8fde0abb180",
+  "repo": "unsloth/Qwen3-235B-A22B-GGUF",
+  "parameters": 235093634560,
+  "architecture": "qwen3moe",
+  "files": [
+    {
+      "rfilename": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00001-of-00003.gguf",
+      "blobId": "77fa91a3533b89c8e56a3ee1b078693dc46b3a05",
+      "size": 49944699648,
+      "lfs": {
+        "sha256": "a8bc43ded2ef4868ea31302ddbfa8cd45dbbeecb476f4372337f41fe51b8a1cb",
+        "size": 49944699648,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00002-of-00003.gguf",
+      "blobId": "238a57fe1a33c0223cead547ea022312067427dc",
+      "size": 49930349824,
+      "lfs": {
+        "sha256": "a1131375023518eb494c951708e79a3a82405e96ddc093c44994a96d0f001927",
+        "size": 49930349824,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "Q4_K_M/Qwen3-235B-A22B-Q4_K_M-00003-of-00003.gguf",
+      "blobId": "15f0ed525fbdd356f288f4f7ad911945c4ec8546",
+      "size": 42279026016,
+      "lfs": {
+        "sha256": "5d33367138d337305f8f12395f3f2ed850afa0935e98cfcf4d7247143599c500",
+        "size": 42279026016,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "UD-Q2_K_XL/Qwen3-235B-A22B-UD-Q2_K_XL-00001-of-00002.gguf",
+      "blobId": "0076c5b211ccd859e3d3176bf8d622cbc1e01ff5",
+      "size": 49841583328,
+      "lfs": {
+        "sha256": "87e40d68e84690074c728b2a205f448e69362848fb8f6f9acfd990eab81382c0",
+        "size": 49841583328,
+        "pointerSize": 136
+      }
+    },
+    {
+      "rfilename": "UD-Q2_K_XL/Qwen3-235B-A22B-UD-Q2_K_XL-00002-of-00002.gguf",
+      "blobId": "68a9b36e04a40cea998d73072acd22c00f7c2214",
+      "size": 38173235232,
+      "lfs": {
+        "sha256": "b3e477f1df9677f500c8dc9662edcb4acec05ccc6a04bb8b1863b9f5d2ecf6f9",
+        "size": 38173235232,
+        "pointerSize": 136
+      }
+    }
+  ],
+  "license": "apache-2.0"
+}
